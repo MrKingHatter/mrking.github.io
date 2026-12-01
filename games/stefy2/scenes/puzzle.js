@@ -131,7 +131,7 @@ export class PuzzleScene extends Scene {
     const dialog = world.globals.dialog;
     const input = world.globals.input;
     if (this.goalReached || dialog?.active) {
-      if (dialog?.active && input?.isPressed('Space')) dialog.advance();
+      if (dialog?.active && input?.actionPressed('advance')) dialog.advance();
       // Still animate water even during dialog
       this._animateWater(dt);
       return;
@@ -142,7 +142,7 @@ export class PuzzleScene extends Scene {
     this._checkInteractions(input, dialog);
 
     // H-key hint
-    if (input?.isPressed('KeyH') && !dialog?.active) {
+    if (input?.actionPressed('hint') && !dialog?.active) {
       dialog.show([{ speaker: 'Mikkel', text: '(Open and close the sluice gates to route water to the tulip garden. Red means closed, green means open.)' }]);
     }
   }
@@ -275,10 +275,10 @@ export class PuzzleScene extends Scene {
   _handleMovement(input) {
     if (!input) return;
     let dx = 0, dy = 0;
-    if (input.isDown('ArrowUp') || input.isDown('KeyW')) dy = -1;
-    else if (input.isDown('ArrowDown') || input.isDown('KeyS')) dy = 1;
-    if (input.isDown('ArrowLeft') || input.isDown('KeyA')) dx = -1;
-    else if (input.isDown('ArrowRight') || input.isDown('KeyD')) dx = 1;
+    if (input.actionDown('up')) dy = -1;
+    else if (input.actionDown('down')) dy = 1;
+    if (input.actionDown('left')) dx = -1;
+    else if (input.actionDown('right')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
@@ -321,7 +321,7 @@ export class PuzzleScene extends Scene {
   }
 
   _checkInteractions(input, dialog) {
-    if (!input?.isPressed('Space') && !input?.isPressed('KeyE')) return;
+    if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
 
     // Gate toggle -- check if facing a gate

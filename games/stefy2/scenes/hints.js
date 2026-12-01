@@ -29,7 +29,7 @@ export class HintSystem {
     }
 
     // H key shows text hint
-    if (input?.isPressed('KeyH') && hintText && dialog && !dialog.active) {
+    if (input?.actionPressed('hint') && hintText && dialog && !dialog.active) {
       dialog.show([{ speaker: 'Mikkel', text: hintText }]);
       this._hintShown = true;
     }

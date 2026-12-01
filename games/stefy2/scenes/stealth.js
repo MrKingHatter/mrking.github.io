@@ -207,14 +207,14 @@ export class StealthScene extends Scene {
     for (const g of guards) g.get('StealthGuard').paused = frozen;
 
     if (dialog?.active) {
-      if (input?.isPressed('Space')) dialog.advance();
+      if (input?.actionPressed('advance')) dialog.advance();
       return;
     }
 
     if (this.goalReached) return;
 
     // H-key hint
-    if (input?.isPressed('KeyH') && !dialog?.active) {
+    if (input?.actionPressed('hint') && !dialog?.active) {
       dialog.show([{ speaker: 'Mikkel', text: '(Sneak past the foxes. Watch their patterns. The cherry blossom is at the far end of the garden.)' }]);
       return;
     }
@@ -307,10 +307,10 @@ export class StealthScene extends Scene {
   _handleMovement(input) {
     if (!input) return;
     let dx = 0, dy = 0;
-    if (input.isDown('ArrowUp') || input.isDown('KeyW')) dy = -1;
-    else if (input.isDown('ArrowDown') || input.isDown('KeyS')) dy = 1;
-    if (input.isDown('ArrowLeft') || input.isDown('KeyA')) dx = -1;
-    else if (input.isDown('ArrowRight') || input.isDown('KeyD')) dx = 1;
+    if (input.actionDown('up')) dy = -1;
+    else if (input.actionDown('down')) dy = 1;
+    if (input.actionDown('left')) dx = -1;
+    else if (input.actionDown('right')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     // Update facing direction
@@ -401,7 +401,7 @@ export class StealthScene extends Scene {
   }
 
   _checkInteractions(input, dialog) {
-    if (!input?.isPressed('Space') && !input?.isPressed('KeyE')) return;
+    if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
 
     const pCol = this._pCol;

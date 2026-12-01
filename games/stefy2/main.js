@@ -9,7 +9,6 @@ import {
 import { TRACKS } from './data/music.js';
 import { TitleScene } from './scenes/title.js';
 import { PrologueScene } from './scenes/prologue.js';
-import { LevelSelectScene } from './scenes/levelselect.js';
 import { StealthScene } from './scenes/stealth.js';
 import { PuzzleScene } from './scenes/puzzle.js';
 import { ChaseScene } from './scenes/chase.js';
@@ -27,6 +26,13 @@ const canvas = document.getElementById('game-canvas');
 const world = new World();
 
 const input = new InputSystem();
+input.mapAction('up', 'ArrowUp', 'KeyW');
+input.mapAction('down', 'ArrowDown', 'KeyS');
+input.mapAction('left', 'ArrowLeft', 'KeyA');
+input.mapAction('right', 'ArrowRight', 'KeyD');
+input.mapAction('advance', 'Space');
+input.mapAction('interact', 'Space', 'KeyE');
+input.mapAction('hint', 'KeyH');
 const renderer = new RendererSystem(canvas, { bgColor: '#1a1a2e', pixelScale: 2 });
 const cameraFollow = new CameraFollowSystem();
 const tileMapRenderer = new TileMapRenderer();
@@ -55,7 +61,6 @@ generateAssets(renderer);
 // Register scenes
 scenes.register(new TitleScene());
 scenes.register(new PrologueScene());
-scenes.register(new LevelSelectScene());
 scenes.register(new StealthScene());
 scenes.register(new PuzzleScene());
 scenes.register(new ChaseScene());

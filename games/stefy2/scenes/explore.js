@@ -132,7 +132,7 @@ export class ExploreScene extends Scene {
     const world = this.world;
     const dialog = world.globals.dialog;
     const input = world.globals.input;
-    if (dialog?.active) { if (input?.isPressed('Space')) dialog.advance(); return; }
+    if (dialog?.active) { if (input?.actionPressed('advance')) dialog.advance(); return; }
     if (this.goalReached) return;
 
     if (!this._moving) this._handleMovement(input);
@@ -236,10 +236,10 @@ export class ExploreScene extends Scene {
   _handleMovement(input) {
     if (!input) return;
     let dx = 0, dy = 0;
-    if (input.isDown('ArrowUp') || input.isDown('KeyW')) dy = -1;
-    else if (input.isDown('ArrowDown') || input.isDown('KeyS')) dy = 1;
-    if (input.isDown('ArrowLeft') || input.isDown('KeyA')) dx = -1;
-    else if (input.isDown('ArrowRight') || input.isDown('KeyD')) dx = 1;
+    if (input.actionDown('up')) dy = -1;
+    else if (input.actionDown('down')) dy = 1;
+    if (input.actionDown('left')) dx = -1;
+    else if (input.actionDown('right')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
@@ -281,7 +281,7 @@ export class ExploreScene extends Scene {
   }
 
   _checkInteractions(input, dialog) {
-    if (!input?.isPressed('Space') && !input?.isPressed('KeyE')) return;
+    if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
     for (const npc of this.world.queryTag('npc')) {
       const nPos = npc.get('Position');

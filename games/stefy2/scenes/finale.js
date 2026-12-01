@@ -181,7 +181,7 @@ export class FinaleScene extends Scene {
     const world = this.world;
     const dialog = world.globals.dialog;
     const input = world.globals.input;
-    if (dialog?.active) { if (input?.isPressed('Space')) dialog.advance(); return; }
+    if (dialog?.active) { if (input?.actionPressed('advance')) dialog.advance(); return; }
     if (this.goalReached) return;
     if (this._falling) { this._fallTimer -= dt; if (this._fallTimer <= 0) this._respawn(); return; }
     if (this._detected) return;
@@ -393,14 +393,14 @@ export class FinaleScene extends Scene {
 
   _handleMovement(input) {
     if (!input) return;
-    // Phase 5 precision: only isPressed
+    // Phase 5 precision: one step per key press
     const isPrecision = this._phase === 5;
     let dx = 0, dy = 0;
-    const check = isPrecision ? 'isPressed' : 'isDown';
-    if (input[check]('ArrowUp') || input[check]('KeyW')) dy = -1;
-    else if (input[check]('ArrowDown') || input[check]('KeyS')) dy = 1;
-    if (input[check]('ArrowLeft') || input[check]('KeyA')) dx = -1;
-    else if (input[check]('ArrowRight') || input[check]('KeyD')) dx = 1;
+    const check = isPrecision ? 'actionPressed' : 'actionDown';
+    if (input[check]('up')) dy = -1;
+    else if (input[check]('down')) dy = 1;
+    if (input[check]('left')) dx = -1;
+    else if (input[check]('right')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
@@ -483,7 +483,7 @@ export class FinaleScene extends Scene {
   }
 
   _checkInteractions(input, dialog) {
-    if (!input?.isPressed('Space') && !input?.isPressed('KeyE')) return;
+    if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
 
     const level = LEVELS_L7;

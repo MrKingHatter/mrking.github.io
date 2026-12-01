@@ -127,7 +127,7 @@ export class PrologueScene extends Scene {
     }
 
     // Advance on Space
-    if (input?.isPressed('Space')) {
+    if (input?.actionPressed('advance')) {
       if (this._charIdx < fullText.length) {
         this._charIdx = fullText.length;
       } else {

@@ -200,7 +200,7 @@ export class EpilogueScene extends Scene {
         }
       }
 
-      if (input?.isPressed('Space')) {
+      if (input?.actionPressed('advance')) {
         if (this._charIdx < fullText.length) {
           this._charIdx = fullText.length;
         } else {
@@ -210,7 +210,7 @@ export class EpilogueScene extends Scene {
       }
     } else if (this._phase === 'end') {
       this._endTimer += dt;
-      if (input?.isPressed('Space') && this._endTimer >= 1.0) {
+      if (input?.actionPressed('advance') && this._endTimer >= 1.0) {
         this._done = true;
         this.world?.globals?.audio?.playTransition();
         this.manager.switchTo('title');

@@ -16,7 +16,6 @@ export class TitleScene extends Scene {
 
     this._handler = (e) => {
       if (e.type === 'keydown' && e.code === 'Space') this._start();
-      if (e.type === 'keydown' && e.code === 'KeyL') this._debug();
       if (e.type === 'click') this._start();
     };
     window.addEventListener('keydown', this._handler);
@@ -29,14 +28,6 @@ export class TitleScene extends Scene {
     document.getElementById('title-screen').style.display = 'none';
     this.world?.globals?.audio?.playTransition();
     this.manager.switchTo('prologue');
-  }
-
-  _debug() {
-    window.removeEventListener('keydown', this._handler);
-    document.getElementById('title-screen').removeEventListener('click', this._handler);
-    document.getElementById('title-screen').style.display = 'none';
-    this.world?.globals?.audio?.playTransition();
-    this.manager.switchTo('levelselect', { debug: true });
   }
 
   update() {}

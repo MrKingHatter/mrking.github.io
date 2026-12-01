@@ -132,13 +132,13 @@ export class ChaseScene extends Scene {
     const input = world.globals.input;
 
     if (dialog?.active) {
-      if (input?.isPressed('Space')) dialog.advance();
+      if (input?.actionPressed('advance')) dialog.advance();
       return;
     }
     if (this.goalReached) return;
 
     // H-key hint
-    if (input?.isPressed('KeyH') && !dialog?.active) {
+    if (input?.actionPressed('hint') && !dialog?.active) {
       const wisp = this._wisps[this._currentWisp];
       if (wisp && !wisp.found) {
         dialog.show([{ speaker: 'Mikkel', text: '(Follow the purple glow to find the memory orb. Walk to it and press Space.)' }]);
@@ -152,7 +152,7 @@ export class ChaseScene extends Scene {
     const wisp = this._wisps[this._currentWisp];
     if (wisp && !wisp.found) {
       const dist = Math.abs(this._pCol - wisp.col) + Math.abs(this._pRow - wisp.row);
-      if (dist <= FIND_RADIUS && input?.isPressed('Space')) {
+      if (dist <= FIND_RADIUS && input?.actionPressed('advance')) {
         this._foundWisp(wisp, dialog);
         return;
       }
@@ -243,10 +243,10 @@ export class ChaseScene extends Scene {
   _handleMovement(input) {
     if (!input) return;
     let dx = 0, dy = 0;
-    if (input.isDown('ArrowUp') || input.isDown('KeyW')) dy = -1;
-    else if (input.isDown('ArrowDown') || input.isDown('KeyS')) dy = 1;
-    if (input.isDown('ArrowLeft') || input.isDown('KeyA')) dx = -1;
-    else if (input.isDown('ArrowRight') || input.isDown('KeyD')) dx = 1;
+    if (input.actionDown('up')) dy = -1;
+    else if (input.actionDown('down')) dy = 1;
+    if (input.actionDown('left')) dx = -1;
+    else if (input.actionDown('right')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
@@ -289,7 +289,7 @@ export class ChaseScene extends Scene {
   }
 
   _checkInteractions(input, dialog) {
-    if (!input?.isPressed('Space') && !input?.isPressed('KeyE')) return;
+    if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
 
     // NPC interaction

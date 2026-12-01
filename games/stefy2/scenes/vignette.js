@@ -199,7 +199,7 @@ export class VignetteScene extends Scene {
           this._timer = 0;
         }
       }
-      if (input?.isPressed('Space')) {
+      if (input?.actionPressed('advance')) {
         if (this._charIdx < fullText.length) {
           this._charIdx = fullText.length;
         } else {
@@ -218,7 +218,7 @@ export class VignetteScene extends Scene {
           this._timer = 0;
         }
       }
-      if (input?.isPressed('Space')) {
+      if (input?.actionPressed('advance')) {
         if (this._charIdx < fullText.length) {
           this._charIdx = fullText.length;
         } else {

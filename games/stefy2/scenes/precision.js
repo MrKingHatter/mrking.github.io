@@ -119,11 +119,11 @@ export class PrecisionScene extends Scene {
     const world = this.world;
     const dialog = world.globals.dialog;
     const input = world.globals.input;
-    if (dialog?.active) { if (input?.isPressed('Space')) dialog.advance(); return; }
+    if (dialog?.active) { if (input?.actionPressed('advance')) dialog.advance(); return; }
     if (this.goalReached) return;
 
     // H-key hint
-    if (input?.isPressed('KeyH')) {
+    if (input?.actionPressed('hint')) {
       dialog.show([{ speaker: 'Mikkel', text: '(Tap, don\'t hold. One step per press. The sandy patches crumble behind you, so choose your path carefully.)' }]);
       return;
     }
@@ -180,12 +180,12 @@ export class PrecisionScene extends Scene {
 
   _handleMovement(input) {
     if (!input) return;
-    // Only isPressed (not isDown) for precision -- one step per keypress
+    // One step per key press (actionPressed, not actionDown)
     let dx = 0, dy = 0;
-    if (input.isPressed('ArrowUp') || input.isPressed('KeyW')) dy = -1;
-    else if (input.isPressed('ArrowDown') || input.isPressed('KeyS')) dy = 1;
-    if (input.isPressed('ArrowLeft') || input.isPressed('KeyA')) dx = -1;
-    else if (input.isPressed('ArrowRight') || input.isPressed('KeyD')) dx = 1;
+    if (input.actionPressed('up')) dy = -1;
+    else if (input.actionPressed('down')) dy = 1;
+    if (input.actionPressed('left')) dx = -1;
+    else if (input.actionPressed('right')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
@@ -273,7 +273,7 @@ export class PrecisionScene extends Scene {
   }
 
   _checkInteractions(input, dialog) {
-    if (!input?.isPressed('Space') && !input?.isPressed('KeyE')) return;
+    if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
     for (const npc of this.world.queryTag('npc')) {
       const nPos = npc.get('Position');
