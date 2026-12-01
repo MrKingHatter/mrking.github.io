@@ -204,10 +204,14 @@ function boot() {
   const cameraFollow = new CameraFollowSystem();
   const tileMapRenderer = new TileMapRenderer();
   const physics = new GridPhysics();
-  const dialog = new DialogSystem({ typeSpeed: 35 });
+  const byId = (id) => document.getElementById(id);
+  const dialog = new DialogSystem({
+    typeSpeed: 35,
+    elements: { box: byId('dialog-box'), speaker: byId('dialog-speaker'), text: byId('dialog-text'), prompt: byId('dialog-prompt'), choices: byId('dialog-choices') },
+  });
   const audio = new AudioSystem();
   audio.registerTracks(TRACKS);
-  const scenes = new SceneManager();
+  const scenes = new SceneManager({ fadeRgb: '26,26,46' });
 
   world.addSystem(input);
   world.addSystem(physics);

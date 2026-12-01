@@ -28,8 +28,10 @@ export class Scene {
 
 // --- Scene Manager System ---
 export class SceneManager extends System {
-  constructor() {
+  /** @param {{ fadeRgb?: string }} options - transition fade colour as 'r,g,b' */
+  constructor({ fadeRgb = '0,0,0' } = {}) {
     super(900); // render near-end, after entities but before final overlay
+    this._fadeRgb = fadeRgb;
     this._scenes = new Map();
     this._activeScene = null;
     this._transition = null; // { phase, alpha, duration, nextScene, params }
@@ -112,7 +114,7 @@ export class SceneManager extends System {
     if (this._transition && this._transition.alpha > 0) {
       const renderer = this.world.globals.renderer;
       if (renderer) {
-        renderer.ctx.fillStyle = `rgba(26,26,46,${this._transition.alpha})`;
+        renderer.ctx.fillStyle = `rgba(${this._fadeRgb},${this._transition.alpha})`;
         renderer.ctx.fillRect(0, 0, renderer.width, renderer.height);
       }
     }

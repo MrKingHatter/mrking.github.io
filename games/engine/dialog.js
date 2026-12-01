@@ -14,6 +14,13 @@ export const DialogData = registerComponent('DialogData', {
 
 // --- Dialog System ---
 export class DialogSystem extends System {
+  /**
+   * @param {object} options
+   * @param {{ box, speaker, text, prompt, choices: HTMLElement }} options.elements - DOM nodes of the dialog box
+   * @param {number} [options.typeSpeed] - typewriter characters per second
+   * @param {string} [options.prompt] - prompt shown when a line is complete
+   * @param {string} [options.choicePrompt] - prompt shown under choices
+   */
   constructor(options = {}) {
     super(800); // after gameplay, before final render
     this._queue = [];
@@ -31,21 +38,34 @@ export class DialogSystem extends System {
     this._choiceIndex = 0;
     this._onChoice = null;
 
-    // DOM elements
-    this._box = null;
-    this._speakerEl = null;
-    this._textEl = null;
-    this._promptEl = null;
-    this._choicesEl = null;
+    const el = options.elements;
+    this._box = el.box;
+    this._speakerEl = el.speaker;
+    this._textEl = el.text;
+    this._promptEl = el.prompt;
+    this._choicesEl = el.choices;
+    this._prompt = options.prompt || '▼ Press Space';
+    this._choicePrompt = options.choicePrompt || '↑↓ Move  Space: Select';
   }
 
   init(world) {
     world.globals.dialog = this;
-    this._box = document.getElementById('dialog-box');
-    this._speakerEl = document.getElementById('dialog-speaker');
-    this._textEl = document.getElementById('dialog-text');
-    this._promptEl = document.getElementById('dialog-prompt');
-    this._choicesEl = document.getElementById('dialog-choices');
+  }
+
+  /**
+   * Route input while a dialog is open. Returns true when the dialog consumed the frame.
+   * @param {object} keys - predicates: { advance, up, down, select } (each () => boolean)
+   */
+  handleInput(keys) {
+    if (!this._active) return false;
+    if (this._choiceMode) {
+      if (keys.up?.()) this.moveChoice(-1);
+      else if (keys.down?.()) this.moveChoice(1);
+      else if (keys.select?.()) this.selectChoice();
+    } else if (keys.advance()) {
+      this.advance();
+    }
+    return true;
   }
 
   /** Is dialog currently showing? */
@@ -199,7 +219,7 @@ export class DialogSystem extends System {
       this._choicesEl.appendChild(div);
     });
     this._promptEl.style.display = 'block';
-    this._promptEl.textContent = '↑↓ Move  Space: Select';
+    this._promptEl.textContent = this._choicePrompt;
   }
 
   _close() {
@@ -209,7 +229,7 @@ export class DialogSystem extends System {
     this._choiceMode = false;
     this._choicesEl.classList.add('hidden');
     this._box.classList.add('hidden');
-    this._promptEl.textContent = '▼ Press Space';
+    this._promptEl.textContent = this._prompt;
     if (this._onComplete) {
       const cb = this._onComplete;
       this._onComplete = null;

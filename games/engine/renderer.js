@@ -75,13 +75,14 @@ export class RendererSystem extends System {
     this.ctx = canvas.getContext('2d');
     this.width = options.width || canvas.width;
     this.height = options.height || canvas.height;
-    this.bgColor = options.bgColor || '#1a1a2e';
+    this.bgColor = options.bgColor || '#000';
     this.sheets = new Map(); // name -> offscreen canvas/image
     this._time = 0;
 
     // Crisp pixels
     this.ctx.imageSmoothingEnabled = false;
     canvas.style.imageRendering = 'pixelated';
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
   }
 
   init(world) {

@@ -26,15 +26,19 @@ import { StealthSystem } from './scenes/fox-guards.js';
 const canvas = document.getElementById('game-canvas');
 const world = new World();
 
-const input = new InputSystem(canvas);
-const renderer = new RendererSystem(canvas);
+const input = new InputSystem();
+const renderer = new RendererSystem(canvas, { bgColor: '#1a1a2e' });
 const cameraFollow = new CameraFollowSystem();
 const tileMapRenderer = new TileMapRenderer();
 const stealth = new StealthSystem();
-const dialog = new DialogSystem({ typeSpeed: 35 });
+const byId = (id) => document.getElementById(id);
+const dialog = new DialogSystem({
+  typeSpeed: 35,
+  elements: { box: byId('dialog-box'), speaker: byId('dialog-speaker'), text: byId('dialog-text'), prompt: byId('dialog-prompt'), choices: byId('dialog-choices') },
+});
 const audio = new AudioSystem();
 audio.registerTracks(TRACKS);
-const scenes = new SceneManager();
+const scenes = new SceneManager({ fadeRgb: '26,26,46' });
 
 world.addSystem(input);
 world.addSystem(stealth);

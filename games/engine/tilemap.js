@@ -10,7 +10,7 @@ export const TileMap = registerComponent('TileMap', {
   data: null,       // 2D array [row][col] of tile indices
   cols: 20,
   rows: 15,
-  tileSize: 32,
+  tileSize: 0,      // required: pixel size of one tile on screen
   sheetKey: null,   // spritesheet name for tiles
   tileRegions: [],  // array of {x, y, w, h} indexed by tile type
   solidTiles: [],   // array of tile indices that block movement
@@ -89,7 +89,9 @@ export class GridPhysics extends System {
    */
   getEntityAt(col, row, excludeId = -1) {
     const entities = this.query('Position', 'GridCollider');
-    const tileSize = this._getTileSize();
+    const tilemap = this.query('TileMap')[0];
+    if (!tilemap) return null;
+    const tileSize = tilemap.get('TileMap').tileSize;
     for (const entity of entities) {
       if (entity.id === excludeId) continue;
       const pos = entity.get('Position');
@@ -98,12 +100,6 @@ export class GridPhysics extends System {
       if (ecol === col && erow === row) return entity;
     }
     return null;
-  }
-
-  _getTileSize() {
-    const tilemaps = this.query('TileMap');
-    if (tilemaps.length > 0) return tilemaps[0].get('TileMap').tileSize;
-    return 32;
   }
 }
 
