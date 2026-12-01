@@ -5,6 +5,9 @@
 
 import { Scene } from '../../engine/index.js';
 import { LEVELS, MAPS, SOLID_TILES, ENDING_DIALOG, TOTAL_LEVELS, TOTAL_FLOWERS, T } from '../data/levels.js';
+import { sheet, tileRegions } from '../assets.js';
+
+const TILE_SIZE = 32;
 
 // Environment interaction dialog per level — tile type → array of random lines
 // Adjacent tiles (water, trees, walls, rocks, houses)
@@ -209,14 +212,14 @@ export class LevelScene extends Scene {
     // Set player position
     this._player.col = lv.playerStart.x;
     this._player.row = lv.playerStart.y;
-    this._player.visualX = lv.playerStart.x * 32;
-    this._player.visualY = lv.playerStart.y * 32;
+    this._player.visualX = lv.playerStart.x * TILE_SIZE;
+    this._player.visualY = lv.playerStart.y * TILE_SIZE;
     this._player.moving = false;
 
     // Create tilemap entity
     const map = MAPS[this._level];
     const world = this.world;
-    const tileSize = 32;
+    const tileSize = TILE_SIZE;
 
     this._tilemapEntity = world.createEntity()
       .add('TileMap', {
@@ -225,7 +228,7 @@ export class LevelScene extends Scene {
         rows: map.length,
         tileSize,
         sheetKey: 'main',
-        tileRegions: this._getTileRegions(),
+        tileRegions: tileRegions(),
         solidTiles: SOLID_TILES,
       });
     this._entities.push(this._tilemapEntity);
@@ -234,14 +237,14 @@ export class LevelScene extends Scene {
     const playerEntity = world.createEntity()
       .tag('player')
       .add('Position', { x: this._player.col * tileSize, y: this._player.row * tileSize, z: 10 })
-      .add('Sprite', { sheetKey: 'main', srcX: 0, srcY: 0, srcW: 16, srcH: 16, scale: 2, bobAmount: 0, bobSpeed: 6 })
+      .add('Sprite', { sheetKey: 'main', ...sheet.src('player'), bobAmount: 0, bobSpeed: 6 })
       .add('GridCollider', { solid: true });
     this._entities.push(playerEntity);
 
     // Create camera entity that follows the player
     const camEntity = world.createEntity()
       .tag('camera')
-      .add('Position', { x: this._player.col * tileSize - 304, y: this._player.row * tileSize - 224, z: 0 })
+      .add('Position', { x: 0, y: 0, z: 0 })
       .add('Camera', {})
       .add('CameraFollow', { targetTag: 'player' });
     this._entities.push(camEntity);
@@ -251,7 +254,7 @@ export class LevelScene extends Scene {
       const npcEntity = world.createEntity()
         .tag('npc')
         .add('Position', { x: npc.col * tileSize, y: npc.row * tileSize, z: 10 })
-        .add('Sprite', { sheetKey: 'main', srcX: 32 + npc.style * 16, srcY: 0, srcW: 16, srcH: 16, scale: 2, bobAmount: 1.5, bobSpeed: 3 })
+        .add('Sprite', { sheetKey: 'main', ...sheet.src(`npc_${npc.style}`), bobAmount: 1.5, bobSpeed: 3 })
         .add('GridCollider', { solid: true, interactable: true })
         .add('DialogData', { lines: npc.dialog, linesAfter: npc.dialogAfter, interacted: !!this._npcTalked[npc.id] });
       npcEntity._npcId = npc.id;
@@ -269,7 +272,7 @@ export class LevelScene extends Scene {
       const flowerEntity = world.createEntity()
         .tag('flower')
         .add('Position', { x: item.col * tileSize, y: item.row * tileSize, z: 5 })
-        .add('Sprite', { sheetKey: 'main', srcX: item.flower * 16, srcY: 32, srcW: 16, srcH: 16, scale: 2, bobAmount: 3, bobSpeed: 4 });
+        .add('Sprite', { sheetKey: 'main', ...sheet.src(`flower_${item.flower}`), bobAmount: 3, bobSpeed: 4 });
       flowerEntity._itemId = item.id;
       flowerEntity._itemName = item.name;
       flowerEntity._col = item.col;
@@ -285,7 +288,7 @@ export class LevelScene extends Scene {
       const girlEntity = world.createEntity()
         .tag('girl')
         .add('Position', { x: lv.girl.col * tileSize, y: lv.girl.row * tileSize, z: 10 })
-        .add('Sprite', { sheetKey: 'main', srcX: 16, srcY: 0, srcW: 16, srcH: 16, scale: 2, bobAmount: 1.5, bobSpeed: 3.5 })
+        .add('Sprite', { sheetKey: 'main', ...sheet.src('girl'), bobAmount: 1.5, bobSpeed: 3.5 })
         .add('GridCollider', { solid: true });
       girlEntity._col = lv.girl.col;
       girlEntity._row = lv.girl.row;
@@ -311,13 +314,6 @@ export class LevelScene extends Scene {
   _clearEntities() {
     for (const e of this._entities) e.destroy();
     this._entities = [];
-  }
-
-  _getTileRegions() {
-    // Tile regions on the spritesheet (defined during asset generation)
-    // These correspond to the positions set in main.js asset pipeline
-    const tileY = 48;
-    return Array.from({ length: 12 }, (_, i) => ({ x: i * 16, y: tileY, w: 16, h: 16 }));
   }
 
   update(dt) {
@@ -356,8 +352,8 @@ export class LevelScene extends Scene {
     }
 
     // Smooth interpolation toward target tile
-    const targetX = this._player.col * 32;
-    const targetY = this._player.row * 32;
+    const targetX = this._player.col * TILE_SIZE;
+    const targetY = this._player.row * TILE_SIZE;
     const step = this._moveSpeed * dt;
     const dx = targetX - this._player.visualX;
     const dy = targetY - this._player.visualY;
@@ -516,8 +512,8 @@ export class LevelScene extends Scene {
 
     for (const npc of npcs) {
       const pos = npc.get('Position');
-      const ncol = Math.round(pos.x / 32);
-      const nrow = Math.round(pos.y / 32);
+      const ncol = Math.round(pos.x / TILE_SIZE);
+      const nrow = Math.round(pos.y / TILE_SIZE);
       const dist = Math.abs(ncol - this._player.col) + Math.abs(nrow - this._player.row);
       if (dist > 1) continue;
 
@@ -682,7 +678,7 @@ export class LevelScene extends Scene {
 
   _spawnHiddenFlower() {
     const lv = LEVELS[this._level];
-    const tileSize = 32;
+    const tileSize = TILE_SIZE;
 
     // Open any locked areas (modify map tiles)
     this._openLockedArea();
@@ -692,7 +688,7 @@ export class LevelScene extends Scene {
       const flowerEntity = this.world.createEntity()
         .tag('flower')
         .add('Position', { x: item.col * tileSize, y: item.row * tileSize, z: 5 })
-        .add('Sprite', { sheetKey: 'main', srcX: item.flower * 16, srcY: 32, srcW: 16, srcH: 16, scale: 2, bobAmount: 3, bobSpeed: 4 });
+        .add('Sprite', { sheetKey: 'main', ...sheet.src(`flower_${item.flower}`), bobAmount: 3, bobSpeed: 4 });
       flowerEntity._itemId = item.id;
       flowerEntity._itemName = item.name;
       flowerEntity._col = item.col;
@@ -713,13 +709,13 @@ export class LevelScene extends Scene {
 
   _spawnQuestItems() {
     const lv = LEVELS[this._level];
-    const tileSize = 32;
+    const tileSize = TILE_SIZE;
     for (const qi of (lv.questItems || [])) {
       if (this._questItemsHeld[qi.id] || this._questComplete[this._level]) continue;
       const qEntity = this.world.createEntity()
         .tag('questitem')
         .add('Position', { x: qi.col * tileSize, y: qi.row * tileSize, z: 5 })
-        .add('Sprite', { sheetKey: 'main', srcX: (qi.sprite || 0) * 16, srcY: 64, srcW: 16, srcH: 16, scale: 2, bobAmount: 4, bobSpeed: 5 });
+        .add('Sprite', { sheetKey: 'main', ...sheet.src(`quest_${qi.sprite || 0}`), bobAmount: 4, bobSpeed: 5 });
       qEntity._questId = qi.id;
       qEntity._questName = qi.name;
       qEntity._col = qi.col;

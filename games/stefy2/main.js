@@ -27,7 +27,7 @@ const canvas = document.getElementById('game-canvas');
 const world = new World();
 
 const input = new InputSystem();
-const renderer = new RendererSystem(canvas, { bgColor: '#1a1a2e' });
+const renderer = new RendererSystem(canvas, { bgColor: '#1a1a2e', pixelScale: 2 });
 const cameraFollow = new CameraFollowSystem();
 const tileMapRenderer = new TileMapRenderer();
 const stealth = new StealthSystem();

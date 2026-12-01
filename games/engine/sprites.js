@@ -12,15 +12,21 @@ export class SpriteSheet {
     this.regions = new Map(); // name -> {x, y, w, h}
   }
 
-  /** Define a named region on the sheet */
-  defineRegion(name, x, y, w, h) {
+  /** Name a rectangle on the sheet; the only place sheet coordinates are written. */
+  add(name, x, y, w, h) {
     this.regions.set(name, { x, y, w, h });
     return this;
   }
 
-  /** Get a region by name */
-  getRegion(name) {
+  /** Region as {x, y, w, h} (tile maps), or undefined. */
+  region(name) {
     return this.regions.get(name);
+  }
+
+  /** Region as Sprite source fields {srcX, srcY, srcW, srcH}, or undefined. */
+  src(name) {
+    const r = this.regions.get(name);
+    return r && { srcX: r.x, srcY: r.y, srcW: r.w, srcH: r.h };
   }
 
   /** Raw pixel fill */
@@ -46,10 +52,11 @@ export class PaletteSprite {
    * @param {object} charMap - Maps special chars to palette indices
    */
   constructor(rows, palette, charMap = {}) {
-    this.rows = rows;
     this.palette = palette;
     this.charMap = charMap;
     this.width = Math.max(...rows.map(r => r.length));
+    // Ragged rows are padded with transparent pixels so every sprite is a rectangle
+    this.rows = rows.map(r => r.padEnd(this.width, '.'));
     this.height = rows.length;
   }
 

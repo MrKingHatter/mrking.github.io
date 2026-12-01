@@ -114,14 +114,16 @@ function drawTilePattern(sheet, ox, oy, tileIdx) {
   }
 }
 
+/** Every sprite and tile of the game, addressed by region name. */
+export const sheet = new SpriteSheet(256, 256);
+
 export function generateAssets(renderer) {
-  const sheet = new SpriteSheet(256, 256);
   let cx = 0, cy = 0;
 
   for (const [key, pixels] of Object.entries(SPRITES)) {
     const spr = new PaletteSprite(pixels, PALETTE, {});
     spr.render(sheet, cx, cy);
-    sheet.defineRegion(key, cx, cy, 16, 16);
+    sheet.add(key, cx, cy, 16, 16);
     SPRITE_REGIONS[key] = { srcX: cx, srcY: cy, srcW: 16, srcH: 16 };
     cx += 16;
     if (cx >= 256) { cx = 0; cy += 16; }
@@ -132,7 +134,7 @@ export function generateAssets(renderer) {
   for (let i = 0; i < TILE_COLORS.length; i++) {
     sheet.fillRect(cx, cy, 16, 16, TILE_COLORS[i]);
     drawTilePattern(sheet, cx, cy, i);
-    sheet.defineRegion('tile_' + i, cx, cy, 16, 16);
+    sheet.add('tile_' + i, cx, cy, 16, 16);
     TILE_REGIONS.push({ x: cx, y: cy, w: 16, h: 16 });
     cx += 16;
     if (cx >= 256) { cx = 0; cy += 16; }
@@ -147,7 +149,7 @@ export function generateAssets(renderer) {
   for (let i = 0; i < DAY_COLORS.length; i++) {
     sheet.fillRect(cx, cy, 16, 16, DAY_COLORS[i]);
     drawDayTile(sheet, cx, cy, i);
-    sheet.defineRegion('day_tile_' + i, cx, cy, 16, 16);
+    sheet.add('day_tile_' + i, cx, cy, 16, 16);
     TILE_REGIONS_DAY.push({ x: cx, y: cy, w: 16, h: 16 });
     cx += 16;
     if (cx >= 256) { cx = 0; cy += 16; }

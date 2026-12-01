@@ -11,7 +11,7 @@ export const Sprite = registerComponent('Sprite', {
   sheetKey: null,    // key into asset registry
   srcX: 0, srcY: 0, // source rect on spritesheet
   srcW: 16, srcH: 16,
-  scale: 2,
+  scale: null,      // null = renderer pixelScale
   offsetX: 0, offsetY: 0,
   visible: true,
   opacity: 1,
@@ -44,9 +44,12 @@ export class CameraFollowSystem extends System {
       const targetPos = targets[0].get('Position');
       if (!targetPos) continue;
 
-      // Desired camera position = target centered on screen
-      const desiredX = targetPos.x - renderer.width / 2 + 16;
-      const desiredY = targetPos.y - renderer.height / 2 + 16;
+      // Centre the camera on the middle of the target's sprite
+      const spr = targets[0].get('Sprite');
+      const halfW = spr ? spr.offsetX + spr.srcW * renderer.scaleOf(spr) / 2 : 0;
+      const halfH = spr ? spr.offsetY + spr.srcH * renderer.scaleOf(spr) / 2 : 0;
+      const desiredX = targetPos.x - renderer.width / 2 + halfW;
+      const desiredY = targetPos.y - renderer.height / 2 + halfH;
 
       // Clamp to map bounds
       const tilemaps = this.world.query('TileMap');
@@ -76,6 +79,7 @@ export class RendererSystem extends System {
     this.width = options.width || canvas.width;
     this.height = options.height || canvas.height;
     this.bgColor = options.bgColor || '#000';
+    this.pixelScale = options.pixelScale || 1; // screen pixels per sprite pixel
     this.sheets = new Map(); // name -> offscreen canvas/image
     this._time = 0;
 
@@ -87,6 +91,11 @@ export class RendererSystem extends System {
 
   init(world) {
     world.globals.renderer = this;
+  }
+
+  /** Draw scale of a Sprite: its own scale, else the renderer pixelScale. */
+  scaleOf(spr) {
+    return spr.scale ?? this.pixelScale;
   }
 
   registerSheet(name, canvasOrImage) {
@@ -145,8 +154,8 @@ export class RendererSystem extends System {
         spr.srcX, spr.srcY, spr.srcW, spr.srcH,
         pos.x - camX + spr.offsetX,
         drawY - camY,
-        spr.srcW * spr.scale,
-        spr.srcH * spr.scale
+        spr.srcW * this.scaleOf(spr),
+        spr.srcH * this.scaleOf(spr)
       );
       if (spr.opacity < 1) ctx.globalAlpha = 1;
     }
