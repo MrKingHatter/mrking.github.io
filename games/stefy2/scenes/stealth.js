@@ -4,8 +4,9 @@
  */
 import {
   Scene, Position, Sprite, Camera, CameraFollow,
-  TileMap, GridCollider, DialogData, StealthGuard,
+  TileMap, GridCollider, DialogData,
 } from '../../engine/index.js';
+import { StealthGuard } from './fox-guards.js';
 import { LEVELS } from '../data/levels.js';
 import { VISION_CONE_COLOR } from '../data/sprites.js';
 import { SPRITE_REGIONS, TILE_REGIONS } from '../assets.js';

@@ -1,4 +1,5 @@
-import { System, registerComponent } from './core.js';
+/** fox-guards.js - Patrolling guards with vision cones for the Stefy 2 stealth level */
+import { System, registerComponent } from '../../engine/index.js';
 
 // Stealth enemy with patrol route and vision cone
 export const StealthGuard = registerComponent('StealthGuard', {
@@ -37,7 +38,9 @@ export class StealthSystem extends System {
     if (!players.length) return;
     const player = players[0];
     const pPos = player.get('Position');
-    const tileSize = 32;
+    const tm = this.world.queryTag('tilemap')[0]?.get('TileMap');
+    if (!tm) return;
+    const tileSize = tm.tileSize;
     const pCol = Math.round(pPos.x / tileSize);
     const pRow = Math.round(pPos.y / tileSize);
 
@@ -130,8 +133,7 @@ export class StealthSystem extends System {
             const nextCol = sg.gridCol + dx;
             const nextRow = sg.gridRow + dy;
             // Skip move if tile is solid
-            const tm = this.world.queryTag('tilemap')?.[0]?.get?.('TileMap');
-            const tile = tm?.data[nextRow]?.[nextCol];
+            const tile = tm.data[nextRow]?.[nextCol];
             if (tm && tile !== undefined && tm.solidTiles.includes(tile)) {
               sg.routeIdx = (sg.routeIdx + 1) % sg.route.length;
             } else {
@@ -183,7 +185,6 @@ export class StealthSystem extends System {
     const dist = Math.sqrt(dx * dx + dy * dy);
     if (dist > range || dist === 0) return false;
 
-    const facingAngle = dir * 90; // 0=up(-90), 1=right(0), 2=down(90), 3=left(180)
     const angles = [-90, 0, 90, 180];
     const fAngle = angles[dir];
     const pAngle = Math.atan2(dy, dx) * (180 / Math.PI);

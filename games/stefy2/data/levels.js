@@ -124,8 +124,6 @@ export const LEVELS = [
     envInteractions: L1_ENV_INTERACTIONS,
     selfTalk: L1_SELF_TALK,
     memoryItem: { id:'cherry_blossom', name:'Cherry Blossom', flavor:'The first one. She ordered me octopus. I survived. Barely.' },
-    music: { tempo: 100, key: 'minor', mood: 'tense' },
-    ambience: 'night_crickets',
     intro: [
       { speaker: 'Mikkel', text: 'The garden. Still full of spirit foxes. Stefy would love them. I\'m terrified of them.' },
       { speaker: 'Mikkel', text: 'Last time I took a flower from here. This time I need a new one. For Stefy.' },
@@ -241,8 +239,6 @@ export const LEVELS_L3 = {
   envInteractions: L3_ENV_INTERACTIONS,
   selfTalk: L3_SELF_TALK,
   memoryItem: { id:'silver_lavender', name:'Silver Lavender', flavor:'She said "race me." I lost. She tripped. I caught her. Provence is flat.' },
-  music: { tempo: 120, key: 'major', mood: 'warm_urgent' },
-  ambience: 'cicadas',
   intro: [
     { speaker: 'Mikkel', text: 'Provence. Lavender hits you like a wall. Stefy would already be cooking with it.' },
     { speaker: 'Mikkel', text: 'Something\'s glowing in the field. Faint purple lights. Memory fragments.' },
@@ -336,7 +332,6 @@ export const LEVELS_L2 = {
   gates: L2_GATES, correctPath: L2_CORRECT_PATH,
   npcs: L2_NPCS, envInteractions: L2_ENV, selfTalk: L2_SELF_TALK,
   memoryItem: { id:'golden_tulip', name:'Golden Tulip', flavor:'Tandem bike. She steered us into a tulip field. Technically illegal. Technically perfect.' },
-  music: { tempo:90, key:'major', mood:'gentle' }, ambience: 'morning_birds',
   intro: [
     { speaker:'Mikkel', text:'The Dutch countryside. Canals, flat everything. Stefy and I got lost here once.' },
     { speaker:'Mikkel', text:'Followed the water until we found trouble. Good trouble. Stefy\'s kind of trouble.' },
@@ -431,7 +426,6 @@ export const LEVELS_L4 = {
   landmarks: L4_LANDMARKS,
   npcs: L4_NPCS, envInteractions: L4_ENV, selfTalk: L4_SELF_TALK,
   memoryItem: { id:'rainbow_orchid', name:'Rainbow Orchid', flavor:'Gate said Privado. Stefy walked in. I followed. What else was I going to do.' },
-  music: { tempo:80, key:'minor', mood:'mysterious' }, ambience: 'jungle_rain',
   intro: [
     { speaker:'Mikkel', text:'The Amazon. Humidity at 300%. My hair is ruined. Stefy would laugh.' },
     { speaker:'Mikkel', text:'The orchid is deep in there. Can\'t see the path. Stefy would just walk in. So I will too.' },
@@ -534,7 +528,6 @@ export const LEVELS_L5 = {
   traders: L5_TRADERS,
   npcs: L5_NPCS, envInteractions: L5_ENV, selfTalk: L5_SELF_TALK,
   memoryItem: { id:'desert_rose', name:'Desert Rose', flavor:'Riad garden. Italian recipes. I moved closer "for the stars." The stars were behind us.' },
-  music: { tempo:95, key:'minor', mood:'warm' }, ambience: 'market_chatter',
   intro: [
     { speaker:'Mikkel', text:'Morocco. The medina is a maze. Stefy would navigate this perfectly. I\'m already lost.' },
     { speaker:'Mikkel', text:'There\'s a flower garden behind a locked gate. For Stefy, I\'ll find that key.' },
@@ -624,7 +617,6 @@ export const LEVELS_L6 = {
   checkpoints: L6_CHECKPOINTS,
   npcs: L6_NPCS, envInteractions: L6_ENV, selfTalk: L6_SELF_TALK,
   memoryItem: { id:'danish_bluebell', name:'Danish Bluebell', flavor:'Made risotto. She reached past me for parmesan. Hair on my neck. I burned the risotto.' },
-  music: { tempo:70, key:'major', mood:'contemplative' }, ambience: 'wind_sea',
   intro: [
     { speaker:'Mikkel', text:'Denmark. Home! The White Cliffs of M\u00f8n. Where Stefy once tried to pronounce M\u00f8n. Couldn\'t.' },
     { speaker:'Mikkel', text:'The path is narrow. One wrong step and I\'m falling. Stefy would film it.' },
@@ -795,7 +787,6 @@ export const LEVELS_L7 = {
     { col:25,row:55,id:'almost',text:'(There it is. The sunflower. The last one. For Stefy. DON\'T trip, Mikkel.)' },
   ],
   memoryItem: { id:'italian_sunflower', name:'Italian Sunflower', flavor:'Seven flowers. Seven cities. Credit card statement was criminal. She stopped talking. Worth it.' },
-  music: { tempo:110, key:'major', mood:'triumphant' }, ambience: 'evening_bells',
   intro: [
     { speaker:'Mikkel', text:'Italy. Stefy\'s Italy. Piedmont hills at golden hour. Offensively pretty. Like Stefy.' },
     { speaker:'Mikkel', text:'Everything I\'ve done so far... sneaking, swimming, trading... all of it was for Stefy.' },

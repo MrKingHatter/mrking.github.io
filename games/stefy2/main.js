@@ -4,7 +4,7 @@
 import {
   World, SceneManager,
   RendererSystem, InputSystem, CameraFollowSystem,
-  TileMapRenderer, GridPhysics, DialogSystem, AudioSystem, StealthSystem,
+  TileMapRenderer, GridPhysics, DialogSystem, AudioSystem,
 } from '../engine/index.js';
 import { TRACKS } from './data/music.js';
 import { TitleScene } from './scenes/title.js';
@@ -20,6 +20,7 @@ import { FinaleScene } from './scenes/finale.js';
 import { VignetteScene } from './scenes/vignette.js';
 import { EpilogueScene } from './scenes/epilogue.js';
 import { generateAssets } from './assets.js';
+import { StealthSystem } from './scenes/fox-guards.js';
 
 // ─── World + Systems Setup ───
 const canvas = document.getElementById('game-canvas');
