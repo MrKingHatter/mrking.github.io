@@ -60,7 +60,7 @@ export class PrecisionScene extends Scene {
   }
 
   enter(params) {
-    this.world?.globals?.audio?.setTrack('precision');
+    this.world?.globals?.audio?.play('precision');
     const level = LEVELS_L6;
     this.goalReached = false;
     this.selfTalkTriggered = {};

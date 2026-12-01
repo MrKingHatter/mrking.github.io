@@ -60,7 +60,7 @@ export class PuzzleScene extends Scene {
   }
 
   enter(params) {
-    this.world?.globals?.audio?.setTrack('puzzle');
+    this.world?.globals?.audio?.play('puzzle');
     const level = LEVELS_L2;
     this.goalReached = false;
     this.selfTalkTriggered = {};

@@ -88,7 +88,7 @@ export class FinaleScene extends Scene {
   }
 
   enter(params) {
-    this.world?.globals?.audio?.setTrack('finale');
+    this.world?.globals?.audio?.play('finale');
     const level = LEVELS_L7;
     this.goalReached = false;
     this.npcDialogIdx = {};

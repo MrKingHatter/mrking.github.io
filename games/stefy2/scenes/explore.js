@@ -72,7 +72,7 @@ export class ExploreScene extends Scene {
   }
 
   enter(params) {
-    this.world?.globals?.audio?.setTrack('explore');
+    this.world?.globals?.audio?.play('explore');
     const level = LEVELS_L4;
     this.goalReached = false;
     this.selfTalkTriggered = {};

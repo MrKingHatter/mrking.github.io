@@ -70,7 +70,7 @@ export class ChaseScene extends Scene {
   }
 
   enter(params) {
-    this.world?.globals?.audio?.setTrack('chase');
+    this.world?.globals?.audio?.play('chase');
     const level = LEVELS_L3;
     this.goalReached = false;
     this.selfTalkTriggered = {};

@@ -37,7 +37,7 @@ const dialog = new DialogSystem({
   elements: { box: byId('dialog-box'), speaker: byId('dialog-speaker'), text: byId('dialog-text'), prompt: byId('dialog-prompt'), choices: byId('dialog-choices') },
 });
 const audio = new AudioSystem();
-audio.registerTracks(TRACKS);
+audio.setTracks(TRACKS);
 const scenes = new SceneManager({ fadeRgb: '26,26,46' });
 
 world.addSystem(input);
