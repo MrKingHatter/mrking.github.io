@@ -9,6 +9,7 @@ import {
   CameraFollowSystem,
 } from '../engine/index.js';
 
+import { bindMusicToggle } from '../common/music-toggle.js';
 import { generateAssets } from './assets.js';
 import { TRACKS } from './data/music.js';
 import { TitleScene } from './scenes/title.js';
@@ -60,24 +61,7 @@ function boot() {
   scenes.register(new LevelScene());
   scenes.register(new EndingScene());
 
-  // Music toggle button + M key
-  const musicBtn = document.getElementById('music-toggle');
-  if (musicBtn) {
-    musicBtn.addEventListener('click', () => {
-      const on = audio.toggleMusic();
-      musicBtn.textContent = on ? '♪' : '♪✗';
-      musicBtn.classList.toggle('muted', !on);
-    });
-  }
-  window.addEventListener('keydown', e => {
-    if (e.code === 'KeyM' && !e.repeat) {
-      const on = audio.toggleMusic();
-      if (musicBtn) {
-        musicBtn.textContent = on ? '♪' : '♪✗';
-        musicBtn.classList.toggle('muted', !on);
-      }
-    }
-  });
+  bindMusicToggle(audio, document.getElementById('music-toggle'), '♪✗');
 
   // Start
   scenes.switchTo('title');

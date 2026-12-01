@@ -4,24 +4,6 @@
   box-sizing: border-box;
 }
 
-#unsupported-screen {
-  position: fixed;
-  inset: 0;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 2rem;
-  z-index: 9999;
-  color: #f0e6d3;
-  font-family: monospace;
-}
-#unsupported-screen h1 { font-size: 1.8rem; margin-bottom: 1.5rem; color: #ffcc66; }
-#unsupported-screen p { font-size: 1rem; line-height: 1.6; max-width: 400px; margin-bottom: 0.8rem; }
-#unsupported-screen.hidden { display: none; }
-
 body {
   background: #1a1a2e;
   display: flex;

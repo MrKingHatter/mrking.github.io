@@ -18,6 +18,7 @@ import { PrecisionScene } from './scenes/precision.js';
 import { FinaleScene } from './scenes/finale.js';
 import { VignetteScene } from './scenes/vignette.js';
 import { EpilogueScene } from './scenes/epilogue.js';
+import { bindMusicToggle } from '../common/music-toggle.js';
 import { generateAssets } from './assets.js';
 import { StealthSystem } from './scenes/fox-guards.js';
 
@@ -76,14 +77,4 @@ scenes.switchTo('title');
 world.start();
 
 // ─── Music Toggle ───
-const musicBtn = document.getElementById('music-toggle');
-musicBtn.addEventListener('click', () => {
-  const playing = audio.toggleMusic();
-  musicBtn.classList.toggle('muted', !playing);
-  musicBtn.textContent = playing ? '♪' : '♪̶';
-});
-window.addEventListener('keydown', (e) => {
-  if (e.code === 'KeyM' && !e.ctrlKey && !e.altKey) {
-    musicBtn.click();
-  }
-});
+bindMusicToggle(audio, document.getElementById('music-toggle'), '♪̶');
