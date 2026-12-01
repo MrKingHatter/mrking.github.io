@@ -70,7 +70,6 @@ export class DialogSystem extends System {
     this._active = true;
     this._choiceMode = false;
     this._showLine();
-    this.world.events.emit('dialog:start');
   }
 
   /**
@@ -95,7 +94,6 @@ export class DialogSystem extends System {
     this._textEl.textContent = question;
     this._promptEl.style.display = 'none';
     this._renderChoices();
-    this.world.events.emit('dialog:start');
   }
 
   /** Advance to next line or finish typewriter */
@@ -212,7 +210,6 @@ export class DialogSystem extends System {
     this._choicesEl.classList.add('hidden');
     this._box.classList.add('hidden');
     this._promptEl.textContent = '▼ Press Space';
-    this.world.events.emit('dialog:end');
     if (this._onComplete) {
       const cb = this._onComplete;
       this._onComplete = null;

@@ -1,9 +1,5 @@
-/**
- * core.js - Entity Component System + Game Loop
- * The heart of the engine: World, Entity, Component, System
- */
+/** core.js - Entity Component System and game loop: World, Entity, System, component registry */
 
-// --- Component Registry ---
 const componentRegistry = new Map();
 
 export function registerComponent(name, defaults = {}) {
@@ -11,7 +7,6 @@ export function registerComponent(name, defaults = {}) {
   return name;
 }
 
-// --- Entity ---
 let nextEntityId = 1;
 
 export class Entity {
@@ -26,7 +21,6 @@ export class Entity {
   add(componentName, data = {}) {
     const defaults = componentRegistry.get(componentName) || {};
     this.components.set(componentName, { ...defaults, ...data });
-    this.world._onComponentAdded(this, componentName);
     return this;
   }
 
@@ -40,7 +34,6 @@ export class Entity {
 
   remove(componentName) {
     this.components.delete(componentName);
-    this.world._onComponentRemoved(this, componentName);
     return this;
   }
 
@@ -55,11 +48,9 @@ export class Entity {
 
   destroy() {
     this.alive = false;
-    this.world._onEntityDestroyed(this);
   }
 }
 
-// --- System ---
 export class System {
   constructor(priority = 0) {
     this.priority = priority;
@@ -67,36 +58,32 @@ export class System {
     this.enabled = true;
   }
 
-  /** Override: called when system is added to world */
+  /** Called when the system is added to the world. */
   init(world) {}
 
-  /** Override: called each frame */
+  /** Called each frame. */
   update(dt) {}
 
-  /** Override: called each frame after update (for rendering) */
+  /** Called each frame after every system has updated. */
   render(dt) {}
 
-  /** Override: cleanup */
-  destroy() {}
-
-  /** Query entities with all specified components */
+  /** Entities that have all the given components. */
   query(...componentNames) {
     return this.world.query(...componentNames);
   }
 }
 
-// --- World ---
+/**
+ * World owns entities and systems and runs the frame loop.
+ * Systems publish themselves on `globals` (renderer, input, dialog, audio, scenes, physics).
+ */
 export class World {
   constructor() {
     this.entities = new Map();
     this.systems = [];
-    this._queryCache = new Map();
-    this._queryCacheDirty = true;
-    this.globals = {}; // shared state accessible to all systems
-    this.events = new EventBus();
+    this.globals = {};
     this._running = false;
     this._lastTime = 0;
-    this._rafId = null;
   }
 
   createEntity() {
@@ -125,9 +112,7 @@ export class World {
     const results = [];
     for (const entity of this.entities.values()) {
       if (!entity.alive) continue;
-      if (componentNames.every(c => entity.has(c))) {
-        results.push(entity);
-      }
+      if (componentNames.every(c => entity.has(c))) results.push(entity);
     }
     return results;
   }
@@ -146,71 +131,21 @@ export class World {
     this._tick();
   }
 
-  stop() {
-    this._running = false;
-    if (this._rafId) cancelAnimationFrame(this._rafId);
-  }
-
   _tick() {
     if (!this._running) return;
     const now = performance.now();
-    const dt = (now - this._lastTime) / 1000; // seconds
+    const dt = (now - this._lastTime) / 1000;
     this._lastTime = now;
 
-    // Cleanup dead entities
     for (const [id, entity] of this.entities) {
       if (!entity.alive) this.entities.delete(id);
     }
-    this._queryCacheDirty = false;
-
-    // Update systems
     for (const system of this.systems) {
       if (system.enabled) system.update(dt);
     }
-
-    // Render systems
     for (const system of this.systems) {
       if (system.enabled) system.render(dt);
     }
-
-    this._rafId = requestAnimationFrame(() => this._tick());
-  }
-
-  _onComponentAdded(entity, name) {
-    this._queryCacheDirty = true;
-  }
-
-  _onComponentRemoved(entity, name) {
-    this._queryCacheDirty = true;
-  }
-
-  _onEntityDestroyed(entity) {
-    this._queryCacheDirty = true;
-  }
-}
-
-// --- Event Bus ---
-export class EventBus {
-  constructor() {
-    this._listeners = new Map();
-  }
-
-  on(event, callback) {
-    if (!this._listeners.has(event)) this._listeners.set(event, []);
-    this._listeners.get(event).push(callback);
-    return () => this.off(event, callback);
-  }
-
-  off(event, callback) {
-    const list = this._listeners.get(event);
-    if (list) {
-      const idx = list.indexOf(callback);
-      if (idx >= 0) list.splice(idx, 1);
-    }
-  }
-
-  emit(event, data) {
-    const list = this._listeners.get(event);
-    if (list) list.forEach(cb => cb(data));
+    requestAnimationFrame(() => this._tick());
   }
 }

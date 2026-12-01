@@ -1,5 +1,5 @@
 /** assets.js - Procedural sprite sheet and tile regions for Stefy 2 */
-import { AssetPipeline, PaletteSprite } from '../engine/index.js';
+import { SpriteSheet, PaletteSprite } from '../engine/index.js';
 import { SPRITES, PALETTE } from './data/sprites.js';
 
 // Sprite regions stored here for scenes to look up
@@ -115,10 +115,7 @@ function drawTilePattern(sheet, ox, oy, tileIdx) {
 }
 
 export function generateAssets(renderer) {
-  const pipeline = new AssetPipeline();
-  pipeline.setPalette(PALETTE);
-
-  const sheet = pipeline.createSheet('main', 256, 256);
+  const sheet = new SpriteSheet(256, 256);
   let cx = 0, cy = 0;
 
   for (const [key, pixels] of Object.entries(SPRITES)) {
@@ -156,8 +153,7 @@ export function generateAssets(renderer) {
     if (cx >= 256) { cx = 0; cy += 16; }
   }
 
-  pipeline.registerWithRenderer(renderer);
-  return pipeline;
+  renderer.registerSheet('main', sheet.canvas);
 }
 
 function drawDayTile(sheet, ox, oy, idx) {

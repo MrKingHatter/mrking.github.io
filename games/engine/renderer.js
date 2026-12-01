@@ -18,11 +18,9 @@ export const Sprite = registerComponent('Sprite', {
   bobAmount: 0,     // vertical bobbing amplitude
   bobSpeed: 0,      // bobbing frequency
 });
-export const Camera = registerComponent('Camera', { x: 0, y: 0, zoom: 1 });
+export const Camera = registerComponent('Camera', {});
 export const CameraFollow = registerComponent('CameraFollow', {
   targetTag: 'player', // tag of entity to follow
-  smoothing: 8,        // lerp speed (higher = snappier)
-  deadZone: 0,         // pixels of dead zone before camera moves
 });
 
 // --- Camera Follow System ---
@@ -151,21 +149,5 @@ export class RendererSystem extends System {
       );
       if (spr.opacity < 1) ctx.globalAlpha = 1;
     }
-  }
-
-  // Utility: draw text (for UI overlays)
-  drawText(text, x, y, options = {}) {
-    const ctx = this.ctx;
-    ctx.font = options.font || '14px monospace';
-    ctx.fillStyle = options.color || '#f0e6d3';
-    ctx.textAlign = options.align || 'left';
-    ctx.fillText(text, x, y);
-    ctx.textAlign = 'left';
-  }
-
-  // Utility: fill rect with alpha
-  overlay(color, alpha) {
-    this.ctx.fillStyle = color.includes('rgba') ? color : `rgba(0,0,0,${alpha})`;
-    this.ctx.fillRect(0, 0, this.width, this.height);
   }
 }

@@ -4,7 +4,7 @@
 import {
   World, SceneManager,
   RendererSystem, InputSystem, CameraFollowSystem,
-  TileMapRenderer, GridPhysics, DialogSystem, AudioSystem,
+  TileMapRenderer, DialogSystem, AudioSystem,
 } from '../engine/index.js';
 import { TRACKS } from './data/music.js';
 import { TitleScene } from './scenes/title.js';
@@ -30,7 +30,6 @@ const input = new InputSystem(canvas);
 const renderer = new RendererSystem(canvas);
 const cameraFollow = new CameraFollowSystem();
 const tileMapRenderer = new TileMapRenderer();
-const physics = new GridPhysics();
 const stealth = new StealthSystem();
 const dialog = new DialogSystem({ typeSpeed: 35 });
 const audio = new AudioSystem();
@@ -38,7 +37,6 @@ audio.registerTracks(TRACKS);
 const scenes = new SceneManager();
 
 world.addSystem(input);
-world.addSystem(physics);
 world.addSystem(stealth);
 world.addSystem(cameraFollow);
 world.addSystem(tileMapRenderer);

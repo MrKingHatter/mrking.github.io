@@ -34,11 +34,6 @@ export class SpriteSheet {
     this.ctx.fillStyle = color;
     this.ctx.fillRect(x, y, w, h);
   }
-
-  /** Clear an area */
-  clear(x, y, w, h) {
-    this.ctx.clearRect(x, y, w, h);
-  }
 }
 
 /**
@@ -88,40 +83,6 @@ export class PaletteSprite {
 
         sheet.fillPixel(ox + x, oy + y, color);
       }
-    }
-  }
-}
-
-/**
- * AssetPipeline - manages sprite generation and sheet registration
- */
-export class AssetPipeline {
-  constructor() {
-    this.sheets = new Map();
-    this.palette = [];
-  }
-
-  setPalette(palette) {
-    this.palette = palette;
-    return this;
-  }
-
-  createSheet(name, width, height) {
-    const sheet = new SpriteSheet(width, height);
-    this.sheets.set(name, sheet);
-    return sheet;
-  }
-
-  getSheet(name) {
-    return this.sheets.get(name);
-  }
-
-  /**
-   * Register all sheets with the renderer system
-   */
-  registerWithRenderer(renderer) {
-    for (const [name, sheet] of this.sheets) {
-      renderer.registerSheet(name, sheet.canvas);
     }
   }
 }

@@ -243,7 +243,7 @@ export class LevelScene extends Scene {
       .tag('camera')
       .add('Position', { x: this._player.col * tileSize - 304, y: this._player.row * tileSize - 224, z: 0 })
       .add('Camera', {})
-      .add('CameraFollow', { targetTag: 'player', smoothing: 8 });
+      .add('CameraFollow', { targetTag: 'player' });
     this._entities.push(camEntity);
 
     // Create NPC entities

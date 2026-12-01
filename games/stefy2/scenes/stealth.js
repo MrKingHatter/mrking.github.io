@@ -4,7 +4,7 @@
  */
 import {
   Scene, Position, Sprite, Camera, CameraFollow,
-  TileMap, GridCollider, DialogData,
+  TileMap, DialogData,
 } from '../../engine/index.js';
 import { StealthGuard } from './fox-guards.js';
 import { LEVELS } from '../data/levels.js';
@@ -116,7 +116,7 @@ export class StealthScene extends Scene {
     const camEntity = world.createEntity();
     camEntity.add(Camera, {});
     camEntity.add(Position, { x: 0, y: 0 });
-    camEntity.add(CameraFollow, { targetTag: 'player', smoothing: 8 });
+    camEntity.add(CameraFollow, { targetTag: 'player' });
     camEntity.tag('camera');
     this.entities.push(camEntity);
 
@@ -132,7 +132,6 @@ export class StealthScene extends Scene {
     this.player = world.createEntity();
     this.player.add(Position, { x: this._visualX, y: this._visualY });
     this.player.add(Sprite, { ...spriteOf('mikkel_down'), bobAmount: 0, bobSpeed: 6 });
-    this.player.add(GridCollider, { width: TILE_SIZE, height: TILE_SIZE });
     this.player.tag('player');
     this.entities.push(this.player);
 

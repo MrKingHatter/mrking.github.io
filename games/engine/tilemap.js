@@ -81,24 +81,6 @@ export class GridPhysics extends System {
   }
 
   /**
-   * Check if a grid position is walkable
-   * @param {number} col - grid column
-   * @param {number} row - grid row
-   * @returns {boolean}
-   */
-  isWalkable(col, row) {
-    const tilemaps = this.query('TileMap');
-    for (const entity of tilemaps) {
-      const tm = entity.get('TileMap');
-      if (!tm.data) continue;
-      if (row < 0 || row >= tm.rows || col < 0 || col >= tm.cols) return false;
-      const tileIdx = tm.data[row][col];
-      if (tm.solidTiles.includes(tileIdx)) return false;
-    }
-    return true;
-  }
-
-  /**
    * Check if a grid position is occupied by an entity with a Collider
    * @param {number} col
    * @param {number} row

@@ -5,7 +5,7 @@
  */
 import {
   Scene, Position, Sprite, Camera, CameraFollow,
-  TileMap, GridCollider, DialogData,
+  TileMap, DialogData,
 } from '../../engine/index.js';
 import { LEVELS_L7 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
@@ -121,7 +121,7 @@ export class FinaleScene extends Scene {
 
     const cam = world.createEntity();
     cam.add(Camera, {}); cam.add(Position, { x: 0, y: 0 });
-    cam.add(CameraFollow, { targetTag: 'player', smoothing: 8 });
+    cam.add(CameraFollow, { targetTag: 'player' });
     cam.tag('camera'); this.entities.push(cam);
 
     this._pCol = level.start.col; this._pRow = level.start.row;
@@ -131,7 +131,6 @@ export class FinaleScene extends Scene {
     this.player = world.createEntity();
     this.player.add(Position, { x: this._visualX, y: this._visualY });
     this.player.add(Sprite, { ...spriteOf('mikkel_down'), bobAmount: 0, bobSpeed: 6 });
-    this.player.add(GridCollider, { width: TILE_SIZE, height: TILE_SIZE });
     this.player.tag('player'); this.entities.push(this.player);
 
     // Guards for stealth phase

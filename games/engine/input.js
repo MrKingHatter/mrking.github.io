@@ -10,10 +10,8 @@ export class InputSystem extends System {
     super(-100); // very early priority
     this._keys = new Set();
     this._keysJustPressed = new Set();
-    this._keysJustReleased = new Set();
     this._prevKeys = new Set();
     this._pressedBuffer = new Set(); // buffer keydowns between frames
-    this._mouse = { x: 0, y: 0, down: false, justPressed: false };
     this._actions = new Map(); // action name -> array of key codes
     this._bound = false;
   }
@@ -39,11 +37,6 @@ export class InputSystem extends System {
     return this._keysJustPressed.has(code);
   }
 
-  /** Was key just released this frame? */
-  isReleased(code) {
-    return this._keysJustReleased.has(code);
-  }
-
   /** Is action currently held? */
   actionDown(name) {
     const codes = this._actions.get(name);
@@ -56,13 +49,9 @@ export class InputSystem extends System {
     return codes ? codes.some(c => this._keysJustPressed.has(c)) : false;
   }
 
-  /** Mouse state */
-  get mouse() { return this._mouse; }
-
   update(dt) {
     // Compute just-pressed: keys pressed since last frame (from buffer)
     this._keysJustPressed.clear();
-    this._keysJustReleased.clear();
 
     // Include buffered presses (handles rapid press+release between frames)
     for (const key of this._pressedBuffer) {
@@ -72,13 +61,9 @@ export class InputSystem extends System {
     for (const key of this._keys) {
       if (!this._prevKeys.has(key)) this._keysJustPressed.add(key);
     }
-    for (const key of this._prevKeys) {
-      if (!this._keys.has(key) && !this._pressedBuffer.has(key)) this._keysJustReleased.add(key);
-    }
 
     this._prevKeys = new Set(this._keys);
     this._pressedBuffer.clear();
-    this._mouse.justPressed = false;
   }
 
   _bindEvents() {
@@ -96,23 +81,6 @@ export class InputSystem extends System {
 
     window.addEventListener('keyup', (e) => {
       this._keys.delete(e.code);
-    });
-
-    window.addEventListener('mousedown', (e) => {
-      this._mouse.down = true;
-      this._mouse.justPressed = true;
-    });
-
-    window.addEventListener('mouseup', () => {
-      this._mouse.down = false;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      const rect = document.getElementById('game-canvas')?.getBoundingClientRect();
-      if (rect) {
-        this._mouse.x = e.clientX - rect.left;
-        this._mouse.y = e.clientY - rect.top;
-      }
     });
 
     // Prevent context menu on canvas

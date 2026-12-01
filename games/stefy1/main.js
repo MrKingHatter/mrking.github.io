@@ -6,7 +6,7 @@
 import {
   World, RendererSystem, InputSystem, SceneManager,
   TileMapRenderer, GridPhysics, DialogSystem, AudioSystem,
-  AssetPipeline, PaletteSprite, CameraFollowSystem,
+  SpriteSheet, PaletteSprite, CameraFollowSystem,
 } from '../engine/index.js';
 
 import { PALETTE } from './data/palette.js';
@@ -18,10 +18,7 @@ import { EndingScene } from './scenes/ending.js';
 
 // --- Asset Generation ---
 function generateAssets(renderer) {
-  const pipeline = new AssetPipeline();
-  pipeline.setPalette(PALETTE);
-
-  const sheet = pipeline.createSheet('main', 256, 256);
+  const sheet = new SpriteSheet(256, 256);
 
   // Character sprites
   const playerSprite = new PaletteSprite(SPR_PLAYER, PALETTE, { v: 31 });
@@ -54,8 +51,7 @@ function generateAssets(renderer) {
   // Tile sprites (at y=48)
   generateTiles(sheet);
 
-  pipeline.registerWithRenderer(renderer);
-  return pipeline;
+  renderer.registerSheet('main', sheet.canvas);
 }
 
 function generateQuestItemSprite(sheet) {

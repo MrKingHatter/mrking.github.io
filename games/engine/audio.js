@@ -12,7 +12,6 @@ export class AudioSystem extends System {
   constructor() {
     super(500);
     this._ctx = null;
-    this._enabled = true;
     this._masterGain = null;
     this._musicPlaying = false;
     this._musicGain = null;
@@ -139,7 +138,7 @@ export class AudioSystem extends System {
 
   /** Play a short procedural beep/chime */
   playTone(frequency = 440, duration = 0.1, type = 'square', volume = 0.5) {
-    if (!this._ctx || !this._enabled) return;
+    if (!this._ctx) return;
     const osc = this._ctx.createOscillator();
     const gain = this._ctx.createGain();
     osc.type = type;
@@ -172,13 +171,5 @@ export class AudioSystem extends System {
   /** Step sound */
   playStep() {
     this.playTone(100 + Math.random() * 50, 0.04, 'triangle', 0.07);
-  }
-
-  /** Toggle audio (all) */
-  toggle() {
-    this._enabled = !this._enabled;
-    if (!this._enabled) this.stopMusic();
-    else if (this._musicEnabled) this.startMusic();
-    return this._enabled;
   }
 }
