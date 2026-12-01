@@ -9,7 +9,7 @@ import {
 } from '../../engine/index.js';
 import { LEVELS_L7 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
-import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../main.js';
+import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../assets.js';
 
 const TILE_DIALOG = {
   1: [

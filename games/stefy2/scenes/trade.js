@@ -8,7 +8,7 @@ import {
   TileMap, GridCollider, DialogData,
 } from '../../engine/index.js';
 import { LEVELS_L5 } from '../data/levels.js';
-import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../main.js';
+import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../assets.js';
 import { drawFlower } from '../data/flowers.js';
 
 const TILE_DIALOG = {

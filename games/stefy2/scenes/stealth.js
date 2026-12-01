@@ -8,7 +8,7 @@ import {
 } from '../../engine/index.js';
 import { LEVELS } from '../data/levels.js';
 import { VISION_CONE_COLOR } from '../data/sprites.js';
-import { SPRITE_REGIONS, TILE_REGIONS } from '../main.js';
+import { SPRITE_REGIONS, TILE_REGIONS } from '../assets.js';
 import { drawFlower } from '../data/flowers.js';
 
 const TILE_SIZE = 32;
