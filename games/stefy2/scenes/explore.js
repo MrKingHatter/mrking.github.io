@@ -1,8 +1,6 @@
-/**
- * explore.js – Level 4 Amazon jungle exploration
- * Fog-of-war discovery: explore the jungle to uncover the path to the orchid.
- * Vulnerability: going into the unknown together.
- */
+/** explore.js - Level 4 Amazon jungle exploration */
+// Fog-of-war discovery: explore the jungle to uncover the path to the orchid.
+// Vulnerability: going into the unknown together.
 import { LEVELS_L4 } from '../data/levels.js';
 import { TILE_REGIONS_DAY } from '../assets.js';
 import { GridLevelScene, TILE_SIZE } from './grid-level.js';

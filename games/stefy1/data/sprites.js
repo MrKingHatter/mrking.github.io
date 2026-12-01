@@ -1,6 +1,4 @@
-/**
- * sprites.js - Sprite pixel definitions
- */
+/** sprites.js - Sprite pixel definitions */
 
 // Player sprite (16×16)
 export const SPR_PLAYER = [

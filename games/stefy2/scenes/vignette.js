@@ -1,7 +1,5 @@
-/**
- * vignette.js – Post-level memory flashback scene
- * Shows the recovered memory, then the flower blooming again.
- */
+/** vignette.js - Post-level memory flashback scene */
+// Shows the recovered memory, then the flower blooming again.
 import { Scene } from '../../engine/index.js';
 import { drawFlower, drawBouquet } from '../data/flowers.js';
 

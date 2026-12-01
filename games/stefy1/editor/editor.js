@@ -1,7 +1,5 @@
-/**
- * editor.js - Visual Level Editor for Flowers for Stefy
- * Paint tiles, place entities, export/import map data.
- */
+/** editor.js - Visual Level Editor for Flowers for Stefy */
+// Paint tiles, place entities, export/import map data.
 
 // ===== TILE DEFINITIONS =====
 const TILE_TYPES = [

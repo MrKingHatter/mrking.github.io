@@ -1,7 +1,5 @@
-/**
- * epilogue.js – Final scene after all 7 flowers are collected
- * Mikkel approaches Stefy, presents the bouquet, they talk.
- */
+/** epilogue.js - Final scene after all 7 flowers are collected */
+// Mikkel approaches Stefy, presents the bouquet, they talk.
 import { Scene } from '../../engine/index.js';
 import { drawBouquet } from '../data/flowers.js';
 import { PALETTE, MIKKEL_RIGHT, STEFY_LEFT } from '../data/sprites.js';

@@ -23,7 +23,7 @@ CNAME           – Custom domain configuration (mrking.dk)
 
 ## Local Development
 
-Open `index.html` in a browser, or serve locally:
+Serve locally (ES modules do not load over `file://`):
 
 ```bash
 npx serve .

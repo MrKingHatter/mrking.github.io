@@ -1,8 +1,6 @@
-/**
- * bouquet.js - Shared bouquet sprite composition
- * Tight cluster with curved stems converging into small wrapping paper.
- * Canvas: 128x96
- */
+/** bouquet.js - Shared bouquet sprite composition */
+// Tight cluster with curved stems converging into small wrapping paper.
+// Canvas: 128x96
 
 import { PALETTE } from './palette.js';
 import { FLOWER_SPRITES, FLOWER_COLORS, SPR_FLOWER } from './sprites.js';

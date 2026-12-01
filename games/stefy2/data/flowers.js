@@ -1,7 +1,5 @@
-/**
- * flowers.js – Flower sprites and bouquet from game 1, self-contained with resolved colors.
- * 7 flowers: Cherry Blossom, Golden Tulip, Silver Lavender, Rainbow Orchid, Desert Rose, Danish Bluebell, Italian Sunflower
- */
+/** flowers.js - Flower sprites and bouquet from game 1, self-contained with resolved colors. */
+// 7 flowers: Cherry Blossom, Golden Tulip, Silver Lavender, Rainbow Orchid, Desert Rose, Danish Bluebell, Italian Sunflower
 
 const FLOWER_COLORS = [
   ['#ff9ecb','#fff59d','#2e7d32'], // 0: Cherry Blossom

@@ -1,7 +1,5 @@
-/**
- * ending.js - Ending Screen Scene
- * Shows the completed bouquet and a love message.
- */
+/** ending.js - Ending Screen Scene */
+// Shows the completed bouquet and a love message.
 
 import { Scene } from '../../engine/index.js';
 import { drawBouquet } from '../data/bouquet.js';

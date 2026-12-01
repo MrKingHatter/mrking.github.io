@@ -1,16 +1,13 @@
-/**
- * audio.js - Procedural music sequencer and sound effects via the Web Audio API
- *
- * Track format (one object per track, games pass them to setTracks):
- *   {
- *     bpm: number,                          // one step per beat
- *     melody, bass, arp: number[],          // MIDI note per step, 0 = rest; all three the same length
- *     melType = 'square', bassType = 'triangle', arpType = 'sine',  // oscillator types
- *     melVol, bassVol, arpVol: number,      // voice volume (0..1, scaled by 0.3)
- *     melLen = 0.7, bassLen = 0.9, arpLen = 0.3,                    // note length in beats
- *   }
- * The AudioContext is created on the first click or keydown (browser autoplay policy).
- */
+/** audio.js - Procedural music sequencer and sound effects via the Web Audio API */
+// Track format (one object per track, games pass them to setTracks):
+//   {
+//     bpm: number,                          // one step per beat
+//     melody, bass, arp: number[],          // MIDI note per step, 0 = rest; all three the same length
+//     melType = 'square', bassType = 'triangle', arpType = 'sine',  // oscillator types
+//     melVol, bassVol, arpVol: number,      // voice volume (0..1, scaled by 0.3)
+//     melLen = 0.7, bassLen = 0.9, arpLen = 0.3,                    // note length in beats
+//   }
+// The AudioContext is created on the first click or keydown (browser autoplay policy).
 
 import { System } from './core.js';
 

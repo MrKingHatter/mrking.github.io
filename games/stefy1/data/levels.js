@@ -1,8 +1,6 @@
-/**
- * levels.js - Level data: hand-crafted maps, quests, NPCs, items, dialog
- * Maps are 50x30 tiles (1600x960px) with camera follow
- * Each char in map string = one tile type
- */
+/** levels.js - Level data: hand-crafted maps, quests, NPCs, items, dialog */
+// Maps are 50x30 tiles (1600x960px) with camera follow
+// Each char in map string = one tile type
 
 // Tile types
 export const T = {
@@ -323,7 +321,7 @@ export const LEVELS = [null,
     { speaker: 'Mikkel', text: 'I should talk to the gardener over there. He might help me.' },
   ],
   hintAfterNpc: [
-    { speaker: 'Mikkel', text: "A clock... I need to find one and bring it back." },
+    { speaker: 'Mikkel', text: 'A clock... I need to find one and bring it back.' },
   ],
   locationHint: [
     { speaker: 'Mikkel', text: "It's somewhere far to the south-east. I should explore the outer paths." },
@@ -370,8 +368,8 @@ export const LEVELS = [null,
         { speaker: 'Mikkel', text: 'A ginger cat! Just sitting in the middle of the field.' },
         { speaker: 'Mikkel', text: "It's purring... I think it wants me to pet it. Alright, little one." },
       ],
-      dialogAfter: [{ speaker: 'Mikkel', text: "The cat rubs against my leg. I miss having a pet." }],
-      dialogDone: [{ speaker: 'Mikkel', text: "Still here, huh? Good kitty." }],
+      dialogAfter: [{ speaker: 'Mikkel', text: 'The cat rubs against my leg. I miss having a pet.' }],
+      dialogDone: [{ speaker: 'Mikkel', text: 'Still here, huh? Good kitty.' }],
     },
   ],
   questItems: [{ id: 'windmill_toy', col: 35, row: 21, name: 'Toy Windmill', sprite: 1 }],
@@ -382,10 +380,10 @@ export const LEVELS = [null,
     { speaker: 'Mikkel', text: "There's a farm up north. The farmer might know about rare tulips." },
   ],
   hintAfterIntro: [
-    { speaker: 'Mikkel', text: "I see a farm up ahead. I should cross the bridges to get there." },
+    { speaker: 'Mikkel', text: 'I see a farm up ahead. I should cross the bridges to get there.' },
   ],
   hintAfterNpc: [
-    { speaker: 'Mikkel', text: "I need to find a toy windmill and bring it back." },
+    { speaker: 'Mikkel', text: 'I need to find a toy windmill and bring it back.' },
   ],
   locationHint: [
     { speaker: 'Mikkel', text: "He said it's far to the east near the canals. I'll head that way." },
@@ -399,7 +397,7 @@ export const LEVELS = [null,
       dialog: [
         { speaker: 'Painter Marie', text: 'Bonjour! I paint these lavender fields every morning.' },
         { speaker: 'Painter Marie', text: 'A silver lavender? Oui, I know where one grows...' },
-        { speaker: 'Painter Marie', text: "But first, help me with an English word for my painting title!" },
+        { speaker: 'Painter Marie', text: 'But first, help me with an English word for my painting title!' },
         { speaker: 'Painter Marie', text: '"What gets wetter the more it dries?"' },
       ],
       riddle: {
@@ -446,7 +444,7 @@ export const LEVELS = [null,
     { speaker: 'Mikkel', text: "I can see someone painting to the north. I'll go ask." },
   ],
   hintAfterNpc: [
-    { speaker: 'Mikkel', text: "She needs a smooth stone from the brook. I should find one." },
+    { speaker: 'Mikkel', text: 'She needs a smooth stone from the brook. I should find one.' },
   ],
   locationHint: [
     { speaker: 'Mikkel', text: "The brook is to the east. I'll follow the path and look for water." },
@@ -493,7 +491,7 @@ export const LEVELS = [null,
         { speaker: 'Mikkel', text: '"HOLA! HOLA!" ...wrong language, little guy, but close enough!' },
       ],
       dialogAfter: [{ speaker: 'Mikkel', text: "The macaw tilts its head at me. I think it's judging my Spanish." }],
-      dialogDone: [{ speaker: 'Mikkel', text: "The macaw squawks happily. It seems to like flowers!" }],
+      dialogDone: [{ speaker: 'Mikkel', text: 'The macaw squawks happily. It seems to like flowers!' }],
     },
   ],
   questItems: [{ id: 'rope', col: 4, row: 20, name: 'Sturdy Vine Rope', sprite: 3 }],
@@ -504,10 +502,10 @@ export const LEVELS = [null,
     { speaker: 'Mikkel', text: "There's a guide ahead. The jungle is too dense to go alone." },
   ],
   hintAfterIntro: [
-    { speaker: 'Mikkel', text: "I can see someone on the path to the south. I should talk to them." },
+    { speaker: 'Mikkel', text: 'I can see someone on the path to the south. I should talk to them.' },
   ],
   hintAfterNpc: [
-    { speaker: 'Mikkel', text: "I need to find rope to fix the bridge." },
+    { speaker: 'Mikkel', text: 'I need to find rope to fix the bridge.' },
   ],
   locationHint: [
     { speaker: 'Mikkel', text: "The rope is far to the south. I'll keep heading down the path." },
@@ -555,7 +553,7 @@ export const LEVELS = [null,
         { speaker: 'Mikkel', text: "It's chewing something and staring at me. Very judgmental energy." },
       ],
       dialogAfter: [{ speaker: 'Mikkel', text: "The camel spits near my feet. I'll take that as a greeting." }],
-      dialogDone: [{ speaker: 'Mikkel', text: "Still chewing. Still judging. Respect." }],
+      dialogDone: [{ speaker: 'Mikkel', text: 'Still chewing. Still judging. Respect.' }],
     },
   ],
   questItems: [{ id: 'spyglass', col: 28, row: 25, name: 'Brass Spyglass', sprite: 4 }],
@@ -566,13 +564,13 @@ export const LEVELS = [null,
     { speaker: 'Mikkel', text: 'A merchant rests ahead. Perhaps he trades in rare flowers too.' },
   ],
   hintAfterIntro: [
-    { speaker: 'Mikkel', text: "I see someone by the path ahead. Let me ask for directions." },
+    { speaker: 'Mikkel', text: 'I see someone by the path ahead. Let me ask for directions.' },
   ],
   hintAfterNpc: [
-    { speaker: 'Mikkel', text: "He wants a brass spyglass in exchange. I need to find it." },
+    { speaker: 'Mikkel', text: 'He wants a brass spyglass in exchange. I need to find it.' },
   ],
   locationHint: [
-    { speaker: 'Mikkel', text: "The oasis is to the south-east. It has water and bushes - should be easy to spot." },
+    { speaker: 'Mikkel', text: 'The oasis is to the south-east. It has water and bushes - should be easy to spot.' },
   ],
 },
 { // 6 - White Cliffs, Denmark
@@ -617,16 +615,16 @@ export const LEVELS = [null,
         { speaker: 'Mikkel', text: 'Hey! No! That is MY rugbrød! Shoo!' },
       ],
       dialogAfter: [{ speaker: 'Mikkel', text: "It's still watching me. Danish seagulls are fearless." }],
-      dialogDone: [{ speaker: 'Mikkel', text: "The seagull looks satisfied. Did it already steal half my lunch?" }],
+      dialogDone: [{ speaker: 'Mikkel', text: 'The seagull looks satisfied. Did it already steal half my lunch?' }],
     },
     { id: 'dk_oldlady', col: 8, row: 3, style: 12, hasQuest: false,
       dialog: [
         { speaker: 'Old Lady Inge', text: 'Ah, a young man! Visiting our little coast, are you?' },
-        { speaker: 'Old Lady Inge', text: "My husband fished these waters for fifty years. Now I walk here and remember." },
+        { speaker: 'Old Lady Inge', text: 'My husband fished these waters for fifty years. Now I walk here and remember.' },
         { speaker: 'Old Lady Inge', text: 'The bluebells bloom every spring. They always made him smile.' },
       ],
       dialogAfter: [{ speaker: 'Old Lady Inge', text: "It's a good day for a walk. The wind is gentle today." }],
-      dialogDone: [{ speaker: 'Old Lady Inge', text: "Oh a bluebell! How lovely. Whoever gets that is very lucky." }],
+      dialogDone: [{ speaker: 'Old Lady Inge', text: 'Oh a bluebell! How lovely. Whoever gets that is very lucky.' }],
     },
   ],
   questItems: [{ id: 'compass', col: 38, row: 10, name: 'Lost Compass', sprite: 5 }],
@@ -640,7 +638,7 @@ export const LEVELS = [null,
     { speaker: 'Mikkel', text: "There's a fisherman resting near the rocks. I'll ask him." },
   ],
   hintAfterNpc: [
-    { speaker: 'Mikkel', text: "He lost his compass. I need to find it for him." },
+    { speaker: 'Mikkel', text: 'He lost his compass. I need to find it for him.' },
   ],
   locationHint: [
     { speaker: 'Mikkel', text: "It fell somewhere in the eastern rocks along the shore. I'll look there." },
@@ -653,7 +651,7 @@ export const LEVELS = [null,
     { id: 'it_nonna', col: 7, row: 7, style: 13, hasQuest: false,
       dialog: [
         { speaker: 'Nonna Rosa', text: 'Ciao bello! You look like a boy with something on his mind.' },
-        { speaker: 'Nonna Rosa', text: "Let me guess... a girl? Ha! I can always tell." },
+        { speaker: 'Nonna Rosa', text: 'Let me guess... a girl? Ha! I can always tell.' },
         { speaker: 'Nonna Rosa', text: 'Go pick that sunflower from the north field. Girls love sunflowers.' },
       ],
       dialogAfter: [{ speaker: 'Nonna Rosa', text: "Go on! She won't wait forever! ...well, she might. But still!" }],
@@ -665,13 +663,13 @@ export const LEVELS = [null,
   girl: { col: 12, row: 10 },
   intro: [
     { speaker: '', text: '~ Chapter 7: Coming Home to You ~' },
-    { speaker: 'Mikkel', text: "Italy... this is where Stefy lives. The sunflower fields are golden." },
+    { speaker: 'Mikkel', text: 'Italy... this is where Stefy lives. The sunflower fields are golden.' },
     { speaker: 'Mikkel', text: 'One last flower from her homeland. Then... I give her the bouquet.' },
     { speaker: 'Mikkel', text: "I can see a villa ahead. My heart is pounding... what if she doesn't even remember me?" },
   ],
   hintAfterIntro: [
-    { speaker: 'Mikkel', text: "I can see a bright sunflower in the fields to the north!" },
-    { speaker: 'Mikkel', text: "And there... I think I can see Stefy near the villa!" },
+    { speaker: 'Mikkel', text: 'I can see a bright sunflower in the fields to the north!' },
+    { speaker: 'Mikkel', text: 'And there... I think I can see Stefy near the villa!' },
   ],
   hintAfterNpc: [],
 }];

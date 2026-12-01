@@ -1,7 +1,5 @@
-/**
- * level.js - Level Scene (parameterized by chapter data)
- * Handles player movement, NPC interaction, item pickup, and level transitions.
- */
+/** level.js - Level Scene (parameterized by chapter data) */
+// Handles player movement, NPC interaction, item pickup, and level transitions.
 
 import { Scene } from '../../engine/index.js';
 import { LEVELS, MAPS, SOLID_TILES, ENDING_DIALOG, TOTAL_LEVELS, TOTAL_FLOWERS, T } from '../data/levels.js';
@@ -25,7 +23,7 @@ const ENV_DIALOG = {
     ],
     [T.WALL]: [
       'An ancient stone wall. The craftsmanship is incredible.',
-      "The temple walls have been here for centuries.",
+      'The temple walls have been here for centuries.',
     ],
     [T.ROCK]: [
       'A carefully placed zen rock. Very meditative.',
@@ -44,7 +42,7 @@ const ENV_DIALOG = {
       'A sturdy Dutch elm. Must be hundreds of years old.',
     ],
     [T.HOUSE]: [
-      "A typical Dutch farmhouse. Smells like fresh cheese!",
+      'A typical Dutch farmhouse. Smells like fresh cheese!',
     ],
   },
   3: {
@@ -68,7 +66,7 @@ const ENV_DIALOG = {
     [T.TREE]: [
       'The jungle canopy is so thick, barely any light gets through.',
       'I hear monkeys high in the branches!',
-      "If Stefy could see this... her eyes would light up. She has really nice eyes.",
+      'If Stefy could see this... her eyes would light up. She has really nice eyes.',
     ],
   },
   5: {
@@ -78,13 +76,13 @@ const ENV_DIALOG = {
     [T.ROCK]: [
       'Scorching hot sandstone. I can feel the heat through my shoes.',
       'Wind-carved rock formations. Nature is an artist too.',
-      "I hope Stefy likes desert roses. I hope she likes ME giving her flowers... is this weird?",
+      'I hope Stefy likes desert roses. I hope she likes ME giving her flowers... is this weird?',
     ],
   },
   6: {
     [T.WATER]: [
       'A little coastal lake. The water is dark and still.',
-      "I can see fish jumping. Lars probably catches his dinner here.",
+      'I can see fish jumping. Lars probably catches his dinner here.',
     ],
     [T.ROCK]: [
       'White chalk cliffs. They crumble into the sea over time.',
@@ -98,10 +96,10 @@ const ENV_DIALOG = {
       "My hands are shaking. What if she thinks flowers from a stranger are creepy? No... we're not strangers. We had that one conversation...",
     ],
     [T.WALL]: [
-      "An old villa wall, covered in ivy. Very romantic.",
+      'An old villa wall, covered in ivy. Very romantic.',
     ],
     [T.HOUSE]: [
-      "A Piedmont farmhouse. I can smell fresh bread baking!",
+      'A Piedmont farmhouse. I can smell fresh bread baking!',
     ],
   },
 };
@@ -121,7 +119,7 @@ const ENV_STAND_DIALOG = {
   3: {
     [T.FLOWERS]: ['Endless lavender fields. The purple stretches to the horizon.'],
     [T.BRIDGE]: ['A little stone crossing. The brook splashes below.'],
-    [T.PATH]: ["Stefy wore a lavender scarf once. I noticed. Nobody else noticed that I noticed."],
+    [T.PATH]: ['Stefy wore a lavender scarf once. I noticed. Nobody else noticed that I noticed.'],
   },
   4: {
     [T.BRIDGE]: ['A vine bridge! It sways as I walk. Better not look down.'],
@@ -133,7 +131,7 @@ const ENV_STAND_DIALOG = {
   },
   6: {
     [T.BUSH]: ['Sea grass and heather. The wind bends it sideways.'],
-    [T.PATH]: ["Almost home. One more flower and then... I actually have to TALK to her. Oh no."],
+    [T.PATH]: ['Almost home. One more flower and then... I actually have to TALK to her. Oh no.'],
   },
   7: {
     [T.FLOWERS]: ['A field of sunflowers, all facing the sun!'],
@@ -153,8 +151,8 @@ const LEVEL_GATES = {
 
 // Dialog for locked gates (shown when interacting with door tiles before quest complete)
 const GATE_LOCKED_DIALOG = {
-  1: "The temple gate is locked. The gardener must have the key...",
-  4: "The river is too wide to cross. I need to find a way to bridge it...",
+  1: 'The temple gate is locked. The gardener must have the key...',
+  4: 'The river is too wide to cross. I need to find a way to bridge it...',
 };
 
 // Dialog for when gates open after quest complete
@@ -432,7 +430,7 @@ export class LevelScene extends Scene {
         if (this._flowers < TOTAL_FLOWERS) {
           // Haven't collected the final flower yet
           this.world.globals.dialog.show([
-            { speaker: 'Mikkel', text: "Wait... I should get the sunflower first. The bouquet needs to be complete!" },
+            { speaker: 'Mikkel', text: 'Wait... I should get the sunflower first. The bouquet needs to be complete!' },
           ]);
         } else {
           this._triggerGirl();

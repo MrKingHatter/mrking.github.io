@@ -1,11 +1,9 @@
-/**
- * levels.js – Level data for Flowers for Stefy 2: Bloom Again
- * Level 1: Tokyo Night Garden (Stealth)
- *
- * Map: 50 cols × 30 rows
- * Legend: g=grass, t=tree, p=path, w=water, W=wall, h=house, d=door,
- *         f=flowers, s=sand, b=bridge, r=rock, B=bush
- */
+/** levels.js - Level data for Flowers for Stefy 2: Bloom Again */
+// Level 1: Tokyo Night Garden (Stealth)
+//
+// Map: 50 cols × 30 rows
+// Legend: g=grass, t=tree, p=path, w=water, W=wall, h=house, d=door,
+//         f=flowers, s=sand, b=bridge, r=rock, B=bush
 
 // ───── LEVEL 1: TOKYO NIGHT GARDEN ─────
 const L1_MAP = [

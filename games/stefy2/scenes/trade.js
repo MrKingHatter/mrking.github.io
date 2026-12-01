@@ -1,8 +1,6 @@
-/**
- * trade.js – Level 5 Morocco trading/communication
- * Barter puzzle: trade items with NPCs in the right order to reach the rooftop.
- * Communication: listening and being heard.
- */
+/** trade.js - Level 5 Morocco trading/communication */
+// Barter puzzle: trade items with NPCs in the right order to reach the rooftop.
+// Communication: listening and being heard.
 import { LEVELS_L5 } from '../data/levels.js';
 import { TILE_REGIONS_DAY } from '../assets.js';
 import { GridLevelScene, TILE_SIZE } from './grid-level.js';

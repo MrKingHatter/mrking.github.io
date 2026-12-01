@@ -1,8 +1,6 @@
-/**
- * precision.js – Level 6 Denmark precision movement
- * Navigate a narrow cliffside path without falling. One wrong step = restart.
- * Courage: being careful with someone's heart.
- */
+/** precision.js - Level 6 Denmark precision movement */
+// Navigate a narrow cliffside path without falling. One wrong step = restart.
+// Courage: being careful with someone's heart.
 import { LEVELS_L6 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
 import { TILE_REGIONS_DAY } from '../assets.js';

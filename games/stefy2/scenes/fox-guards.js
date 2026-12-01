@@ -24,9 +24,6 @@ export const StealthGuard = registerComponent('StealthGuard', {
   prevDir: -1,
 });
 
-const DIR_DX = [0, 1, 0, -1];
-const DIR_DY = [-1, 0, 1, 0];
-
 export class StealthSystem extends System {
   constructor() { super(200); }
 
@@ -36,13 +33,9 @@ export class StealthSystem extends System {
     const guards = this.query('StealthGuard', 'Position');
     const players = this.world.queryTag('player');
     if (!players.length) return;
-    const player = players[0];
-    const pPos = player.get('Position');
     const tm = this.world.queryTag('tilemap')[0]?.get('TileMap');
     if (!tm) return;
     const tileSize = tm.tileSize;
-    const pCol = Math.round(pPos.x / tileSize);
-    const pRow = Math.round(pPos.y / tileSize);
 
     for (const guard of guards) {
       const sg = guard.get('StealthGuard');

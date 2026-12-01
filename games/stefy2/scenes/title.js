@@ -1,6 +1,4 @@
-/**
- * title.js – Title screen scene
- */
+/** title.js - Title screen scene */
 import { Scene } from '../../engine/index.js';
 
 export class TitleScene extends Scene {

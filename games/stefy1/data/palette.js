@@ -1,6 +1,4 @@
-/**
- * palette.js - Color palette for the game
- */
+/** palette.js - Color palette for the game */
 
 export const PALETTE = [
   'transparent',    // 0

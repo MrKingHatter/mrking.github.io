@@ -1,8 +1,6 @@
-/**
- * finale.js – Level 7 Italy finale
- * Combines ALL previous mechanics: stealth → puzzle → chase → explore → trade → precision.
- * Commitment: all of the above, always.
- */
+/** finale.js - Level 7 Italy finale */
+// Combines ALL previous mechanics: stealth → puzzle → chase → explore → trade → precision.
+// Commitment: all of the above, always.
 import { Position, Sprite } from '../../engine/index.js';
 import { LEVELS_L7 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';

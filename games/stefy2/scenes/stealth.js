@@ -1,7 +1,5 @@
-/**
- * stealth.js – Stealth level scene for Level 1 (Tokyo Night Garden)
- * Handles: fox patrols, vision cones, player sneaking, detection, checkpoints, goal
- */
+/** stealth.js - Stealth level scene for Level 1 (Tokyo Night Garden) */
+// Handles: fox patrols, vision cones, player sneaking, detection, checkpoints, goal
 import { Position, Sprite } from '../../engine/index.js';
 import { StealthGuard } from './fox-guards.js';
 import { LEVELS } from '../data/levels.js';

@@ -1,8 +1,6 @@
-/**
- * sprites.js – Pixel art sprite definitions for Stefy 2
- * Same format as game 1: 16x16 pixel grids at 2x scale
- * Palette colors reference indices into a shared palette
- */
+/** sprites.js - Pixel art sprite definitions for Stefy 2 */
+// Same format as game 1: 16x16 pixel grids at 2x scale
+// Palette colors reference indices into a shared palette
 
 // Night palette - darker, more atmospheric than game 1
 export const PALETTE = [

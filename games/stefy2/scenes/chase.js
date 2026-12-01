@@ -1,8 +1,6 @@
-/**
- * chase.js – Level 3 Provence lavender memory seek
- * Memory wisps hide in the lavender fields.
- * Find them all to restore the Silver Lavender.
- */
+/** chase.js - Level 3 Provence lavender memory seek */
+// Memory wisps hide in the lavender fields.
+// Find them all to restore the Silver Lavender.
 import { LEVELS_L3 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
 import { TILE_REGIONS_DAY } from '../assets.js';

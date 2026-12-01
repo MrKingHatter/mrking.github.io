@@ -1,8 +1,6 @@
-/**
- * puzzle.js – Level 2 Dutch Countryside water-routing puzzle
- * Player toggles sluice gates to route canal water to a dry tulip garden.
- * At each fork, if both branches are open, water splits and neither reaches.
- */
+/** puzzle.js - Level 2 Dutch Countryside water-routing puzzle */
+// Player toggles sluice gates to route canal water to a dry tulip garden.
+// At each fork, if both branches are open, water splits and neither reaches.
 import { LEVELS_L2 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
 import { TILE_REGIONS_DAY } from '../assets.js';
