@@ -5,7 +5,7 @@
 import {
   Scene, Position, Sprite, Camera, CameraFollow,
   TileMap, GridCollider, DialogData, StealthGuard,
-} from '../../../engine/index.js';
+} from '../../engine/index.js';
 import { LEVELS } from '../data/levels.js';
 import { VISION_CONE_COLOR } from '../data/sprites.js';
 import { SPRITE_REGIONS, TILE_REGIONS } from '../main.js';

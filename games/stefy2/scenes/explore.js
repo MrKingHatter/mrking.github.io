@@ -1,37 +1,46 @@
 /**
- * precision.js – Level 6 Denmark precision movement
- * Navigate a narrow cliffside path without falling. One wrong step = restart.
- * Courage: being careful with someone's heart.
+ * explore.js – Level 4 Amazon jungle exploration
+ * Fog-of-war discovery: explore the jungle to uncover the path to the orchid.
+ * Vulnerability: going into the unknown together.
  */
 import {
   Scene, Position, Sprite, Camera, CameraFollow,
   TileMap, GridCollider, DialogData,
-} from '../../../engine/index.js';
-import { LEVELS_L6 } from '../data/levels.js';
-import { drawFlower } from '../data/flowers.js';
+} from '../../engine/index.js';
+import { LEVELS_L4 } from '../data/levels.js';
 import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../main.js';
+import { HintSystem } from '../data/hints.js';
+import { drawFlower } from '../data/flowers.js';
 
 const TILE_DIALOG = {
   1: [
-    '(Waves far below. Don\'t look down. I looked down. Mistake...)',
-    '(Focus, Mikkel. Focus on Stefy.)',
+    '(Wide river. Fast current. Absolutely not swimming. Stefy is waiting for me.)',
+    '(Dark water. Something moved. Nope. Nope nope nope.)',
+    '(If she\'d want to swim, I\'d be on piranha watch. Division of labor.)',
+  ],
+  3: [
+    '(Massive tree. Blocks out the sky. I feel very small. This must be how Stefy feels every day.)',
+    '(Vines on everything. Looks almost like pretty hair.)',
   ],
   5: [
-    '(Yellow blooms on chalk. Stubborn little things. Remind me of someone.)',
+    '(Tropical flowers. Bright red. Beautiful. Maybe poisonous. A bit like Stefy.)',
+    '(She\'d pick one. I\'d Google if it\'s toxic. Teamwork.)',
   ],
-  6: [
-    '(Path crumbles at the edges. GREAT. LOVE THAT.)',
+  8: [
+    '(Rope bridge. Very Indiana Jones. Another movie I we could watch.)',
   ],
   9: [
-    '(Solid rock. The one stable thing on this entire cliff. Like our relationship could be.)',
+    '(Mossy boulder. Disgusting. Like Emma.)',
+  ],
+  10: [
+    '(Impenetrable undergrowth. Machete territory ... I have no machete.)',
   ],
 };
 
 const TILE_SIZE = 32;
 const CHARS = { g:0, w:1, p:2, t:3, W:4, f:5, s:6, h:7, b:8, r:9, B:10, d:11 };
-const SOLID = [3, 4, 7, 9, 10];
-const FALL_TILES = [1]; // water=cliff drop
-const CRUMBLE_TILE = 6; // sand: safe once, then collapses to water
+const SOLID = [1, 3, 4, 7, 9, 10];
+const REVEAL_RADIUS = 3;
 
 function spriteOf(key) {
   const r = SPRITE_REGIONS[key];
@@ -39,9 +48,9 @@ function spriteOf(key) {
   return { sheetKey: 'main', srcX: r.srcX, srcY: r.srcY, srcW: 16, srcH: 16, scale: 2 };
 }
 
-export class PrecisionScene extends Scene {
+export class ExploreScene extends Scene {
   constructor() {
-    super('precision');
+    super('explore');
     this.entities = [];
     this.player = null;
     this.goalReached = false;
@@ -51,24 +60,27 @@ export class PrecisionScene extends Scene {
     this._pCol = 0; this._pRow = 0;
     this._visualX = 0; this._visualY = 0;
     this._moving = false; this._facing = 'down';
-    this._moveSpeed = 140; // slow and deliberate
+    this._moveSpeed = 160;
     this._mapData = null;
-    this._falling = false; this._fallTimer = 0;
-    this._checkpointCol = 0; this._checkpointRow = 0;
-    this._stepCount = 0;
-    this._crumbledTiles = []; // track crumbled sand positions for respawn restore
+    // Fog of war
+    this._revealed = new Set();
+    this._revealAlpha = new Map(); // key → 0..1 fade-in
+    this._exploredPct = 0;
+    this._landmarks = new Set();
+    this._hints = new HintSystem();
+    this._prevCol = 0; this._prevRow = 0;
   }
 
   enter(params) {
-    this.world?.globals?.audio?.setTrack('precision');
-    const level = LEVELS_L6;
+    this.world?.globals?.audio?.setTrack('explore');
+    const level = LEVELS_L4;
     this.goalReached = false;
     this.selfTalkTriggered = {};
     this.npcDialogIdx = {};
     this.entities = [];
-    this._falling = false;
-    this._stepCount = 0;
-    this._crumbledTiles = [];
+    this._revealed = new Set();
+    this._revealAlpha = new Map();
+    this._landmarks = new Set();
     const world = this.world;
 
     const mapRows = level.map.split('\n');
@@ -89,12 +101,11 @@ export class PrecisionScene extends Scene {
     cam.tag('camera'); this.entities.push(cam);
 
     this._pCol = level.start.col; this._pRow = level.start.row;
-    this._checkpointCol = level.start.col; this._checkpointRow = level.start.row;
     this._visualX = this._pCol * TILE_SIZE; this._visualY = this._pRow * TILE_SIZE;
-    this._moving = false; this._facing = 'right';
+    this._moving = false; this._facing = 'down';
     this.player = world.createEntity();
     this.player.add(Position, { x: this._visualX, y: this._visualY });
-    this.player.add(Sprite, { ...spriteOf('mikkel_right'), bobAmount: 0, bobSpeed: 6 });
+    this.player.add(Sprite, { ...spriteOf('mikkel_down'), bobAmount: 0, bobSpeed: 6 });
     this.player.add(GridCollider, { width: TILE_SIZE, height: TILE_SIZE });
     this.player.tag('player'); this.entities.push(this.player);
 
@@ -107,12 +118,14 @@ export class PrecisionScene extends Scene {
       this.entities.push(e);
     }
 
+    this._revealAround(this._pCol, this._pRow);
+
     if (!this.introPlayed) {
       this.introPlayed = true;
       const dialog = world.globals.dialog;
       if (dialog) dialog.show(level.intro);
     }
-    this._showObjective('Reach the bluebell, one careful step at a time');
+    this._showObjective('Explore the jungle. Find the orchid');
     document.getElementById('location-name').textContent = level.name;
   }
 
@@ -123,21 +136,20 @@ export class PrecisionScene extends Scene {
     if (dialog?.active) { if (input?.isPressed('Space')) dialog.advance(); return; }
     if (this.goalReached) return;
 
-    // H-key hint
-    if (input?.isPressed('KeyH')) {
-      dialog.show([{ speaker: 'Mikkel', text: '(Tap, don\'t hold. One step per press. The sandy patches crumble behind you, so choose your path carefully.)' }]);
-      return;
-    }
-
-    if (this._falling) {
-      this._fallTimer -= dt;
-      if (this._fallTimer <= 0) this._respawn();
-      return;
-    }
-
-    // Precision: only move on press, not hold (deliberate steps)
     if (!this._moving) this._handleMovement(input);
     this._interpolateMovement(dt);
+
+    // Hint system
+    const moved = this._pCol !== this._prevCol || this._pRow !== this._prevRow;
+    this._prevCol = this._pCol; this._prevRow = this._pRow;
+    this._hints.update(dt, moved, input, dialog,
+      '(The orchid likes shade. Deep in the jungle, far from the path. Keep exploring.)');
+
+    // Animate fog reveal
+    for (const [key, a] of this._revealAlpha) {
+      if (a < 1) this._revealAlpha.set(key, Math.min(1, a + dt * 4));
+    }
+
     this._checkInteractions(input, dialog);
     this._checkGoal(dialog);
   }
@@ -148,45 +160,87 @@ export class PrecisionScene extends Scene {
     const cam = this.world.queryTag('camera')[0]?.get('Position');
     if (!cam) return;
     const ctx = renderer.ctx;
+    const W = 640, H = 480;
 
-    // Falling flash
-    if (this._falling) {
-      const flash = Math.sin(this._fallTimer * 10) * 0.3;
-      ctx.fillStyle = `rgba(100,150,200,${0.2 + flash})`;
-      ctx.fillRect(0, 0, 640, 480);
+    // Fog of war overlay -- draw black over unrevealed tiles
+    const startCol = Math.floor(cam.x / TILE_SIZE) - 1;
+    const startRow = Math.floor(cam.y / TILE_SIZE) - 1;
+    const endCol = startCol + Math.ceil(W / TILE_SIZE) + 2;
+    const endRow = startRow + Math.ceil(H / TILE_SIZE) + 2;
+
+    for (let r = startRow; r <= endRow; r++) {
+      for (let c = startCol; c <= endCol; c++) {
+        const key = `${c},${r}`;
+        const alpha = this._revealAlpha.get(key);
+        if (alpha === undefined || alpha < 1) {
+          const fogA = alpha === undefined ? 1 : 1 - alpha;
+          ctx.fillStyle = `rgba(10,20,10,${fogA * 0.92})`;
+          ctx.fillRect(c * TILE_SIZE - cam.x, r * TILE_SIZE - cam.y, TILE_SIZE, TILE_SIZE);
+        }
+      }
     }
 
-    // Wind particles for atmosphere
-    const t = Date.now() / 1000;
-    ctx.save(); ctx.globalAlpha = 0.3;
-    for (let i = 0; i < 8; i++) {
-      const x = ((t * 40 + i * 80) % 700) - 30;
-      const y = 100 + i * 50 + Math.sin(t + i) * 20;
-      ctx.fillStyle = '#aaccdd';
-      ctx.fillRect(x, y, 12 + Math.sin(i) * 4, 1);
-    }
-    ctx.restore();
-
-    // Goal glow
-    if (!this.goalReached) {
-      const gx = LEVELS_L6.goal.col * TILE_SIZE - cam.x + TILE_SIZE / 2;
-      const gy = LEVELS_L6.goal.row * TILE_SIZE - cam.y + TILE_SIZE / 2;
-      const pulse = 0.6 + Math.sin(Date.now() / 400) * 0.3;
+    // Goal glow if revealed
+    const goalKey = `${LEVELS_L4.goal.col},${LEVELS_L4.goal.row}`;
+    if (this._revealed.has(goalKey) && !this.goalReached) {
+      const gx = LEVELS_L4.goal.col * TILE_SIZE - cam.x + TILE_SIZE / 2;
+      const gy = LEVELS_L4.goal.row * TILE_SIZE - cam.y + TILE_SIZE / 2;
+      const pulse = 0.6 + Math.sin(Date.now() / 500) * 0.3;
       const bob = Math.sin(Date.now() / 600) * 3;
       ctx.save(); ctx.globalAlpha = pulse;
-      drawFlower(ctx, 5, gx, gy + bob, 1.5);
+      drawFlower(ctx, 3, gx, gy + bob, 1.5);
       ctx.restore();
+    }
+
+    // Directional arrow + hint prompt
+    if (!this.goalReached) {
+      const px = this._pCol * TILE_SIZE, py = this._pRow * TILE_SIZE;
+      const gx = LEVELS_L4.goal.col * TILE_SIZE, gy = LEVELS_L4.goal.row * TILE_SIZE;
+      this._hints.renderArrow(ctx, px, py, gx, gy, cam.x, cam.y, W, H);
+      this._hints.renderHintPrompt(ctx, W, H);
+    }
+
+    // Exploration counter
+    ctx.save();
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = 'rgba(200,200,200,0.7)';
+    ctx.textAlign = 'right';
+    const pct = Math.min(100, Math.round(this._revealed.size / (50 * 30) * 100));
+    ctx.fillText(`Explored: ${pct}%`, W - 10, 20);
+    ctx.restore();
+  }
+
+  _revealAround(col, row) {
+    for (let dr = -REVEAL_RADIUS; dr <= REVEAL_RADIUS; dr++) {
+      for (let dc = -REVEAL_RADIUS; dc <= REVEAL_RADIUS; dc++) {
+        if (Math.abs(dr) + Math.abs(dc) > REVEAL_RADIUS + 1) continue;
+        const key = `${col + dc},${row + dr}`;
+        if (!this._revealed.has(key)) {
+          this._revealed.add(key);
+          this._revealAlpha.set(key, 0);
+        }
+      }
+    }
+    // Landmark discovery triggers
+    for (const lm of LEVELS_L4.landmarks) {
+      const lkey = `${lm.col},${lm.row}`;
+      if (this._revealed.has(lkey) && !this._landmarks.has(lm.id)) {
+        this._landmarks.add(lm.id);
+        const dialog = this.world.globals.dialog;
+        if (dialog && !dialog.active) {
+          dialog.show([{ speaker: 'Mikkel', text: lm.text }]);
+        }
+      }
     }
   }
 
   _handleMovement(input) {
     if (!input) return;
-    // Only isPressed (not isDown) for precision -- one step per keypress
     let dx = 0, dy = 0;
-    if (input.isPressed('ArrowUp') || input.isPressed('KeyW')) dy = -1;
-    else if (input.isPressed('ArrowDown') || input.isPressed('KeyS')) dy = 1;
-    if (input.isPressed('ArrowLeft') || input.isPressed('KeyA')) dx = -1;
-    else if (input.isPressed('ArrowRight') || input.isPressed('KeyD')) dx = 1;
+    if (input.isDown('ArrowUp') || input.isDown('KeyW')) dy = -1;
+    else if (input.isDown('ArrowDown') || input.isDown('KeyS')) dy = 1;
+    if (input.isDown('ArrowLeft') || input.isDown('KeyA')) dx = -1;
+    else if (input.isDown('ArrowRight') || input.isDown('KeyD')) dx = 1;
     if (dx === 0 && dy === 0) return;
 
     this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
@@ -200,62 +254,16 @@ export class PrecisionScene extends Scene {
     if (dx !== 0 && dy !== 0) {
       if (SOLID.includes(this._mapData[this._pRow]?.[destCol]) || SOLID.includes(this._mapData[destRow]?.[this._pCol])) return;
     }
-
-    // Fall tiles -- step onto them and fall
-    if (FALL_TILES.includes(tile)) {
-      this._pCol = destCol; this._pRow = destRow;
-      this._moving = true;
-      this._falling = true;
-      this._fallTimer = 0.8;
-      this.world?.globals?.audio?.playTone(150, 0.4, 'sawtooth', 0.3);
-      if (!this.selfTalkTriggered['fall']) {
-        this.selfTalkTriggered['fall'] = true;
-        const dialog = this.world.globals.dialog;
-        const st = LEVELS_L6.selfTalk.find(s => s.trigger === 'fall');
-        if (st && dialog && !dialog.active) dialog.show([{ speaker: 'Mikkel', text: st.text }]);
-      }
-      return;
-    }
-
-    // Crumble tiles -- collapse after stepping off, not onto
-    const srcTile = this._mapData[this._pRow]?.[this._pCol];
-    if (srcTile === CRUMBLE_TILE) {
-      this._mapData[this._pRow][this._pCol] = 1;
-      this._crumbledTiles.push({ col: this._pCol, row: this._pRow });
-      if (!this.selfTalkTriggered['crumble']) {
-        this.selfTalkTriggered['crumble'] = true;
-        const dialog = this.world.globals.dialog;
-        if (dialog && !dialog.active) dialog.show([{ speaker: 'Mikkel', text: '(The ground crumbled behind me. No going back. Only forward.)' }]);
-      }
+    for (const npc of this.world.queryTag('npc')) {
+      const p = npc.get('Position');
+      if (Math.round(p.x / TILE_SIZE) === destCol && Math.round(p.y / TILE_SIZE) === destRow) return;
     }
 
     this._pCol = destCol; this._pRow = destRow;
     this._moving = true;
     sprite.bobAmount = 2;
     this.world?.globals?.audio?.playStep();
-    this._stepCount++;
-
-    // Checkpoints
-    for (const cp of LEVELS_L6.checkpoints) {
-      if (destCol === cp.col && destRow === cp.row) {
-        this._checkpointCol = cp.col; this._checkpointRow = cp.row;
-      }
-    }
-  }
-
-  _respawn() {
-    this._falling = false;
-    // Restore all crumbled sand tiles so player can retrace path
-    for (const t of this._crumbledTiles) {
-      this._mapData[t.row][t.col] = CRUMBLE_TILE;
-    }
-    this._crumbledTiles = [];
-    this._pCol = this._checkpointCol; this._pRow = this._checkpointRow;
-    this._visualX = this._pCol * TILE_SIZE; this._visualY = this._pRow * TILE_SIZE;
-    this._moving = false;
-    const pos = this.player.get('Position');
-    pos.x = this._visualX; pos.y = this._visualY;
-    this.selfTalkTriggered['fall'] = false;
+    this._revealAround(destCol, destRow);
   }
 
   _interpolateMovement(dt) {
@@ -290,7 +298,7 @@ export class PrecisionScene extends Scene {
         return;
       }
     }
-    for (const env of LEVELS_L6.envInteractions) {
+    for (const env of LEVELS_L4.envInteractions) {
       if (Math.abs(this._pCol - env.col) <= 1 && Math.abs(this._pRow - env.row) <= 1) {
         dialog.show([{ speaker: 'Mikkel', text: env.text }]);
         return;
@@ -308,10 +316,10 @@ export class PrecisionScene extends Scene {
   }
 
   _checkGoal(dialog) {
-    if (this._pCol === LEVELS_L6.goal.col && this._pRow === LEVELS_L6.goal.row) {
+    if (this._pCol === LEVELS_L4.goal.col && this._pRow === LEVELS_L4.goal.row) {
       this.goalReached = true;
       this.world?.globals?.audio?.playPickup();
-      const mem = LEVELS_L6.memoryItem;
+      const mem = LEVELS_L4.memoryItem;
       dialog.show([
         { speaker: '', text: `✦ Memory restored: ${mem.name}` },
         { speaker: '', text: `"${mem.flavor}"` },
@@ -323,7 +331,7 @@ export class PrecisionScene extends Scene {
     const memEl = document.getElementById('memories-collected');
     memEl.textContent = (parseInt(memEl.textContent) || 0) + 1;
     this.world?.globals?.audio?.playTransition();
-    setTimeout(() => this.manager.switchTo('vignette', { levelIdx: 5 }), 600);
+    setTimeout(() => this.manager.switchTo('vignette', { levelIdx: 3 }), 600);
   }
 
   _showObjective(text) {

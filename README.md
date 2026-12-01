@@ -9,12 +9,15 @@ A lightweight static site used as a web development playground — experimenting
 ## Structure
 
 ```
-index.html   – Landing page
-about.html   – About / site details
-rinato/      – Emmarinato birthday card page
-styles.css   – Shared stylesheet
-images/      – Image assets
-CNAME        – Custom domain configuration (mrking.dk)
+index.html      – Landing page
+about.html      – About / site details
+404.html        – Not-found page; redirects the old /stefy/ and /stefy2/ URLs
+css/site.css    – Stylesheet for the site pages
+games/engine/   – Canvas game engine shared by the Stefy games
+games/stefy1/   – Stefy (game 1) and its level editor (editor/)
+games/stefy2/   – Stefy 2
+rinato/         – Emmarinato birthday card page
+CNAME           – Custom domain configuration (mrking.dk)
 ```
 
 ## Local Development

@@ -2,7 +2,7 @@
  * prologue.js – Story bridge between game 1 and game 2
  * Typewriter narration over fading backgrounds, then transitions to level select.
  */
-import { Scene } from '../../../engine/index.js';
+import { Scene } from '../../engine/index.js';
 
 const PAGES = [
   {

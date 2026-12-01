@@ -506,7 +506,7 @@ const LEVEL_MAPS = {};
 
 async function loadGameLevels() {
   try {
-    const mod = await import('./game/data/levels.js');
+    const mod = await import('../data/levels.js');
     for (let i = 1; i <= 7; i++) {
       if (mod.MAPS[i]) LEVEL_MAPS[i] = mod.MAPS[i];
     }

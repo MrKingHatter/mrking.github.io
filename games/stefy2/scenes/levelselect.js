@@ -2,7 +2,7 @@
  * levelselect.js – Level select / debug menu
  * Shows available levels, allows skipping to any unlocked level.
  */
-import { Scene } from '../../../engine/index.js';
+import { Scene } from '../../engine/index.js';
 import { drawBouquet, drawFlower } from '../data/flowers.js';
 
 const LEVELS_META = [

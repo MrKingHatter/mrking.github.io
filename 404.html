@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MrKing | Not found</title>
+  <script>
+    // 404.html - GitHub Pages serves this for any missing path; send moved pages to their new home.
+    (function () {
+      const MOVED = [
+        ['/stefy/editor', '/games/stefy1/editor/editor.html'],
+        ['/stefy/', '/games/stefy1/'],
+        ['/stefy2/', '/games/stefy2/'],
+        ['/rinato/cards', '/rinato/'],
+        ['/rinato/Envelopes/', '/rinato/envelopes/'],
+        ['/rinato/Resources/', '/rinato/images/']
+      ];
+      const path = location.pathname.replace(/^\/(stefy2?)$/, '/$1/');
+      for (const [from, to] of MOVED) {
+        if (path.startsWith(from)) {
+          // Folder entries keep the rest of the path; page entries (no trailing slash) map to one page.
+          const rest = from.endsWith('/') ? path.slice(from.length) : '';
+          location.replace(to + rest + location.search + location.hash);
+          return;
+        }
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+
+  <header>
+    <h1>Page not found</h1>
+    <p>There is nothing at this address.</p>
+  </header>
+
+  <main>
+    <p><a class="btn" href="/">&larr; Back to Home</a></p>
+  </main>
+
+</body>
+</html>

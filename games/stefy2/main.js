@@ -5,7 +5,7 @@ import {
   World, SceneManager, AssetPipeline, PaletteSprite,
   RendererSystem, InputSystem, CameraFollowSystem,
   TileMapRenderer, GridPhysics, DialogSystem, AudioSystem, StealthSystem,
-} from '../../engine/index.js';
+} from '../engine/index.js';
 import { TRACKS } from './data/music.js';
 import { TitleScene } from './scenes/title.js';
 import { PrologueScene } from './scenes/prologue.js';
