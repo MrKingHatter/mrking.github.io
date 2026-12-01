@@ -1,4 +1,5 @@
-// Original cute chiptune — C major, 140 BPM, dense and cheerful
+/** music.js - Stefy 1 music: one cheerful C-major track at 140 BPM (format: engine/audio.js) */
+
 export const TRACKS = {
   title: {
     bpm: 140,

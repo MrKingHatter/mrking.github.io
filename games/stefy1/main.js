@@ -1,7 +1,4 @@
-/**
- * main.js - Game Bootstrap
- * Creates the world, registers systems, generates assets, starts the game.
- */
+/** main.js - Bootstrap for Flowers for Stefy: systems, input actions, assets, scenes */
 
 import {
   World, RendererSystem, InputSystem, SceneManager,

@@ -1,7 +1,4 @@
-/**
- * dialog.js - Dialog System
- * Manages dialog queues, typewriter effect, choices, and DOM overlay.
- */
+/** dialog.js - DOM dialog box: typewriter lines, multiple-choice questions, input routing */
 
 import { System, registerComponent } from './core.js';
 

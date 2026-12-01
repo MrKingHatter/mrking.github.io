@@ -1,7 +1,4 @@
-/**
- * tilemap.js - TileMap Component + Renderer System
- * Grid-based tilemap with collision queries.
- */
+/** tilemap.js - Tile maps: text-map parsing, tile layer rendering, grid entity lookup */
 
 import { System, registerComponent } from './core.js';
 

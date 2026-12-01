@@ -1,6 +1,5 @@
-/**
- * main.js – Bootstrap for Flowers for Stefy 2: Bloom Again
- */
+/** main.js - Bootstrap for Flowers for Stefy 2: Bloom Again */
+
 import {
   World, SceneManager,
   RendererSystem, InputSystem, CameraFollowSystem,

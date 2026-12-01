@@ -1,7 +1,4 @@
-/**
- * renderer.js - Canvas Renderer System
- * Handles canvas setup, camera, sprite batching, and draw calls.
- */
+/** renderer.js - Canvas renderer: Position/Sprite/Camera components, camera follow, sprite drawing */
 
 import { System, registerComponent } from './core.js';
 

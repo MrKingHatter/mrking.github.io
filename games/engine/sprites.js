@@ -1,7 +1,4 @@
-/**
- * sprites.js - Sprite Asset Pipeline
- * Palette-indexed sprite definitions rendered to offscreen canvases.
- */
+/** sprites.js - Pixel-art sprite sheets: named regions and palette-indexed sprites */
 
 export class SpriteSheet {
   constructor(width, height) {

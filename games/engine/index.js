@@ -1,7 +1,4 @@
-/**
- * index.js - Engine barrel export
- * Import everything from here for convenience.
- */
+/** index.js - Engine public API (re-exports every module) */
 
 export { World, Entity, System, registerComponent } from './core.js';
 export { RendererSystem, Position, Sprite, Camera, CameraFollow, CameraFollowSystem } from './renderer.js';

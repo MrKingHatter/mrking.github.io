@@ -1,7 +1,4 @@
-/**
- * scene.js - Scene Manager System
- * Manages scene stack, transitions (fade in/out), and lifecycle.
- */
+/** scene.js - Scenes and the scene manager with fade transitions */
 
 import { System } from './core.js';
 

@@ -1,7 +1,4 @@
-/**
- * hints.js – Shared hint system for all levels.
- * Provides: directional arrow pointing toward goal, H-key text hint, pulsing goal glow.
- */
+/** hints.js - Idle hint arrow, goal glow and H-key prompt for the explore level */
 
 const HINT_COOLDOWN = 12; // seconds of inactivity before arrow appears
 const ARROW_SIZE = 18;

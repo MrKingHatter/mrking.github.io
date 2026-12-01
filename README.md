@@ -13,7 +13,8 @@ index.html      – Landing page
 about.html      – About / site details
 404.html        – Not-found page; redirects the old /stefy/ and /stefy2/ URLs
 css/site.css    – Stylesheet for the site pages
-games/engine/   – Canvas game engine shared by the Stefy games
+games/engine/   – Game-agnostic canvas engine (ECS, renderer, input, scenes, tile maps, dialog, audio)
+games/common/   – Small pieces shared by both Stefy games (browser gate, music toggle)
 games/stefy1/   – Stefy (game 1) and its level editor (editor/)
 games/stefy2/   – Stefy 2
 rinato/         – Emmarinato birthday card page

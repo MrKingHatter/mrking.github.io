@@ -1,5 +1,5 @@
-// Per-scene tracks for Flowers for Stefy 2
-// Based on game 1's 140 BPM dense chiptune, adjusted per scene
+/** music.js - Stefy 2 music: one track per scene, based on the Stefy 1 track (format: engine/audio.js) */
+
 export const TRACKS = {
   // Title — C major, same as game 1
   title: {
