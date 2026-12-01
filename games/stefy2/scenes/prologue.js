@@ -87,8 +87,8 @@ export class PrologueScene extends Scene {
     this._done = false;
     this._fadingOut = false;
     this._fadeTimer = 0;
-    this._canvas = document.getElementById('game-canvas');
-    this._ctx = this._canvas.getContext('2d');
+    this._canvas = this.world.globals.renderer.canvas;
+    this._ctx = this.world.globals.renderer.ctx;
     document.getElementById('title-screen').style.display = 'none';
   }
 

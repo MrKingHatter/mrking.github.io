@@ -112,8 +112,8 @@ export class EpilogueScene extends Scene {
 
   enter() {
     this.world?.globals?.audio?.play('epilogue');
-    this._canvas = document.getElementById('game-canvas');
-    this._ctx = this._canvas.getContext('2d');
+    this._canvas = this.world.globals.renderer.canvas;
+    this._ctx = this.world.globals.renderer.ctx;
     this._phase = 'walk';       // walk → present → dialog → end
     this._walkTimer = 0;
     this._mikkelX = 80;         // start left

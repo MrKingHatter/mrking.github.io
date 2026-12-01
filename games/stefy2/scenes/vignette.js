@@ -158,8 +158,8 @@ export class VignetteScene extends Scene {
     this._fadeTimer = 0;
     this._fadingIn = true;
     this._fadingOut = false;
-    this._canvas = document.getElementById('game-canvas');
-    this._ctx = this._canvas.getContext('2d');
+    this._canvas = this.world.globals.renderer.canvas;
+    this._ctx = this.world.globals.renderer.ctx;
   }
 
   update(dt) {

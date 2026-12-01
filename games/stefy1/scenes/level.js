@@ -321,17 +321,12 @@ export class LevelScene extends Scene {
     const input = this.world.globals.input;
 
     // Don't process movement during dialog
-    if (dialog.active) {
-      if (dialog.inChoice) {
-        // Choice navigation
-        if (input.actionPressed('up')) dialog.moveChoice(-1);
-        else if (input.actionPressed('down')) dialog.moveChoice(1);
-        else if (input.actionPressed('interact')) dialog.selectChoice();
-      } else {
-        if (input.actionPressed('interact')) dialog.advance();
-      }
-      return;
-    }
+    if (dialog.handleInput({
+      advance: () => input.actionPressed('interact'),
+      up: () => input.actionPressed('up'),
+      down: () => input.actionPressed('down'),
+      select: () => input.actionPressed('interact'),
+    })) return;
 
     // Interact cooldown
     if (this._interactCooldown > 0) this._interactCooldown -= dt;
