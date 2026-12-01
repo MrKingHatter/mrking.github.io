@@ -8,6 +8,6 @@ export { RendererSystem, Position, Sprite, Camera, CameraFollow, CameraFollowSys
 export { InputSystem } from './input.js';
 export { Scene, SceneManager } from './scene.js';
 export { SpriteSheet, PaletteSprite } from './sprites.js';
-export { TileMap, TileMapRenderer, GridPhysics, GridCollider } from './tilemap.js';
+export { TileMap, TileMapRenderer, GridPhysics, GridCollider, parseTileMap } from './tilemap.js';
 export { DialogSystem, DialogData } from './dialog.js';
 export { AudioSystem } from './audio.js';

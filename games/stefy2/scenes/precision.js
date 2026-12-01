@@ -3,13 +3,10 @@
  * Navigate a narrow cliffside path without falling. One wrong step = restart.
  * Courage: being careful with someone's heart.
  */
-import {
-  Scene, Position, Sprite, Camera, CameraFollow,
-  TileMap, DialogData,
-} from '../../engine/index.js';
 import { LEVELS_L6 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
-import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../assets.js';
+import { TILE_REGIONS_DAY } from '../assets.js';
+import { GridLevelScene, TILE_SIZE } from './grid-level.js';
 
 const TILE_DIALOG = {
   1: [
@@ -27,32 +24,16 @@ const TILE_DIALOG = {
   ],
 };
 
-const TILE_SIZE = 32;
-const CHARS = { g:0, w:1, p:2, t:3, W:4, f:5, s:6, h:7, b:8, r:9, B:10, d:11 };
-const SOLID = [3, 4, 7, 9, 10];
+const SOLID = [3, 4, 7, 9, 10]; // water is not solid here: it is a cliff drop
 const FALL_TILES = [1]; // water=cliff drop
 const CRUMBLE_TILE = 6; // sand: safe once, then collapses to water
 
-function spriteOf(key) {
-  const r = SPRITE_REGIONS[key];
-  if (!r) return { sheetKey: 'main', srcX: 0, srcY: 0, srcW: 16, srcH: 16, scale: 2 };
-  return { sheetKey: 'main', srcX: r.srcX, srcY: r.srcY, srcW: 16, srcH: 16, scale: 2 };
-}
-
-export class PrecisionScene extends Scene {
+export class PrecisionScene extends GridLevelScene {
   constructor() {
-    super('precision');
-    this.entities = [];
-    this.player = null;
+    super('precision', 140); // slow and deliberate
     this.goalReached = false;
     this.introPlayed = false;
     this.selfTalkTriggered = {};
-    this.npcDialogIdx = {};
-    this._pCol = 0; this._pRow = 0;
-    this._visualX = 0; this._visualY = 0;
-    this._moving = false; this._facing = 'down';
-    this._moveSpeed = 140; // slow and deliberate
-    this._mapData = null;
     this._falling = false; this._fallTimer = 0;
     this._checkpointCol = 0; this._checkpointRow = 0;
     this._stepCount = 0;
@@ -65,46 +46,14 @@ export class PrecisionScene extends Scene {
     this.goalReached = false;
     this.selfTalkTriggered = {};
     this.npcDialogIdx = {};
-    this.entities = [];
     this._falling = false;
     this._stepCount = 0;
     this._crumbledTiles = [];
     const world = this.world;
 
-    const mapRows = level.map.split('\n');
-    this._mapData = mapRows.map(row => [...row].map(ch => CHARS[ch] ?? 0));
-
-    const tmEntity = world.createEntity();
-    tmEntity.add(TileMap, {
-      data: this._mapData, cols: this._mapData[0].length, rows: this._mapData.length,
-      tileSize: TILE_SIZE, sheetKey: 'main',
-      tileRegions: TILE_REGIONS_DAY, solidTiles: SOLID,
-    });
-    tmEntity.add(Position, { x: 0, y: 0 });
-    tmEntity.tag('tilemap'); this.entities.push(tmEntity);
-
-    const cam = world.createEntity();
-    cam.add(Camera, {}); cam.add(Position, { x: 0, y: 0 });
-    cam.add(CameraFollow, { targetTag: 'player' });
-    cam.tag('camera'); this.entities.push(cam);
-
-    this._pCol = level.start.col; this._pRow = level.start.row;
+    this._spawnLevel(level, { solid: SOLID, tileRegions: TILE_REGIONS_DAY, facing: 'right' });
     this._checkpointCol = level.start.col; this._checkpointRow = level.start.row;
-    this._visualX = this._pCol * TILE_SIZE; this._visualY = this._pRow * TILE_SIZE;
-    this._moving = false; this._facing = 'right';
-    this.player = world.createEntity();
-    this.player.add(Position, { x: this._visualX, y: this._visualY });
-    this.player.add(Sprite, { ...spriteOf('mikkel_right'), bobAmount: 0, bobSpeed: 6 });
-    this.player.tag('player'); this.entities.push(this.player);
-
-    for (const npc of level.npcs) {
-      const e = world.createEntity();
-      e.add(Position, { x: npc.col * TILE_SIZE, y: npc.row * TILE_SIZE });
-      e.add(Sprite, spriteOf(npc.sprite));
-      e.add(DialogData, { lines: npc.dialog });
-      e.tag('npc'); e.tag('npc_' + npc.id);
-      this.entities.push(e);
-    }
+    for (const npc of level.npcs) this._spawnNpc(npc);
 
     if (!this.introPlayed) {
       this.introPlayed = true;
@@ -181,24 +130,12 @@ export class PrecisionScene extends Scene {
   _handleMovement(input) {
     if (!input) return;
     // One step per key press (actionPressed, not actionDown)
-    let dx = 0, dy = 0;
-    if (input.actionPressed('up')) dy = -1;
-    else if (input.actionPressed('down')) dy = 1;
-    if (input.actionPressed('left')) dx = -1;
-    else if (input.actionPressed('right')) dx = 1;
-    if (dx === 0 && dy === 0) return;
-
-    this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
-    const sprite = this.player.get('Sprite');
-    const r = SPRITE_REGIONS['mikkel_' + this._facing];
-    if (r) { sprite.srcX = r.srcX; sprite.srcY = r.srcY; }
-
-    const destCol = this._pCol + dx, destRow = this._pRow + dy;
-    const tile = this._mapData[destRow]?.[destCol];
-    if (tile === undefined || SOLID.includes(tile)) return;
-    if (dx !== 0 && dy !== 0) {
-      if (SOLID.includes(this._mapData[this._pRow]?.[destCol]) || SOLID.includes(this._mapData[destRow]?.[this._pCol])) return;
-    }
+    const dir = this._readDir(input, true);
+    if (!dir) return;
+    this._face(dir.dx, dir.dy);
+    const tile = this._canEnter(dir.dx, dir.dy);
+    if (tile === undefined) return;
+    const destCol = this._pCol + dir.dx, destRow = this._pRow + dir.dy;
 
     // Fall tiles -- step onto them and fall
     if (FALL_TILES.includes(tile)) {
@@ -228,10 +165,7 @@ export class PrecisionScene extends Scene {
       }
     }
 
-    this._pCol = destCol; this._pRow = destRow;
-    this._moving = true;
-    sprite.bobAmount = 2;
-    this.world?.globals?.audio?.playStep();
+    this._commitStep(destCol, destRow);
     this._stepCount++;
 
     // Checkpoints
@@ -257,53 +191,13 @@ export class PrecisionScene extends Scene {
     this.selfTalkTriggered['fall'] = false;
   }
 
-  _interpolateMovement(dt) {
-    const tx = this._pCol * TILE_SIZE, ty = this._pRow * TILE_SIZE;
-    const ddx = tx - this._visualX, ddy = ty - this._visualY;
-    const step = this._moveSpeed * dt * ((Math.abs(ddx) > 0.5 && Math.abs(ddy) > 0.5) ? 0.7071 : 1);
-    if (Math.abs(ddx) > 0.5 || Math.abs(ddy) > 0.5) {
-      this._visualX += Math.abs(ddx) <= step ? ddx : Math.sign(ddx) * step;
-      this._visualY += Math.abs(ddy) <= step ? ddy : Math.sign(ddy) * step;
-    } else {
-      this._visualX = tx; this._visualY = ty;
-      if (this._moving) { this._moving = false; this.player.get('Sprite').bobAmount = 0; }
-    }
-    const pos = this.player.get('Position');
-    pos.x = this._visualX; pos.y = this._visualY;
-  }
-
   _checkInteractions(input, dialog) {
     if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
-    for (const npc of this.world.queryTag('npc')) {
-      const nPos = npc.get('Position');
-      const nc = Math.round(nPos.x / TILE_SIZE), nr = Math.round(nPos.y / TILE_SIZE);
-      if (Math.abs(this._pCol - nc) <= 1 && Math.abs(this._pRow - nr) <= 1) {
-        const dd = npc.get('DialogData');
-        if (dd?.lines.length) {
-          const id = [...npc.tags].find(t => t.startsWith('npc_')) || 'npc';
-          const idx = this.npcDialogIdx[id] || 0;
-          dialog.show([dd.lines[idx % dd.lines.length]]);
-          this.npcDialogIdx[id] = idx + 1;
-        }
-        return;
-      }
-    }
-    for (const env of LEVELS_L6.envInteractions) {
-      if (Math.abs(this._pCol - env.col) <= 1 && Math.abs(this._pRow - env.row) <= 1) {
-        dialog.show([{ speaker: 'Mikkel', text: env.text }]);
-        return;
-      }
-    }
-
-    // Tile-based self-talk
-    const dx = this._facing === 'right' ? 1 : this._facing === 'left' ? -1 : 0;
-    const dy = this._facing === 'down' ? 1 : this._facing === 'up' ? -1 : 0;
-    const tile = this._mapData[this._pRow + dy]?.[this._pCol + dx];
-    if (tile !== undefined && TILE_DIALOG[tile]) {
-      const lines = TILE_DIALOG[tile];
-      dialog.show([{ speaker: 'Mikkel', text: lines[Math.floor(Math.random() * lines.length)] }]);
-    }
+    const npc = this._npcNear();
+    if (npc) { this._talkCycle(npc, dialog); return; }
+    if (this._envTalk(LEVELS_L6.envInteractions, dialog)) return;
+    this._facingTileTalk(TILE_DIALOG, dialog);
   }
 
   _checkGoal(dialog) {
@@ -314,24 +208,7 @@ export class PrecisionScene extends Scene {
       dialog.show([
         { speaker: '', text: `✦ Memory restored: ${mem.name}` },
         { speaker: '', text: `"${mem.flavor}"` },
-      ], () => this._onLevelComplete());
+      ], () => this._finishLevel(5));
     }
-  }
-
-  _onLevelComplete() {
-    const memEl = document.getElementById('memories-collected');
-    memEl.textContent = (parseInt(memEl.textContent) || 0) + 1;
-    this.world?.globals?.audio?.playTransition();
-    setTimeout(() => this.manager.switchTo('vignette', { levelIdx: 5 }), 600);
-  }
-
-  _showObjective(text) {
-    const el = document.getElementById('objective-display');
-    el.textContent = text; el.classList.remove('hidden');
-  }
-
-  exit() {
-    for (const e of this.entities) e.destroy();
-    this.entities = []; this.player = null;
   }
 }

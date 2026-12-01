@@ -3,13 +3,11 @@
  * Combines ALL previous mechanics: stealth → puzzle → chase → explore → trade → precision.
  * Commitment: all of the above, always.
  */
-import {
-  Scene, Position, Sprite, Camera, CameraFollow,
-  TileMap, DialogData,
-} from '../../engine/index.js';
+import { Position, Sprite } from '../../engine/index.js';
 import { LEVELS_L7 } from '../data/levels.js';
 import { drawFlower } from '../data/flowers.js';
-import { SPRITE_REGIONS, TILE_REGIONS_DAY } from '../assets.js';
+import { TILE_REGIONS_DAY } from '../assets.js';
+import { GridLevelScene, TILE_SIZE, spriteOf } from './grid-level.js';
 
 const TILE_DIALOG = {
   1: [
@@ -44,33 +42,16 @@ const TILE_DIALOG = {
   ],
 };
 
-const TILE_SIZE = 32;
-const CHARS = { g:0, w:1, p:2, t:3, W:4, f:5, s:6, h:7, b:8, r:9, B:10, d:11 };
-const SOLID = [1, 3, 4, 7, 9, 10];
-
-function spriteOf(key) {
-  const r = SPRITE_REGIONS[key];
-  if (!r) return { sheetKey: 'main', srcX: 0, srcY: 0, srcW: 16, srcH: 16, scale: 2 };
-  return { sheetKey: 'main', srcX: r.srcX, srcY: r.srcY, srcW: 16, srcH: 16, scale: 2 };
-}
 
 /**
  * The finale map is divided into 6 sections (phases), each using a mechanic from previous levels.
  * Player progresses through each phase sequentially within a single large map.
  */
-export class FinaleScene extends Scene {
+export class FinaleScene extends GridLevelScene {
   constructor() {
-    super('finale');
-    this.entities = [];
-    this.player = null;
+    super('finale', 160);
     this.goalReached = false;
     this.introPlayed = false;
-    this.npcDialogIdx = {};
-    this._pCol = 0; this._pRow = 0;
-    this._visualX = 0; this._visualY = 0;
-    this._moving = false; this._facing = 'down';
-    this._moveSpeed = 160;
-    this._mapData = null;
     this._phase = 0; // 0-5: stealth, puzzle, chase, explore, trade, precision
     this._phaseClear = [false, false, false, false, false, false];
     // Phase-specific state
@@ -92,7 +73,6 @@ export class FinaleScene extends Scene {
     const level = LEVELS_L7;
     this.goalReached = false;
     this.npcDialogIdx = {};
-    this.entities = [];
     this._phase = 0;
     this._phaseClear = [false, false, false, false, false, false];
     this._detected = false;
@@ -107,31 +87,8 @@ export class FinaleScene extends Scene {
     this._falling = false;
     const world = this.world;
 
-    const mapRows = level.map.split('\n');
-    this._mapData = mapRows.map(row => [...row].map(ch => CHARS[ch] ?? 0));
-
-    const tmEntity = world.createEntity();
-    tmEntity.add(TileMap, {
-      data: this._mapData, cols: this._mapData[0].length, rows: this._mapData.length,
-      tileSize: TILE_SIZE, sheetKey: 'main',
-      tileRegions: TILE_REGIONS_DAY, solidTiles: SOLID,
-    });
-    tmEntity.add(Position, { x: 0, y: 0 });
-    tmEntity.tag('tilemap'); this.entities.push(tmEntity);
-
-    const cam = world.createEntity();
-    cam.add(Camera, {}); cam.add(Position, { x: 0, y: 0 });
-    cam.add(CameraFollow, { targetTag: 'player' });
-    cam.tag('camera'); this.entities.push(cam);
-
-    this._pCol = level.start.col; this._pRow = level.start.row;
+    this._spawnLevel(level, { tileRegions: TILE_REGIONS_DAY });
     this._cpCol = level.start.col; this._cpRow = level.start.row;
-    this._visualX = this._pCol * TILE_SIZE; this._visualY = this._pRow * TILE_SIZE;
-    this._moving = false; this._facing = 'down';
-    this.player = world.createEntity();
-    this.player.add(Position, { x: this._visualX, y: this._visualY });
-    this.player.add(Sprite, { ...spriteOf('mikkel_down'), bobAmount: 0, bobSpeed: 6 });
-    this.player.tag('player'); this.entities.push(this.player);
 
     // Guards for stealth phase
     for (const guard of level.phases[0].guards) {
@@ -146,24 +103,10 @@ export class FinaleScene extends Scene {
     }
 
     // NPCs for trade phase
-    for (const npc of level.phases[4].npcs) {
-      const e = world.createEntity();
-      e.add(Position, { x: npc.col * TILE_SIZE, y: npc.row * TILE_SIZE });
-      e.add(Sprite, spriteOf(npc.sprite));
-      e.add(DialogData, { lines: [] });
-      e.tag('npc'); e.tag('npc_' + npc.id);
-      this.entities.push(e);
-    }
+    for (const npc of level.phases[4].npcs) this._spawnNpc({ ...npc, dialog: [] });
 
     // World-building NPCs
-    for (const npc of level.npcs) {
-      const e = world.createEntity();
-      e.add(Position, { x: npc.col * TILE_SIZE, y: npc.row * TILE_SIZE });
-      e.add(Sprite, spriteOf(npc.sprite));
-      e.add(DialogData, { lines: npc.dialog });
-      e.tag('npc'); e.tag('npc_' + npc.id);
-      this.entities.push(e);
-    }
+    for (const npc of level.npcs) this._spawnNpc(npc);
 
     // Initial fog for explore phase section
     this._revealAround(this._pCol, this._pRow);
@@ -394,26 +337,12 @@ export class FinaleScene extends Scene {
   _handleMovement(input) {
     if (!input) return;
     // Phase 5 precision: one step per key press
-    const isPrecision = this._phase === 5;
-    let dx = 0, dy = 0;
-    const check = isPrecision ? 'actionPressed' : 'actionDown';
-    if (input[check]('up')) dy = -1;
-    else if (input[check]('down')) dy = 1;
-    if (input[check]('left')) dx = -1;
-    else if (input[check]('right')) dx = 1;
-    if (dx === 0 && dy === 0) return;
-
-    this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
-    const sprite = this.player.get('Sprite');
-    const r = SPRITE_REGIONS['mikkel_' + this._facing];
-    if (r) { sprite.srcX = r.srcX; sprite.srcY = r.srcY; }
-
-    const destCol = this._pCol + dx, destRow = this._pRow + dy;
-    const tile = this._mapData[destRow]?.[destCol];
-    if (tile === undefined || SOLID.includes(tile)) return;
-    if (dx !== 0 && dy !== 0) {
-      if (SOLID.includes(this._mapData[this._pRow]?.[destCol]) || SOLID.includes(this._mapData[destRow]?.[this._pCol])) return;
-    }
+    const dir = this._readDir(input, this._phase === 5);
+    if (!dir) return;
+    this._face(dir.dx, dir.dy);
+    const tile = this._canEnter(dir.dx, dir.dy);
+    if (tile === undefined) return;
+    const destCol = this._pCol + dir.dx, destRow = this._pRow + dir.dy;
 
     // Phase 5 fall tiles
     if (this._phase === 5 && [1, 6].includes(tile)) {
@@ -422,43 +351,20 @@ export class FinaleScene extends Scene {
       return;
     }
 
-    const level = LEVELS_L7;
-
-    for (const npc of this.world.queryTag('npc')) {
-      const p = npc.get('Position');
-      if (Math.round(p.x / TILE_SIZE) === destCol && Math.round(p.y / TILE_SIZE) === destRow) return;
-    }
-
-    this._pCol = destCol; this._pRow = destRow;
-    this._moving = true; sprite.bobAmount = 2;
-    this.world?.globals?.audio?.playStep();
+    if (this._npcAt(destCol, destRow)) return;
+    this._commitStep(destCol, destRow);
 
     // Phase 3 reveal
     if (this._phase === 3) this._revealAround(destCol, destRow);
 
     // Phase 5 checkpoints
     if (this._phase === 5) {
-      for (const cp of level.phases[5].checkpoints) {
+      for (const cp of LEVELS_L7.phases[5].checkpoints) {
         if (destCol === cp.col && destRow === cp.row) {
           this._cpCol = cp.col; this._cpRow = cp.row;
         }
       }
     }
-  }
-
-  _interpolateMovement(dt) {
-    const tx = this._pCol * TILE_SIZE, ty = this._pRow * TILE_SIZE;
-    const ddx = tx - this._visualX, ddy = ty - this._visualY;
-    const step = this._moveSpeed * dt * ((Math.abs(ddx) > 0.5 && Math.abs(ddy) > 0.5) ? 0.7071 : 1);
-    if (Math.abs(ddx) > 0.5 || Math.abs(ddy) > 0.5) {
-      this._visualX += Math.abs(ddx) <= step ? ddx : Math.sign(ddx) * step;
-      this._visualY += Math.abs(ddy) <= step ? ddy : Math.sign(ddy) * step;
-    } else {
-      this._visualX = tx; this._visualY = ty;
-      if (this._moving) { this._moving = false; this.player.get('Sprite').bobAmount = 0; }
-    }
-    const pos = this.player.get('Position');
-    pos.x = this._visualX; pos.y = this._visualY;
   }
 
   _revealAround(col, row) {
@@ -530,8 +436,7 @@ export class FinaleScene extends Scene {
         const nPos = npc.get('Position');
         const nc = Math.round(nPos.x / TILE_SIZE), nr = Math.round(nPos.y / TILE_SIZE);
         if (Math.abs(this._pCol - nc) <= 1 && Math.abs(this._pRow - nr) <= 1) {
-          const id = [...npc.tags].find(t => t.startsWith('npc_'))?.slice(4);
-          this._handleTrade(id, dialog);
+          this._handleTrade(this._npcId(npc)?.slice(4), dialog);
           return;
         }
       }
@@ -543,11 +448,9 @@ export class FinaleScene extends Scene {
       const nc = Math.round(nPos.x / TILE_SIZE), nr = Math.round(nPos.y / TILE_SIZE);
       if (Math.abs(this._pCol - nc) <= 1 && Math.abs(this._pRow - nr) <= 1) {
         const dd = npc.get('DialogData');
+        // Trade NPCs have no lines; keep looking for one that talks
         if (dd?.lines.length) {
-          const id = [...npc.tags].find(t => t.startsWith('npc_')) || 'npc';
-          const idx = this.npcDialogIdx[id] || 0;
-          dialog.show([dd.lines[idx % dd.lines.length]]);
-          this.npcDialogIdx[id] = idx + 1;
+          this._talkCycle(npc, dialog);
           return;
         }
       }
@@ -561,14 +464,7 @@ export class FinaleScene extends Scene {
       }
     }
 
-    // Tile-based self-talk
-    const fdx = this._facing === 'right' ? 1 : this._facing === 'left' ? -1 : 0;
-    const fdy = this._facing === 'down' ? 1 : this._facing === 'up' ? -1 : 0;
-    const tile = this._mapData[this._pRow + fdy]?.[this._pCol + fdx];
-    if (tile !== undefined && TILE_DIALOG[tile]) {
-      const lines = TILE_DIALOG[tile];
-      dialog.show([{ speaker: 'Mikkel', text: lines[Math.floor(Math.random() * lines.length)] }]);
-    }
+    this._facingTileTalk(TILE_DIALOG, dialog);
   }
 
   _handleTrade(npcId, dialog) {
@@ -608,24 +504,7 @@ export class FinaleScene extends Scene {
         { speaker: '', text: `"${mem.flavor}"` },
         { speaker: '', text: 'All seven flowers. The bouquet is complete.' },
         { speaker: '', text: 'Time to go home.' },
-      ], () => this._onLevelComplete());
+      ], () => this._finishLevel(6, '7'));
     }
-  }
-
-  _onLevelComplete() {
-    const memEl = document.getElementById('memories-collected');
-    memEl.textContent = '7';
-    this.world?.globals?.audio?.playTransition();
-    setTimeout(() => this.manager.switchTo('vignette', { levelIdx: 6 }), 600);
-  }
-
-  _showObjective(text) {
-    const el = document.getElementById('objective-display');
-    el.textContent = text; el.classList.remove('hidden');
-  }
-
-  exit() {
-    for (const e of this.entities) e.destroy();
-    this.entities = []; this.player = null;
   }
 }

@@ -2,19 +2,14 @@
  * stealth.js – Stealth level scene for Level 1 (Tokyo Night Garden)
  * Handles: fox patrols, vision cones, player sneaking, detection, checkpoints, goal
  */
-import {
-  Scene, Position, Sprite, Camera, CameraFollow,
-  TileMap, DialogData,
-} from '../../engine/index.js';
+import { Position, Sprite } from '../../engine/index.js';
 import { StealthGuard } from './fox-guards.js';
 import { LEVELS } from '../data/levels.js';
 import { VISION_CONE_COLOR } from '../data/sprites.js';
-import { SPRITE_REGIONS, TILE_REGIONS } from '../assets.js';
+import { TILE_REGIONS } from '../assets.js';
+import { GridLevelScene, TILE_SIZE, spriteOf } from './grid-level.js';
 import { drawFlower } from '../data/flowers.js';
 
-const TILE_SIZE = 32;
-const TILE_CHARS = { g: 0, w: 1, p: 2, t: 3, W: 4, f: 5, s: 6, h: 7, b: 8, r: 9, B: 10, d: 11 };
-const SOLID_TILES = [1, 3, 4, 7, 9, 10]; // water, tree, wall, house, rock, bush
 const NOISY_TILES = new Set([0, 5, 10]); // grass, flowers, bush
 
 const TILE_DIALOG = {
@@ -52,32 +47,15 @@ const TILE_DIALOG = {
   ],
 };
 
-function spriteOf(key) {
-  const r = SPRITE_REGIONS[key];
-  if (!r) return { sheetKey: 'main', srcX: 0, srcY: 0, srcW: 16, srcH: 16, scale: 2 };
-  return { sheetKey: 'main', srcX: r.srcX, srcY: r.srcY, srcW: 16, srcH: 16, scale: 2 };
-}
-
-export class StealthScene extends Scene {
+export class StealthScene extends GridLevelScene {
   constructor() {
-    super('stealth');
+    super('stealth', 160); // slightly slower for stealth feel
     this.levelIdx = 0;
-    this.entities = [];
-    this.player = null;
     this.detected = false;
     this.respawnTimer = 0;
     this.introPlayed = false;
     this.selfTalkTriggered = {};
     this.goalReached = false;
-    this.npcDialogIdx = {};
-    // Subgrid movement state
-    this._pCol = 0;
-    this._pRow = 0;
-    this._visualX = 0;
-    this._visualY = 0;
-    this._moving = false;
-    this._facing = 'down';
-    this._moveSpeed = 160; // px/s (slightly slower for stealth feel)
   }
 
   enter(params) {
@@ -89,51 +67,10 @@ export class StealthScene extends Scene {
     this.respawnTimer = 0;
     this.selfTalkTriggered = {};
     this.moveTimer = 0;
-    this.entities = [];
-
     const world = this.world;
-
-    // Parse map
-    const mapRows = level.map.split('\n');
-    const mapData = mapRows.map(row => [...row].map(ch => TILE_CHARS[ch] ?? 0));
-
-    // Tilemap entity
-    const tmEntity = world.createEntity();
-    tmEntity.add(TileMap, {
-      data: mapData,
-      cols: mapData[0].length,
-      rows: mapData.length,
-      tileSize: TILE_SIZE,
-      sheetKey: 'main',
-      tileRegions: TILE_REGIONS,
-      solidTiles: SOLID_TILES,
-    });
-    tmEntity.add(Position, { x: 0, y: 0 });
-    tmEntity.tag('tilemap');
-    this.entities.push(tmEntity);
-
-    // Camera
-    const camEntity = world.createEntity();
-    camEntity.add(Camera, {});
-    camEntity.add(Position, { x: 0, y: 0 });
-    camEntity.add(CameraFollow, { targetTag: 'player' });
-    camEntity.tag('camera');
-    this.entities.push(camEntity);
-
-    // Player
-    this._pCol = level.start.col;
-    this._pRow = level.start.row;
-    this._visualX = level.start.col * TILE_SIZE;
-    this._visualY = level.start.row * TILE_SIZE;
-    this._moving = false;
-    this._facing = 'down';
+    this._spawnLevel(level, { tileRegions: TILE_REGIONS });
     this._startCol = level.start.col;
     this._startRow = level.start.row;
-    this.player = world.createEntity();
-    this.player.add(Position, { x: this._visualX, y: this._visualY });
-    this.player.add(Sprite, { ...spriteOf('mikkel_down'), bobAmount: 0, bobSpeed: 6 });
-    this.player.tag('player');
-    this.entities.push(this.player);
 
     // Guards (spirit foxes)
     for (const g of level.guards) {
@@ -153,15 +90,7 @@ export class StealthScene extends Scene {
     }
 
     // NPCs
-    for (const npc of level.npcs) {
-      const e = world.createEntity();
-      e.add(Position, { x: npc.col * TILE_SIZE, y: npc.row * TILE_SIZE });
-      e.add(Sprite, spriteOf(npc.sprite));
-      e.add(DialogData, { lines: npc.dialog });
-      e.tag('npc');
-      e.tag('npc_' + npc.id);
-      this.entities.push(e);
-    }
+    for (const npc of level.npcs) this._spawnNpc(npc);
 
     // Goal entity
     const goalEntity = world.createEntity();
@@ -306,75 +235,24 @@ export class StealthScene extends Scene {
 
   _handleMovement(input) {
     if (!input) return;
-    let dx = 0, dy = 0;
-    if (input.actionDown('up')) dy = -1;
-    else if (input.actionDown('down')) dy = 1;
-    if (input.actionDown('left')) dx = -1;
-    else if (input.actionDown('right')) dx = 1;
-    if (dx === 0 && dy === 0) return;
-
-    // Update facing direction
-    this._facing = dy < 0 ? 'up' : dy > 0 ? 'down' : dx < 0 ? 'left' : 'right';
-    const sprite = this.player.get('Sprite');
-    const r = SPRITE_REGIONS['mikkel_' + this._facing];
-    if (r) { sprite.srcX = r.srcX; sprite.srcY = r.srcY; }
-
-    // Check destination tile
-    const destCol = this._pCol + dx;
-    const destRow = this._pRow + dy;
-    const tm = this.world.queryTag('tilemap')[0]?.get('TileMap');
-    if (!tm) return;
-    const tile = tm.data[destRow]?.[destCol];
-    if (tile === undefined || SOLID_TILES.includes(tile)) return;
-    if (dx !== 0 && dy !== 0) {
-      if (SOLID_TILES.includes(tm.data[this._pRow]?.[destCol]) || SOLID_TILES.includes(tm.data[destRow]?.[this._pCol])) return;
-    }
+    const dir = this._readDir(input);
+    if (!dir) return;
+    this._face(dir.dx, dir.dy);
+    const tile = this._canEnter(dir.dx, dir.dy);
+    if (tile === undefined) return;
+    const destCol = this._pCol + dir.dx, destRow = this._pRow + dir.dy;
 
     // NPCs and guards are solid
-    for (const npc of this.world.queryTag('npc')) {
-      const p = npc.get('Position');
-      if (Math.round(p.x / TILE_SIZE) === destCol && Math.round(p.y / TILE_SIZE) === destRow) return;
-    }
+    if (this._npcAt(destCol, destRow)) return;
     for (const g of this.world.queryTag('guard')) {
       const sg = g.get('StealthGuard');
       if (sg.gridCol === destCol && sg.gridRow === destRow) return;
     }
 
-    // Commit grid move, visual will interpolate
-    this._pCol = destCol;
-    this._pRow = destRow;
-    this._moving = true;
-    sprite.bobAmount = 2;
-    this.world?.globals?.audio?.playStep();
+    this._commitStep(destCol, destRow);
 
     // Noise check
     if (NOISY_TILES.has(tile)) this._makeNoise(destCol, destRow, 2);
-  }
-
-  _interpolateMovement(dt) {
-    const targetX = this._pCol * TILE_SIZE;
-    const targetY = this._pRow * TILE_SIZE;
-    const dx = targetX - this._visualX;
-    const dy = targetY - this._visualY;
-    const step = this._moveSpeed * dt * ((Math.abs(dx) > 0.5 && Math.abs(dy) > 0.5) ? 0.7071 : 1);
-
-    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-      this._visualX += Math.abs(dx) <= step ? dx : Math.sign(dx) * step;
-      this._visualY += Math.abs(dy) <= step ? dy : Math.sign(dy) * step;
-    } else {
-      this._visualX = targetX;
-      this._visualY = targetY;
-      if (this._moving) {
-        this._moving = false;
-        const sprite = this.player.get('Sprite');
-        sprite.bobAmount = 0;
-      }
-    }
-
-    // Apply visual position to entity
-    const pos = this.player.get('Position');
-    pos.x = this._visualX;
-    pos.y = this._visualY;
   }
 
   _makeNoise(col, row, radius) {
@@ -403,39 +281,9 @@ export class StealthScene extends Scene {
   _checkInteractions(input, dialog) {
     if (!input?.actionPressed('interact')) return;
     if (dialog?.active) { dialog.advance(); return; }
-
-    const pCol = this._pCol;
-    const pRow = this._pRow;
-
-    // NPC interaction
-    const npcs = this.world.queryTag('npc');
-    for (const npc of npcs) {
-      const nPos = npc.get('Position');
-      const nCol = Math.round(nPos.x / TILE_SIZE);
-      const nRow = Math.round(nPos.y / TILE_SIZE);
-      if (Math.abs(pCol - nCol) <= 1 && Math.abs(pRow - nRow) <= 1) {
-        const dd = npc.get('DialogData');
-        if (dd && dd.lines.length > 0) {
-          const id = [...npc.tags].find(t => t.startsWith('npc_')) || 'npc';
-          const idx = this.npcDialogIdx[id] || 0;
-          dialog.show([dd.lines[idx % dd.lines.length]]);
-          this.npcDialogIdx[id] = idx + 1;
-        }
-        return;
-      }
-    }
-
-    // Tile-based self-talk (check tile player is facing)
-    const dx = this._facing === 'right' ? 1 : this._facing === 'left' ? -1 : 0;
-    const dy = this._facing === 'down' ? 1 : this._facing === 'up' ? -1 : 0;
-    const tm = this.world.queryTag('tilemap')[0]?.get('TileMap');
-    if (!tm) return;
-    const tile = tm.data[pRow + dy]?.[pCol + dx];
-    if (tile === undefined) return;
-    const lines = TILE_DIALOG[tile];
-    if (lines) {
-      dialog.show([{ speaker: 'Mikkel', text: lines[Math.floor(Math.random() * lines.length)] }]);
-    }
+    const npc = this._npcNear();
+    if (npc) { this._talkCycle(npc, dialog); return; }
+    this._facingTileTalk(TILE_DIALOG, dialog);
   }
 
   _checkGoal(dialog) {
@@ -451,7 +299,7 @@ export class StealthScene extends Scene {
       dialog.show([
         { speaker: '', text: `✦ Memory collected: ${mem.name}` },
         { speaker: '', text: `"${mem.flavor}"` },
-      ], () => this._onLevelComplete());
+      ], () => this._finishLevel(this.levelIdx));
     }
   }
 
@@ -479,28 +327,5 @@ export class StealthScene extends Scene {
       const dialog = this.world.globals.dialog;
       if (dialog) dialog.show([{ speaker: 'Mikkel', text: talk.text }]);
     }
-  }
-
-  _showObjective(text) {
-    const el = document.getElementById('objective-display');
-    el.textContent = text;
-    el.classList.remove('hidden');
-  }
-
-  _onLevelComplete() {
-    const memEl = document.getElementById('memories-collected');
-    const current = parseInt(memEl.textContent) || 0;
-    memEl.textContent = current + 1;
-    this.world?.globals?.audio?.playTransition();
-    setTimeout(() => {
-      this.manager.switchTo('vignette', { levelIdx: this.levelIdx });
-    }, 600);
-  }
-
-  exit() {
-    // Destroy all entities created in this scene
-    for (const e of this.entities) e.destroy();
-    this.entities = [];
-    this.player = null;
   }
 }

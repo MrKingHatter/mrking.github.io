@@ -2,9 +2,6 @@
 import { SpriteSheet, PaletteSprite } from '../engine/index.js';
 import { SPRITES, PALETTE } from './data/sprites.js';
 
-// Sprite regions stored here for scenes to look up
-export const SPRITE_REGIONS = {};
-
 // Tile colors for the night garden tilemap
 const TILE_COLORS = [
   '#1a2a1a', // 0: grass (dark night)
@@ -124,7 +121,6 @@ export function generateAssets(renderer) {
     const spr = new PaletteSprite(pixels, PALETTE, {});
     spr.render(sheet, cx, cy);
     sheet.add(key, cx, cy, 16, 16);
-    SPRITE_REGIONS[key] = { srcX: cx, srcY: cy, srcW: 16, srcH: 16 };
     cx += 16;
     if (cx >= 256) { cx = 0; cy += 16; }
   }
@@ -135,7 +131,7 @@ export function generateAssets(renderer) {
     sheet.fillRect(cx, cy, 16, 16, TILE_COLORS[i]);
     drawTilePattern(sheet, cx, cy, i);
     sheet.add('tile_' + i, cx, cy, 16, 16);
-    TILE_REGIONS.push({ x: cx, y: cy, w: 16, h: 16 });
+    TILE_REGIONS.push(sheet.region('tile_' + i));
     cx += 16;
     if (cx >= 256) { cx = 0; cy += 16; }
   }
@@ -150,7 +146,7 @@ export function generateAssets(renderer) {
     sheet.fillRect(cx, cy, 16, 16, DAY_COLORS[i]);
     drawDayTile(sheet, cx, cy, i);
     sheet.add('day_tile_' + i, cx, cy, 16, 16);
-    TILE_REGIONS_DAY.push({ x: cx, y: cy, w: 16, h: 16 });
+    TILE_REGIONS_DAY.push(sheet.region('day_tile_' + i));
     cx += 16;
     if (cx >= 256) { cx = 0; cy += 16; }
   }

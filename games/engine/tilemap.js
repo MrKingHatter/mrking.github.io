@@ -16,6 +16,11 @@ export const TileMap = registerComponent('TileMap', {
   solidTiles: [],   // array of tile indices that block movement
 });
 
+/** Parse a text map (one line per row) into tile indices; unknown characters become tile 0. */
+export function parseTileMap(text, legend) {
+  return text.split('\n').map(row => [...row].map(ch => legend[ch] ?? 0));
+}
+
 // --- TileMap Renderer System ---
 export class TileMapRenderer extends System {
   constructor() {
