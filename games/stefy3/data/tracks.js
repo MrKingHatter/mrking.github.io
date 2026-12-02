@@ -240,4 +240,45 @@ const DOOR4 = {
   loopFrom: 0,
 };
 
-export const TRACKS = { title: TITLE, advent: ADVENT, door1: DOOR1, 'night-deliver': DOOR2, door3: DOOR3, 'night-peaky': DOOR4 };
+// Door 5, the moving flat: a night-train shuffle in F (the hat clatters three eighths in four, like wheels on rails;
+// the kick on the beat). Both motifs sound together in six bars of eight, more than any door before: his on the
+// music box, hers on the bell.
+const TRAIN_HAT = Array.from({ length: 32 }, (_, i) => (i % 4 === 0 ? 0 : HAT));
+const DOOR5 = {
+  version: 2,
+  bpm: 104,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    // Together in bars one, two and four; his motif alone on the bell in bar three.
+    a: {
+      steps: 32,
+      box: [...at(8, { 0: 65, 2: 67, 4: 69, 6: 72 }), ...at(8, { 0: 65, 2: 67, 4: 69, 6: 72 }),
+        ...arp([[53, 57, 60, 65]]), ...at(8, { 0: 67, 2: 69, 4: 71, 6: 74 })],
+      bell: at(32, { 0: 84, 3: 86, 4: 84, 6: [81, 2], 8: 84, 11: 86, 12: 84, 14: [81, 2], 16: 84, 18: 86, 20: 88,
+        22: [91, 2], 24: 86, 27: 88, 28: 86, 30: [83, 2] }),
+      bass: at(32, { 0: [41, 8], 8: [45, 8], 16: [46, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [57, 16], 16: [58, 16] }),
+      kick: every(32, 4, 0, 36),
+      hat: TRAIN_HAT,
+    },
+    // Together in bars one, two and four; her motif alone on the bell in bar three.
+    b: {
+      steps: 32,
+      box: [...at(8, { 0: 65, 2: 67, 4: 69, 6: 72 }), ...at(8, { 0: 62, 2: 64, 4: 66, 6: 69 }),
+        ...arp([[55, 59, 62, 67]]), ...at(8, { 0: 65, 2: 67, 4: 69, 6: 72 })],
+      bell: at(32, { 0: 84, 3: 86, 4: 84, 6: [81, 2], 8: 81, 11: 83, 12: 81, 14: [78, 2], 16: 79, 19: 81, 20: 79,
+        22: [76, 2], 24: 84, 27: 86, 28: 84, 30: [81, 2] }),
+      bass: at(32, { 0: [41, 8], 8: [38, 8], 16: [43, 8], 24: [41, 8] }),
+      pad: at(32, { 0: [57, 16], 16: [55, 16] }),
+      kick: every(32, 4, 0, 36),
+      hat: TRAIN_HAT,
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
+export const TRACKS = {
+  title: TITLE, advent: ADVENT, door1: DOOR1, 'night-deliver': DOOR2, door3: DOOR3, 'night-peaky': DOOR4, door5: DOOR5,
+};

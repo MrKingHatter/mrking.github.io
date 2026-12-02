@@ -16,7 +16,7 @@ import { ADVENT_TEXT, DOORS } from '../data/script-menus.js';
 const DOOR_COLORS = [MENU.doorCream, MENU.doorRed, MENU.doorGreen];
 const PANEL_OPEN_W = 26;
 // Doors with their own scene; the rest use the stub door until they are built.
-const BUILT = { 1: 'door1', 2: 'door2', 3: 'door3', 4: 'door4' };
+const BUILT = { 1: 'door1', 2: 'door2', 3: 'door3', 4: 'door4', 5: 'door5' };
 
 export class AdventScene extends Scene {
   /** @param {{ music: import('../core/music.js').Music, progress: import('../core/progress.js').Progress }} game */

@@ -79,7 +79,16 @@ export const NICKNAMES = {
     ],
     right: [S('Beautiful. ...The air is thin up here. You are confused.'), SELF('(Not confused. Thin air, clear head, Stefy.)')],
   },
-  tesoro: { door: 5, lang: 'IT' },
+  // Italian: he tries it, she corrects his accent (the choices are his three tries; the wrong ones get her correction).
+  tesoro: {
+    door: 5, lang: 'IT',
+    options: [
+      { text: 'TEE-so-ro', reply: S('TEE? Like tea? No. Te-SO-ro. Again.') },
+      { text: 'tez-OR-oh', reply: S('Tez-OR-oh is not a word. Not in any country. Again.') },
+      { text: 'te-SO-ro', right: true },
+    ],
+    right: [S('Te-SO-ro. Better. It means treasure. Don\'t get ideas.'), SELF('(Treasure. Corrected, approved, and she smiled. On camera.)')],
+  },
   piccola: { door: 6, lang: 'IT' },
   smukkeste: { door: 6, lang: 'DK', endingOnly: true },
 };

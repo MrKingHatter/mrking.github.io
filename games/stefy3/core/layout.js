@@ -226,6 +226,57 @@ export const DOOR4 = {
   },
 };
 
+// His asides and hints share one box, so a hint replaces an aside instead of drawing over it.
+const DOOR5_ASIDE_L = box(16, 184, 300);
+
+// Door 5 (The moving flat): his first-class compartment on the night train, her dad's living room. `camL` is his
+// webcam's view (what she sees). Needed lines sit at the top of each half, asides and hints clear of the train
+// window's moon, the station sign's track and every face; the conductor stops out of the frame at `conductorStop`.
+export const DOOR5 = {
+  moonDK: { x: 300, y: 160, r: 20 },
+  moonIT: { x: 1148, y: 160, r: 18 },
+  mikkel: { x: 500, y: 652 },
+  stefy: { x: 1180, y: 652 },
+  conductorFrom: -90,
+  conductorStop: 150,
+  conductorIn: 370,
+  answer: { x: 760, y: 400, w: 150, h: 50 },
+  ring: { x: 796, y: 528 },
+  laptopDK: { x: 384, y: 470 },
+  laptopIT: { x: 800, y: 540 },
+  laptopAt: { L: { x: 390, y: 520 }, R: { x: 800, y: 590 } },
+  phone: { x: 705, y: 470 },
+  ask: { x: 1100, y: 664, w: 160, h: 46 },
+  godnat: { x: 90, y: 556, w: 150, h: 50 },
+  godnatText: { x: 175, y: 92, w: 260 },
+  lineL: box(16, 14, 300),
+  lineR: box(660, 64, 300),
+  asideL: DOOR5_ASIDE_L,
+  asideR: box(990, 196, 280),
+  hintL: DOOR5_ASIDE_L,
+  hintR: box(680, 220, 290),
+  badgeL: { x: 600, y: 470 },
+  badgeR: { x: 810, y: 120 },
+  camL: { x: 332, y: 10, w: 294, h: 510 },
+  window: { x: 50, y: 110, w: 330, h: 230 },
+  curtain: { x: 322, y: 100, w: 70, h: 252 },
+  sign: { from: 40, to: 300, gone: 540, y: 322 },
+  poster: { x: 505, y: 196, w: 196, h: 190 },
+  bag: { x: 540, y: 84, scale: 0.8 },
+  wheelL: { x: 316, y: 300 },
+  wheelR: { x: 960, y: 290 },
+  rating: { x: 390, y: 180, w: 500, h: 270 },
+  items: {
+    bag: { x: 540, y: 84, rect: { x: 490, y: 14, w: 100, h: 76 } },
+    window: { x: 356, y: 340, rect: { x: 300, y: 104, w: 96, h: 244 } },
+    poster: { x: 505, y: 386, rect: { x: 407, y: 196, w: 196, h: 150 } },
+    champagne: item(300, 52, 72, 520),
+    gift1: item(900, 50, 40, 590),
+    gift2: item(990, 50, 40, 590),
+    dog: { x: 740, y: 652, rect: { x: 672, y: 556, w: 156, h: 100 } },
+  },
+};
+
 // Door 3 (Lights and hearts): his living room in the dark, her windowsill. Shares door 1's bubble boxes, buttons and
 // wheel spots. `card` is her camera picture on his half (bottom centre); `sheep` is where the sheep is on screen.
 export const DOOR3 = {

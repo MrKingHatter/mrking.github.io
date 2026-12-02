@@ -111,6 +111,33 @@ function laptop(ctx, x, y, facing) {
   ctx.restore();
 }
 
+/** A laptop on a table (door 5 places its own); opts.lost = the call dropped: a grey screen with a red dot. */
+export function drawLaptop(ctx, x, y, facing = 1, opts = {}) {
+  laptop(ctx, x, y, facing);
+  if (!opts.lost) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing, 1);
+  fillShape(ctx, [[-23, -9], [-33, -54], [7, -54], [18, -9]], '#5a5f6b');
+  fillCircle(ctx, -7, -31, 6, '#e5484d');
+  ctx.fillStyle = '#5a5f6b';
+  ctx.fillRect(-10, -32, 6, 2);
+  ctx.restore();
+}
+
+/**
+ * Door 5: the right curtain of the train window pulled across the part of the window his webcam sees, with
+ * folds; (x, y) top-left, w x h.
+ */
+export function drawTrainCurtain(ctx, x, y, w, h) {
+  fillShape(ctx, [[x, y], [x + w, y], [x + w - 4, y + h * 0.5], [x + w + 4, y + h], [x - 2, y + h], [x + 4, y + h * 0.5]],
+    ROOMS.trainSeat, true);
+  ctx.fillStyle = ROOMS.trainSeatShade;
+  for (let i = 1; i < 4; i++) ctx.fillRect(x + (w * i) / 4 - 2, y + 10, 4, h - 20);
+  ctx.fillStyle = ROOMS.trainBrass;
+  ctx.fillRect(x - 6, y - 4, w + 12, 6);
+}
+
 function counter(ctx, x0, w, room) {
   ctx.fillStyle = room.cabinet;
   ctx.fillRect(x0, COUNTER_Y + 14, w, FLOOR_Y - COUNTER_Y - 14);

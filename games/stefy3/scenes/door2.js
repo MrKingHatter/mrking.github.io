@@ -3,7 +3,7 @@ import { Scene } from '../../engine/index.js';
 import { MENU, SHARED, CLOTHES } from '../gfx/palette.js';
 import { hexAlpha, fillCircle, fillRoundRect, fillTextCentered } from '../gfx/shapes.js';
 import { drawMansion, drawStrip } from '../gfx/worlds.js';
-import { PLAYERS, drawRobot, drawNameTag, drawShadow } from '../gfx/avatars.js';
+import { PLAYERS, drawRobot, drawNameTag, drawShadow, tagRect } from '../gfx/avatars.js';
 import { drawAngel, drawPriceTag, drawGhost, drawLoot, drawPizzaBox, drawPhone } from '../gfx/props.js';
 import { drawDog } from '../gfx/animals.js';
 import { drawRinging } from '../gfx/rooms.js';
@@ -56,6 +56,20 @@ export function npcSpots(k) {
   });
 }
 const MIKKEL_ID = 'L';
+
+/**
+ * The angel's price tag rect (centred on the angel at cx, cy): above it, or below it when that would touch a
+ * robot's name tag (the group stands where the route passes; `scareK` as in npcSpots).
+ */
+export function priceTagRect(ctx, cx, cy, scareK) {
+  const tags = npcSpots(scareK).map(s => tagRect(ctx, s.x, s.tagY, PLAYER[s.id].name));
+  const touches = r => tags.some(t => r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h);
+  for (const dy of [-56, 52]) {
+    const r = { x: cx - 36, y: cy + dy - 14, w: 76, h: 28 };
+    if (!touches(r)) return r;
+  }
+  return { x: cx - 36, y: cy - 70, w: 76, h: 28 };
+}
 
 export class Door2Scene extends Scene {
   /** @param {{ music: import('../core/music.js').Music, progress: import('../core/progress.js').Progress }} game */
@@ -544,7 +558,8 @@ export class Door2Scene extends Scene {
       drawRobot(ctx, PLAYER[id], e.x, e.y, { pose: 'carry', facing: e.facing, t, scale });
     }
     drawAngel(ctx, c0.x, c0.y, { angle: c.tilt, head: !headless, scale: 0.6 });
-    drawPriceTag(ctx, c0.x, c0.y - 56, Math.round(c.value));
+    const tag = priceTagRect(ctx, c0.x, c0.y, k);
+    drawPriceTag(ctx, tag.x + 36, tag.y + 14, Math.round(c.value));
   }
 
   _drawDuet(ctx, now) {

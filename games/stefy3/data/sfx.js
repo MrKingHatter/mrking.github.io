@@ -123,4 +123,34 @@ export const SFX = {
     voice: { type: 'triangle', vol: 0.3, env: { a: 0.003, d: 0.12, s: 0.2, r: 0.2 } },
     notes: [[48, 0, 0.08], [96, 0.18, 0.04], [100, 0.24, 0.04], [93, 0.3, 0.04], [98, 0.36, 0.08]],
   },
+  // Door 5: something is hidden from the webcam (a bag pushed down, a curtain pulled, a poster pressed back), a swish.
+  swish: {
+    version: 2,
+    voice: { type: 'noise', vol: 0.9, env: { a: 0.006, d: 0.06, s: 0.25, r: 0.06 } },
+    notes: [[92, 0, 0.07], [98, 0.05, 0.08]],
+  },
+  // Door 5: a slip, she saw something: a doubtful "hm?" (two notes, the second higher).
+  hmm: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.28, env: { a: 0.01, d: 0.1, s: 0.5, r: 0.12 } },
+    notes: [[72, 0, 0.14], [76, 0.18, 0.22]],
+  },
+  // Door 5: the champagne cork in first class.
+  cork: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.4, env: { a: 0.002, d: 0.05, s: 0.15, r: 0.05 } },
+    notes: [[62, 0, 0.04], [86, 0.04, 0.06]],
+  },
+  // Door 5: the train's whistle, two soft falling tones.
+  whistle: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.24, env: { a: 0.03, d: 0.1, s: 0.7, r: 0.15 } },
+    notes: [[86, 0, 0.3], [82, 0.34, 0.45]],
+  },
+  // Door 5: the call drops in the tunnel, three falling beeps.
+  callDrop: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.24, env: { a: 0.003, d: 0.08, s: 0.5, r: 0.1 } },
+    notes: [[84, 0, 0.12], [79, 0.18, 0.12], [72, 0.36, 0.3]],
+  },
 };

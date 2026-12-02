@@ -799,6 +799,19 @@ export function drawPresent(ctx, x, y, opts = {}) {
   });
 }
 
+/** A present not wrapped yet: a plain cardboard box with its flaps up (door 5); opts.w, opts.h. */
+export function drawGiftBox(ctx, x, y, opts = {}) {
+  const { w = 50, h = 38 } = opts;
+  placed(ctx, x, y, opts, () => {
+    fillRoundRect(ctx, -w / 2, -h, w, h, 3, PROPS.parcel);
+    ctx.fillStyle = PROPS.parcelShade;
+    ctx.fillRect(-w / 2, -h, w, 5);
+    ctx.fillRect(-1.5, -h, 3, h * 0.45);
+    fillShape(ctx, [[-w / 2, -h], [-w / 2 - 8, -h - 10], [-4, -h - 10], [0, -h]], PROPS.parcelShade);
+    fillShape(ctx, [[w / 2, -h], [w / 2 + 8, -h - 10], [4, -h - 10], [0, -h]], PROPS.parcel);
+  });
+}
+
 /** A roll of wrapping paper, partly unrolled, with tape (tonight's task in door 5). */
 export function drawWrapping(ctx, x, y, opts = {}) {
   placed(ctx, x, y, opts, () => {
