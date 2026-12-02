@@ -1,4 +1,5 @@
 /** shapes.js - small vector drawing helpers on a 2D canvas context */
+import { font } from '../core/layout.js';
 
 /** Rounded rectangle path (x, y = top-left). */
 export function roundRect(ctx, x, y, w, h, r) {
@@ -53,6 +54,13 @@ export function capsuleEnd(px, py, length, angle) {
 
 /** Filled polygon or smooth closed shape from points; smooth uses quadratic midpoints. */
 export function fillShape(ctx, points, color, smooth = false) {
+  traceShape(ctx, points, smooth);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** The closed path fillShape fills, left as the current path (for rims and clips). */
+export function traceShape(ctx, points, smooth = false) {
   ctx.beginPath();
   if (!smooth) {
     ctx.moveTo(points[0][0], points[0][1]);
@@ -69,8 +77,26 @@ export function fillShape(ctx, points, color, smooth = false) {
     }
   }
   ctx.closePath();
+}
+
+/** Filled star with `n` points (outer radius r, inner radius ri), pointing up. */
+export function fillStar(ctx, cx, cy, r, ri, n, color, rotation = 0) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = rotation - Math.PI / 2 + i * Math.PI / n;
+    const rr = i % 2 ? ri : r;
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  fillShape(ctx, pts, color);
+}
+
+/** Text centred at (x, y) in a rounded font; size in design pixels. */
+export function fillTextCentered(ctx, text, x, y, size, color, weight = 700) {
+  ctx.font = font(size, weight);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
-  ctx.fill();
+  ctx.fillText(text, x, y);
 }
 
 /** Stroked open curve through quadratic midpoints (for mouths, brows). */
