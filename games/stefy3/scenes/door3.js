@@ -169,7 +169,8 @@ export class Door3Scene extends Scene {
   _power(on) {
     this.dark = !on;
     this.lamp = on;
-    this._game.music.sfx(on ? 'powerBack' : 'blackout');
+    if (on) this._game.music.sfx('powerBack');
+    else this._game.music.sfx('blackout');
   }
 
   _teach(control) {
