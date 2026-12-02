@@ -1,7 +1,7 @@
 /** tween.js - simple time-based animation: easing, bob, squash and stretch, wave and turn */
 
 export const TURN_S = 0.15;
-export const TURN_MIN_SCALE = 0.2;
+export const TURN_MIN_SCALE = 0.55;
 
 export const clamp01 = v => Math.min(1, Math.max(0, v));
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

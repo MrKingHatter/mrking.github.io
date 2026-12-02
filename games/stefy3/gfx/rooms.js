@@ -263,6 +263,17 @@ export function drawCameraFrame(ctx, x, y, w, h) {
   roundRect(ctx, x, y, w, h, 14);
   ctx.stroke();
   ctx.restore();
+  // Tag it as the webcam (a bare dashed box read as a screenshot artifact; Mikkel, 2 Dec).
+  ctx.save();
+  ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+  const label = 'webcam';
+  const lw = ctx.measureText(label).width;
+  fillRoundRect(ctx, x + 8, y + 7, lw + 34, 22, 11, 'rgba(32, 30, 44, 0.82)');
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + 30, y + 18.5);
+  ctx.restore();
   fillCircle(ctx, x + 18, y + 18, 5, '#e5484d');
 }
 
