@@ -3,11 +3,10 @@
 // default: the speaker's own half). Steps run in order; each shows its needed lines, then waits for its goal.
 // Goal types: answer, hover, collect, show, use, wheel, nickname, duet, parcel, rating, godnat.
 
+import { SELF, AMB, HINT } from './lines.js';
+
 const S = (text, at) => ({ speaker: 'Stefy', kind: 'say', text, ...(at ? { at } : {}) });
 const M = (text, at) => ({ speaker: 'Mikkel', kind: 'say', text, ...(at ? { at } : {}) });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
-const AMB = (speaker, text) => ({ speaker, kind: 'ambient', text });
-const HINT = text => ({ speaker: 'Stefy', kind: 'hint', text });
 
 export const DOOR1_TEXT = {
   answer: 'Answer',

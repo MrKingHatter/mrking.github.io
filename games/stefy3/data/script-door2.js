@@ -1,11 +1,10 @@
 /** script-door2.js - door 2, Haunted delivery (6 December): the steps, the lines and the hints (plain, short English) */
 // Same shapes as script-door1.js. Door 2 adds the goal type carry ({ to }: both ends past that share of the route).
 
+import { SELF, AMB, HINT } from './lines.js';
+
 const S = (text, at) => ({ speaker: 'Stefy', kind: 'say', text, ...(at ? { at } : {}) });
 const M = (text, at) => ({ speaker: 'Mikkel', kind: 'say', text, ...(at ? { at } : {}) });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
-const AMB = (speaker, text) => ({ speaker, kind: 'ambient', text });
-const HINT = text => ({ speaker: 'Stefy', kind: 'hint', text });
 
 export const DOOR2_TEXT = {
   answer: 'Answer',

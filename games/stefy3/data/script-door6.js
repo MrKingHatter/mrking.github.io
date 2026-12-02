@@ -6,14 +6,13 @@
 // ({ bowls }: one click per bowl), almond (click the bowl with the almond: hers; the others get a line) and end
 // (the door is done: on to the ending). No rating in door 6.
 
+import { SELF, AMB, HINT } from './lines.js';
+
 const S = (text, at) => ({ speaker: 'Stefy', kind: 'say', text, ...(at ? { at } : {}) });
 const M = (text, at) => ({ speaker: 'Mikkel', kind: 'say', text, ...(at ? { at } : {}) });
 const DAD = text => ({ speaker: 'Dad', kind: 'say', text, at: 'R' });
 const BRO = text => ({ speaker: 'Brother', kind: 'say', text, at: 'R' });
 const NONNA = text => ({ speaker: 'Nonna Rosa', kind: 'say', text, at: 'L' });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
-const AMB = (speaker, text) => ({ speaker, kind: 'ambient', text });
-const HINT = text => ({ speaker: 'Stefy', kind: 'hint', text });
 
 export const DOOR6_TEXT = {
   ask: 'Ask Stefy',

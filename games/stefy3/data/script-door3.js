@@ -4,11 +4,10 @@
 // Goal types: answer, wheel, point, open, nickname, duet, parcel, rating, godnat, talk. `power` switches the power
 // at the start of a step; `sets` is a flag the step raises when its goal is met.
 
+import { SELF, AMB, HINT } from './lines.js';
+
 const S = (text, at) => ({ speaker: 'Stefy', kind: 'say', text, ...(at ? { at } : {}) });
 const M = (text, at) => ({ speaker: 'Mikkel', kind: 'say', text, ...(at ? { at } : {}) });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
-const AMB = (speaker, text) => ({ speaker, kind: 'ambient', text });
-const HINT = text => ({ speaker: 'Stefy', kind: 'hint', text });
 
 export const DOOR3_TEXT = {
   answer: 'Answer',

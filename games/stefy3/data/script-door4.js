@@ -2,11 +2,10 @@
 // Same shapes as script-door2.js. Door 4 adds the goal type climb ({ to }: both climbers on that ledge or higher)
 // and Italian lines with a late English subtitle ({ sub }: shown SUBTITLE_LAG_S after the line).
 
+import { SELF, AMB, HINT } from './lines.js';
+
 const S = (text, at) => ({ speaker: 'Stefy', kind: 'say', text, ...(at ? { at } : {}) });
 const M = (text, at) => ({ speaker: 'Mikkel', kind: 'say', text, ...(at ? { at } : {}) });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
-const AMB = (speaker, text) => ({ speaker, kind: 'ambient', text });
-const HINT = text => ({ speaker: 'Stefy', kind: 'hint', text });
 const IT = (speaker, text, sub) => ({ speaker, kind: 'say', text, sub, at: 'R' });
 
 export const DOOR4_TEXT = {

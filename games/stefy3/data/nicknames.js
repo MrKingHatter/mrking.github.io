@@ -3,9 +3,10 @@
 // Italian (IT): she corrects him (doors 5 and 6). endingOnly: only in the ending (smukkeste). meaning: what the
 // ending's card says it means.
 
+import { SELF } from './lines.js';
+
 const M = text => ({ speaker: 'Mikkel', kind: 'say', text, at: 'R' });
 const S = text => ({ speaker: 'Stefy', kind: 'say', text, at: 'R' });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
 
 export const NICKNAMES = {
   mus: {

@@ -5,12 +5,11 @@
 // step's goal is met), sound (an SFX when the step starts), sus (one line per suspicion level, said after the step's
 // lines) and conductor ('in' | 'out'). Suspicion only ever picks lines: never a step, an action or a fail.
 
+import { SELF, AMB, HINT } from './lines.js';
+
 const S = (text, at) => ({ speaker: 'Stefy', kind: 'say', text, ...(at ? { at } : {}) });
 const M = (text, at) => ({ speaker: 'Mikkel', kind: 'say', text, ...(at ? { at } : {}) });
 const C = text => ({ speaker: 'Conductor', kind: 'say', text, at: 'L' });
-const SELF = text => ({ speaker: 'Mikkel', kind: 'self', text });
-const AMB = (speaker, text) => ({ speaker, kind: 'ambient', text });
-const HINT = text => ({ speaker: 'Stefy', kind: 'hint', text });
 
 export const DOOR5_TEXT = {
   answer: 'Answer',
