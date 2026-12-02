@@ -1,4 +1,4 @@
-/* styles.css - Flowers for Stefy 3: full-window canvas (the game letterboxes inside it), the bundled font, mute */
+/* styles.css - Flowers for Stefy 3: full-window canvas (the game letterboxes inside it), the bundled font, volume */
 @font-face {
   font-family: 'Nunito';
   font-style: normal;
@@ -28,19 +28,34 @@ html, body {
   touch-action: none;
 }
 
-#music-toggle {
+#volume-control {
   position: fixed;
   top: 12px;
   right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border-radius: 20px;
+  background: rgba(25, 21, 36, 0.75);
+  z-index: 5;
+}
+
+#volume-slider {
+  width: 96px;
+  accent-color: #ffd34d;
+  cursor: pointer;
+}
+
+#music-toggle {
   width: 40px;
   height: 40px;
   border: 2px solid #fdf6e9;
   border-radius: 20px;
-  background: rgba(25, 21, 36, 0.75);
+  background: transparent;
   color: #fdf6e9;
   font: 700 18px 'Nunito', system-ui, sans-serif;
   cursor: pointer;
-  z-index: 5;
 }
 #music-toggle:hover { border-color: #ffd34d; color: #ffd34d; }
 #music-toggle.muted { opacity: 0.45; }

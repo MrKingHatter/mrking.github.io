@@ -18,7 +18,10 @@
   </div>
   <div id="game-container">
     <canvas id="game-canvas" aria-label="Flowers for Stefy 3: Same Moon"></canvas>
-    <button id="music-toggle" type="button" title="Toggle music (M)">♪</button>
+    <div id="volume-control">
+      <input id="volume-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Volume (music and sounds)" title="Volume">
+      <button id="music-toggle" type="button" title="Mute (M)">♪</button>
+    </div>
   </div>
   <script src="../common/browser-gate.js"></script>
   <script type="module" src="main.js"></script>

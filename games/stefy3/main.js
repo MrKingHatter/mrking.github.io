@@ -1,7 +1,7 @@
 /** main.js - Flowers for Stefy 3: Same Moon: waits for the font (3 s at most), builds the world and starts it */
 import { createGame } from './core/game.js';
 import { useFont, bundledFamily, BUNDLED_FONT, FONT_WAIT_MS } from './core/layout.js';
-import { bindMusicToggle } from '../common/music-toggle.js';
+import { bindVolume } from './core/volume.js';
 
 const FONT_SPEC = `16px "${BUNDLED_FONT}"`;
 
@@ -30,6 +30,7 @@ function localStore() {
 }
 
 await loadFont();
-const game = createGame({ canvas: document.getElementById('game-canvas'), storage: localStore() });
-bindMusicToggle(game.music, document.getElementById('music-toggle'), '♪̶');
+const storage = localStore();
+const game = createGame({ canvas: document.getElementById('game-canvas'), storage });
+bindVolume(game.music, document.getElementById('music-toggle'), document.getElementById('volume-slider'), storage, '♪̶');
 game.world.start();

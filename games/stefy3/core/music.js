@@ -6,7 +6,7 @@ const SAME_SFX_S = 0.04;
 
 /**
  * Wraps the engine AudioSystem for Stefy 3. `toggleMusic()` flips the v2 mute gain (music only), so the
- * scheduler and beat clock keep running; bindMusicToggle (games/common) is given this facade unchanged.
+ * scheduler and beat clock keep running; `setVolume()` sets the master level the slider drives (core/volume.js).
  */
 export class Music {
   constructor(audio, now = null) {
@@ -52,5 +52,10 @@ export class Music {
   /** Mute toggle for bindMusicToggle: returns true while music is audible. */
   toggleMusic() {
     return this._audio.toggleMute();
+  }
+
+  /** Master volume of music and SFX together, 0..1 (gain, not loudness: core/volume.js maps the slider). */
+  setVolume(volume) {
+    this._audio.setVolume(volume);
   }
 }

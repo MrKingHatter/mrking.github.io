@@ -21,7 +21,8 @@
 //     loopFrom = 0,
 //   }
 // v2 SFX: { version: 2, voice: {...as above}, notes: [[note, startSec, lenSec], ...], loop?: periodSec }.
-// v2 graph (built at the first v2 call only): music bus -> mute gain -> limiter <- SFX bus; limiter -> out.
+// v2 graph (built at the first v2 call only): music bus -> mute gain -> limiter <- SFX bus; limiter -> out
+// (out = master volume, `setVolume`).
 // `events(track, fromBeat, toBeat)` is the one scheduler: the look-ahead timer and `renderOffline` both use it.
 
 import { System } from './core.js';
@@ -59,6 +60,7 @@ export class AudioSystem extends System {
     this._v2 = null;
     this._v2Want = null;
     this._v2Muted = false;
+    this._v2Volume = 1;
     this._v2Waiting = false;
   }
 
@@ -216,6 +218,17 @@ export class AudioSystem extends System {
     g.linearRampToValueAtTime(this._v2Muted ? 0 : 1, now + V2_MUTE_RAMP);
   }
 
+  /** Master volume (0..1) of v2 music and SFX together, applied after the limiter; kept until v2 starts. */
+  setVolume(volume) {
+    this._v2Volume = Math.min(1, Math.max(0, Number(volume) || 0));
+    if (!this._v2) return;
+    const g = this._v2.buses.out.gain;
+    const now = this._ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(V2_OUT_GAIN * this._v2Volume, now + V2_MUTE_RAMP);
+  }
+
   /** Flip the v2 mute; returns true while music is audible (the shape `toggleMusic` returns). */
   toggleMute() {
     this.setMusicMuted(!this._v2Muted);
@@ -278,7 +291,7 @@ export class AudioSystem extends System {
       return false;
     }
     this._v2 = {
-      buses: buildBuses(this._ctx, this._v2Muted ? 0 : 1),
+      buses: buildBuses(this._ctx, this._v2Muted ? 0 : 1, this._v2Volume),
       players: [], loops: [], current: null, hidden: false, suspendTimer: null,
       timer: setInterval(() => this._tickV2(), V2_TICK_MS),
     };
@@ -526,7 +539,7 @@ function noiseOf(ctx) {
   return buf;
 }
 
-function buildBuses(ctx, muteLevel) {
+function buildBuses(ctx, muteLevel, volume = 1) {
   const limiter = ctx.createDynamicsCompressor();
   limiter.threshold.value = -6;
   limiter.knee.value = 0;
@@ -534,7 +547,7 @@ function buildBuses(ctx, muteLevel) {
   limiter.attack.value = 0.002;
   limiter.release.value = 0.1;
   const out = ctx.createGain();
-  out.gain.value = V2_OUT_GAIN;
+  out.gain.value = V2_OUT_GAIN * volume;
   const music = ctx.createGain();
   const mute = ctx.createGain();
   mute.gain.value = muteLevel;
