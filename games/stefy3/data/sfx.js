@@ -81,4 +81,22 @@ export const SFX = {
     voice: { type: 'triangle', vol: 0.3, env: { a: 0.003, d: 0.06, s: 0.3, r: 0.05 } },
     notes: [[60, 0, 0.08], [57, 0.2, 0.1]],
   },
+  // Door 3: the storm cuts the power, a falling hum.
+  blackout: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.3, env: { a: 0.01, d: 0.2, s: 0.4, r: 0.25 } },
+    notes: [[79, 0, 0.12], [72, 0.12, 0.14], [64, 0.26, 0.3]],
+  },
+  // Door 3: a light switches on (a duet hit), one bright rising tick.
+  lightOn: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.24, env: { a: 0.003, d: 0.08, s: 0.2, r: 0.1 } },
+    notes: [[88, 0, 0.05], [95, 0.04, 0.12]],
+  },
+  // Door 3: the power comes back, three rising notes.
+  powerBack: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.26, env: { a: 0.005, d: 0.2, s: 0.4, r: 0.3 } },
+    notes: [[72, 0, 0.12], [79, 0.12, 0.12], [84, 0.24, 0.4]],
+  },
 };

@@ -33,8 +33,28 @@ const BYE_S = 1.6;
 const HALF_RECT = { L: { x: 0, y: 0, w: 632, h: 720 }, R: { x: 648, y: 0, w: 632, h: 720 } };
 const NO_INTERRUPT_GOALS = ['duet', 'rating', 'godnat', 'answer'];
 const PLAYER = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
-const NPCS = [['emma', 640], ['pumpkin', 690], ['andri', 730], ['joel', 600]];
+// id, rest x, tag row: neighbours sit in different rows so their name tags never overlap.
+const NPCS = [['emma', 640, 1], ['pumpkin', 690, 0], ['andri', 730, 1], ['joel', 600, 0]];
+const TAG_ROW_PX = 26;
 const SCARE_S = 2.5;
+
+/** The group's robots `k` s after the scare began (k < 0: at rest): pose, x and the name tag's anchor. */
+export function npcSpots(k) {
+  const scared = k >= 0 && k < SCARE_S;
+  return NPCS.map(([id, x, row]) => {
+    let pose = 'stand';
+    let px = x;
+    if (scared) {
+      if (id === 'emma') {
+        pose = k < 1 ? 'run' : 'scared';
+        px = x - Math.min(k, 1) * 90;
+      } else {
+        pose = 'fallen';
+      }
+    }
+    return { id, pose, x: px, tagY: GHOST.y - 66 - row * TAG_ROW_PX };
+  });
+}
 const MIKKEL_ID = 'L';
 
 export class Door2Scene extends Scene {
@@ -509,22 +529,11 @@ export class Door2Scene extends Scene {
   _drawWorld(ctx, now, t) {
     const scale = DOOR2.scale;
     const k = now - this._scareAt;
-    const scared = k < SCARE_S;
-    drawGhost(ctx, GHOST.x, GHOST.y - 30, { t, near: scared, scale: 0.8 });
-    for (const [id, x] of NPCS) {
-      let pose = 'stand';
-      let px = x;
-      if (scared) {
-        if (id === 'emma') {
-          pose = k < 1 ? 'run' : 'scared';
-          px = x - Math.min(k, 1) * 90;
-        } else {
-          pose = 'fallen';
-        }
-      }
-      drawShadow(ctx, px, GHOST.y, 26);
-      drawRobot(ctx, PLAYER[id], px, GHOST.y, { pose, facing: -1, t, scale });
-      drawNameTag(ctx, px, GHOST.y - 66, PLAYER[id].name, id);
+    drawGhost(ctx, GHOST.x, GHOST.y - 30, { t, near: k < SCARE_S, scale: 0.8 });
+    for (const s of npcSpots(k)) {
+      drawShadow(ctx, s.x, GHOST.y, 26);
+      drawRobot(ctx, PLAYER[s.id], s.x, GHOST.y, { pose: s.pose, facing: -1, t, scale });
+      drawNameTag(ctx, s.x, s.tagY, PLAYER[s.id].name, s.id);
     }
     const c = this.carry;
     const c0 = c.centre();

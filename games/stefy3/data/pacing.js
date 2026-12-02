@@ -14,7 +14,7 @@ export const DOOR_OPEN_S = 0.45;
 // after the last mishap in that half. Per-door start: mishaps wait until a control is taught (door 1: "click").
 export const MISHAP_DELAY_S = 3;
 export const MISHAP_COOLDOWN_S = 15;
-export const MISHAPS_AFTER = { 1: 'click', 2: 'carry' };
+export const MISHAPS_AFTER = { 1: 'click', 2: 'carry', 3: 'point' };
 
 // Door 2 interrupts never block the carry: an open one repeats its alert this often until it is fixed.
 export const INTERRUPT_REPEAT_S = 20;

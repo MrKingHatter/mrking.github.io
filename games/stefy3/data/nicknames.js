@@ -43,8 +43,24 @@ export const NICKNAMES = {
     ],
     right: [S('A trick. I looked it up. Rude.'), SELF('(She looked it up. For me. I will not smile.)')],
   },
-  musling: { door: 3, lang: 'DK' },
-  pusling: { door: 3, lang: 'DK' },
+  musling: {
+    door: 3, lang: 'DK',
+    options: [
+      { text: 'Little mouse', right: true },
+      { text: 'Mussel', reply: M('Mussel? I don\'t call you a seafood. Musling is small, like a mus.') },
+      { text: 'Muzzle', reply: M('Muzzle? That\'s for dogs. You talk too much for a dog.') },
+    ],
+    right: [S('A little mouse. Again with the mice.'), SELF('(She said "again". She is counting them. Good.)')],
+  },
+  pusling: {
+    door: 3, lang: 'DK',
+    options: [
+      { text: 'Pussycat', reply: M('Pussycat? You wish. Pusling is smaller than that.') },
+      { text: 'Little rascal', right: true },
+      { text: 'Pulling', reply: M('Pulling? I am not pulling your leg. ...Okay, a little.') },
+    ],
+    right: [S('A little rascal. Says the man who weaves in the dark.'), SELF('(Rascal. Yes. A tiny one. I will take it.)')],
+  },
   putte: { door: 4, lang: 'DK' },
   smukke: { door: 4, lang: 'DK' },
   tesoro: { door: 5, lang: 'IT' },

@@ -170,7 +170,7 @@ export const DOOR2 = {
   duetL: { x: 320, y: 600 },
   duetR: { x: 960, y: 600 },
   duetLabel: { x: 560, y: 70, w: 160, h: 40 },
-  phone: { x: 1220, y: 640 },
+  phone: { x: 948, y: 650 },
   // The carry: the pointer's x in a half sets how far that end has gone along the route (see core/carry.js).
   carryX: { L: { x0: 40, w: 552 }, R: { x0: 688, w: 552 } },
   carryRect: { y: 300, w: 80, h: 60 },
@@ -182,3 +182,32 @@ export const DOOR2 = {
     dog: { rect: { x: 1000, y: 630, w: 100, h: 70 }, half: 'R' },
   },
 };
+
+// Door 3 (Lights and hearts): his living room in the dark, her windowsill. Shares door 1's bubble boxes, buttons and
+// wheel spots. `card` is her camera picture on his half (bottom centre); `sheep` is where the sheep is on screen.
+export const DOOR3 = {
+  ...DOOR1,
+  moonDK: { x: 240, y: 150, r: 20 },
+  moonIT: { x: 1010, y: 146, r: 20 },
+  candleLight: { x: 240, y: 520, r: 330 },
+  card: { x: 470, y: 440, w: 220, h: 160 },
+  sheep: { x: 472, y: 372, w: 50, h: 42 },
+  godnatText: { x: 175, y: 270, w: 260 },
+  duetL: { x: 200, y: 380 },
+  duetR: { x: 1080, y: 420 },
+  lightsL: { x0: 30, y0: 44, x1: 610, y1: 44 },
+  lightsR: { x0: 670, y0: 44, x1: 1250, y1: 44 },
+  star: { x: 1070, y: 176 },
+  items: {
+    candle: item(165, 40, 126, 500),
+    candleNear: item(300, 40, 126, 500),
+    strips: item(235, 76, 30, 500),
+    weave: item(360, 50, 50, 500),
+    presepe: item(1040, 190, 124, 326),
+    peach: item(1190, 30, 40, 326),
+    dogBed: item(1010, 124, 24, 668),
+    parcel: item(790, 68, 44, 656),
+    post: item(1180, 68, 44, 650),
+  },
+};
+

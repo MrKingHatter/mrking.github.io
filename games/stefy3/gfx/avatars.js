@@ -18,11 +18,21 @@ export const CLIMBER_POSES = ['stand', 'walk', 'climb', 'hang', 'wave', 'eat', '
 
 const colours = (id) => ({ main: AVATAR[id], shade: AVATAR[id + 'Shade'], light: AVATAR[id + 'Light'] });
 
+/** The rect a name tag takes when drawn centred above (x, y). */
+export function tagRect(ctx, x, y, name) {
+  ctx.save();
+  ctx.font = font(14, 800);
+  const w = Math.max(48, ctx.measureText(name).width + 20);
+  ctx.restore();
+  return { x: x - w / 2, y: y - 24, w, h: 22 };
+}
+
 /** A name tag in the player's colour, centred above (x, y). */
 export function drawNameTag(ctx, x, y, name, id) {
   const c = colours(id);
+  const r = tagRect(ctx, x, y, name);
+  const w = r.w;
   ctx.font = font(14, 800);
-  const w = Math.max(48, ctx.measureText(name).width + 20);
   fillRoundRect(ctx, x - w / 2, y - 24, w, 22, 11, hexAlpha(AVATAR.tag, 0.95));
   fillCircle(ctx, x - w / 2 + 10, y - 13, 4, c.main);
   ctx.textAlign = 'center';

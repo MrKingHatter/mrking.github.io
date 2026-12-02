@@ -21,7 +21,7 @@ export function drawRatingCard(ctx, rect, { title, score, verdict }, k = 1) {
   const cy = rect.y + rect.h / 2;
   const s = 0.85 + 0.15 * k;
   ctx.save();
-  ctx.globalAlpha = Math.min(1, k * 1.5);
+  ctx.globalAlpha = Math.min(1, k * 6);
   ctx.translate(cx, cy);
   ctx.scale(s, s);
   ctx.translate(-cx, -cy);
