@@ -204,4 +204,40 @@ const DOOR3 = {
   loopFrom: 0,
 };
 
-export const TRACKS = { title: TITLE, advent: ADVENT, door1: DOOR1, 'night-deliver': DOOR2, door3: DOOR3 };
+// Door 4, the summit: a bright climbing march in C (a steady kick, the music box stepping up). Both motifs sound
+// together in half the bars, more than any door before: his on the music box, hers on the bell.
+const DOOR4 = {
+  version: 2,
+  bpm: 100,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    // Together in bar one; his motif alone on the bell in bar three, hers alone in bar four.
+    a: {
+      steps: 32,
+      box: [...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 }), ...arp([[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]])],
+      bell: at(32, { 0: 79, 3: 81, 4: 79, 6: [76, 2], 8: [77, 8], 16: 84, 18: 86, 20: 88, 22: [91, 2],
+        24: 91, 27: 93, 28: 91, 30: [88, 2] }),
+      bass: at(32, { 0: [48, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [64, 16], 16: [60, 16] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+    // Climbing: together in bars one, two and four (the second time a step higher).
+    b: {
+      steps: 32,
+      box: [...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 }), ...at(8, { 0: 74, 2: 76, 4: 78, 6: 81 }),
+        ...arp([[53, 57, 60, 65]]), ...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 })],
+      bell: at(32, { 0: 79, 3: 81, 4: 79, 6: [76, 2], 8: 81, 11: 83, 12: 81, 14: [78, 2], 16: [77, 8],
+        24: 79, 27: 81, 28: 79, 30: [76, 2] }),
+      bass: at(32, { 0: [48, 8], 8: [50, 8], 16: [41, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [64, 8], 8: [62, 8], 16: [57, 8], 24: [59, 8] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
+export const TRACKS = { title: TITLE, advent: ADVENT, door1: DOOR1, 'night-deliver': DOOR2, door3: DOOR3, 'night-peaky': DOOR4 };

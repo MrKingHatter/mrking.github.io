@@ -99,4 +99,28 @@ export const SFX = {
     voice: { type: 'sine', vol: 0.26, env: { a: 0.005, d: 0.2, s: 0.4, r: 0.3 } },
     notes: [[72, 0, 0.12], [79, 0.12, 0.12], [84, 0.24, 0.4]],
   },
+  // Door 4: Mikkel slips on the rock, a quick falling whistle (then the rope catches).
+  slip: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.28, env: { a: 0.004, d: 0.1, s: 0.5, r: 0.12 } },
+    notes: [[86, 0, 0.06], [81, 0.06, 0.06], [76, 0.12, 0.06], [69, 0.18, 0.12]],
+  },
+  // Door 4: out of stamina, a soft slide down the snow to the ledge.
+  slide: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.3, env: { a: 0.01, d: 0.15, s: 0.4, r: 0.15 } },
+    notes: [[67, 0, 0.1], [64, 0.1, 0.1], [60, 0.2, 0.2]],
+  },
+  // Door 4: the star goes up a little on the beat (a duet hit), a bright chime.
+  starOn: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.24, env: { a: 0.003, d: 0.1, s: 0.2, r: 0.15 } },
+    notes: [[91, 0, 0.05], [96, 0.05, 0.12]],
+  },
+  // Door 4: fireworks in both strips, a low pop and a sparkle.
+  firework: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.3, env: { a: 0.003, d: 0.12, s: 0.2, r: 0.2 } },
+    notes: [[48, 0, 0.08], [96, 0.18, 0.04], [100, 0.24, 0.04], [93, 0.3, 0.04], [98, 0.36, 0.08]],
+  },
 };

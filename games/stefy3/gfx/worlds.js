@@ -178,7 +178,7 @@ export function drawMansion(ctx, x0, y0, w, h, t = 0) {
 
 /** The giant Christmas tree on the summit, with a slot (or the star) on top; opts.star. */
 export function drawSummitTree(ctx, x, y, opts = {}) {
-  drawChristmasTree(ctx, x, y, { h: SUMMIT_TREE_H, lights: opts.star !== false });
+  drawChristmasTree(ctx, x, y, { h: SUMMIT_TREE_H, lights: opts.star !== false, star: opts.star !== false });
   if (opts.star === false) {
     const top = -26 - 3 * SUMMIT_TREE_H * 0.2 - SUMMIT_TREE_H * 0.34;
     fillCircle(ctx, x, y + top - 6, 5, PROPS.gold);

@@ -4,6 +4,7 @@ export const TURN_S = 0.15;
 export const TURN_MIN_SCALE = 0.2;
 
 export const clamp01 = v => Math.min(1, Math.max(0, v));
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
 export const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
 export const easeInOut = k => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);

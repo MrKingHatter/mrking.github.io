@@ -869,7 +869,7 @@ export function drawSunflower(ctx, x, y, opts = {}) {
   });
 }
 
-/** A decorated Christmas tree (her dad's), with a star; opts.lights (on). */
+/** A decorated Christmas tree (her dad's), with a star (opts.star false: none yet); opts.lights (on). */
 export function drawChristmasTree(ctx, x, y, opts = {}) {
   const h = opts.h || 220;
   placed(ctx, x, y, opts, () => {
@@ -889,7 +889,7 @@ export function drawChristmasTree(ctx, x, y, opts = {}) {
     if (opts.lights !== false) {
       for (let i = 0; i < 6; i++) fillCircle(ctx, -h * 0.22 + i * h * 0.09, -70 - (i % 2) * 40, 2.5, PROPS.lamp);
     }
-    drawGoldStar(ctx, 0, top - 6, 14, { glow: opts.lights !== false });
+    if (opts.star !== false) drawGoldStar(ctx, 0, top - 6, 14, { glow: opts.lights !== false });
   });
 }
 

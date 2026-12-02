@@ -61,8 +61,24 @@ export const NICKNAMES = {
     ],
     right: [S('A little rascal. Says the man who weaves in the dark.'), SELF('(Rascal. Yes. A tiny one. I will take it.)')],
   },
-  putte: { door: 4, lang: 'DK' },
-  smukke: { door: 4, lang: 'DK' },
+  putte: {
+    door: 4, lang: 'DK',
+    options: [
+      { text: 'Putty', reply: M('Putty? Window glue? No. A putte is small and cosy.') },
+      { text: 'Little one', right: true },
+      { text: 'Potato', reply: M('Potato is "kartoffel". I am the sad potato. You said so.') },
+    ],
+    right: [S('Little one. I am not little. I am fun-sized.'), SELF('(Fun-sized. And she held a whole Mikkel on a rope.)')],
+  },
+  smukke: {
+    door: 4, lang: 'DK',
+    options: [
+      { text: 'Smoky', reply: M('Smoky was my oven. Not you. Never you.') },
+      { text: 'Smug', reply: M('Smug is "selvglad". That is me. Right now.') },
+      { text: 'Beautiful', right: true },
+    ],
+    right: [S('Beautiful. ...The air is thin up here. You are confused.'), SELF('(Not confused. Thin air, clear head, Stefy.)')],
+  },
   tesoro: { door: 5, lang: 'IT' },
   piccola: { door: 6, lang: 'IT' },
   smukkeste: { door: 6, lang: 'DK', endingOnly: true },

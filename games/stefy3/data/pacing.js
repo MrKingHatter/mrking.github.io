@@ -14,10 +14,13 @@ export const DOOR_OPEN_S = 0.45;
 // after the last mishap in that half. Per-door start: mishaps wait until a control is taught (door 1: "click").
 export const MISHAP_DELAY_S = 3;
 export const MISHAP_COOLDOWN_S = 15;
-export const MISHAPS_AFTER = { 1: 'click', 2: 'carry', 3: 'point' };
+export const MISHAPS_AFTER = { 1: 'click', 2: 'carry', 3: 'point', 4: 'rope' };
 
-// Door 2 interrupts never block the carry: an open one repeats its alert this often until it is fixed.
+// Game-night interrupts (doors 2 and 4) never block the world: an open one repeats its alert this often until fixed.
 export const INTERRUPT_REPEAT_S = 20;
+
+// Door 4: the English subtitle of an Italian line comes this late (a second too late, on purpose).
+export const SUBTITLE_LAG_S = 1;
 
 // Stefy left alone: an aside every this many seconds (only while her half is inactive and nothing waits there).
 export const ASIDE_EVERY_S = 14;

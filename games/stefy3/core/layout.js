@@ -183,6 +183,49 @@ export const DOOR2 = {
   },
 };
 
+// Door 4 (The summit): the mountain fills the top (1280 x 500), his cold flat and her living room sit below it. Needed
+// lines go at the top of each half, clear of the moon (left) and the tree's star (right); asides and hints in the
+// strips, clear of the two of them. Interrupt items only exist while open.
+export const DOOR4 = {
+  moon: { x: 170, y: 80, r: 28 },
+  km: { x: 640, y: 500 },
+  answer: { x: 1100, y: 548, w: 150, h: 50 },
+  ring: { x: 1100, y: 540 },
+  ask: { x: 1110, y: 668, w: 160, h: 46 },
+  godnat: { x: 1100, y: 548, w: 150, h: 50 },
+  godnatText: { x: 340, y: 92, w: 260 },
+  lineL: box(236, 4, 390, 2),
+  lineR: box(656, 4, 380, 2),
+  asideL: box(16, 516, 400, 2),
+  asideR: box(866, 516, 400, 2),
+  hintL: box(16, 516, 400, 2),
+  hintR: box(866, 516, 400, 2),
+  badgeL: { x: 478, y: 150 },
+  badgeR: { x: 700, y: 110 },
+  wheelL: { x: 330, y: 250 },
+  wheelR: { x: 960, y: 250 },
+  rating: { x: 390, y: 150, w: 500, h: 270 },
+  duetL: { x: 330, y: 600 },
+  duetR: { x: 960, y: 600 },
+  duetLabel: { x: 560, y: 120, w: 160, h: 40 },
+  subtitle: { x: 340, y: 436, w: 600, h: 40, size: 18 },
+  phone: { x: 1000, y: 664 },
+  mikkel: { x: 570, y: 694 },
+  stefy: { x: 780, y: 694 },
+  brother: { x: 1070, y: 694 },
+  dogAt: { x: 696, y: 694 },
+  fireworks: [{ x: 100, y: 584 }, { x: 440, y: 552 }, { x: 930, y: 540 }, { x: 1180, y: 590 }],
+  // The climb: the pointer's x in a half sets where that climber heads along the route (see core/rope.js).
+  ropeX: { L: { x0: 40, w: 552 }, R: { x0: 688, w: 552 } },
+  climbRect: { y: 300, w: 80, h: 60 },
+  scale: 0.5,
+  items: {
+    radiator: { rect: { x: 262, y: 570, w: 136, h: 124 }, half: 'L' },
+    tv: { rect: { x: 842, y: 566, w: 132, h: 128 }, half: 'R' },
+    dog: { rect: { x: 652, y: 644, w: 88, h: 52 }, half: 'R' },
+  },
+};
+
 // Door 3 (Lights and hearts): his living room in the dark, her windowsill. Shares door 1's bubble boxes, buttons and
 // wheel spots. `card` is her camera picture on his half (bottom centre); `sheep` is where the sheep is on screen.
 export const DOOR3 = {

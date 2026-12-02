@@ -1,5 +1,6 @@
 /** carry.js - door 2's two-end carry: the pointer's half decides which end moves; the angel never fails, it only loses value */
 import { MANSION_FLOORS, MANSION_STAIRS } from '../gfx/worlds.js';
+import { clamp } from '../gfx/tween.js';
 
 export const GAP = 90;
 export const SPEED = 0.09;
@@ -26,7 +27,6 @@ export const GHOST = { x: 520, y: first };
 
 const LENS = ROUTE.slice(1).map((p, i) => Math.hypot(p.x - ROUTE[i].x, p.y - ROUTE[i].y));
 export const ROUTE_LEN = LENS.reduce((a, b) => a + b, 0);
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** The point (and heading, 1 right / -1 left) at arc length `s` along the route. */
 export function routeAt(s) {
