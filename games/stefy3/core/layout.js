@@ -329,7 +329,7 @@ export const DOOR6 = {
     window: { x: 80, y: 110, w: 300, h: 230 },
     mikkel: { x: 300, y: 652 },
     stefy: { x: 560, y: 652 },
-    dad: { x: 920, y: 652 },
+    dad: { x: 880, y: 652 },  // fully behind the table (its cloth ends at 954), so no hand shows past it
     brother: { x: 1030, y: 652 },
     nonna: { x: 330, y: 420 },
     tree: { x: 1215, y: 652 },
@@ -370,7 +370,7 @@ export const ENDING = {
   moon: { x: 300, y: 160, r: 24 },
   mikkel: { x: 300, y: 652 },
   stefy: { x: 560, y: 652 },
-  dad: { x: 920, y: 652 },
+  dad: { x: 880, y: 652 },
   brother: { x: 1030, y: 652 },
   sunflower: { x: 780, y: 500 },
   lineL: box(390, 10, 290),

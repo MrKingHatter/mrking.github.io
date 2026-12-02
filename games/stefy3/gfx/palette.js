@@ -5,9 +5,11 @@ export const SKIN = {
   stefyShade: '#dba886',
   mikkel: '#f6d6c0',
   mikkelShade: '#e4b9a0',
-  dad: '#e6bc98',
+  // Her family (M8, Mikkel's call): no guessed looks, so one plain skin, the same for all of them.
+  family: '#ebc29e',
+  dad: '#ebc29e',
   brother: '#ebc29e',
-  nonna: '#f1d2ba',
+  nonna: '#ebc29e',
   conductor: '#f0cfb4',
 };
 
@@ -18,11 +20,14 @@ export const HAIR = {
   stefyShine: '#625c80',
   mikkel: '#e9c76e',
   mikkelShade: '#c9a24c',
-  dad: '#77717d',
-  dadShade: '#5a5560',
-  brother: '#3a2c25',
-  nonna: '#e8e4ec',
-  nonnaShade: '#cdc7d4',
+  // Her family (M8): one plain default hair colour for all of them (no grey or distinct colour guessed).
+  family: '#6a5242',
+  familyShade: '#54402f',
+  dad: '#6a5242',
+  dadShade: '#54402f',
+  brother: '#6a5242',
+  nonna: '#6a5242',
+  nonnaShade: '#54402f',
   conductor: '#6a4a36',
 };
 

@@ -30,20 +30,28 @@ export const MOTIFS = {
 
 const HAT = 96;
 
+// The mix (M8): the two motif voices (box, bell) lead; the bass sits a few dB under them (it was the loudest voice
+// and drove the master limiter), the kick and pad under that, the hat a light tick. These levels leave the limiter
+// idle on the loops' loudness (under 0.1 dB of gain reduction), touching only rare chord peaks.
 const VOICES = {
-  box: { type: 'sine', vol: 0.24, len: 2, env: { a: 0.003, d: 0.35, s: 0.18, r: 0.35 } },
+  box: { type: 'sine', vol: 0.18, len: 2, env: { a: 0.003, d: 0.35, s: 0.18, r: 0.35 } },
   bell: { type: 'triangle', vol: 0.18, len: 3, env: { a: 0.004, d: 0.4, s: 0.25, r: 0.45 } },
-  bass: { type: 'triangle', vol: 0.3, len: 8, env: { a: 0.02, d: 0.2, s: 0.7, r: 0.2 } },
-  pad: { type: 'sine', vol: 0.08, len: 8, env: { a: 0.25, d: 0.3, s: 0.8, r: 0.5 } },
-  kick: { type: 'kick', vol: 0.22, len: 1, env: { a: 0.002, d: 0.12, s: 0, r: 0.03 } },
-  hat: { type: 'noise', vol: 0.05, len: 0.5, env: { a: 0.002, d: 0.03, s: 0, r: 0.02 } },
+  bass: { type: 'triangle', vol: 0.115, len: 8, env: { a: 0.02, d: 0.2, s: 0.7, r: 0.2 } },
+  pad: { type: 'sine', vol: 0.06, len: 8, env: { a: 0.25, d: 0.3, s: 0.8, r: 0.5 } },
+  kick: { type: 'kick', vol: 0.15, len: 1, env: { a: 0.002, d: 0.12, s: 0, r: 0.03 } },
+  hat: { type: 'noise', vol: 0.055, len: 0.5, env: { a: 0.002, d: 0.03, s: 0, r: 0.02 } },
 };
+
+/** VOICES with every level times `trim`: evens out the tracks' loudness (K-weighted, PLAN 7.4), balance unchanged. */
+function mixed(trim) {
+  return Object.fromEntries(Object.entries(VOICES).map(([name, v]) => [name, { ...v, vol: +(v.vol * trim).toFixed(4) }]));
+}
 
 const TITLE = {
   version: 2,
   bpm: 80,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(1.32),
   sections: {
     intro: {
       steps: 16,
@@ -80,7 +88,7 @@ const ADVENT = {
   version: 2,
   bpm: 92,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(1),
   sections: {
     // A ticking calendar: music-box broken chords, his motif on the bell in the first bar.
     a: {
@@ -109,7 +117,7 @@ const DOOR1 = {
   version: 2,
   bpm: 96,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(0.97),
   sections: {
     // His motif on the bell over a music-box kitchen bounce; her motif answers in the third bar.
     a: {
@@ -143,7 +151,7 @@ const DOOR2 = {
   version: 2,
   bpm: 108,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(0.93),
   sections: {
     // His motif on the bell in bar one, hers answering in bar two, over a creeping minor music box.
     a: {
@@ -179,7 +187,7 @@ const DOOR3 = {
   version: 2,
   bpm: 84,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(1.12),
   sections: {
     // His motif alone on the bell in bar one, her motif alone in bar three; the rest is air.
     a: {
@@ -210,7 +218,7 @@ const DOOR4 = {
   version: 2,
   bpm: 100,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(0.95),
   sections: {
     // Together in bar one; his motif alone on the bell in bar three, hers alone in bar four.
     a: {
@@ -248,7 +256,7 @@ const DOOR5 = {
   version: 2,
   bpm: 104,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(1),
   sections: {
     // Together in bars one, two and four; his motif alone on the bell in bar three.
     a: {
@@ -286,7 +294,7 @@ const DOOR6 = {
   version: 2,
   bpm: 96,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(1.04),
   sections: {
     a: {
       steps: 32,
@@ -318,7 +326,7 @@ const ENDING = {
   version: 2,
   bpm: 76,
   stepsPerBeat: 2,
-  voices: VOICES,
+  voices: mixed(1.08),
   sections: {
     a: {
       steps: 32,

@@ -40,18 +40,20 @@ export const MIKKEL_COAT = {
   pattern: 'coat', scarf: CLOTHES.mikkelScarf,
 };
 
-// Her family (door 6) and the conductor (door 5): the same rig, simpler, told apart by height, hair and clothes.
+// Her family (doors 2, 4, 6) and the conductor (door 5): the same rig, simpler. Her family has no guessed looks (M8,
+// Mikkel's call): one plain skin, one plain hair style and colour, no glasses, beard or moustache; they are told apart
+// only by height and clothes (Nonna: short, cardigan and skirt).
 export const DAD = {
   name: 'dad',
   legH: 68, legW: 25, legX: 14,
   shoulderY: -166, bodyTopW: 76, bodyBottomW: 80,
   armLen: 80, armW: 22,
   headR: 44,
-  skin: SKIN.dad, skinShade: SKIN.dad,
+  skin: SKIN.family, skinShade: SKIN.family,
   sweater: CLOTHES.dadCardigan, sweaterShade: CLOTHES.dadCardiganShade,
   legs: CLOTHES.dadLegs, shoes: CLOTHES.dadShoes,
-  brow: HAIR.dadShade,
-  hair: 'dad', pattern: 'collar', glasses: true, moustache: true,
+  brow: HAIR.familyShade,
+  hair: 'family', pattern: 'collar',
 };
 
 export const BROTHER = {
@@ -60,11 +62,11 @@ export const BROTHER = {
   shoulderY: -190, bodyTopW: 80, bodyBottomW: 80,
   armLen: 88, armW: 23,
   headR: 45,
-  skin: SKIN.brother, skinShade: SKIN.brother,
+  skin: SKIN.family, skinShade: SKIN.family,
   sweater: CLOTHES.brotherHoodie, sweaterShade: CLOTHES.brotherHoodieShade,
   legs: CLOTHES.brotherLegs, shoes: CLOTHES.brotherShoes,
-  brow: HAIR.brother,
-  hair: 'brother', pattern: 'hoodie', beard: true,
+  brow: HAIR.familyShade,
+  hair: 'family', pattern: 'hoodie',
 };
 
 export const NONNA = {
@@ -73,11 +75,11 @@ export const NONNA = {
   shoulderY: -128, bodyTopW: 62, bodyBottomW: 68,
   armLen: 62, armW: 19,
   headR: 42,
-  skin: SKIN.nonna, skinShade: SKIN.nonna,
+  skin: SKIN.family, skinShade: SKIN.family,
   sweater: CLOTHES.nonnaCardigan, sweaterShade: CLOTHES.nonnaCardiganShade,
   legs: CLOTHES.nonnaLegs, shoes: CLOTHES.nonnaShoes,
-  brow: HAIR.nonnaShade,
-  hair: 'nonna', pattern: 'cardigan', glasses: true, skirt: CLOTHES.nonnaSkirt,
+  brow: HAIR.familyShade,
+  hair: 'family', pattern: 'cardigan', skirt: CLOTHES.nonnaSkirt,
 };
 
 export const CONDUCTOR = {
@@ -191,14 +193,10 @@ export function drawFigure(ctx, spec, x, y, opts = {}) {
   drawArm(ctx, spec, 1, armR, paint);
   drawArm(ctx, spec, -1, armL, paint);
   fillCircle(ctx, head.x, head.y, spec.headR, paint(spec.skin));
-  if (!silhouette) {
-    if (spec.beard) drawBeard(ctx, spec, head);
-    drawFace(ctx, spec, head, expression);
-  }
+  if (!silhouette) drawFace(ctx, spec, head, expression);
   if (spec.hair === 'stefy') drawStefyFrontHair(ctx, spec, head, paint);
   else if (spec.hair === 'mikkel') drawMikkelHair(ctx, spec, head, paint);
   else HAIR_STYLES[spec.hair](ctx, spec, head, paint);
-  if (!silhouette && spec.glasses) drawGlasses(ctx, head);
   ctx.restore();
 }
 
@@ -327,35 +325,6 @@ function drawFace(ctx, spec, head, expression) {
   } else if (expression === 'sus') {
     strokeCurve(ctx, [[fx - 6, my + 2], [fx + 6, my + 1]], FACE.mouth, 2.6);
   }
-  if (spec.moustache) {
-    fillShape(ctx, [[fx - 13, my - 2], [fx - 7, my - 9], [fx, my - 7], [fx + 7, my - 9], [fx + 13, my - 2],
-      [fx + 6, my - 4], [fx, my - 3], [fx - 6, my - 4]], HAIR.dadShade, true);
-  }
-}
-
-function drawGlasses(ctx, head) {
-  const fx = head.x + 6;
-  const eyeY = head.y + 5;
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = CLOTHES.glasses;
-  for (const s of [-1, 1]) {
-    ctx.beginPath();
-    ctx.arc(fx + s * 15, eyeY, 9.5, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  strokeCurve(ctx, [[fx - 5.5, eyeY - 1], [fx, eyeY - 3], [fx + 5.5, eyeY - 1]], CLOTHES.glasses, 2.2);
-}
-
-function drawBeard(ctx, spec, head) {
-  const r = spec.headR;
-  const { x, y } = head;
-  // A full, short beard joined to the hair at the ears, framing the cheeks; the mouth stays on bare skin.
-  fillShape(ctx, [
-    [x - r * 1.0, y - r * 0.1], [x - r * 1.02, y + r * 0.45], [x - r * 0.55, y + r * 0.95], [x + 6, y + r + 4],
-    [x + r * 0.62, y + r * 0.95], [x + r * 1.02, y + r * 0.45], [x + r * 1.0, y - r * 0.1],
-    [x + r * 0.84, y + r * 0.2], [x + r * 0.62, y + r * 0.66], [x + 6, y + r * 0.78], [x - r * 0.52, y + r * 0.66],
-    [x - r * 0.8, y + r * 0.2],
-  ], HAIR.brother, true);
 }
 
 function drawMikkelHair(ctx, spec, head, paint) {
@@ -502,39 +471,16 @@ function drawScarf(ctx, spec, head, paint, isSilhouette) {
 
 // Hair for the new figures, each one shape family on the same head.
 const HAIR_STYLES = {
-  dad(ctx, spec, head, paint) {
+  family(ctx, spec, head, paint) {
     const r = spec.headR;
     const { x, y } = head;
-    // Short salt-and-pepper hair with a high, receding fringe.
+    // Her family's one plain style: short hair with an even fringe, nothing invented.
     fillShape(ctx, [
-      [x - r - 2, y + 4], [x - r - 3, y - r * 0.5], [x - r * 0.6, y - r - 5], [x, y - r - 7],
-      [x + r * 0.6, y - r - 5], [x + r + 3, y - r * 0.5], [x + r + 2, y + 4],
-      [x + r * 0.84, y - r * 0.3], [x + r * 0.5, y - r * 0.64], [x, y - r * 0.74],
-      [x - r * 0.5, y - r * 0.64], [x - r * 0.84, y - r * 0.3],
-    ], paint(HAIR.dad), true);
-  },
-  brother(ctx, spec, head, paint) {
-    const r = spec.headR;
-    const { x, y } = head;
-    // Short dark hair with a quiff swept to the front side.
-    fillShape(ctx, [
-      [x - r - 2, y + 2], [x - r - 3, y - r * 0.55], [x - r * 0.55, y - r - 6], [x + r * 0.1, y - r - 9],
-      [x + r * 0.6, y - r - 16], [x + r + 4, y - r * 0.62], [x + r + 2, y],
-      [x + r * 0.8, y - r * 0.32], [x + r * 0.4, y - r * 0.5], [x, y - r * 0.44],
-      [x - r * 0.45, y - r * 0.4], [x - r * 0.84, y - r * 0.18],
-    ], paint(HAIR.brother), true);
-  },
-  nonna(ctx, spec, head, paint) {
-    const r = spec.headR;
-    const { x, y } = head;
-    // Soft grey-white hair in a round bun on top.
-    fillCircle(ctx, x - r * 0.08, y - r - 6, r * 0.4, paint(HAIR.nonnaShade));
-    fillShape(ctx, [
-      [x - r - 4, y + 12], [x - r - 5, y - r * 0.45], [x - r * 0.55, y - r - 6], [x + r * 0.1, y - r - 7],
-      [x + r * 0.65, y - r - 4], [x + r + 5, y - r * 0.4], [x + r + 4, y + 12],
-      [x + r * 0.86, y - r * 0.1], [x + r * 0.55, y - r * 0.42], [x + r * 0.1, y - r * 0.56],
-      [x - r * 0.35, y - r * 0.5], [x - r * 0.75, y - r * 0.22],
-    ], paint(HAIR.nonna), true);
+      [x - r - 2, y + 3], [x - r - 3, y - r * 0.5], [x - r * 0.6, y - r - 6], [x, y - r - 8],
+      [x + r * 0.6, y - r - 6], [x + r + 3, y - r * 0.5], [x + r + 2, y + 3],
+      [x + r * 0.84, y - r * 0.26], [x + r * 0.45, y - r * 0.46], [x, y - r * 0.5],
+      [x - r * 0.45, y - r * 0.46], [x - r * 0.84, y - r * 0.26],
+    ], paint(HAIR.family), true);
   },
   conductor(ctx, spec, head, paint) {
     const r = spec.headR;

@@ -598,12 +598,13 @@ export function drawMergedRoom(ctx, opts = {}) {
   ctx.restore();
 }
 
-/** The merged room's table (drawn again over the people who stand behind it). */
+/** The merged room's table (drawn again over the people who stand behind it). Its cloth hangs down to near the
+ *  floor, so the people behind it are cut cleanly at the table: no hands or arms show under the top (M8). */
 export function drawMergedTable(ctx) {
-  ctx.fillStyle = ROOMS.tableWood;
-  ctx.fillRect(420, 520, 12, FLOOR_Y - 520);
-  ctx.fillRect(900, 520, 12, FLOOR_Y - 520);
-  fillRoundRect(ctx, 390, 500, 550, 16, 4, ROOMS.tableWood);
+  fillShape(ctx, [[384, 548], [946, 548], [954, 624], [376, 624]], ROOMS.tablecloth);
+  ctx.fillStyle = ROOMS.tableclothShade;
+  for (const x of [470, 575, 665, 755, 850]) ctx.fillRect(x, 556, 3, 64);
+  ctx.fillRect(376, 616, 578, 8);
   fillShape(ctx, [[386, 498], [944, 498], [950, 552], [380, 552]], ROOMS.tablecloth);
   ctx.fillStyle = ROOMS.tableclothShade;
   ctx.fillRect(380, 546, 570, 6);

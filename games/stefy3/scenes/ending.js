@@ -169,9 +169,10 @@ export class EndingScene extends Scene {
     drawFigure(ctx, BROTHER, ENDING.brother.x, ENDING.brother.y, { facing: -1, pose: 'cross', expression: 'smirk' });
     drawFigure(ctx, MIKKEL_COAT, ENDING.mikkel.x, ENDING.mikkel.y + bob(t, 2, 1.9), { facing: 1, expression: 'happy' });
     if (this.card) this._drawRecallCard(ctx, now);
-    if (this.phase === 'card') this._drawEndCard(ctx, now, pointer);
     if (!this._done) drawAskButton(ctx, ENDING.ask, ENDING_TEXT.ask, pointer.over(ENDING.ask));
     this.bubbles.draw(ctx, t);
+    // The end card is the top layer: drawn after the room, the people, the sunflower and every bubble.
+    if (this.phase === 'card') this._drawEndCard(ctx, now, pointer);
     const tgt = this.target();
     if (this.hints.arrowOn && tgt) {
       const c = rectCenter(tgt.rect);
@@ -197,10 +198,15 @@ export class EndingScene extends Scene {
 
   _drawEndCard(ctx, now, pointer) {
     const r = ENDING.card;
-    const a = Math.min(1, (now - this._cardAt) / 0.4);
+    // The room dims in; the card itself is opaque from its first frame (a see-through card let the room show
+    // through it, so the sunflower read as drawn on top) and grows in from 94% instead.
+    const k = Math.min(1, (now - this._cardAt) / 0.4);
+    const grow = 0.94 + 0.06 * (1 - (1 - Math.min(1, k * 1.6)) ** 2);
     ctx.save();
-    ctx.globalAlpha = a;
-    fillRoundRect(ctx, 0, 0, 1280, 720, 0, hexAlpha(SHARED.ink, 0.45));
+    fillRoundRect(ctx, 0, 0, 1280, 720, 0, hexAlpha(SHARED.ink, 0.45 * k));
+    ctx.translate(r.x + r.w / 2, r.y + r.h / 2);
+    ctx.scale(grow, grow);
+    ctx.translate(-(r.x + r.w / 2), -(r.y + r.h / 2));
     fillRoundRect(ctx, r.x + 6, r.y + 8, r.w, r.h, 24, hexAlpha(SHARED.ink, 0.4));
     fillRoundRect(ctx, r.x, r.y, r.w, r.h, 24, MENU.doorInside);
     ENDING_TEXT.card.forEach((line, i) => {

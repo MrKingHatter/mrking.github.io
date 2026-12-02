@@ -2,11 +2,11 @@
 // { version: 2, voice: { type, vol, env: { a, d, s, r } }, notes: [[midi, startSec, lenSec], ...], loop?: periodSec }
 
 export const SFX = {
-  // A soft wooden tick for buttons.
+  // A soft wooden tick for buttons (M8: lower and a little longer, so it is heard over the music without a sting).
   click: {
     version: 2,
-    voice: { type: 'triangle', vol: 0.22, env: { a: 0.002, d: 0.03, s: 0, r: 0.02 } },
-    notes: [[88, 0, 0.025]],
+    voice: { type: 'triangle', vol: 0.36, env: { a: 0.002, d: 0.04, s: 0, r: 0.025 } },
+    notes: [[84, 0, 0.03]],
   },
   // A bubble appearing: two quick rising notes.
   pop: {
@@ -36,7 +36,7 @@ export const SFX = {
   // Door 1: the expensive oven's smoke alarm, three polite beeps.
   alarm: {
     version: 2,
-    voice: { type: 'triangle', vol: 0.2, env: { a: 0.004, d: 0.04, s: 0.6, r: 0.03 } },
+    voice: { type: 'sine', vol: 0.24, env: { a: 0.004, d: 0.04, s: 0.6, r: 0.03 } },
     notes: [[93, 0, 0.12], [93, 0.2, 0.12], [93, 0.4, 0.12]],
   },
   // Door 1: showing something to the webcam, a little camera shutter.
@@ -60,13 +60,13 @@ export const SFX = {
   // Door 2: the angel's end bumps, a short crystal clink (value drops).
   clink: {
     version: 2,
-    voice: { type: 'triangle', vol: 0.3, env: { a: 0.002, d: 0.12, s: 0.2, r: 0.15 } },
-    notes: [[96, 0, 0.06], [103, 0.05, 0.12]],
+    voice: { type: 'triangle', vol: 0.28, env: { a: 0.002, d: 0.12, s: 0.2, r: 0.15 } },
+    notes: [[93, 0, 0.06], [100, 0.05, 0.12]],
   },
   // Door 2: the ghost scares an end, a falling wail.
   scare: {
     version: 2,
-    voice: { type: 'sine', vol: 0.3, env: { a: 0.02, d: 0.2, s: 0.5, r: 0.25 } },
+    voice: { type: 'sine', vol: 0.22, env: { a: 0.02, d: 0.2, s: 0.5, r: 0.25 } },
     notes: [[84, 0, 0.15], [81, 0.14, 0.15], [77, 0.28, 0.15], [72, 0.42, 0.3]],
   },
   // Door 2: someone falls down the stairs, soft thumps.
@@ -84,7 +84,7 @@ export const SFX = {
   // Door 3: the storm cuts the power, a falling hum.
   blackout: {
     version: 2,
-    voice: { type: 'sine', vol: 0.3, env: { a: 0.01, d: 0.2, s: 0.4, r: 0.25 } },
+    voice: { type: 'sine', vol: 0.25, env: { a: 0.01, d: 0.2, s: 0.4, r: 0.25 } },
     notes: [[79, 0, 0.12], [72, 0.12, 0.14], [64, 0.26, 0.3]],
   },
   // Door 3: a light switches on (a duet hit), one bright rising tick.
@@ -102,7 +102,7 @@ export const SFX = {
   // Door 4: Mikkel slips on the rock, a quick falling whistle (then the rope catches).
   slip: {
     version: 2,
-    voice: { type: 'sine', vol: 0.28, env: { a: 0.004, d: 0.1, s: 0.5, r: 0.12 } },
+    voice: { type: 'sine', vol: 0.22, env: { a: 0.004, d: 0.1, s: 0.5, r: 0.12 } },
     notes: [[86, 0, 0.06], [81, 0.06, 0.06], [76, 0.12, 0.06], [69, 0.18, 0.12]],
   },
   // Door 4: out of stamina, a soft slide down the snow to the ledge.
@@ -120,13 +120,13 @@ export const SFX = {
   // Door 4: fireworks in both strips, a low pop and a sparkle.
   firework: {
     version: 2,
-    voice: { type: 'triangle', vol: 0.3, env: { a: 0.003, d: 0.12, s: 0.2, r: 0.2 } },
+    voice: { type: 'triangle', vol: 0.22, env: { a: 0.003, d: 0.12, s: 0.2, r: 0.2 } },
     notes: [[48, 0, 0.08], [96, 0.18, 0.04], [100, 0.24, 0.04], [93, 0.3, 0.04], [98, 0.36, 0.08]],
   },
   // Door 5: something is hidden from the webcam (a bag pushed down, a curtain pulled, a poster pressed back), a swish.
   swish: {
     version: 2,
-    voice: { type: 'noise', vol: 0.9, env: { a: 0.006, d: 0.06, s: 0.25, r: 0.06 } },
+    voice: { type: 'noise', vol: 0.7, env: { a: 0.006, d: 0.06, s: 0.25, r: 0.06 } },
     notes: [[92, 0, 0.07], [98, 0.05, 0.08]],
   },
   // Door 5: a slip, she saw something: a doubtful "hm?" (two notes, the second higher).
