@@ -4,7 +4,7 @@ import { MENU, SHARED, CLOTHES, PROPS } from '../gfx/palette.js';
 import { hexAlpha, fillCircle, fillRoundRect, fillTextCentered } from '../gfx/shapes.js';
 import { drawPeak, drawStrip, drawSnowfall, PEAK_LEDGES } from '../gfx/worlds.js';
 import { PLAYERS, drawClimber, drawNameTag, drawShadow, drawRope } from '../gfx/avatars.js';
-import { drawSupplies, drawFirework, drawGoldStar, drawPhone } from '../gfx/props.js';
+import { drawSupplies, drawFirework, drawGoldStar, drawPhone, drawPhoneNote } from '../gfx/props.js';
 import { drawFigure, MIKKEL, STEFY, BROTHER } from '../gfx/figures.js';
 import { drawDog } from '../gfx/animals.js';
 import { drawRinging } from '../gfx/rooms.js';
@@ -49,7 +49,7 @@ export function groupSpots() {
     { id: 'pumpkin', pose: 'eat', x: 58, y: L0.y, facing: 1, tagX: 58, tagY: L0.y - TAG_UP },
     { id: 'joel', pose: 'wave', x: 705, y: L3.y, facing: 1, tagX: 705, tagY: L3.y - TAG_UP },
     { id: 'andri', pose: 'hang', x: 852, y: L4.y, facing: -1, tagX: 768, tagY: L4.y - 108 },
-    { id: 'emma', pose: 'carried', x: 852, y: L4.y - 72, facing: 1, tagX: 922, tagY: L4.y - 140 },
+    { id: 'emma', pose: 'carried', x: 852, y: L4.y - 72, facing: 1, tagX: 852, tagY: L4.y - 140 - TAG_ROW_PX },
   ];
 }
 
@@ -440,6 +440,7 @@ export class Door4Scene extends Scene {
       const fixed = hitRect(DOOR4.items[open.item].rect, pointer.dragStart) ? this.mishaps.fix(open.item, now) : null;
       if (fixed) {
         this._game.music.sfx('click');
+        this.bubbles.clearHints();
         this._act('mishap');
         this._say({ ...fixed.fixed, needed: false });
         return;
@@ -535,6 +536,10 @@ export class Door4Scene extends Scene {
       const r = HALF_RECT[this.split.active === 'L' ? 'R' : 'L'];
       ctx.fillStyle = hexAlpha(SHARED.ink, 0.12);
       ctx.fillRect(r.x, r.y, r.w, r.h);
+    }
+    if (this.si === 0) {
+      const note = DOOR4_TEXT.phone(textNickname(this._game.progress, DOOR));
+      drawPhoneNote(ctx, DOOR4.phoneNote.x, DOOR4.phoneNote.y, note, t / 0.4);
     }
     fillRoundRect(ctx, DOOR4.km.x - 52, DOOR4.km.y - 16, 104, 32, 16, hexAlpha(SHARED.ink, 0.75));
     fillTextCentered(ctx, DOOR4_TEXT.km(kmFor(DOOR)), DOOR4.km.x, DOOR4.km.y + 1, 18, SHARED.badge, 800);

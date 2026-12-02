@@ -142,10 +142,10 @@ export const DOOR3_MISHAPS = [
 
 // Stefy left alone is competent and mean: she gets on with it and insults him while she waits.
 export const DOOR3_AMBIENT = [
-  AMB('Stefy', 'I\'m already on Mary. You\'re still looking for red.'),
+  { ...AMB('Stefy', 'I\'m already on Mary. You\'re still looking for red.'), until: 'sheep' },
   AMB('Stefy', 'I can see everything you do on camera. Everything.'),
-  AMB('Stefy', 'Is that a heart or a spider? Hard to tell from here.'),
-  AMB('Stefy', 'Tick tock, Mikkel. My presepe won\'t build itself.'),
+  { ...AMB('Stefy', 'Is that a heart or a spider? Hard to tell from here.'), until: 'lights' },
+  { ...AMB('Stefy', 'Tick tock, Mikkel. My presepe won\'t build itself.'), until: 'lights' },
 ];
 
 // A click on a thing that is not part of the current step.

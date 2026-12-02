@@ -168,7 +168,8 @@ export function drawClimber(ctx, player, x, y, opts = {}) {
   ctx.translate(x, y);
   ctx.scale(scale * facing, scale);
   if (pose === 'carried') {
-    ctx.translate(85, -54);
+    // Held up on Andri's arms: a small bounce, as if she is being carried along.
+    ctx.translate(85, -54 + Math.sin(t * 2.4) * 2.5);
     ctx.rotate(-Math.PI / 2);
   }
   const step = pose === 'walk' ? Math.sin(t * 9) : 0;

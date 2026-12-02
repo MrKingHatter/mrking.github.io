@@ -25,13 +25,13 @@ export const DOOR2_STEPS = [
     id: 'ring',
     lines: [],
     goal: { type: 'answer' },
-    intro: SELF('(R.E.P.O. night. I told her: one quick delivery.)'),
+    intro: SELF('(D.E.L.I.V.E.R. night. I told her: one quick delivery.)'),
     hint: HINT('My laptop is ringing. Press Answer.'),
   },
   {
     id: 'plan',
     lines: [
-      S('You started R.E.P.O. without me. Again.'),
+      S('You started D.E.L.I.V.E.R. without me. Again.'),
       M('Emma, Pumpkin, Andri and Joel are in. You are late.'),
       S('Fine. What are we stealing?'),
       M('A huge crystal angel. Top floor. The van is at the bottom.'),
@@ -91,7 +91,7 @@ export const DOOR2_STEPS = [
   {
     id: 'rating',
     lines: [],
-    goal: { type: 'rating', score: '6/10', verdict: 'The angel has no head. 6/10. Emma, 0/10.' },
+    goal: { type: 'rating', score: '6/10', verdict: 'The angel has no head. Emma, 0/10.' },
     hint: HINT('Click my verdict. Accept it.'),
   },
   {
@@ -132,8 +132,8 @@ export const DOOR2_MISHAPS = [
 ];
 
 export const DOOR2_AMBIENT = [
-  AMB('Stefy', 'Careful with my angel. It is worth more than you.'),
-  AMB('Stefy', 'I can see you running. Slow down. Take turns.'),
+  { ...AMB('Stefy', 'Careful with my angel. It is worth more than you.'), until: 'duet' },
+  { ...AMB('Stefy', 'I can see you running. Slow down. Take turns.'), until: 'duet' },
   AMB('Stefy', 'Emma is screaming. Is that normal?'),
   AMB('Stefy', 'Do not look at the ghost. It looks back.'),
 ];

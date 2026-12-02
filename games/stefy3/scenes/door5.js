@@ -8,7 +8,7 @@ import {
   drawTrainCurtain,
 } from '../gfx/rooms.js';
 import {
-  drawPoster, drawStationSign, drawChampagne, drawBag, drawPresent, drawGiftBox, drawWrapping, drawPhone,
+  drawPoster, drawStationSign, drawChampagne, drawBag, drawPresent, drawGiftBox, drawWrapping, drawPhone, drawPhoneNote,
 } from '../gfx/props.js';
 import { drawDog } from '../gfx/animals.js';
 import { DOOR5, font } from '../core/layout.js';
@@ -422,6 +422,7 @@ export class Door5Scene extends Scene {
       this.mishaps.fix(m.item, now);
       if (m.threat) this._hideThreat(m.threat, now);
       else this._game.music.sfx('click');
+      this.bubbles.clearHints();
       this._act('mishap');
       this._say({ ...m.fixed, needed: false });
       if (this._advanceWhenFixed) this._advance();
@@ -639,7 +640,9 @@ export class Door5Scene extends Scene {
       else drawGiftBox(ctx, it.x, it.y);
     }
     const ph = DOOR5.phone;
-    drawPhone(ctx, ph.x, ph.y, { text: DOOR5_TEXT.phone(textNickname(this._game.progress, DOOR)), scale: 0.8 });
+    const note = DOOR5_TEXT.phone(textNickname(this._game.progress, DOOR));
+    drawPhone(ctx, ph.x, ph.y, { text: note, scale: 0.8 });
+    if (this.si === 0) drawPhoneNote(ctx, DOOR5.phoneNote.x, DOOR5.phoneNote.y, note, t / 0.4);
     const dog = ITEMS.dog;
     if (this.mishaps.isOpen('dog')) {
       drawDog(ctx, dog.x, dog.y, { pose: 'stand', t });

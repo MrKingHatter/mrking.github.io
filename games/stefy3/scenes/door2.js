@@ -4,11 +4,11 @@ import { MENU, SHARED, CLOTHES } from '../gfx/palette.js';
 import { hexAlpha, fillCircle, fillRoundRect, fillTextCentered } from '../gfx/shapes.js';
 import { drawMansion, drawStrip } from '../gfx/worlds.js';
 import { PLAYERS, drawRobot, drawNameTag, drawShadow, tagRect } from '../gfx/avatars.js';
-import { drawAngel, drawPriceTag, drawGhost, drawLoot, drawPizzaBox, drawPhone } from '../gfx/props.js';
+import { drawAngel, drawPriceTag, drawGhost, drawLoot, drawPizzaBox, drawPhone, drawPhoneNote } from '../gfx/props.js';
 import { drawDog } from '../gfx/animals.js';
 import { drawRinging } from '../gfx/rooms.js';
 import { DOOR2, font } from '../core/layout.js';
-import { Bubbles, drawButton } from '../core/bubbles.js';
+import { Bubbles, ambientPool, drawButton } from '../core/bubbles.js';
 import { Hints, drawHintArrow, drawAskButton } from '../core/hints.js';
 import { Timers } from '../core/clock.js';
 import { rectCenter, hitRect } from '../core/pointer.js';
@@ -377,6 +377,7 @@ export class Door2Scene extends Scene {
       const fixed = hitRect(DOOR2.items[open.item].rect, pointer.dragStart) ? this.mishaps.fix(open.item, now) : null;
       if (fixed) {
         this._game.music.sfx('click');
+        this.bubbles.clearHints();
         this._act('mishap');
         this._say({ ...fixed.fixed, needed: false });
         return;
@@ -470,7 +471,8 @@ export class Door2Scene extends Scene {
     const busy = ['duet', 'rating', 'godnat', 'answer', 'talk'].includes(this.step.goal.type);
     if (s.active !== 'L' || s.waiting.R || busy || now - this._asideAt < ASIDE_EVERY_S) return;
     this._asideAt = now;
-    this._say(DOOR2_AMBIENT[this._aside++ % DOOR2_AMBIENT.length]);
+    const pool = ambientPool(DOOR2_AMBIENT, this.steps, this.si);
+    if (pool.length) this._say(pool[this._aside++ % pool.length]);
   }
 
   // ---------- render ----------
@@ -492,6 +494,10 @@ export class Door2Scene extends Scene {
       const r = HALF_RECT[this.split.active === 'L' ? 'R' : 'L'];
       ctx.fillStyle = hexAlpha(SHARED.ink, 0.12);
       ctx.fillRect(r.x, r.y, r.w, r.h);
+    }
+    if (this.si === 0) {
+      const note = DOOR2_TEXT.phone(textNickname(this._game.progress, DOOR));
+      drawPhoneNote(ctx, DOOR2.phoneNote.x, DOOR2.phoneNote.y, note, t / 0.4);
     }
     fillRoundRect(ctx, DOOR2.km.x - 52, DOOR2.km.y - 16, 104, 32, 16, hexAlpha(SHARED.ink, 0.75));
     fillTextCentered(ctx, DOOR2_TEXT.km(kmFor(DOOR)), DOOR2.km.x, DOOR2.km.y + 1, 18, SHARED.badge, 800);

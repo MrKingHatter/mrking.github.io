@@ -6,10 +6,10 @@ import { MIKKEL, STEFY } from '../gfx/figures.js';
 import { drawLivingDK, drawSillIT, drawDarkness, drawDivider, drawRinging } from '../gfx/rooms.js';
 import {
   drawHeartStrips, drawWeaving, drawScissors, drawCandle, drawPresepe, drawDogBed, drawFairyLights,
-  drawAdventStar, drawParcel, drawPeachCutting, drawPictureCard, drawPhone,
+  drawAdventStar, drawParcel, drawPeachCutting, drawPictureCard, drawPhone, drawPhoneNote,
 } from '../gfx/props.js';
 import { DOOR3, font } from '../core/layout.js';
-import { Bubbles, headAnchor, drawButton } from '../core/bubbles.js';
+import { Bubbles, ambientPool, headAnchor, drawButton } from '../core/bubbles.js';
 import { Hints, drawHintArrow, drawAskButton } from '../core/hints.js';
 import { Timers } from '../core/clock.js';
 import { hitRect, rectCenter } from '../core/pointer.js';
@@ -225,6 +225,9 @@ export class Door3Scene extends Scene {
   // ---------- the duet (on the music's beat when audio runs, else on the game clock) ----------
 
   _startDuet() {
+    // Both step back to their own spots, so the beat prompts above the bowls/lights never sit on a face.
+    this.mikkel.goTo(DOOR3.mikkel.x);
+    this.stefy.goTo(DOOR3.stefy.x);
     const track = TRACKS.door3;
     this.duet = new Duet({ bpm: track.bpm, bars: this.step.goal.bars, window: DUET_WINDOW_S, widen: DUET_WIDEN_S });
     const bc = this._game.audio.beatClock();
@@ -373,6 +376,7 @@ export class Door3Scene extends Scene {
       const fixed = item ? this.mishaps.fix(item, now) : null;
       if (fixed) {
         this._game.music.sfx('click');
+        this.bubbles.clearHints();
         this._act('mishap');
         this.mikkel.goTo(ITEMS[item].x - 60);
         this.mikkel.expression = 'smile';
@@ -422,7 +426,8 @@ export class Door3Scene extends Scene {
       this._game.progress.complete(DOOR);
       this._done = true;
       this.bubbles.items = this.bubbles.items.filter(b => !b.needed);
-      for (const l of this.step.after || []) this._say({ ...l, needed: false });
+      // His goodnight thought goes in the top line box, clear of the "Godnat" text under his moon.
+      for (const l of this.step.after || []) this.bubbles.say({ ...l, needed: false }, DOOR3.lineL, this._anchor(l, 'L'));
       this.mikkel.expression = 'happy';
       this._timers.at(now + BYE_S, () => this.manager.transitionTo('advent', { done: DOOR }, FADE_S));
       return null;
@@ -514,7 +519,8 @@ export class Door3Scene extends Scene {
     const busy = ['duet', 'rating', 'godnat', 'answer', 'talk'].includes(this.step.goal.type);
     if (!s.taught || s.active !== 'L' || s.waiting.R || busy || now - this._asideAt < ASIDE_EVERY_S) return;
     this._asideAt = now;
-    this._say(DOOR3_AMBIENT[this._aside++ % DOOR3_AMBIENT.length]);
+    const pool = ambientPool(DOOR3_AMBIENT, this.steps, this.si);
+    if (pool.length) this._say(pool[this._aside++ % pool.length]);
   }
 
   // ---------- render ----------
@@ -611,9 +617,9 @@ export class Door3Scene extends Scene {
       drawParcel(ctx, at('parcel').x, at('parcel').y, this.got.has('arrival') ? { open: true, contents: 'crumbs' } : {});
     }
     if (this._present('post')) drawParcel(ctx, at('post').x, at('post').y, { open: true, contents: 'peach' });
-    drawPhone(ctx, DOOR3.phone.x, DOOR3.phone.y, {
-      text: DOOR3_TEXT.phone(textNickname(this._game.progress, DOOR)), scale: 0.8,
-    });
+    const note = DOOR3_TEXT.phone(textNickname(this._game.progress, DOOR));
+    drawPhone(ctx, DOOR3.phone.x, DOOR3.phone.y, { text: note, scale: 0.8 });
+    if (this.si === 0) drawPhoneNote(ctx, DOOR3.phoneNote.x, DOOR3.phoneNote.y, note, t / 0.4);
   }
 
   _drawDuet(ctx, now) {

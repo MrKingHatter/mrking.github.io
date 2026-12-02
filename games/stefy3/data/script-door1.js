@@ -172,10 +172,10 @@ export const DOOR1_MISHAPS = [
 
 // Stefy left alone is competent and mean: she gets on with it and insults him while she waits.
 export const DOOR1_AMBIENT = [
-  AMB('Stefy', 'I\'m already mixing. You\'re still looking at butter.'),
-  AMB('Stefy', 'My dough is perfect. Yours is a crime.'),
+  { ...AMB('Stefy', 'I\'m already mixing. You\'re still looking at butter.'), until: 'duet' },
+  { ...AMB('Stefy', 'My dough is perfect. Yours is a crime.'), until: 'duet' },
   AMB('Stefy', 'I can see you, you know. You\'re making the face.'),
-  AMB('Stefy', 'Tick tock, Mikkel. My cookies won\'t bully themselves.'),
+  { ...AMB('Stefy', 'Tick tock, Mikkel. My cookies won\'t bully themselves.'), until: 'duet' },
 ];
 
 // A click on a thing that is not part of the current step.

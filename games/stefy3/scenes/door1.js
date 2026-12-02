@@ -6,10 +6,10 @@ import { MIKKEL, STEFY } from '../gfx/figures.js';
 import { drawKitchenDK, drawKitchenIT, drawDivider, drawCameraFrame, drawRinging } from '../gfx/rooms.js';
 import {
   drawFlour, drawButter, drawSugar, drawEggs, drawHazelnutBag, drawBowl, drawDoughBall, drawTray, drawFancyOven,
-  drawCupboard, drawPhone, drawParcel, drawPictureCard,
+  drawCupboard, drawPhone, drawPhoneNote, drawParcel, drawPictureCard,
 } from '../gfx/props.js';
 import { DOOR1, font } from '../core/layout.js';
-import { Bubbles, headAnchor, drawButton } from '../core/bubbles.js';
+import { Bubbles, ambientPool, headAnchor, drawButton } from '../core/bubbles.js';
 import { Hints, drawHintArrow, drawAskButton } from '../core/hints.js';
 import { Timers } from '../core/clock.js';
 import { hitRect, rectCenter } from '../core/pointer.js';
@@ -215,6 +215,9 @@ export class Door1Scene extends Scene {
   // ---------- the duet (on the music's beat when audio runs, else on the game clock) ----------
 
   _startDuet() {
+    // Both step back to their own spots, so the beat prompts above the bowls/lights never sit on a face.
+    this.mikkel.goTo(DOOR1.mikkel.x);
+    this.stefy.goTo(DOOR1.stefy.x);
     const track = TRACKS.door1;
     this.duet = new Duet({ bpm: track.bpm, bars: this.step.goal.bars, window: DUET_WINDOW_S, widen: DUET_WIDEN_S });
     const bc = this._game.audio.beatClock();
@@ -373,6 +376,7 @@ export class Door1Scene extends Scene {
       const fixed = item && this.taught.has('click') ? this.mishaps.fix(item, now) : null;
       if (fixed) {
         this._game.music.sfx('click');
+        this.bubbles.clearHints();
         this._act('mishap');
         this.mikkel.goTo(ITEMS[item].x);
         this.mikkel.expression = 'smile';
@@ -421,7 +425,8 @@ export class Door1Scene extends Scene {
       this._game.progress.complete(DOOR);
       this._done = true;
       this.bubbles.items = this.bubbles.items.filter(b => !b.needed);
-      for (const l of this.step.after || []) this._say({ ...l, needed: false });
+      // His goodnight thought goes in the top line box, clear of the "Godnat" text under his moon.
+      for (const l of this.step.after || []) this.bubbles.say({ ...l, needed: false }, DOOR1.lineL, this._anchor(l, 'L'));
       this.mikkel.expression = 'happy';
       this._timers.at(now + BYE_S, () => this.manager.transitionTo('advent', { done: DOOR }, FADE_S));
       return null;
@@ -445,7 +450,11 @@ export class Door1Scene extends Scene {
     if (goal.type === 'use' && item === goal.item) {
       this._game.music.sfx('click');
       this._walkTo(item);
-      if (item === 'cupboard') this.cupboard = { open: true, nuts: false };
+      if (item === 'cupboard') {
+        this.cupboard = { open: true, nuts: false };
+        // She takes the bag and goes back to her bowl (not left standing in front of her phone and the cupboard).
+        this._timers.at(now + 2.5, () => this.stefy.goTo(DOOR1.stefy.x));
+      }
       this.got.add(item);
       this._act('use');
       return this._advance();
@@ -527,7 +536,8 @@ export class Door1Scene extends Scene {
     const busy = ['duet', 'rating', 'godnat', 'answer', 'talk'].includes(this.step.goal.type);
     if (!s.taught || s.active !== 'L' || s.waiting.R || busy || now - this._asideAt < ASIDE_EVERY_S) return;
     this._asideAt = now;
-    this._say(DOOR1_AMBIENT[this._aside++ % DOOR1_AMBIENT.length]);
+    const pool = ambientPool(DOOR1_AMBIENT, this.steps, this.si);
+    if (pool.length) this._say(pool[this._aside++ % pool.length]);
   }
 
   // ---------- render ----------
@@ -618,6 +628,7 @@ export class Door1Scene extends Scene {
     if (baked) drawTray(ctx, at('trayIT').x, at('trayIT').y, { kind: 'baci' });
     else drawBowl(ctx, at('bowlIT').x, at('bowlIT').y);
     drawPhone(ctx, DOOR1.phone.x, DOOR1.phone.y, { text: DOOR1_TEXT.phone, scale: 0.8 });
+    if (this.si === 0) drawPhoneNote(ctx, DOOR1.phoneNote.x, DOOR1.phoneNote.y, DOOR1_TEXT.phone, t / 0.4);
   }
 
   _drawDuet(ctx, now) {

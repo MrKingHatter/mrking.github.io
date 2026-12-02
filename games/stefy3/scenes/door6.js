@@ -5,7 +5,7 @@ import { hexAlpha, fillCircle, fillRoundRect, fillTextCentered, roundRect } from
 import { MIKKEL_COAT, STEFY, DAD, BROTHER, NONNA, drawFigure } from '../gfx/figures.js';
 import { drawStreetIT, drawDiningIT, drawMergedRoom, drawMergedTable, drawDivider, drawDuckie } from '../gfx/rooms.js';
 import {
-  drawFrontDoor, drawStreetLamp, drawRisalamande, drawPlate, drawAlmond, drawSunflower, drawChristmasTree, drawPhone,
+  drawFrontDoor, drawStreetLamp, drawRisalamande, drawPlate, drawAlmond, drawSunflower, drawChristmasTree, drawPhone, drawPhoneNote,
   drawTray, drawAngel, drawCandle, drawPresent, drawGoldStar,
 } from '../gfx/props.js';
 import { drawSnowfall } from '../gfx/worlds.js';
@@ -100,6 +100,8 @@ export class Door6Scene extends Scene {
     this.mikkel.expression = 'happy';
     this.stefy.reset(DOOR6.stefy.x, -1);
     this.dad.reset(DOOR6.dad.x, -1);
+    this.stefy.y = DOOR6.stefy.y;
+    this.dad.y = DOOR6.dad.y;
     this.brother.reset(DOOR6.brother.x, -1);
     this.brother.pose = 'cross';
     this.brother.expression = 'smirk';
@@ -269,8 +271,10 @@ export class Door6Scene extends Scene {
     this.mikkel.pose = 'hold';
     this.mikkel.expression = 'happy';
     this.stefy.reset(MG.stefy.x, -1);
+    this.stefy.y = MG.stefy.y;
     this.stefy.expression = 'shock';
     this.dad.reset(MG.dad.x, -1);
+    this.dad.y = MG.dad.y;
     this.brother.reset(MG.brother.x, -1);
     this.brother.pose = 'cross';
     this.brother.expression = 'smirk';
@@ -435,6 +439,7 @@ export class Door6Scene extends Scene {
       this.mishaps.fix(m.item, now);
       this._game.music.sfx('click');
       if (m.half === 'L') this.mikkel.expression = 'happy';
+      this.bubbles.clearHints();
       this._act('mishap');
       this._say({ ...m.fixed, needed: false });
       if (this._advanceWhenFixed) this._advance();
@@ -613,7 +618,9 @@ export class Door6Scene extends Scene {
     drawPlate(ctx, 1060, 500, { food: true });
     drawFrontDoor(ctx, DOOR6.doorIT.x, DOOR6.doorIT.y, { style: 'it', scale: 0.95, ringing: this.ringing });
     const ph = DOOR6.phone;
-    drawPhone(ctx, ph.x, ph.y, { text: DOOR6_TEXT.phone(textNickname(this._game.progress, DOOR)), scale: 0.6 });
+    const note = DOOR6_TEXT.phone(textNickname(this._game.progress, DOOR));
+    drawPhone(ctx, ph.x, ph.y, { text: note, scale: 0.6 });
+    if (this.si === 0) drawPhoneNote(ctx, DOOR6.phoneNote.x, DOOR6.phoneNote.y, note, t / 0.4);
     for (const a of [this.dad, this.brother, this.stefy]) {
       if (this.mergeAt === null) a.draw(ctx, now);
       else drawFigure(ctx, a.spec, DOOR6[a.spec.name].x, DOOR6[a.spec.name].y, { facing: -1, expression: 'shock' });

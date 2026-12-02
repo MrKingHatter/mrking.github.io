@@ -230,6 +230,37 @@ export function drawPhone(ctx, x, y, opts = {}) {
 }
 
 /**
+ * His Godmorgen text as a large phone notification (top-left at x, y; 260 x 64), so it can be read at a door's start;
+ * `alpha` fades it. The small phone in the room keeps the same text.
+ */
+export function drawPhoneNote(ctx, x, y, text, alpha = 1) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, alpha);
+  fillRoundRect(ctx, x + 2, y + 4, 260, 64, 14, hexAlpha(SHARED.ink, 0.25));
+  fillRoundRect(ctx, x, y, 260, 64, 14, hexAlpha(SHARED.bubble, 0.98));
+  fillRoundRect(ctx, x + 10, y + 12, 40, 40, 10, PROPS.msgBlue);
+  fillRoundRect(ctx, x + 20, y + 21, 20, 14, 4, PROPS.msgText);
+  ctx.fillStyle = PROPS.msgText;
+  ctx.beginPath();
+  ctx.moveTo(x + 24, y + 34);
+  ctx.lineTo(x + 22, y + 41);
+  ctx.lineTo(x + 30, y + 34);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = font(13, 800);
+  ctx.fillStyle = PROPS.msgBlue;
+  ctx.fillText('Mikkel', x + 62, y + 25);
+  ctx.font = font(20, 800);
+  ctx.fillStyle = SHARED.bubbleText;
+  let size = 20;
+  while (size > 12 && ctx.measureText(text).width > 186) ctx.font = font(--size, 800);
+  ctx.fillText(text, x + 62, y + 50);
+  ctx.restore();
+}
+
+/**
  * A parcel with string and stamps. opts.open: lid off; opts.contents: 'crumbs' (pebernødder, door 3) or
  * 'peach' (the Peach cutting, door 3).
  */

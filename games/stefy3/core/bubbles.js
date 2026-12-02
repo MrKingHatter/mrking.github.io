@@ -44,6 +44,11 @@ export function dwellTime(text) {
   return Math.max(AMBIENT_MIN_S, text.length / READ_CHARS_PER_S);
 }
 
+/** The ambient lines that still fit the moment: a line with `until: <step id>` stops once that step is reached. */
+export function ambientPool(pool, steps, si) {
+  return pool.filter(l => !l.until || si < steps.findIndex(s => s.id === l.until));
+}
+
 /** Wraps a line for a text box; the inner width is the box width minus padding. */
 export function layoutLine(ctx, text, box) {
   ctx.save();
@@ -58,6 +63,9 @@ export function bubbleHeight(lines) {
   return TEXT.line.padTop + lines * TEXT.line.lineH + TEXT.line.padBottom - 6;
 }
 
+const boxArea = bx => ({ x: bx.x, y: bx.y, w: bx.w, h: bubbleHeight(bx.lines || MAX_LINES) });
+const rectsOverlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
 /**
  * The bubbles on screen. Needed lines stay until clicked (or cleared); ambient lines leave after their dwell.
  * Line: `{ speaker: 'Mikkel' | 'Stefy', text, kind: 'self' | 'say' | 'hint' | 'ambient', needed }`.
@@ -69,9 +77,14 @@ export class Bubbles {
     this._seq = 0;
   }
 
-  /** Shows a line in `box`, pointing at `anchor`; replaces whatever that box showed. Returns its id. */
+  /**
+   * Shows a line in `box`, pointing at `anchor`; replaces whatever that box showed, and any hint or aside whose box
+   * overlaps it (newest wins; a needed line is never dropped). Returns its id.
+   */
   say(line, box, anchor) {
-    this.items = this.items.filter(b => b.box !== box);
+    const nb = boxArea(box);
+    this.items = this.items.filter(b => b.box !== box &&
+      !((b.line.kind === 'hint' || !b.needed) && rectsOverlap(boxArea(b.box), nb)));
     const id = ++this._seq;
     const needed = line.needed ?? line.kind !== 'ambient';
     this.items.push({ id, line, box, anchor, needed, age: 0, dwell: dwellTime(line.text), wrap: null, ver: -1 });
@@ -89,6 +102,11 @@ export class Bubbles {
 
   clearAll() {
     this.items = [];
+  }
+
+  /** Drops every hint bubble (its mishap or step is over; the next nudge brings a fresh one). */
+  clearHints() {
+    this.items = this.items.filter(b => b.line.kind !== 'hint');
   }
 
   /** The topmost needed bubble, if any. */

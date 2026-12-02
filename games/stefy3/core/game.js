@@ -35,7 +35,7 @@ export function createGame({ canvas, storage }) {
   world.addSystem(pointer);
   world.addSystem(audio);
   world.addSystem(scenes);
-  const music = new Music(audio);
+  const music = new Music(audio, () => clock.now);
   const progress = new Progress(storage);
   const game = { world, clock, view, pointer, audio, scenes, music, progress };
   scenes.register(new TitleScene(game));
