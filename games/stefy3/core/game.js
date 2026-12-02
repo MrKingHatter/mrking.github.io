@@ -10,6 +10,7 @@ import { TitleScene } from '../scenes/title.js';
 import { AdventScene } from '../scenes/advent.js';
 import { StubDoorScene } from '../scenes/stub.js';
 import { Door1Scene } from '../scenes/door1.js';
+import { Door2Scene } from '../scenes/door2.js';
 
 const FADE_RGB = '11,9,18';
 
@@ -37,6 +38,7 @@ export function createGame({ canvas, storage }) {
   scenes.register(new AdventScene(game));
   scenes.register(new StubDoorScene(game));
   scenes.register(new Door1Scene(game));
+  scenes.register(new Door2Scene(game));
   scenes.switchTo('title');
   return game;
 }

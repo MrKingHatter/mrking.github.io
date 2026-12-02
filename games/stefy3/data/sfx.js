@@ -57,4 +57,28 @@ export const SFX = {
     voice: { type: 'triangle', vol: 0.22, env: { a: 0.003, d: 0.25, s: 0.3, r: 0.4 } },
     notes: [[91, 0, 0.3], [96, 0.12, 0.45]],
   },
+  // Door 2: the angel's end bumps, a short crystal clink (value drops).
+  clink: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.3, env: { a: 0.002, d: 0.12, s: 0.2, r: 0.15 } },
+    notes: [[96, 0, 0.06], [103, 0.05, 0.12]],
+  },
+  // Door 2: the ghost scares an end, a falling wail.
+  scare: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.3, env: { a: 0.02, d: 0.2, s: 0.5, r: 0.25 } },
+    notes: [[84, 0, 0.15], [81, 0.14, 0.15], [77, 0.28, 0.15], [72, 0.42, 0.3]],
+  },
+  // Door 2: someone falls down the stairs, soft thumps.
+  thud: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.45, env: { a: 0.004, d: 0.08, s: 0.3, r: 0.06 } },
+    notes: [[52, 0, 0.06], [48, 0.1, 0.06], [43, 0.2, 0.12]],
+  },
+  // Door 2: a bark at the door (the dog wants out), two short barks.
+  bark: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.3, env: { a: 0.003, d: 0.06, s: 0.3, r: 0.05 } },
+    notes: [[60, 0, 0.08], [57, 0.2, 0.1]],
+  },
 };

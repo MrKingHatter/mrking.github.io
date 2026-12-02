@@ -137,4 +137,40 @@ const DOOR1 = {
   loopFrom: 0,
 };
 
-export const TRACKS = { title: TITLE, advent: ADVENT, door1: DOOR1 };
+// Door 2, the night delivery: a minor-key march (the music box creeps, a pad hangs under it). Both motifs share
+// the loop for most of it: his on the music box, hers on the bell.
+const DOOR2 = {
+  version: 2,
+  bpm: 108,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    // His motif on the bell in bar one, hers answering in bar two, over a creeping minor music box.
+    a: {
+      steps: 32,
+      box: arp([[57, 60, 64, 69], [53, 57, 60, 65], [52, 55, 59, 64], [55, 59, 62, 67]]),
+      bell: at(32, { 0: 84, 2: 86, 4: 88, 6: [91, 2], 8: 91, 11: 93, 12: 91, 14: [88, 2],
+        16: [84, 4], 20: [86, 4], 24: [88, 4], 28: [84, 4] }),
+      bass: at(32, { 0: [45, 8], 8: [41, 8], 16: [40, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [57, 16], 16: [52, 16] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+    // Both together in bars one, three and four: his on the music box, hers on the bell.
+    b: {
+      steps: 32,
+      box: [...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 }), ...arp([[53, 57, 60, 65]]),
+        ...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 }), ...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 })],
+      bell: at(32, { 0: 79, 3: 81, 4: 79, 6: [76, 2], 8: [74, 4], 12: [72, 4],
+        16: 79, 19: 81, 20: 79, 22: [76, 2], 24: 79, 27: 81, 28: 79, 30: [76, 2] }),
+      bass: at(32, { 0: [41, 8], 8: [43, 8], 16: [45, 8], 24: [40, 8] }),
+      pad: at(32, { 0: [53, 16], 16: [57, 16] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
+export const TRACKS = { title: TITLE, advent: ADVENT, door1: DOOR1, 'night-deliver': DOOR2 };

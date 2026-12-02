@@ -145,3 +145,40 @@ export const DOOR1 = {
     trayIT: item(1090, 120, 22),
   },
 };
+
+// Door 2 (Haunted delivery): the mansion fills the top (1280 x 500), his flat and her desk sit below it. Needed
+// lines go at the top of each half (two lines); asides and hints in the strips. Interrupt items only exist while open.
+export const DOOR2 = {
+  moon: { x: 1170, y: 70, r: 26 },
+  km: { x: 640, y: 500 },
+  answer: { x: 1100, y: 548, w: 150, h: 50 },
+  ring: { x: 1100, y: 540 },
+  ask: { x: 1110, y: 668, w: 160, h: 46 },
+  godnat: { x: 1100, y: 548, w: 150, h: 50 },
+  godnatText: { x: 1010, y: 80, w: 210 },
+  lineL: box(16, 4, 420, 2),
+  lineR: box(800, 4, 440, 2),
+  asideL: box(16, 520, 400, 2),
+  asideR: box(700, 520, 400, 2),
+  hintL: box(16, 520, 400, 2),
+  hintR: box(700, 520, 400, 2),
+  badgeL: { x: 478, y: 110 },
+  badgeR: { x: 744, y: 110 },
+  wheelL: { x: 330, y: 250 },
+  wheelR: { x: 960, y: 250 },
+  rating: { x: 390, y: 150, w: 500, h: 270 },
+  duetL: { x: 320, y: 600 },
+  duetR: { x: 960, y: 600 },
+  duetLabel: { x: 560, y: 70, w: 160, h: 40 },
+  phone: { x: 1220, y: 640 },
+  // The carry: the pointer's x in a half sets how far that end has gone along the route (see core/carry.js).
+  carryX: { L: { x0: 40, w: 552 }, R: { x0: 688, w: 552 } },
+  carryRect: { y: 300, w: 80, h: 60 },
+  scale: 0.4,
+  items: {
+    doorbell: { rect: { x: 470, y: 612, w: 100, h: 90 }, half: 'L' },
+    keyboard: { rect: { x: 230, y: 620, w: 160, h: 80 }, half: 'L' },
+    dad: { rect: { x: 672, y: 612, w: 80, h: 90 }, half: 'R' },
+    dog: { rect: { x: 1000, y: 630, w: 100, h: 70 }, half: 'R' },
+  },
+};

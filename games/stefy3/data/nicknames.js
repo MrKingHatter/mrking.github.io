@@ -25,8 +25,24 @@ export const NICKNAMES = {
     ],
     right: [S('Sweet. I am not sweet. I am mean. Write it down.'), SELF('(Written down. Next to "sweet".)')],
   },
-  filur: { door: 2, lang: 'DK' },
-  fidus: { door: 2, lang: 'DK' },
+  filur: {
+    door: 2, lang: 'DK',
+    options: [
+      { text: 'Rascal', right: true },
+      { text: 'Filler', reply: M('Filler? No. I fill nothing. I am a flat-pack of trouble.') },
+      { text: 'Fur', reply: M('Fur is "pels". I am not wearing you. ...Yet.') },
+    ],
+    right: [S('A rascal. Takes one to know one. I took your loot, by the way.'), SELF('(She pockets the bonus loot. Rascal.)')],
+  },
+  fidus: {
+    door: 2, lang: 'DK',
+    options: [
+      { text: 'Trick', right: true },
+      { text: 'Fiddle', reply: M('Fiddle? I do not play the violin. I play you.') },
+      { text: 'Fish', reply: M('Fish is "fisk". You are not a fisk. You are a shark. Nice one.') },
+    ],
+    right: [S('A trick. I looked it up. Rude.'), SELF('(She looked it up. For me. I will not smile.)')],
+  },
   musling: { door: 3, lang: 'DK' },
   pusling: { door: 3, lang: 'DK' },
   putte: { door: 4, lang: 'DK' },
