@@ -1,0 +1,108 @@
+/** tracks.js - Stefy 3 music in the engine's v2 track format: title and Advent (door tracks come with their doors) */
+// Format: see the header of games/engine/audio.js. Two motifs sound in every track: the Danish one (his) and the
+// Italian one (hers); the title states them in turn. 8 steps per bar (stepsPerBeat 2, 4 beats).
+
+/** A section voice from `{ step: note | [note, lengthInSteps] }`; every other step is a rest. */
+function at(steps, notes) {
+  const out = new Array(steps).fill(0);
+  for (const [s, n] of Object.entries(notes)) out[Number(s)] = n;
+  return out;
+}
+
+/** The same notes every `every` steps across `steps` (for drums). */
+function every(steps, step, offset, note) {
+  return at(steps, Object.fromEntries(Array.from({ length: Math.ceil((steps - offset) / step) },
+    (_, i) => [offset + i * step, note])));
+}
+
+/** Broken-chord eighths: one chord (4 notes) per bar. */
+function arp(chords) {
+  const out = [];
+  for (const c of chords) out.push(c[0], c[1], c[2], c[1], c[3], c[1], c[2], c[1]);
+  return out;
+}
+
+// Motifs as interval sequences from their first note (MIDI), used by the music data checks.
+export const MOTIFS = {
+  danish: [0, 2, 4, 7],
+  italian: [0, 2, 0, -3],
+};
+
+const HAT = 96;
+
+const VOICES = {
+  box: { type: 'sine', vol: 0.24, len: 2, env: { a: 0.003, d: 0.35, s: 0.18, r: 0.35 } },
+  bell: { type: 'triangle', vol: 0.18, len: 3, env: { a: 0.004, d: 0.4, s: 0.25, r: 0.45 } },
+  bass: { type: 'triangle', vol: 0.3, len: 8, env: { a: 0.02, d: 0.2, s: 0.7, r: 0.2 } },
+  pad: { type: 'sine', vol: 0.08, len: 8, env: { a: 0.25, d: 0.3, s: 0.8, r: 0.5 } },
+  kick: { type: 'kick', vol: 0.22, len: 1, env: { a: 0.002, d: 0.12, s: 0, r: 0.03 } },
+  hat: { type: 'noise', vol: 0.05, len: 0.5, env: { a: 0.002, d: 0.03, s: 0, r: 0.02 } },
+};
+
+const TITLE = {
+  version: 2,
+  bpm: 80,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    intro: {
+      steps: 16,
+      bell: at(16, { 0: 84, 2: 88, 4: 91, 6: [96, 6], 12: [91, 4] }),
+      bass: at(16, { 0: [48, 16] }),
+      pad: at(16, { 0: [64, 16] }),
+    },
+    // His motif on the music box: C D E G, twice.
+    danish: {
+      steps: 32,
+      box: at(32, { 0: 72, 2: 74, 4: 76, 6: [79, 2], 8: [76, 2], 10: 74, 12: [72, 4],
+        16: 72, 18: 74, 20: 76, 22: [79, 2], 24: [81, 2], 26: 79, 28: [76, 4] }),
+      bass: at(32, { 0: [48, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [64, 8], 8: [60, 8], 16: [57, 8], 24: [59, 8] }),
+      kick: every(32, 8, 0, 36),
+      hat: every(32, 4, 2, HAT),
+    },
+    // Her motif on the bell, lilting: G A G E, twice.
+    italian: {
+      steps: 32,
+      bell: at(32, { 0: 79, 3: 81, 4: 79, 6: [76, 2], 8: [77, 3], 11: 76, 12: [74, 4],
+        16: 79, 19: 81, 20: 79, 22: [76, 2], 24: [74, 2], 26: 76, 28: [72, 4] }),
+      bass: at(32, { 0: [41, 8], 8: [43, 8], 16: [40, 8], 24: [45, 4], 28: [43, 4] }),
+      pad: at(32, { 0: [57, 8], 8: [59, 8], 16: [59, 8], 24: [60, 8] }),
+      kick: every(32, 8, 0, 36),
+      hat: every(32, 4, 2, HAT),
+    },
+  },
+  order: ['intro', 'danish', 'italian'],
+  loopFrom: 1,
+};
+
+const ADVENT = {
+  version: 2,
+  bpm: 92,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    // A ticking calendar: music-box broken chords, his motif on the bell in the first bar.
+    a: {
+      steps: 32,
+      box: arp([[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]),
+      bell: at(32, { 0: 84, 2: 86, 4: 88, 6: [91, 4] }),
+      bass: at(32, { 0: [48, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      hat: every(32, 2, 1, HAT),
+      kick: every(32, 8, 0, 36),
+    },
+    // Her motif on the bell; in the last bar both motifs sound together.
+    b: {
+      steps: 32,
+      box: [...arp([[53, 57, 60, 65], [55, 59, 62, 67], [52, 55, 60, 64]]), ...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 })],
+      bell: at(32, { 0: 91, 3: 93, 4: 91, 6: [88, 2], 24: 91, 27: 93, 28: 91, 30: 88 }),
+      bass: at(32, { 0: [41, 8], 8: [43, 8], 16: [40, 8], 24: [43, 8] }),
+      hat: every(32, 2, 1, HAT),
+      kick: every(32, 8, 0, 36),
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
+export const TRACKS = { title: TITLE, advent: ADVENT };
