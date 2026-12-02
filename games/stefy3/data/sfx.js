@@ -153,4 +153,22 @@ export const SFX = {
     voice: { type: 'triangle', vol: 0.24, env: { a: 0.003, d: 0.08, s: 0.5, r: 0.1 } },
     notes: [[84, 0, 0.12], [79, 0.18, 0.12], [72, 0.36, 0.3]],
   },
+  // Door 6: the divider slides away (the merge, once), a soft rising shimmer.
+  divide: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.24, env: { a: 0.02, d: 0.2, s: 0.5, r: 0.4 } },
+    notes: [[72, 0, 0.25], [76, 0.2, 0.25], [79, 0.4, 0.25], [84, 0.6, 0.6]],
+  },
+  // Door 6: a plate set down on the beat (a serving duet hit), a soft china clink.
+  serve: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.24, env: { a: 0.003, d: 0.08, s: 0.2, r: 0.1 } },
+    notes: [[86, 0, 0.05], [93, 0.035, 0.1]],
+  },
+  // Door 6: she finds the almond, a little fanfare.
+  almond: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.26, env: { a: 0.004, d: 0.15, s: 0.4, r: 0.3 } },
+    notes: [[79, 0, 0.1], [84, 0.1, 0.1], [88, 0.2, 0.1], [91, 0.3, 0.45]],
+  },
 };

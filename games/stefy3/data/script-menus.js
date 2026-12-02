@@ -1,4 +1,4 @@
-/** script-menus.js - the words of the title, the Advent calendar and the stub door (plain, short English) */
+/** script-menus.js - the words of the title and the Advent calendar (plain, short English) */
 
 export const TITLE_TEXT = {
   subtitle: 'Flowers for Stefy 3',
@@ -18,6 +18,8 @@ export const DOORS = [
 
 export const ADVENT_TEXT = {
   heading: 'December',
+  // The finished calendar (all six doors done).
+  headingDone: 'Buon Natale. Glædelig jul.',
   ask: 'Ask Stefy',
   first: [
     { speaker: 'Stefy', kind: 'ambient', text: 'Six doors. Six calls. Six chances for you to ruin Christmas.' },
@@ -33,22 +35,3 @@ export const ADVENT_TEXT = {
   hint: { speaker: 'Stefy', kind: 'hint', text: 'The glowing one. Even Duckie could do this, and Duckie has no hands.' },
 };
 
-// The stub door stands in for each evening until that door is built.
-export const STUB_TEXT = {
-  answer: 'Answer',
-  godnat: 'Godnat',
-  ask: 'Ask Stefy',
-  ring: { speaker: 'Mikkel', kind: 'self', text: '(Calling Stefy. She always picks up. Eventually.)' },
-  talk: [
-    { speaker: 'Stefy', kind: 'say', text: 'What. I am busy.' },
-    { speaker: 'Mikkel', kind: 'say', text: 'This evening is not built yet, søde. I just wanted to say hi.' },
-    { speaker: 'Stefy', kind: 'say', text: 'Hi. Now go. Say godnat like a normal person.' },
-  ],
-  bye: { speaker: 'Mikkel', kind: 'self', text: '(She smiled first. I saw it. Stefy will deny it.)' },
-  godnatText: 'Godnat, søde',
-  hints: {
-    ring: { speaker: 'Stefy', kind: 'hint', text: 'My phone is ringing, genius. Press Answer.' },
-    talk: { speaker: 'Stefy', kind: 'hint', text: 'Click my words to go on. Reading is hard for you, I know.' },
-    godnat: { speaker: 'Stefy', kind: 'hint', text: 'Press Godnat. Please. I need my sleep.' },
-  },
-};

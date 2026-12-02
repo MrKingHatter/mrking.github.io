@@ -279,6 +279,71 @@ const DOOR5 = {
   loopFrom: 0,
 };
 
+// Door 6, Christmas Eve: a warm carol in C at 96 bpm (the serving duet's beat). Both motifs sound together in every
+// bar, for the first time: his on the music box, hers on the bell.
+const BOTH_DK = (r = 72) => at(8, { 0: r, 2: r + 2, 4: r + 4, 6: r + 7 });
+const DOOR6 = {
+  version: 2,
+  bpm: 96,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    a: {
+      steps: 32,
+      box: [...BOTH_DK(72), ...BOTH_DK(69), ...BOTH_DK(65), ...BOTH_DK(67)],
+      bell: at(32, { 0: 84, 3: 86, 4: 84, 6: [81, 2], 8: 81, 11: 83, 12: 81, 14: [78, 2], 16: 77, 19: 79, 20: 77,
+        22: [74, 2], 24: 79, 27: 81, 28: 79, 30: [76, 2] }),
+      bass: at(32, { 0: [48, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [64, 8], 8: [60, 8], 16: [57, 8], 24: [59, 8] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+    b: {
+      steps: 32,
+      box: [...BOTH_DK(65), ...BOTH_DK(67), ...BOTH_DK(72), ...BOTH_DK(72)],
+      bell: at(32, { 0: 81, 3: 83, 4: 81, 6: [78, 2], 8: 79, 11: 81, 12: 79, 14: [76, 2], 16: 84, 19: 86, 20: 84,
+        22: [81, 2], 24: 84, 27: 86, 28: 84, 30: [81, 2] }),
+      bass: at(32, { 0: [41, 8], 8: [43, 8], 16: [45, 8], 24: [48, 8] }),
+      pad: at(32, { 0: [57, 8], 8: [59, 8], 16: [60, 8], 24: [64, 8] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
+// The ending: slow and soft (76 bpm, a kick every bar, no hat), both motifs together in every bar, his an octave down.
+const ENDING = {
+  version: 2,
+  bpm: 76,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    a: {
+      steps: 32,
+      box: [...BOTH_DK(72), ...BOTH_DK(69), ...BOTH_DK(65), ...BOTH_DK(67)],
+      bell: at(32, { 0: [84, 2], 3: 86, 4: [84, 2], 6: [81, 2], 8: [84, 2], 11: 86, 12: [84, 2], 14: [81, 2],
+        16: [81, 2], 19: 83, 20: [81, 2], 22: [78, 2], 24: [79, 2], 27: 81, 28: [79, 2], 30: [76, 2] }),
+      bass: at(32, { 0: [48, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      pad: at(32, { 0: [64, 8], 8: [60, 8], 16: [57, 8], 24: [59, 8] }),
+      kick: every(32, 8, 0, 36),
+    },
+    b: {
+      steps: 32,
+      box: [...BOTH_DK(65), ...BOTH_DK(67), ...BOTH_DK(69), ...BOTH_DK(72)],
+      bell: at(32, { 0: [81, 2], 3: 83, 4: [81, 2], 6: [78, 2], 8: [79, 2], 11: 81, 12: [79, 2], 14: [76, 2],
+        16: [84, 2], 19: 86, 20: [84, 2], 22: [81, 2], 24: [84, 2], 27: 86, 28: [84, 2], 30: [81, 2] }),
+      bass: at(32, { 0: [41, 8], 8: [43, 8], 16: [45, 8], 24: [48, 8] }),
+      pad: at(32, { 0: [57, 8], 8: [59, 8], 16: [60, 8], 24: [64, 8] }),
+      kick: every(32, 8, 0, 36),
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
 export const TRACKS = {
   title: TITLE, advent: ADVENT, door1: DOOR1, 'night-deliver': DOOR2, door3: DOOR3, 'night-peaky': DOOR4, door5: DOOR5,
+  door6: DOOR6, ending: ENDING,
 };

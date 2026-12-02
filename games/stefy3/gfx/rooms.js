@@ -592,6 +592,14 @@ export function drawMergedRoom(ctx, opts = {}) {
   fillShape(ctx, [[80, 340], [80, 312], [200, 300], [380, 318], [380, 340]], ROOM_DK.snow, true);
   windowBars(ctx, 80, 110, 300, 230, ROOM_DK.windowFrame);
   drawPaperHeart(ctx, 150, 200, 22);
+  drawMergedTable(ctx);
+  floor(ctx, 0, 640, ROOM_DK);
+  floor(ctx, 640, 640, ROOM_IT);
+  ctx.restore();
+}
+
+/** The merged room's table (drawn again over the people who stand behind it). */
+export function drawMergedTable(ctx) {
   ctx.fillStyle = ROOMS.tableWood;
   ctx.fillRect(420, 520, 12, FLOOR_Y - 520);
   ctx.fillRect(900, 520, 12, FLOOR_Y - 520);
@@ -599,9 +607,6 @@ export function drawMergedRoom(ctx, opts = {}) {
   fillShape(ctx, [[386, 498], [944, 498], [950, 552], [380, 552]], ROOMS.tablecloth);
   ctx.fillStyle = ROOMS.tableclothShade;
   ctx.fillRect(380, 546, 570, 6);
-  floor(ctx, 0, 640, ROOM_DK);
-  floor(ctx, 640, 640, ROOM_IT);
-  ctx.restore();
 }
 
 /** Ring waves over her laptop while the call rings. */

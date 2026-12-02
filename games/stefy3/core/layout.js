@@ -68,6 +68,7 @@ export const ADVENT = {
   mikkel: { x: 170, y: 676 },
   stefy: { x: 1110, y: 676 },
   duckie: { x: 900, y: 64 },
+  sunflower: { x: 1215, y: 676 },
   doors: [0, 1, 2, 3, 4, 5].map(i => ({
     x: DOOR_X0 + (i % 3) * (DOOR_W + DOOR_GAP),
     y: DOOR_Y0 + Math.floor(i / 3) * (DOOR_H + DOOR_GAP),
@@ -77,21 +78,6 @@ export const ADVENT = {
   ask: { x: 560, y: 646, w: 160, h: 46 },
   bubbleMikkel: box(24, 204, 280),
   bubbleStefy: box(980, 214, 290),
-};
-
-export const STUB = {
-  moonDK: { x: 220, y: 172 },
-  moonIT: { x: 1050, y: 162 },
-  mikkel: { x: 300, y: 652 },
-  stefy: { x: 980, y: 652 },
-  answer: { x: 760, y: 330, w: 150, h: 50 },
-  ring: { x: 722, y: 404 },
-  godnat: { x: 430, y: 262, w: 150, h: 50 },
-  ask: { x: 1100, y: 664, w: 160, h: 46 },
-  bubbleMikkel: box(330, 64, 290),
-  bubbleStefy: box(660, 64, 300),
-  bubbleHint: box(970, 286, 290),
-  godnatText: { x: 175, y: 270, w: 210 },
 };
 
 // Door 1 (Bake-off): the two kitchens. Items stand on the counters (bottom centre at y 470); `rect` = hit target.
@@ -305,3 +291,95 @@ export const DOOR3 = {
   },
 };
 
+
+// Door 6 (Christmas Eve). Split first: his snowy street (her dad's front door at the right edge) and her dad's dining
+// room, 0 km. After the merge one room fills the screen: `merged` holds that phase's people, boxes and things; the
+// needed lines sit in one row along the top (his, hers, her family's), asides below the ends of that row. Stefy and her
+// dad stand behind the table, so the bowls and the things on it stay in sight in front of them.
+const MERGED_ITEM = (x, w, h) => ({ x, y: 500, rect: { x: x - w / 2 - 6, y: 500 - h - 6, w: w + 12, h: h + 12 } });
+
+export const DOOR6 = {
+  moonDK: { x: 150, y: 110, r: 30 },
+  moonIT: { x: 1178, y: 152, r: 18 },
+  mikkel: { x: 360, y: 640 },
+  nonna: { x: 150, y: 640 },
+  lamp: { x: 60, y: 640 },
+  doorDK: { x: 510, y: 612 },
+  stefy: { x: 880, y: 652 },
+  dad: { x: 1000, y: 652 },
+  brother: { x: 1110, y: 652 },
+  doorIT: { x: 730, y: 652 },
+  tree: { x: 1205, y: 652 },
+  phone: { x: 1110, y: 300 },
+  bell: { x: 452, y: 400, w: 150, h: 212 },
+  door: { x: 678, y: 460, w: 104, h: 192 },
+  ask: { x: 1100, y: 664, w: 160, h: 46 },
+  lineL: box(240, 14, 300),
+  lineR: box(698, 14, 262),  // right of the km badge (590..690)
+  family: box(968, 14, 300),
+  asideL: box(16, 200, 300),
+  asideR: box(660, 140, 290),
+  hintL: box(16, 200, 300),
+  hintR: box(660, 140, 290),
+  badgeL: { x: 580, y: 330 },
+  badgeR: { x: 700, y: 330 },
+  mergeS: 1.6,
+  merged: {
+    moon: { x: 300, y: 160, r: 24 },
+    window: { x: 80, y: 110, w: 300, h: 230 },
+    mikkel: { x: 300, y: 652 },
+    stefy: { x: 560, y: 652 },
+    dad: { x: 920, y: 652 },
+    brother: { x: 1030, y: 652 },
+    nonna: { x: 330, y: 420 },
+    tree: { x: 1215, y: 652 },
+    lineL: box(390, 10, 290),
+    lineR: box(690, 10, 290),
+    family: box(990, 10, 280),
+    asideL: box(16, 10, 360),
+    asideR: box(990, 130, 280),
+    hintL: box(16, 10, 360),
+    hintR: box(990, 130, 280),
+    wheel: { x: 620, y: 300 },
+    duetL: { x: 470, y: 300 },
+    duetR: { x: 810, y: 300 },
+    duetLabel: { x: 560, y: 150, w: 160, h: 40 },
+    hands: { x: 304, y: 548, rect: { x: 258, y: 500, w: 92, h: 56 } },
+    items: {
+      risalamande: MERGED_ITEM(600, 70, 40),
+      bowlM: MERGED_ITEM(425, 54, 26),
+      bowlS: MERGED_ITEM(524, 54, 26),
+      bowlD: MERGED_ITEM(862, 54, 26),
+      bowlB: MERGED_ITEM(926, 54, 26),
+      dog: { x: 720, y: 652, rect: { x: 650, y: 590, w: 140, h: 66 } },
+      tree: { x: 1215, y: 652, rect: { x: 1120, y: 400, w: 150, h: 190 } },
+    },
+    // The things each passed duet bar brings back (door 1's cookies ... door 5's presents).
+    recall: {
+      cookies: { x: 700, y: 500 },
+      angel: { x: 815, y: 500 },
+      candle: { x: 478, y: 500 },
+      presents: [{ x: 1110, y: 652 }, { x: 1170, y: 652 }],
+      sunflower: { x: 780, y: 500 },
+    },
+  },
+};
+
+// The ending: the same room; her recall card in the middle, the end card over it (clear of the moon), the Godnat button on it.
+export const ENDING = {
+  moon: { x: 300, y: 160, r: 24 },
+  mikkel: { x: 300, y: 652 },
+  stefy: { x: 560, y: 652 },
+  dad: { x: 920, y: 652 },
+  brother: { x: 1030, y: 652 },
+  sunflower: { x: 780, y: 500 },
+  lineL: box(390, 10, 290),
+  lineR: box(690, 10, 290),
+  hint: box(990, 130, 280),
+  recall: { x: 440, y: 170, w: 400, h: 150 },
+  card: { x: 420, y: 140, w: 640, h: 320 },
+  godnat: { x: 665, y: 380, w: 150, h: 50 },
+  godnatText: { x: 740, y: 92, w: 420 },
+  phone: { x: 980, y: 440, scale: 1.2 },
+  ask: { x: 1100, y: 664, w: 160, h: 46 },
+};

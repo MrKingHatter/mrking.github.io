@@ -4,6 +4,7 @@ import { MENU, ROOM_DK, ROOM_IT, SHARED } from '../gfx/palette.js';
 import { fillRoundRect, fillCircle, fillShape, glow, hexAlpha } from '../gfx/shapes.js';
 import { drawFigure, MIKKEL, STEFY } from '../gfx/figures.js';
 import { drawMoon, drawDuckie, drawPaperHeart } from '../gfx/rooms.js';
+import { drawSunflower } from '../gfx/props.js';
 import { bob, progress, squash, easeOutCubic } from '../gfx/tween.js';
 import { ADVENT, DESIGN_W, DESIGN_H, font } from '../core/layout.js';
 import { Bubbles, headAnchor } from '../core/bubbles.js';
@@ -15,8 +16,8 @@ import { ADVENT_TEXT, DOORS } from '../data/script-menus.js';
 
 const DOOR_COLORS = [MENU.doorCream, MENU.doorRed, MENU.doorGreen];
 const PANEL_OPEN_W = 26;
-// Doors with their own scene; the rest use the stub door until they are built.
-const BUILT = { 1: 'door1', 2: 'door2', 3: 'door3', 4: 'door4', 5: 'door5' };
+// Each door's scene.
+const SCENES = { 1: 'door1', 2: 'door2', 3: 'door3', 4: 'door4', 5: 'door5', 6: 'door6' };
 
 export class AdventScene extends Scene {
   /** @param {{ music: import('../core/music.js').Music, progress: import('../core/progress.js').Progress }} game */
@@ -111,7 +112,7 @@ export class AdventScene extends Scene {
     this.bubbles.clearAll();
     this._game.music.sfx('doorbell');
     this._opening = { n, t0: now };
-    this._timers.at(now + DOOR_OPEN_S, () => this.manager.transitionTo(BUILT[n] || 'door', { door: n }, FADE_S));
+    this._timers.at(now + DOOR_OPEN_S, () => this.manager.transitionTo(SCENES[n], { door: n }, FADE_S));
   }
 
   render() {
@@ -119,9 +120,11 @@ export class AdventScene extends Scene {
     const ctx = g.renderer.ctx;
     const now = g.clock.now;
     const t = now - this._t0;
-    drawRoom(ctx, t);
-    drawBoard(ctx, t);
     const prog = this._game.progress;
+    // Finished: every door open, the heading wishes them both a merry Christmas, her sunflower beside her.
+    const finished = prog.nextDoor() === null;
+    drawRoom(ctx, t);
+    drawBoard(ctx, t, finished);
     const next = prog.nextDoor();
     DOORS.forEach((d, i) => {
       const r = ADVENT.doors[i];
@@ -138,7 +141,10 @@ export class AdventScene extends Scene {
     });
     drawDuckie(ctx, ADVENT.duckie.x, ADVENT.duckie.y, 1.1);
     drawFigure(ctx, MIKKEL, ADVENT.mikkel.x, ADVENT.mikkel.y + bob(t, 2, 1.9), { facing: 1, expression: 'smile' });
-    drawFigure(ctx, STEFY, ADVENT.stefy.x, ADVENT.stefy.y + bob(t, 2, 2.1, 0.3), { facing: -1, expression: 'mean' });
+    if (finished) drawSunflower(ctx, ADVENT.sunflower.x, ADVENT.sunflower.y, { scale: 0.9 });
+    drawFigure(ctx, STEFY, ADVENT.stefy.x, ADVENT.stefy.y + bob(t, 2, 2.1, 0.3), {
+      facing: -1, expression: finished ? 'happy' : 'mean',
+    });
     const pointer = g.pointer;
     drawAskButton(ctx, ADVENT.ask, ADVENT_TEXT.ask, pointer.over(ADVENT.ask) && !this._opening);
     this.bubbles.draw(ctx, t);
@@ -193,7 +199,7 @@ function drawWindow(ctx, r, room, t, snow) {
   ctx.fillRect(r.x + r.w / 2 - 3, r.y, 6, r.h);
 }
 
-function drawBoard(ctx, t) {
+function drawBoard(ctx, t, finished) {
   const b = ADVENT.board;
   fillRoundRect(ctx, b.x + 6, b.y + 10, b.w, b.h, 18, hexAlpha(SHARED.ink, 0.3));
   fillRoundRect(ctx, b.x, b.y, b.w, b.h, 18, MENU.board);
@@ -217,7 +223,7 @@ function drawBoard(ctx, t) {
   ctx.textBaseline = 'alphabetic';
   ctx.font = font(30, 800);
   ctx.fillStyle = MENU.titleText;
-  ctx.fillText(ADVENT_TEXT.heading, ADVENT.heading.x, ADVENT.heading.y + 16);
+  ctx.fillText(finished ? ADVENT_TEXT.headingDone : ADVENT_TEXT.heading, ADVENT.heading.x, ADVENT.heading.y + 16);
   ctx.restore();
 }
 

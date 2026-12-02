@@ -8,12 +8,13 @@ import { Progress } from './progress.js';
 import { TRACKS } from '../data/tracks.js';
 import { TitleScene } from '../scenes/title.js';
 import { AdventScene } from '../scenes/advent.js';
-import { StubDoorScene } from '../scenes/stub.js';
 import { Door1Scene } from '../scenes/door1.js';
 import { Door2Scene } from '../scenes/door2.js';
 import { Door3Scene } from '../scenes/door3.js';
 import { Door4Scene } from '../scenes/door4.js';
 import { Door5Scene } from '../scenes/door5.js';
+import { Door6Scene } from '../scenes/door6.js';
+import { EndingScene } from '../scenes/ending.js';
 
 const FADE_RGB = '11,9,18';
 
@@ -39,12 +40,13 @@ export function createGame({ canvas, storage }) {
   const game = { world, clock, view, pointer, audio, scenes, music, progress };
   scenes.register(new TitleScene(game));
   scenes.register(new AdventScene(game));
-  scenes.register(new StubDoorScene(game));
   scenes.register(new Door1Scene(game));
   scenes.register(new Door2Scene(game));
   scenes.register(new Door3Scene(game));
   scenes.register(new Door4Scene(game));
   scenes.register(new Door5Scene(game));
+  scenes.register(new Door6Scene(game));
+  scenes.register(new EndingScene(game));
   scenes.switchTo('title');
   return game;
 }
