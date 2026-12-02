@@ -1,4 +1,4 @@
-/** tracks.js - Stefy 3 music in the engine's v2 track format: title and Advent (door tracks come with their doors) */
+/** tracks.js - Stefy 3 music in the engine's v2 track format: title, Advent and each door's track */
 // Format: see the header of games/engine/audio.js. Two motifs sound in every track: the Danish one (his) and the
 // Italian one (hers); the title states them in turn. 8 steps per bar (stepsPerBeat 2, 4 beats).
 
@@ -105,4 +105,36 @@ const ADVENT = {
   loopFrom: 0,
 };
 
-export const TRACKS = { title: TITLE, advent: ADVENT };
+const DOOR1 = {
+  version: 2,
+  bpm: 96,
+  stepsPerBeat: 2,
+  voices: VOICES,
+  sections: {
+    // His motif on the bell over a music-box kitchen bounce; her motif answers in the third bar.
+    a: {
+      steps: 32,
+      box: arp([[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]),
+      bell: at(32, { 0: 84, 2: 86, 4: 88, 6: [91, 2], 8: [89, 2], 10: 88, 12: [86, 4],
+        16: 91, 19: 93, 20: 91, 22: [88, 2], 24: [86, 2], 26: 84, 28: [84, 4] }),
+      bass: at(32, { 0: [48, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+    // Both motifs together in bars one and three: his on the music box, hers on the bell.
+    b: {
+      steps: 32,
+      box: [...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 }), ...arp([[57, 60, 64, 69]]),
+        ...at(8, { 0: 72, 2: 74, 4: 76, 6: 79 }), ...arp([[55, 59, 62, 67]])],
+      bell: at(32, { 0: 79, 3: 81, 4: 79, 6: [76, 2], 8: [77, 2], 10: 76, 12: [74, 4],
+        16: 79, 19: 81, 20: 79, 22: [76, 2], 24: [74, 2], 26: 76, 28: [72, 4] }),
+      bass: at(32, { 0: [41, 8], 8: [45, 8], 16: [41, 8], 24: [43, 8] }),
+      kick: every(32, 4, 0, 36),
+      hat: every(32, 2, 1, HAT),
+    },
+  },
+  order: ['a', 'b'],
+  loopFrom: 0,
+};
+
+export const TRACKS = { title: TITLE, advent: ADVENT, door1: DOOR1 };

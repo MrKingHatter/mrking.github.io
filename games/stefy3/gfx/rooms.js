@@ -576,3 +576,18 @@ export function drawMergedRoom(ctx, opts = {}) {
   floor(ctx, 640, 640, ROOM_IT);
   ctx.restore();
 }
+
+/** Ring waves over her laptop while the call rings. */
+export function drawRinging(ctx, at, t) {
+  ctx.save();
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const k = (t * 1.4 + i / 3) % 1;
+    ctx.strokeStyle = hexAlpha(SHARED.badge, 0.9 * (1 - k));
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, 10 + k * 26, -Math.PI * 0.8, -Math.PI * 0.2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}

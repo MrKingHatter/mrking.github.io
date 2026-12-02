@@ -1,4 +1,4 @@
-/** sfx.js - Stefy 3 sound effects in the engine's v2 SFX format (base set: click, pop, ringtone, doorbell) */
+/** sfx.js - Stefy 3 sound effects in the engine's v2 SFX format (base set, then each door's own) */
 // { version: 2, voice: { type, vol, env: { a, d, s, r } }, notes: [[midi, startSec, lenSec], ...], loop?: periodSec }
 
 export const SFX = {
@@ -26,5 +26,35 @@ export const SFX = {
     version: 2,
     voice: { type: 'sine', vol: 0.3, env: { a: 0.004, d: 0.3, s: 0.35, r: 0.45 } },
     notes: [[76, 0, 0.32], [72, 0.42, 0.6]],
+  },
+  // Door 1: Duckie falls in the dough. A soft crocheted flop (two low, round thumps), not a squeak.
+  flop: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.45, env: { a: 0.004, d: 0.08, s: 0.3, r: 0.06 } },
+    notes: [[55, 0, 0.06], [48, 0.05, 0.12]],
+  },
+  // Door 1: the expensive oven's smoke alarm, three polite beeps.
+  alarm: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.2, env: { a: 0.004, d: 0.04, s: 0.6, r: 0.03 } },
+    notes: [[93, 0, 0.12], [93, 0.2, 0.12], [93, 0.4, 0.12]],
+  },
+  // Door 1: showing something to the webcam, a little camera shutter.
+  shutter: {
+    version: 2,
+    voice: { type: 'noise', vol: 1, env: { a: 0.002, d: 0.025, s: 0, r: 0.02 } },
+    notes: [[100, 0, 0.02], [96, 0.06, 0.03]],
+  },
+  // Door 1: a dough ball rolled on the beat (a duet hit).
+  roll: {
+    version: 2,
+    voice: { type: 'sine', vol: 0.26, env: { a: 0.003, d: 0.06, s: 0.2, r: 0.05 } },
+    notes: [[79, 0, 0.05], [84, 0.03, 0.06]],
+  },
+  // Door 1: the cookies are done.
+  ding: {
+    version: 2,
+    voice: { type: 'triangle', vol: 0.22, env: { a: 0.003, d: 0.25, s: 0.3, r: 0.4 } },
+    notes: [[91, 0, 0.3], [96, 0.12, 0.45]],
   },
 };

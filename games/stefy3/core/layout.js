@@ -37,6 +37,7 @@ export function fontVersion() {
 export const TEXT = {
   line: { size: 19, lineH: 24, padX: 18, padTop: 34, padBottom: 14, nameSize: 15 },
   buttonSize: 20,
+  wheelSize: 18,
 };
 
 const box = (x, y, w, lines = 3) => ({ x, y, w, lines });
@@ -91,4 +92,56 @@ export const STUB = {
   bubbleStefy: box(660, 64, 300),
   bubbleHint: box(970, 286, 290),
   godnatText: { x: 175, y: 270, w: 210 },
+};
+
+// Door 1 (Bake-off): the two kitchens. Items stand on the counters (bottom centre at y 470); `rect` = hit target.
+const COUNTER = 470;
+const item = (x, w, h, y = COUNTER) => ({ x, y, rect: { x: x - w / 2 - 6, y: y - h - 6, w: w + 12, h: h + 12 } });
+
+export const DOOR1 = {
+  moonDK: { x: 220, y: 172, r: 22 },
+  moonIT: { x: 1050, y: 162, r: 22 },
+  mikkel: { x: 300, y: 652 },
+  stefy: { x: 980, y: 652 },
+  answer: { x: 760, y: 330, w: 150, h: 50 },
+  ring: { x: 722, y: 404 },
+  phone: { x: 1240, y: COUNTER },
+  laptopDK: { x: 560, y: 440 },
+  laptopIT: { x: 720, y: 440 },
+  ask: { x: 1100, y: 664, w: 160, h: 46 },
+  godnat: { x: 430, y: 262, w: 150, h: 50 },
+  godnatText: { x: 175, y: 270, w: 210 },
+  // Needed lines per half, asides (ambient) per half, hints in the active half.
+  lineL: box(330, 64, 290),
+  lineR: box(660, 64, 300),
+  asideL: box(16, 200, 290),
+  asideR: box(990, 196, 280),
+  hintL: box(330, 190, 290),
+  hintR: box(970, 300, 290),
+  badgeL: { x: 470, y: 120 },
+  badgeR: { x: 810, y: 120 },
+  camL: { x: 170, y: 250, w: 330, h: 170 },
+  card: { x: 760, y: 300, w: 160, h: 120 },
+  wheelL: { x: 320, y: 290 },
+  wheelR: { x: 960, y: 290 },
+  rating: { x: 390, y: 180, w: 500, h: 270 },
+  duetL: { x: 190, y: 420 },
+  duetR: { x: 1090, y: 420 },
+  items: {
+    flourDK: item(50, 34, 48),
+    bowlDK: item(190, 80, 50),
+    sugarDK: item(380, 32, 42),
+    butterDK: item(440, 44, 16),
+    nutsDK: item(505, 40, 52),
+    oven: { x: 465, y: 640, rect: { x: 393, y: 490, w: 144, h: 150 } },
+    parcel: item(400, 68, 48),
+    trayDK: item(190, 120, 22),
+    flourIT: item(800, 34, 48),
+    sugarIT: item(850, 32, 42),
+    eggsIT: item(895, 36, 22),
+    bowlIT: item(1090, 80, 50),
+    nutsIT: item(1160, 44, 18),
+    cupboard: { x: 1180, y: 640, rect: { x: 1076, y: 490, w: 174, h: 150 } },
+    trayIT: item(1090, 120, 22),
+  },
 };

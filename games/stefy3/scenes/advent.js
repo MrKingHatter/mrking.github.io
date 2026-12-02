@@ -15,6 +15,8 @@ import { ADVENT_TEXT, DOORS } from '../data/script-menus.js';
 
 const DOOR_COLORS = [MENU.doorCream, MENU.doorRed, MENU.doorGreen];
 const PANEL_OPEN_W = 26;
+// Doors with their own scene; the rest use the stub door until they are built.
+const BUILT = { 1: 'door1' };
 
 export class AdventScene extends Scene {
   /** @param {{ music: import('../core/music.js').Music, progress: import('../core/progress.js').Progress }} game */
@@ -109,7 +111,7 @@ export class AdventScene extends Scene {
     this.bubbles.clearAll();
     this._game.music.sfx('doorbell');
     this._opening = { n, t0: now };
-    this._timers.at(now + DOOR_OPEN_S, () => this.manager.transitionTo('door', { door: n }, FADE_S));
+    this._timers.at(now + DOOR_OPEN_S, () => this.manager.transitionTo(BUILT[n] || 'door', { door: n }, FADE_S));
   }
 
   render() {

@@ -31,6 +31,12 @@ export class Music {
     return this._audio.playSfx(def, when);
   }
 
+  /** The audio output latency in seconds (outputLatency, else baseLatency; 0 before audio starts). */
+  latency() {
+    const ctx = this._audio._ctx;
+    return ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0;
+  }
+
   /** Mute toggle for bindMusicToggle: returns true while music is audible. */
   toggleMusic() {
     return this._audio.toggleMute();

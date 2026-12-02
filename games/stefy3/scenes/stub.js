@@ -3,7 +3,7 @@ import { Scene } from '../../engine/index.js';
 import { MENU, SHARED, CLOTHES } from '../gfx/palette.js';
 import { hexAlpha } from '../gfx/shapes.js';
 import { drawFigure, MIKKEL, STEFY } from '../gfx/figures.js';
-import { drawKitchenDK, drawKitchenIT, drawDivider } from '../gfx/rooms.js';
+import { drawKitchenDK, drawKitchenIT, drawDivider, drawRinging } from '../gfx/rooms.js';
 import { bob, turn } from '../gfx/tween.js';
 import { STUB, font } from '../core/layout.js';
 import { Bubbles, headAnchor, drawButton } from '../core/bubbles.js';
@@ -185,17 +185,3 @@ export class StubDoorScene extends Scene {
   }
 }
 
-/** Ring waves over her laptop while the call rings. */
-function drawRinging(ctx, at, t) {
-  ctx.save();
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 3; i++) {
-    const k = (t * 1.4 + i / 3) % 1;
-    ctx.strokeStyle = hexAlpha(SHARED.badge, 0.9 * (1 - k));
-    ctx.beginPath();
-    ctx.arc(at.x, at.y, 10 + k * 26, -Math.PI * 0.8, -Math.PI * 0.2);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
