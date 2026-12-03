@@ -29,12 +29,17 @@ export class Hints {
     if (!this.canTalk(g) || !g.m.mikkel.present) return false;
     g.keyHints.use('talk');
     const n = this.nearest(g);
-    if (!n || !n.job.talk) {
+    if (!n) {
       this.idle = 0;
       g.say(g.dusk?.hintLine() || 'h_none', 'reply', 'M');
       return true;
     }
     const id = n.job.id;
+    // a job without talk lines falls back to its plain hint
+    if (!n.job.talk) {
+      this.fire(g, 'talk');
+      return true;
+    }
     this.talks[id] = (this.talks[id] ?? -1) + 1;
     this.fire(g, 'talk', n.job.talk[this.talks[id] % n.job.talk.length]);
     return true;

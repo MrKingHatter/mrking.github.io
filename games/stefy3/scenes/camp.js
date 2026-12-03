@@ -550,7 +550,6 @@ export class CampScene extends Scene {
       }
       x += w + 2;
     }
-    // the first time the row shows on day 1, one caption under it says what it is
     // first-time captions, one at a time: what the row is, then (when one first shows) what its S and M letters mean
     this._hudTip(ctx, g, 'faces', faces.length > 0, 3, 'Who waits, and for what');
     this._hudTip(ctx, g, 'clue', letters && this._hudTipDone(g, 'faces'), 3, 'S: Stefy\'s job  M: Mikkel\'s');
