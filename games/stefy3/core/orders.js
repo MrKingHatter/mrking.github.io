@@ -211,6 +211,8 @@ export function updateMikkel(g, dt) {
       rebuildMask(m);
       o.phase = 'toPlace';
       k.path = null;
+      // the walk with it is long and quiet: a word on the way, once per thing
+      if (o.kind === 'pair') g.carryLine?.(o.thing);
     }
     return;
   }
@@ -248,12 +250,16 @@ function finishOrder(g, o) {
   k.order = null;
   if (o.kind === 'bring') {
     const s = m.stefy;
-    if (!s.carrying && !s.pose) {
-      const t = m.objects.get(o.thing);
+    const t = m.objects.get(o.thing);
+    if (!s.carrying && !s.pose && !t.his) {
       t.heldBy = 'S';
       k.carrying = null;
       s.carrying = o.thing;
-    } else dropAt(g, o.thing, k.x, k.y);
+    } else {
+      dropAt(g, o.thing, k.x, k.y);
+      // his things stay his: set down by her feet, with a word
+      if (t.his) g.say('w_his_here', 'work', 'M');
+    }
     return;
   }
   const out = g.jobs.evaluate('M', o.thing || null, o.place);

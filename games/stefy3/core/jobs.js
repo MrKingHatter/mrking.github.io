@@ -151,8 +151,8 @@ export class Jobs {
     if (!repeat) {
       this.album.push({ id: disasterId, caption: def.caption, day: this.day.day });
       g.flash?.(def.caption, this.album.length);
-      g.say(def.react, 'chatter', def.who);
-      if (def.joke === 'chair') g.say('d_chair', 'chatter', 'M');
+      g.say(def.react, 'work', def.who);
+      if (def.joke === 'chair') g.say('d_chair', 'work', 'M');
     } else {
       g.say('d_short', 'chatter', 'S');
     }
@@ -214,6 +214,8 @@ export class Jobs {
     this.disasters = this.disasters.filter(x => x !== d);
     rebuildMask(m);
     const def = DISASTERS[d.id];
+    // its reaction, if it still waits for a bubble, is past: the undo answers now
+    g.bub?.unqueue([def.react, 'd_chair', 'd_short']);
     if (!d.short && def.undo) g.say(def.undo, 'reply', g.lineWho(def.undo));
     this.log.push({ t: g.t, ev: 'undo', disaster: d.id });
     g.onUndo?.(d);

@@ -20,6 +20,8 @@ export class Bubbles {
     this.lost = 0;
     this.cutShort = 0;
     this.staleDropped = 0;
+    this.obsoleteDropped = 0;
+    this.obsolete = null;
     this.rushedAt = null;
     this.maxOnScreen = 0;
     this._ambientTimes = [];
@@ -135,6 +137,11 @@ export class Bubbles {
     return true;
   }
 
+  /** Takes waiting (not yet shown) lines out of the queue by id. */
+  unqueue(ids) {
+    this.queue = this.queue.filter(q => !ids.includes(q.line.id));
+  }
+
   /** She acted (Space, E, Q): a lingering needed bubble that was read may go. */
   acted() {
     if (this.current) this.current.acted = true;
@@ -167,6 +174,13 @@ export class Bubbles {
       if (done) this._close(true);
     }
     while (!this.current && this.queue.length) {
+      // a waiting line that is no longer true (the job it named got done meanwhile) goes unshown
+      const gone = this.obsolete ? this.queue.filter(q => this.obsolete(q.line)) : [];
+      if (gone.length) {
+        this.obsoleteDropped += gone.length;
+        this.queue = this.queue.filter(q => !gone.includes(q));
+        continue;
+      }
       // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked
       // a backlog: a needed line waits that she pressed past (rushedAt after it was queued)
       const backlog = this.rushedAt !== null && this.queue.some(q => q.needed && q.queuedAt <= this.rushedAt);

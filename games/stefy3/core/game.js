@@ -18,6 +18,8 @@ import { DISASTER_LINES } from '../data/disasters.js';
 const T = 16;
 const VIEW_W = 320;
 const VIEW_H = 180;
+// seconds without a bubble before the camp's own small moment (an ambient line)
+const AMBIENT_QUIET_S = 14;
 
 export class CampGame {
   /**
@@ -36,6 +38,10 @@ export class CampGame {
     this.m = createModel(o.data);
     this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, REFUSALS, DISASTER_LINES);
     this.bub = new Bubbles(this.lines.byId);
+    // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
+    // with a thing (w_carry_<thing>) after he set it down
+    this.bub.obsolete = (l) => (!!l.until && this.m.done.has(l.until)) ||
+      (l.id.startsWith('w_carry_') && this.m.mikkel.carrying !== l.id.slice(8));
     this.jobs = new Jobs(this, this.day);
     this.targeting = new Targeting();
     this.hints = new Hints();
@@ -58,6 +64,9 @@ export class CampGame {
     this.sitMoments = 0;
     this.boxRecs = [];
     this.timeChanges = 0;
+    this._carried = new Set();
+    this._ambientUsed = new Set();
+    this._quiet = 0;
     const s = this.m.stefy;
     const start = this.data.map.SPOTS.start;
     s.x = start[0] * T;
@@ -105,6 +114,44 @@ export class CampGame {
     return obj === 'letterC' ? 'j1_pick' : null;
   }
 
+  /** His word on the way with a thing for a job (`w_carry_<thing>` in the day's lines), once per thing. */
+  carryLine(thing) {
+    const id = 'w_carry_' + thing;
+    if (this._carried.has(thing) || !this.lines.get(id)) return;
+    this._carried.add(thing);
+    this.say(id, 'work', 'M');
+  }
+
+  /**
+   * A quiet camp gets a small moment now and then (the day's `ambient`: his humming, the sea, a guest overheard): after
+   * AMBIENT_QUIET_S without a bubble, the first unused one that fits where she is and how far the day is. Each once.
+   */
+  _ambient(dt, paused) {
+    const list = this.day.ambient;
+    if (!list || paused || this.bub.busy || this.dusk.phase) {
+      this._quiet = 0;
+      return;
+    }
+    this._quiet += dt;
+    if (this._quiet < AMBIENT_QUIET_S) return;
+    const m = this.m;
+    const area = areaAt(m, m.stefy.x, m.stefy.y);
+    const a = list.find(x => !this._ambientUsed.has(x.id) && (!x.area || x.area === area) && (!x.since || m.done.has(x.since)) &&
+      (!x.until || !m.done.has(x.until)) && (!x.after || this.beats.fired.has(x.after)) && this._canSpeak(this.lineWho(x.id)));
+    if (!a) return;
+    this._quiet = 0;
+    if (!this.say(a.id, 'overheard', this.lineWho(a.id))) return;
+    this._ambientUsed.add(a.id);
+    if (a.reply) this.say(a.reply, 'needed', this.lineWho(a.reply));
+  }
+
+  _canSpeak(who) {
+    if (who === 'S') return true;
+    if (who === 'M') return this.m.mikkel.present && this.onScreen(this.m.mikkel);
+    const p = this.m.people.get(who);
+    return !!p?.visible && !p.goal && this.onScreen(p);
+  }
+
   refusal() {
     return REFUSALS[this.rng.int(REFUSALS.length)];
   }
@@ -150,6 +197,7 @@ export class CampGame {
 
   onJobDone(job) {
     this.hints.reset();
+    if (this._rJobs?.every(id => this.m.done.has(id))) this.keyHints.drop('r');
     if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
     if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
     if (job.id === 'j2') this.keyHints.use('e');
@@ -240,7 +288,7 @@ export class CampGame {
         this._sitAt(o);
         if (this.sitMoments === 0) {
           this.say('sit_1', 'reply', 'S');
-          if (m.mikkel.present) this.say('sit_2', 'chatter', 'M');
+          if (m.mikkel.present) this.say('sit_2', 'needed', 'M');
         }
         this.sitMoments++;
         this.ev('sit', o.id);
@@ -326,7 +374,7 @@ export class CampGame {
         this.modal = null;
         this.jobs.socialDone = true;
         this.say(c.reply, 'reply', 'S');
-        this.say('so_thanks', 'chatter', md.social.guest);
+        this.say('so_thanks', 'needed', md.social.guest);
         this.ev('social', c.word);
       } else if (inp.esc) this.modal = null;
       return;
@@ -367,6 +415,12 @@ export class CampGame {
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
     this.jobs.update(dt);
     this.beats.update(this);
+    // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
+    if (this.keyHints.active.has('r')) {
+      this._rJobs ||= this.jobs.openJobs().filter(j => j.recall).map(j => j.id);
+      if (this._rJobs.every(id => this.m.done.has(id))) this.keyHints.drop('r');
+    }
+    this.keyHints.tick(dt);
     this.nap.update(this, dt);
     this.dusk.update(this, dt);
     const limit = this.features.find(f => f.limit)?.limit;
@@ -374,6 +428,7 @@ export class CampGame {
     if (this.targeting.target?.id === 'letterC') this.keyHints.show('space');
     const paused = s.sit || !!this.modal || this.dusk.active || !!s.busy;
     this.hints.update(this, dt, paused);
+    this._ambient(dt, paused || !!this.m.mikkel.order || this.nap.phase !== null);
     if (this.jobs.progressT === this.t) this.hints.reset();
     this.bub.update(dt, moved);
     this._camera(dt);
