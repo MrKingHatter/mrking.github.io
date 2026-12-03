@@ -2,11 +2,11 @@
 
 export const KEY_HINTS = {
   move: { text: 'WASD / arrows', on: 'S', uses: 2 },
-  space: { text: 'Space', on: 'letterC', uses: 2 },
-  q: { text: 'Q', on: 'S', uses: 2 },
-  e: { text: 'E', on: 'lights', uses: 2 },
-  eThis: { text: 'E: this!', on: 'ladder', uses: 1 },
-  eThere: { text: 'E: there!', on: 'pine', uses: 1 },
+  space: { text: 'Space: pick up', on: 'letterC', uses: 2 },
+  q: { text: 'Q: undo the mess', on: 'S', uses: 2 },
+  e: { text: 'E: send Mikkel', on: 'lights', uses: 2 },
+  eThis: { text: 'E: Mikkel, move this', on: 'ladder', uses: 1 },
+  eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
 };
 
 export class KeyHints {

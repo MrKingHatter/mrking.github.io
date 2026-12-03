@@ -59,7 +59,7 @@ export function gatherFeature() {
       if (!t || t.type !== 'obj') return null;
       const o = g.m.objects.get(t.id);
       if (o.gather) return [{ key: 'Space', text: 'pick ' + o.gather }];
-      if (o.id === 'wood' && !g.m.mikkel.held) return [{ key: 'Space', text: 'look' }, { key: 'E', text: 'Mikkel, haul 2' }];
+      if (o.id === 'wood' && !g.m.mikkel.held) return [{ key: 'Space', text: 'look at the wood' }, { key: 'E', text: 'Mikkel, carry 2 logs' }];
       if (o.id === 'fbox' && !this.boxDone) return [{ key: 'Space', text: `fill the box (${g.bag.flower}/3)` }];
       return null;
     },

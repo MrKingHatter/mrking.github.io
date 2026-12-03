@@ -13,8 +13,8 @@ import { readTime } from '../data/pacing.js';
 
 const T = 16;
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
-const CONTROLS = ['WASD / arrows: walk', 'Space / Enter: Stefy', 'E / X: "Mikkel!" (this, then there)',
-  'Q / Z: !impissed (undo, cancel)', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
+const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
+  'Q/Z: undo, forget, stop him', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
 
 /** String-light bulbs from the reception roof to the pole to the pine (static lights once the lights are up). */
@@ -174,6 +174,7 @@ export class CampScene extends Scene {
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
     if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get('porch'), tx, ty, g.t);
     // the held "this?": its icon over his head with an empty, pulsing slot
+    this.iconBoxes = [];
     if (k.present && (k.held || k.order)) this._thisIcon(ctx, g, tx, ty);
     if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
     // the target's outline, on top of everything
@@ -256,11 +257,20 @@ export class CampScene extends Scene {
     const w = textWidth(there + text) + (place ? 6 : 16);
     const x = tx(k.x - w / 2);
     const y = ty(k.y - k.h - 26);
-    drawBox(ctx, x, y, w, 12, COLORS.ui, COLORS.uiDark);
+    const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
+    drawBox(ctx, x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
     drawText(ctx, there + text, x + 3, y + 1, COLORS.text);
+    this.iconBoxes.push({ x, y, w, h: 12, what: 'this' });
+    // his work on the step: a bar under the icon fills while he does it
+    if (o && o.phase === 'doing' && o.total) {
+      ctx.fillStyle = COLORS.key;
+      ctx.fillRect(x + 1, y + 12, Math.round((w - 2) * Math.min(1, 1 - o.t / o.total)), 2);
+    }
     if (!place) {
+      // the empty slot waits for a place; it shakes once when the place she picked was refused
+      const shake = refused ? Math.round(Math.sin(g.t * 40) * 2) : 0;
       ctx.fillStyle = Math.sin(g.t * 8) > 0 ? COLORS.key : COLORS.uiDark;
-      ctx.fillRect(x + w - 10, y + 3, 7, 6);
+      ctx.fillRect(x + w - 10 + shake, y + 3, 7, 6);
     }
   }
 
@@ -269,17 +279,24 @@ export class CampScene extends Scene {
     const ic = g.hints.icons;
     const thing = ic.thing ? (g.m.objects.get(ic.thing)?.icon || ic.thing) : '';
     const place = refName(g.m, g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place }).replace(/^the /, '');
-    const text = thing ? `${thing} > ${place}` : `> ${place}`;
+    // the hint's two icons say which key does it: Space for her step, E for his
+    const key = ic.who === 'S' ? 'Space' : 'E';
+    const text = thing ? `${key}: ${thing}, then ${key}: ${place}` : `${key}: ${place}`;
     const w = textWidth(text) + 6;
     const at = k.present ? k : g.m.stefy;
     drawBox(ctx, tx(at.x - w / 2), ty(at.y - at.h - 40), w, 12, '#ffe9a8', COLORS.uiDark);
+    this.iconBoxes.push({ x: tx(at.x - w / 2), y: ty(at.y - at.h - 40), w, h: 12, what: 'hint' });
     drawText(ctx, text, tx(at.x - w / 2) + 3, ty(at.y - at.h - 40) + 1, COLORS.text);
   }
 
-  /** The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over a lead's face. */
+  /**
+   * The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over a lead's face, the
+   * outlined target or the "this?" and hint icons. If every place is taken, the one that covers least of them.
+   */
   _bubbles(ctx, g, tx, ty, tgt) {
     const cur = g.bub.current;
     this.bubbleBox = null;
+    this.bubbleHits = [];
     if (!cur) return;
     const m = g.m;
     const sp = cur.speaker === 'S' ? m.stefy : cur.speaker === 'M' ? m.mikkel : m.people.get(cur.speaker);
@@ -287,14 +304,21 @@ export class CampScene extends Scene {
     const { w, h } = bubbleSize(cur.line.text);
     const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp].filter(Boolean).map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
-    const avoid = tb ? [...heads, { x: tb.x - g.cam.x, y: tb.y - g.cam.y, w: tb.w, h: tb.h }] : heads;
+    const icons = this.iconBoxes || [];
+    const avoid = [...heads, ...icons, ...(tb ? [{ x: tb.x - g.cam.x, y: tb.y - g.cam.y, w: tb.w, h: tb.h, what: 'target' }] : [])];
     const ax = tx(anchor.x);
     const ay = ty(anchor.y);
     const cands = [];
     for (const dy of [0, -10, -20]) for (const dx of [0, -20, 20, -40, 40]) cands.push({ x: ax - w / 2 + dx, y: ay - h - 6 + dy });
     cands.push({ x: ax + 10, y: ay - 4 }, { x: ax - w - 10, y: ay - 4 });
+    // further out: higher, wider, then below the feet
+    for (const dy of [-34, -48]) for (const dx of [0, -40, 40, -80, 80]) cands.push({ x: ax - w / 2 + dx, y: ay - h - 6 + dy });
+    for (const dx of [0, -40, 40, -80, 80]) cands.push({ x: ax - w / 2 + dx, y: ay + 30 });
+    // anywhere on screen (a speaker off-screen or boxed in): the top band first
+    for (const y of [16, 30, 44, 58, 110, 130]) for (const x of [2, 82, 162, 318 - w]) cands.push({ x, y });
     const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
-    const hit = (c) => avoid.some(a => c.x < a.x + a.w && c.x + w > a.x && c.y < a.y + a.h && c.y + h > a.y);
+    const over = (c, a) => Math.max(0, Math.min(c.x + w, a.x + a.w) - Math.max(c.x, a.x)) * Math.max(0, Math.min(c.y + h, a.y + a.h) - Math.max(c.y, a.y));
+    const hit = (c) => avoid.some(a => over(c, a) > 0);
     let pick = null;
     for (const c of cands) {
       const cc = clamp(c);
@@ -304,7 +328,11 @@ export class CampScene extends Scene {
       }
     }
     this.bubbleCovers = !pick;
-    pick = pick || clamp(cands[0]);
+    if (!pick) {
+      const cost = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
+      pick = cands.map(clamp).reduce((best, c) => (cost(c) < cost(best) ? c : best));
+    }
+    this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
     this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay);
   }
 
@@ -330,20 +358,30 @@ export class CampScene extends Scene {
     const bag = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' ') : '';
     const right = `${bag ? bag + '  ' : ''}* ${stars}/3`;
     chip(ctx, 317 - (textWidth(right) + 6), 3, right);
-    // key bar (bottom)
+    // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows
     const items = keybarModel(g, g.targeting.target);
-    this.keybarUi = items;
-    if (items.length) {
-      const text = items.map(i => `${i.key}: ${i.text}`).join(' · ');
-      const w = Math.min(316, textWidth(text) + 8);
-      drawBox(ctx, 318 - w, 165, w, 13, COLORS.ui, COLORS.uiDark);
+    const MAX_W = 316;
+    // each drawn piece advances its width + 2 (drawText's gap + 1); 4 px in on the left, 2 on the right
+    const segW = (i, n) => (n ? textWidth(' · ') + 2 : 0) + textWidth(i.key) + 2 + textWidth(': ' + i.text) + 2;
+    const rowW = (row) => row.reduce((a, i, n) => a + segW(i, n), 0) + 6;
+    let shown = items.map(i => ({ key: i.key, text: i.text }));
+    for (let n = 0; n < items.length && rowW(shown) > MAX_W; n++) if (items[n].short) shown[n] = { key: items[n].key, text: items[n].short };
+    const rows = rowW(shown) <= MAX_W ? [shown] : [shown.slice(0, Math.ceil(shown.length / 2)), shown.slice(Math.ceil(shown.length / 2))];
+    shown = rows.flat();
+    this.keybarUi = shown;
+    this.keybarFit = { rows: rows.length, w: Math.max(0, ...rows.map(rowW)) };
+    rows.forEach((row, r) => {
+      if (!row.length) return;
+      const w = Math.min(MAX_W, rowW(row));
+      const y = 165 - (rows.length - 1 - r) * 13;
+      drawBox(ctx, 318 - w, y, w, 13, COLORS.ui, COLORS.uiDark);
       let px = 322 - w;
-      items.forEach((i, n) => {
-        if (n) px = drawText(ctx, ' · ', px, 166, COLORS.text) + 1;
-        px = drawText(ctx, i.key, px, 166, COLORS.key) + 1;
-        px = drawText(ctx, ': ' + i.text, px, 166, COLORS.text) + 1;
+      row.forEach((i, n) => {
+        if (n) px = drawText(ctx, ' · ', px, y + 1, COLORS.text) + 1;
+        px = drawText(ctx, i.key, px, y + 1, COLORS.key) + 1;
+        px = drawText(ctx, ': ' + i.text, px, y + 1, COLORS.text) + 1;
       });
-    }
+    });
     // the camera flash and the polaroid
     const fl = g.flashState;
     if (fl && g.t - fl.t < 2.5) {

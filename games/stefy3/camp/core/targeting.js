@@ -28,7 +28,13 @@ export function candidates(m, limit = null) {
     consider({ type: 'obj', id: o.id }, boxOf(m, { type: 'obj', id: o.id }));
   }
   for (const p of m.people.values()) if (p.visible) consider({ type: 'person', id: p.id }, boxOf(m, { type: 'person', id: p.id }));
-  if (m.mikkel.present && !m.mikkel.lifted) consider({ type: 'mikkel', id: 'M' }, boxOf(m, { type: 'mikkel', id: 'M' }));
+  // Mikkel is a target only when she faces him (plan 2.3), so his walking past her never steals the outline
+  if (m.mikkel.present && !m.mikkel.lifted) {
+    const kb = boxOf(m, { type: 'mikkel', id: 'M' });
+    const kx = kb.x + kb.w / 2 - s.x;
+    const ky = kb.y + kb.h / 2 - s.y;
+    if ((kx * s.fx + ky * s.fy) / ((Math.hypot(kx, ky) || 1) * fl) >= CONE_COS) consider({ type: 'mikkel', id: 'M' }, kb);
+  }
   out.sort((a, b) => a.score - b.score);
   if (!out.length) {
     for (const z of m.zones.values()) {

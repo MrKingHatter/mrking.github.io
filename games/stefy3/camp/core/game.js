@@ -49,6 +49,7 @@ export class CampGame {
     this.flashState = null;
     this.glow = null;
     this.thereAt = null;
+    this.refusedAt = null;
     this.events = [];
     this.cam = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
     this.finished = false;

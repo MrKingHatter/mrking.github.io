@@ -98,10 +98,10 @@ export function carryFeature() {
     keybar(g, t) {
       const m = g.m;
       if (this.carrying) return [{ key: 'Space', text: t?.id === 'dropZone' ? 'put the crate down here' : 'put it down' }];
-      if (this._tooHigh(g, t)) return [{ key: 'Space', text: 'try (too high)' }, { key: 'E', text: 'lift me up' }];
+      if (this._tooHigh(g, t)) return [{ key: 'Space', text: 'put it up (too high)' }, { key: 'E', text: 'Mikkel, lift me up' }];
       if (t && t.type === 'obj' && m.objects.get(t.id).big) {
         const near = m.mikkel.present && distToBox(m.mikkel.x, m.mikkel.y, boxOf(m, t)) <= CARRY_REACH;
-        return [{ key: 'Space', text: near ? 'carry it together' : 'carry (Mikkel too far)' }, { key: 'E', text: 'Mikkel, this!' }];
+        return [{ key: 'Space', text: near ? 'carry it with Mikkel' : 'carry with Mikkel (he is too far)' }, { key: 'E', text: 'Mikkel, move this...' }];
       }
       return null;
     },

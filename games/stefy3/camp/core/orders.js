@@ -113,6 +113,8 @@ export function pressE(g, target) {
   const out = g.jobs.evaluate('M', thing, place);
   if (out.type === 'none') {
     g.say(g.refusal(), 'reply', 'M');
+    // seen on his icon for a moment: this pair goes nowhere, the thing stays held
+    g.refusedAt = g.t;
     g.ev('refusal', thing + '>' + place.id);
     return true;
   }
@@ -202,6 +204,7 @@ export function updateMikkel(g, dt) {
     if (r !== 'moving' || near) {
       o.phase = 'doing';
       o.t = o.kind === 'bring' ? 0.3 : (stepDur(g, o) || DO_S);
+      o.total = o.t;
       k.path = null;
     }
     return;

@@ -3,55 +3,61 @@ import { refName } from './model.js';
 
 const short = (name) => name.replace(/^the /, '');
 
-/** The key bar model: [{ key, text }]; the renderer and the screen-only bot read it. */
+/** The key bar model: [{ key, text, short? }] (short: the same without the target's name, used when the bar is full). */
 export function keybarModel(g, target) {
   const m = g.m;
   const s = m.stefy;
   const k = m.mikkel;
+  // an open card or map owns the keys
+  if (g.modal) return g.modal.keybar?.() || [];
   for (const f of g.features) {
     const r = f.keybar?.(g, target);
     if (r) return r;
   }
   const items = [];
-  if (g.modal) return g.modal.keybar?.() || [];
   if (s.sit) return [{ key: 'Space', text: 'stand up' }];
   const name = target ? short(refName(m, target)) : '';
   // Space
-  if (s.pose) items.push({ key: 'Q', text: 'undo' });
+  if (s.pose) items.push({ key: 'Q', text: 'undo the mess' });
   else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
-    if (o && o.tag === 'thing' && o.carry !== false) items.push({ key: 'Space', text: o.heavy ? `try ${name} (heavy)` : `pick up ${name}` });
+    if (o && o.tag === 'thing' && o.carry !== false) items.push(o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
     else if (s.carrying) {
       const out = g.jobs.evaluate('S', s.carrying, target);
       const t = short(refName(m, { type: 'obj', id: s.carrying }));
-      items.push({ key: 'Space', text: out.type === 'none' && target.type !== 'zone' ? `put ${t}? (no)` : `put ${t} on ${name}` });
-    } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}` });
-    else if (o?.sit) items.push({ key: 'Space', text: 'sit' });
-    else if (o?.toy) items.push({ key: 'Space', text: `ring ${name}` });
-    else items.push({ key: 'Space', text: g.jobs.evaluate('S', null, target).type === 'disaster' ? `try ${name}` : `look at ${name}` });
+      items.push(out.type === 'none' && target.type !== 'zone' ? { key: 'Space', text: `put ${t} here (it won't fit)`, short: `put ${t} (no)` } : { key: 'Space', text: `put ${t} on ${name}`, short: `put ${t}` });
+    } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
+    else if (o?.sit) items.push({ key: 'Space', text: 'sit down' });
+    else if (o?.toy) items.push({ key: 'Space', text: `ring ${name}`, short: 'ring' });
+    else if (g.jobs.evaluate('S', null, target).type === 'step') items.push({ key: 'Space', text: `use ${name}`, short: 'use' });
+    else if (g.jobs.evaluate('S', null, target).type === 'disaster') items.push({ key: 'Space', text: `do ${name} yourself`, short: 'do it yourself' });
+    else items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
   } else if (s.carrying) items.push({ key: 'Space', text: 'put down' });
   // E
   if (k.present && !s.pose) {
     if (!k.held) {
       if (target) {
         const o = target.type === 'obj' ? m.objects.get(target.id) : null;
-        if (o && o.tag === 'thing' && o.carry !== false) items.push({ key: 'E', text: 'Mikkel, this!' });
+        if (o && o.tag === 'thing' && o.carry !== false) items.push({ key: 'E', text: `Mikkel, move ${name}...`, short: 'Mikkel, move this...' });
         else {
           const out = g.jobs.evaluate('M', null, target);
-          if (out.type === 'step' || out.type === 'disaster') items.push({ key: 'E', text: `Mikkel, you do it: ${name}` });
-          else items.push({ key: 'E', text: 'Mikkel?' });
+          if (out.type === 'step' || out.type === 'disaster') items.push({ key: 'E', text: `send Mikkel to do ${name}`, short: 'send Mikkel' });
+          else items.push({ key: 'E', text: `ask Mikkel about ${name}`, short: 'ask Mikkel' });
         }
       }
     } else {
       const held = short(refName(m, { type: 'obj', id: k.held }));
-      if (target && target.type === 'obj' && target.id === k.held) items.push({ key: 'E', text: 'cancel' });
-      else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: 'Mikkel, this instead!' });
-      else items.push({ key: 'E', text: `there, ${target ? name : 'to me'} (${held})` });
+      if (target && target.type === 'obj' && target.id === k.held) items.push({ key: 'E', text: `Mikkel, forget ${held}`, short: 'forget it' });
+      else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
+      else if (target) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
+      else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }
   }
   // Q
   if (g.jobs.disasters.some(d => !d.short)) {
-    if (!items.some(i => i.key === 'Q')) items.push({ key: 'Q', text: 'undo' });
-  } else if (k.held) items.push({ key: 'Q', text: 'cancel' });
+    if (!items.some(i => i.key === 'Q')) items.push({ key: 'Q', text: 'undo the mess' });
+  } else if (k.held) {
+    items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
+  } else if (k.present && k.order) items.push({ key: 'Q', text: 'stop Mikkel (!impissed)', short: 'stop Mikkel' });
   return items;
 }

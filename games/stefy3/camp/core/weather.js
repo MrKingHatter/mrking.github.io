@@ -61,7 +61,7 @@ export function windFeature() {
     },
     keybar(g, t) {
       if (!t || t.id !== 'ytent' || this.pegged) return null;
-      return this.holding ? [{ key: 'Space', text: 'peg it' }] : [{ key: 'Space', text: 'peg (it blows)' }, { key: 'E', text: 'Mikkel, hold it!' }];
+      return this.holding ? [{ key: 'Space', text: 'peg it' }] : [{ key: 'Space', text: 'peg it (it blows away)' }, { key: 'E', text: 'Mikkel, hold it!' }];
     },
   };
 }

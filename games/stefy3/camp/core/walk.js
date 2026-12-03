@@ -98,10 +98,14 @@ export function followStefy(g, dt) {
   const spot = nearestWalkable(g.m.mask, tx, ty, 6) || { x: s.x, y: s.y };
   const d = Math.hypot(spot.x - k.x, spot.y - k.y);
   k.followT = (k.followT || 0) + dt;
-  if (d < 6) {
+  // hysteresis: at rest he stays put until the spot is 14 px away (her small turns and steps), and once walking he
+  // stops within 4 px, so he does not start and stop every frame
+  if (d < (k.following ? 4 : 14)) {
+    k.following = false;
     k.path = null;
     return;
   }
+  k.following = true;
   if (k.followT > REPLAN_S) {
     k.followT = 0;
     k.path = null;

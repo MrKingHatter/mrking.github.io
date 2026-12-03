@@ -56,7 +56,7 @@ export class Hints {
     g.say(n.job.hint, why === 'key' ? 'reply' : 'hint', k.present ? 'M' : 'S');
     const st = n.step;
     if (this.count[id] >= 2) {
-      this.icons = { thing: st.thing || null, place: st.place, job: id, until: g.t + ICONS_S };
+      this.icons = { thing: st.thing || null, place: st.place, who: st.who, job: id, until: g.t + ICONS_S };
     }
     const rec = { t: g.t, job: id, why, area: areaAt(g.m, n.x, n.y), thing: st.thing || null, place: st.place,
       from: k.present ? { x: k.x, y: k.y } : null, to: { x: n.x, y: n.y } };
