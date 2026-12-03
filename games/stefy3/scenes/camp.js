@@ -22,6 +22,9 @@ const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk, try)', '
 const LIGHT_BULB = [255, 214, 140];
 // the bubble keeps its spot while the speaker wobbles this many px; further, it follows
 const BUBBLE_LEASH_PX = 3;
+// a bubble pushed further than this from its speaker's head goes back beside it once a near spot has stayed free this long
+const BUBBLE_NEAR_PX = 12;
+const BUBBLE_HOME_S = 0.8;
 // the HUD's first-time captions (day 1, once each): how long they stay
 const HUD_TIP_S = 7;
 
@@ -461,7 +464,8 @@ export class CampScene extends Scene {
 
   /**
    * The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over a lead's face, the
-   * outlined target or the "this?" and hint icons. If every place is taken, the one that covers least of them.
+   * outlined target, the "this?" and hint icons, or the thing the line is about (the dusk pan's stop). If every place is
+   * taken, the one that covers least of them.
    */
   _bubbles(ctx, g, tx, ty, tgt) {
     const cur = g.bub.current;
@@ -470,12 +474,16 @@ export class CampScene extends Scene {
     if (!cur) return;
     const m = g.m;
     const sp = cur.speaker === 'S' ? m.stefy : cur.speaker === 'M' ? m.mikkel : m.people.get(cur.speaker);
-    const anchor = cur.at || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
+    // a line about a thing points at its top edge and keeps off it
+    const about = cur.at?.about ? boxOf(m, cur.at.about) : null;
+    const anchor = about ? { x: about.x + about.w / 2, y: about.y } : cur.at
+      || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
     const { w, h } = bubbleSize(cur.line.text);
     const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp].filter(Boolean).map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
     const icons = this.iconBoxes || [];
-    const avoid = [...heads, ...icons, ...(tb ? [{ x: tx(tb.x), y: ty(tb.y), w: tb.w, h: tb.h, what: 'target' }] : [])];
+    const avoid = [...heads, ...icons, ...(tb ? [{ x: tx(tb.x), y: ty(tb.y), w: tb.w, h: tb.h, what: 'target' }] : []),
+      ...(about ? [{ x: tx(about.x), y: ty(about.y), w: about.w, h: about.h, what: 'about' }] : [])];
     const ax = tx(anchor.x);
     const ay = ty(anchor.y);
     // pinned: the spot is chosen once per bubble as an offset from the speaker, and follows the speaker on a loose leash
@@ -492,9 +500,10 @@ export class CampScene extends Scene {
     const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
     const over = (c, a) => Math.max(0, Math.min(c.x + w, a.x + a.w) - Math.max(c.x, a.x)) * Math.max(0, Math.min(c.y + h, a.y + a.h) - Math.max(c.y, a.y));
     const hit = (c) => avoid.some(a => over(c, a) > 0);
-    let pick = pin.off ? clamp({ x: lx + pin.off.x, y: ly + pin.off.y }) : null;
-    this.bubbleCovers = false;
-    if (!pick || hit(pick)) {
+    // how far a spot on screen is from the speaker's head (0 on it, 4 just above it); higher up counts half, as a bubble
+    // straight above still reads as his, and beside the head is where a companion's head walks into it
+    const gap = (c) => Math.hypot(Math.max(c.x - lx, 0, lx - (c.x + w)), Math.max(c.y - ly, 0) + Math.max(0, ly - (c.y + h)) / 2);
+    const candidates = () => {
       // offsets from the speaker's head: close above it first, then beside it, then further out
       const offs = [];
       for (const dy of [0, -10, -20]) for (const dx of [0, -20, 20, -40, 40]) offs.push({ x: -w / 2 + dx, y: -h - 4 + dy });
@@ -504,20 +513,38 @@ export class CampScene extends Scene {
       const cands = offs.map(o => ({ off: o, c: clamp({ x: lx + o.x, y: ly + o.y }) }));
       // anywhere on screen (a speaker off-screen or boxed in): the top band first
       for (const y of [16, 30, 44, 58, 110, 130]) for (const x of [2, 82, 162, 318 - w]) cands.push({ off: { x: x - lx, y: y - ly }, c: { x, y } });
+      return cands;
+    };
+    // a pick stays near the speaker first, then near where the bubble was, so it detaches and moves as little as it can
+    const cost = (k) => gap(k.c) + (pin.at ? 0.5 * Math.hypot(k.c.x - pin.at.x, k.c.y - pin.at.y) : 0);
+    const nearest = (list) => list.reduce((b, k) => (cost(k) < cost(b) ? k : b));
+    let pick = pin.off ? clamp({ x: lx + pin.off.x, y: ly + pin.off.y }) : null;
+    this.bubbleCovers = false;
+    if (!pick || hit(pick)) {
+      pin.homeAt = null;
+      const cands = candidates();
       const free = cands.filter(k => !hit(k.c));
       let best;
-      if (free.length) {
-        // a re-pick takes the free spot nearest to where the bubble was, so it moves as little as it can
-        const prev = pin.at;
-        best = prev ? free.reduce((b, k) => (Math.hypot(k.c.x - prev.x, k.c.y - prev.y) < Math.hypot(b.c.x - prev.x, b.c.y - prev.y) ? k : b)) : free[0];
-      } else {
+      if (free.length) best = nearest(free);
+      else {
         this.bubbleCovers = true;
-        const cost = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
-        best = cands.reduce((b, k) => (cost(k.c) < cost(b.c) ? k : b));
+        const covered = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
+        best = cands.reduce((b, k) => (covered(k.c) < covered(b.c) ? k : b));
       }
       pin.off = best.off;
       pick = best.c;
-    }
+    } else if (gap(pick) > BUBBLE_NEAR_PX) {
+      // pushed away from the speaker: back beside it once a near spot has been free for a moment (not on every gap)
+      const near = candidates().filter(k => gap(k.c) <= BUBBLE_NEAR_PX && !hit(k.c));
+      if (!near.length) pin.homeAt = null;
+      else if (pin.homeAt === null || pin.homeAt === undefined) pin.homeAt = g.t;
+      else if (g.t - pin.homeAt >= BUBBLE_HOME_S) {
+        const best = nearest(near, 1);
+        pin.off = best.off;
+        pick = best.c;
+        pin.homeAt = null;
+      }
+    } else pin.homeAt = null;
     pin.at = pick;
     this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
     this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay);
