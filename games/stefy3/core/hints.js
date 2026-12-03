@@ -1,11 +1,13 @@
 /**
- * hints.js - after 45 s without progress or a Space/E press, Mikkel names the nearest open problem and takes three steps;
- * Space on Mikkel gets the same hint in a line of his own (talk), and R says what the open job was (recall)
+ * hints.js - H: Mikkel names the nearest open problem and takes three steps; after NUDGE_AFTER_S without progress or a
+ * Space/E press the key bar only draws her eye to H (no spoken hint), once per job; Space on Mikkel gets the same hint in
+ * a line of his own (talk), and R says what the open job was (recall)
  */
 import { boxOf, areaAt } from './model.js';
 import { refOfPlace } from './jobs.js';
 
-export const HINT_AFTER_S = 45;
+// time to figure it out first (Mikkel, 3 Dec: 45 s was too short), then the key bar's H pulses
+export const NUDGE_AFTER_S = 90;
 const STEPS_PX = 48;
 const ICONS_S = 5;
 
@@ -17,6 +19,10 @@ export class Hints {
     this.fired = [];
     this.talks = {};
     this.recallIx = -1;
+    // the key bar's nudge: { job, teach } while it pulses; `teach` (the words "stuck?") only the first time ever
+    this.nudge = null;
+    this.nudged = new Set();
+    this.taught = false;
   }
 
   /** The day has talk lines for Mikkel (the controls yard has none: Space on him stays a look). */
@@ -66,6 +72,7 @@ export class Hints {
   /** Space or E pressed, or job progress: the timer starts again. */
   reset() {
     this.idle = 0;
+    this.nudge = null;
   }
 
   /** The open job nearest to her and where its next step is. */
@@ -87,13 +94,24 @@ export class Hints {
   update(g, dt, paused) {
     if (this.icons && g.t > this.icons.until) this.icons = null;
     if (paused) return;
+    const nj = this.nudge && g.jobs.get(this.nudge.job);
+    if (this.nudge && (nj ? nj.state !== 'open' : g.jobs.openJobs().length > 0)) this.nudge = null;
     this.idle += dt;
-    if (this.idle >= HINT_AFTER_S) this.fire(g, 'idle');
+    if (this.idle < NUDGE_AFTER_S || this.nudge) return;
+    const n = this.nearest(g);
+    // with no job open (she has not found reception yet) H still helps: its line says where to go
+    const key = n ? n.job.id : 'none:' + g.beats.fired.size;
+    if (this.nudged.has(key) || (!n && g.dusk?.active)) return;
+    this.nudged.add(key);
+    this.nudge = { job: key, teach: !this.taught, t: g.t };
+    this.taught = true;
+    g.ev('nudge', key);
   }
 
-  /** Gives the hint now (H, the idle timer, or talk with its own line); the first idle hint teaches talking to him. */
+  /** Gives the hint now (H, or talk with its own line); the first H with him there teaches talking to him. */
   fire(g, why, lineId = null) {
     this.idle = 0;
+    this.nudge = null;
     const k = g.m.mikkel;
     const n = this.nearest(g);
     if (!n) {
@@ -102,8 +120,8 @@ export class Hints {
     }
     const id = n.job.id;
     this.count[id] = (this.count[id] || 0) + 1;
-    g.say(lineId || n.job.hint, why === 'idle' ? 'hint' : 'reply', k.present ? 'M' : 'S');
-    if (why === 'idle' && k.present && this.canTalk(g)) g.keyHints.show('talk');
+    g.say(lineId || n.job.hint, 'reply', k.present ? 'M' : 'S');
+    if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
     if (this.count[id] >= 2) {
       this.icons = { thing: st.thing || null, place: st.place, who: st.who, job: id, until: g.t + ICONS_S };

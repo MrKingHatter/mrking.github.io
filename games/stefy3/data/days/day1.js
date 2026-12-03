@@ -26,6 +26,10 @@ export const DAY1 = {
     { id: 'j3', area: 'upper', guest: 'emma', need: 'Pine', clue: 'up', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'ladder', place: 'pine', dur: 1.6 }], wrong: { S: 'stuckPine' }, builds: [],
       hint: 'h_j3', done: 'j3_done', recall: 'r_j3', talk: ['t_j3_1', 't_j3_2', 't_j3_3'] },
+    // Emma's chair: required (Mikkel, 3 Dec), no change of mind; his to bring, though she may carry it over herself
+    { id: 'jChair', area: 'upper', guest: 'emma', need: 'Chair', clue: 'weight', owner: 'M',
+      steps: [{ who: 'M', kind: 'pair', thing: 'chair', place: 'emma', dur: 1.2 }], wrong: {}, builds: [],
+      hint: 'h_chair', recall: 'r_chair' },
     { id: 'j4', area: 'cove', guest: 'emma', need: 'Tent', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'tent', place: 'covePitch', dur: 1.6 }],
       wrong: { pairs: [{ thing: 'tent', place: 'sea', disaster: 'tentSea' }] }, builds: ['emmaTent'], hint: 'h_j4', done: 'j4_done', recall: 'r_j4', talk: ['t_j4_1', 't_j4_2', 't_j4_3'] },
@@ -50,21 +54,22 @@ export const DAY1 = {
   beats: [
     { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], open: ['j1'], keyHint: 'move' },
     { id: 'reception', on: { job: 'j1' } },
-    { id: 'phone', on: { after: 'reception', area: 'reception', wait: 4, orAfter: 20 }, sfx: 'phone', say: ['b_phone'] },
-    { id: 'mikkel', on: { after: 'phone', wait: 2 }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], open: ['j2'] },
+    // on events, not timers (Mikkel, 3 Dec): the phone rings as she walks into reception; he turns up once she said it
+    { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
+    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], open: ['j2'] },
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], open: ['j3'] },
-    // Q = forget (G0c finding 8, step 4): she asks for her chair, then changes her mind while he holds it
-    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair'] },
-    { id: 'mind', on: { after: 'chair', held: 'chair', wait: 0.8, orAfter: 15 }, say: ['b_mind'], keyHint: 'qForget', hintIfHeld: 'chair' },
-    { id: 'emmaSea', on: { after: 'mind', free: 'chair' }, say: ['b_sea', 'b_seaYes'], open: ['j4'], keyHint: 'r' },
+    // she asks for her chair; bringing it is a job of its own, and the tent job opens once she has it
+    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair'], open: ['jChair'] },
+    { id: 'emmaSea', on: { job: 'jChair' }, say: ['b_sea', 'b_seaYes'], open: ['j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
     { id: 'nap', on: { job: 'j4', unless: 'free' }, nap: 'dream1' },
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
       glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
-    // one of the two afternoon jobs done: she says the other is the last (listed after the dusk, so never once it ran)
-    { id: 'lastShower', on: { job: 'j5', unless: 'dusk' }, say: ['b_lastShower'] },
-    { id: 'lastCyclist', on: { job: 'j6', unless: 'dusk' }, say: ['b_lastCyclist'] },
+    // one of the two afternoon jobs done: she says the other is the last (listed after the dusk, so never once it ran),
+    // not while the other is under way, so it never comes just before that one's own done line
+    { id: 'lastShower', on: { job: 'j5', unless: 'dusk', notUnderWay: 'j6' }, say: ['b_lastShower'] },
+    { id: 'lastCyclist', on: { job: 'j6', unless: 'dusk', notUnderWay: 'j5' }, say: ['b_lastCyclist'] },
   ],
 
   // The dusk pan: one stop per map addition, each with her caption (M1).
@@ -80,15 +85,16 @@ export const DAY1 = {
   duskLine: 'b_porch',
   porch: ['po_m', 'po_s'],
 
-  // Small moments of a quiet camp (game.js `_ambient`): each once, after a stretch without a bubble, only where it fits
-  // (`area` she stands in, `after` a beat, `since` / `until` a job; the speaker on screen); `reply` answers it.
+  // Small moments of a quiet camp (game.js `_ambient`): each once, on the moment it fits (the beat `after` fires, the job
+  // `since` gets done, she walks into `area`), said at the first quiet bubble soon after, else let go until it fits again;
+  // the speaker on screen, never on a timer; `reply` answers it.
   ambient: [
     { id: 'amb_hum', after: 'mikkel' },
     { id: 'amb_duckie', area: 'reception', after: 'mikkel' },
     { id: 'amb_gull', after: 'emma' },
     { id: 'amb_sea', area: 'cove' },
     { id: 'amb_first', after: 'free', reply: 'amb_first_s' },
-    { id: 'amb_emma', since: 'j4' },
+    { id: 'amb_emma', area: 'cove', since: 'j4' },
     { id: 'amb_cyc', since: 'j5' },
   ],
 
@@ -106,7 +112,6 @@ export const DAY1 = {
     line('b_ladder', 'S', 'Mikkel, there\'s a ladder by the shed. Tall staff job.', STORY),
     line('j3_done', 'emma', 'My pole! Thank you!', REACT),
     line('b_chair', 'emma', 'Oh! And could someone bring my chair?', STORY),
-    line('b_mind', 'emma', 'Wait, no! The tent first. Sorry!', STORY),
     line('b_sea', 'emma', 'Can my tent go by the sea?', STORY),
     line('b_seaYes', 'S', 'Sure! Mikkel carries. I supervise.', STORY),
     line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
@@ -133,6 +138,7 @@ export const DAY1 = {
     line('h_j1', 'M', '...the C. Somewhere by the gate?', { kind: 'work', day: 1 }),
     line('h_j2', 'M', '...the lights, by reception?', { kind: 'work', day: 1 }),
     line('h_j3', 'M', '...the ladder, by the shed?', { kind: 'work', day: 1 }),
+    line('h_chair', 'M', '...Emma\'s chair, to Emma?', { kind: 'work', day: 1 }),
     line('h_j4', 'M', '...Emma\'s tent, to the cove?', { kind: 'work', day: 1 }),
     line('h_j5', 'M', '...the cyclist, at reception?', { kind: 'work', day: 1 }),
     line('h_j6', 'M', '...the wrench, by reception?', { kind: 'work', day: 1 }),
@@ -143,6 +149,7 @@ export const DAY1 = {
     line('r_j1', 'S', 'My sign lost its C. Where did it go?', { kind: 'work', day: 1 }),
     line('r_j2', 'S', 'The lights go up over reception. Mikkel\'s job.', { kind: 'work', day: 1 }),
     line('r_j3', 'S', 'Emma\'s tent pole is stuck in the pine.', { kind: 'work', day: 1 }),
+    line('r_chair', 'S', 'Emma wants her chair.', { kind: 'work', day: 1 }),
     line('r_j4', 'S', 'Emma wants her tent by the sea.', { kind: 'work', day: 1 }),
     line('r_j5', 'S', 'The cyclist needs a pitch. Pitch 2 is free.', { kind: 'work', day: 1 }),
     line('r_j6', 'S', 'The shower leaks. Still.', { kind: 'work', day: 1 }),

@@ -1,6 +1,7 @@
 /** sound.js - the camp's sound beside the game: the music variant by the time of day, her steps by the ground, ambience */
 import { kindTiles, KINDS } from '../gfx/ground.js';
 import { MUSIC_BY_TIME } from '../data/music.js';
+import { TIME_FADE_S } from './daytime.js';
 
 const T = 16;
 const STEP_PX = 14;
@@ -50,11 +51,12 @@ export class CampSound {
 
   update(g) {
     const music = MUSIC_BY_TIME[g.time] || 'day';
-    // a change of the time of day: the track turns over (the engine's short crossfade) at the middle of the light's
-    // slow fade (daytime.js timeFade), not on the frame the job ends
-    if (music !== this.music && !(this.music && g.fadeLevel?.() > 0.5)) {
+    // a change of the time of day: the track crosses over through the light's whole slow fade (daytime.js timeFade),
+    // from its first frame; the engine's opt-in long crossfade (Mikkel OK 3 Dec 22:23)
+    if (music !== this.music) {
+      const left = g.timeAt !== null && g.timeAt !== undefined ? TIME_FADE_S - (g.t - g.timeAt) : 0;
       this.music = music;
-      this.audio?.play?.(music);
+      this.audio?.play?.(music, left > 0.5 ? { fade: left } : undefined);
     }
     const s = g.m.stefy;
     if (this.last) {
