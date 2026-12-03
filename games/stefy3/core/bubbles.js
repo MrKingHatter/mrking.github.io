@@ -1,215 +1,227 @@
-/** bubbles.js - word-wrapped speech bubbles (at most 3 lines in a declared box), name tags and canvas buttons */
-import { SHARED, CLOTHES } from '../gfx/palette.js';
-import { fillRoundRect, roundRect, hexAlpha } from '../gfx/shapes.js';
-import { figureHeight } from '../gfx/figures.js';
-import { TEXT, font, fontVersion } from './layout.js';
-import { hitRect } from './pointer.js';
+/** bubbles.js - one bubble at a time: priorities, the needed queue, reading time, R to repeat, the line log, the text measures */
+import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
+import { wrap } from './font.js';
 
-export const MAX_LINES = 3;
-export const AMBIENT_MIN_S = 2.5;
-export const READ_CHARS_PER_S = 8;
+const LOG_MAX = 30;
+const STAY_MOVE_PX = 48;
+const STAY_CAP_S = 1;
 
-const NAME_COLOR = { Mikkel: CLOTHES.mikkelSweater, Stefy: SHARED.name };
-
-/** The point a speaker's bubble points at: just above the head of a figure standing at `at`. */
-export function headAnchor(spec, at) {
-  return { x: at.x, y: at.y - figureHeight(spec) - 4 };
-}
-
-/**
- * Splits `text` into lines no wider than `maxWidth` in the context's current font.
- * @returns {{ lines: string[], overflow: boolean, wideWord: boolean }}
- */
-export function wrapText(ctx, text, maxWidth) {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = '';
-  let wideWord = false;
-  for (const w of words) {
-    if (ctx.measureText(w).width > maxWidth) wideWord = true;
-    const next = line ? `${line} ${w}` : w;
-    if (line && ctx.measureText(next).width > maxWidth) {
-      lines.push(line);
-      line = w;
-    } else {
-      line = next;
-    }
-  }
-  if (line) lines.push(line);
-  return { lines, overflow: lines.length > MAX_LINES, wideWord };
-}
-
-/** How long an ambient line stays: max(2.5 s, characters / 8 per second). */
-export function dwellTime(text) {
-  return Math.max(AMBIENT_MIN_S, text.length / READ_CHARS_PER_S);
-}
-
-/** The ambient lines that still fit the moment: a line with `until: <step id>` stops once that step is reached. */
-export function ambientPool(pool, steps, si) {
-  return pool.filter(l => !l.until || si < steps.findIndex(s => s.id === l.until));
-}
-
-/** Wraps a line for a text box; the inner width is the box width minus padding. */
-export function layoutLine(ctx, text, box) {
-  ctx.save();
-  ctx.font = font(TEXT.line.size, 600);
-  const r = wrapText(ctx, text, box.w - TEXT.line.padX * 2);
-  ctx.restore();
-  return r;
-}
-
-/** Bubble height for a number of lines. */
-export function bubbleHeight(lines) {
-  return TEXT.line.padTop + lines * TEXT.line.lineH + TEXT.line.padBottom - 6;
-}
-
-const boxArea = bx => ({ x: bx.x, y: bx.y, w: bx.w, h: bubbleHeight(bx.lines || MAX_LINES) });
-const rectsOverlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-/**
- * The bubbles on screen. Needed lines stay until clicked (or cleared); ambient lines leave after their dwell.
- * Line: `{ speaker: 'Mikkel' | 'Stefy', text, kind: 'self' | 'say' | 'hint' | 'ambient', needed }`.
- */
 export class Bubbles {
-  constructor({ onShow = null } = {}) {
-    this.items = [];
-    this._onShow = onShow;
-    this._seq = 0;
+  /** @param {Map<string, object>} lines - every line by id */
+  constructor(lines) {
+    this._lines = lines;
+    this.current = null;
+    this.queue = [];
+    this.log = [];
+    this.records = [];
+    this.lastShown = null;
+    this.t = 0;
+    this.reshows = 0;
+    this.lost = 0;
+    this.cutShort = 0;
+    this.staleDropped = 0;
+    this.rushedAt = null;
+    this.maxOnScreen = 0;
+    this._ambientTimes = [];
+  }
+
+  line(id) {
+    return this._lines.get(id) || null;
   }
 
   /**
-   * Shows a line in `box`, pointing at `anchor`; replaces whatever that box showed, and any hint or aside whose box
-   * overlaps it (newest wins; a needed line is never dropped). Returns its id.
+   * Shows or queues a line. kind: 'reply' (her own key press) | 'needed' | 'hint' | 'work' | 'walktalk' | 'overheard'
+   * | 'chatter'. speaker: the actor id the bubble sits on. Returns true when it is (or will be) shown.
    */
-  say(line, box, anchor) {
-    const nb = boxArea(box);
-    this.items = this.items.filter(b => b.box !== box &&
-      !((b.line.kind === 'hint' || !b.needed) && rectsOverlap(boxArea(b.box), nb)));
-    const id = ++this._seq;
-    const needed = line.needed ?? line.kind !== 'ambient';
-    this.items.push({ id, line, box, anchor, needed, age: 0, dwell: dwellTime(line.text), wrap: null, ver: -1 });
-    if (this._onShow) this._onShow(line);
-    return id;
-  }
-
-  has(id) {
-    return this.items.some(b => b.id === id);
-  }
-
-  clear(id) {
-    this.items = this.items.filter(b => b.id !== id);
-  }
-
-  clearAll() {
-    this.items = [];
-  }
-
-  /** Drops every hint bubble (its mishap or step is over; the next nudge brings a fresh one). */
-  clearHints() {
-    this.items = this.items.filter(b => b.line.kind !== 'hint');
-  }
-
-  /** The topmost needed bubble, if any. */
-  needed() {
-    return [...this.items].reverse().find(b => b.needed) || null;
-  }
-
-  update(dt) {
-    for (const b of this.items) b.age += dt;
-    this.items = this.items.filter(b => b.needed || b.age < b.dwell);
-  }
-
-  /** Bubble rect (after wrapping). */
-  rectOf(b, ctx) {
-    this._wrap(b, ctx);
-    const lines = Math.min(b.wrap.lines.length, MAX_LINES);
-    return { x: b.box.x, y: b.box.y, w: b.box.w, h: bubbleHeight(lines) };
-  }
-
-  /** Consumes a press on a bubble; returns the bubble or null. */
-  press(p, ctx) {
-    for (let i = this.items.length - 1; i >= 0; i--) {
-      const b = this.items[i];
-      if (hitRect(this.rectOf(b, ctx), p)) {
-        this.items.splice(i, 1);
-        return b;
+  say(idOrLine, kind, speaker, at = null) {
+    const line = typeof idOrLine === 'string' ? this.line(idOrLine) : idOrLine;
+    if (!line) return false;
+    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at };
+    if (kind === 'reply') {
+      // her press while needed lines still wait (or cutting one short): she acts faster than she reads
+      const cur = this.current;
+      if (this.queue.some(q => q.needed) || (cur && cur.needed && this.t - cur.start < cur.min)) this.rushedAt = this.t;
+      this._interrupt();
+      this._show(item);
+      return true;
+    }
+    // needed lines (plan 2.4: required to progress) always wait their turn and show
+    if (item.needed) {
+      if (!this.current) this._show(item);
+      else this.queue.push({ ...item, queuedAt: this.t });
+      return true;
+    }
+    const prio = PRIORITY[kind] ?? 0;
+    const ambient = prio <= PRIORITY.walktalk;
+    if (this.current) {
+      const cur = this.current;
+      const curPrio = PRIORITY[cur.kind] ?? 0;
+      if (!cur.needed && cur.kind !== 'reply' && curPrio < prio) this._close(false);
+      else {
+        // ambient lines are dropped, never queued; other flavour waits, and is dropped once stale
+        if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
+        item.staleAt = this.t + BUDGET.flavourStaleS;
+        this.queue.push({ ...item, queuedAt: this.t });
+        return true;
       }
     }
-    return null;
+    if (ambient && !this._ambientAllowed()) return false;
+    this._show(item);
+    return true;
   }
 
-  _wrap(b, ctx) {
-    if (b.wrap && b.ver === fontVersion()) return;
-    b.wrap = layoutLine(ctx, b.line.text, b.box);
-    b.ver = fontVersion();
+  _ambientAllowed() {
+    const win = this.records.filter(r => r.start > this.t - 60);
+    if (win.length >= BUDGET.newBubblesPer60s) return false;
+    this._ambientTimes = this._ambientTimes.filter(t => t > this.t - 60);
+    if (this._ambientTimes.length >= BUDGET.ambientExchangesPerMin) return false;
+    const last = this._ambientTimes[this._ambientTimes.length - 1];
+    return last === undefined || this.t - last >= BUDGET.ambientCooldownS;
   }
 
-  draw(ctx, t = 0) {
-    for (const b of this.items) drawLineBubble(ctx, this.rectOf(b, ctx), b, t);
+  _show(item) {
+    item.start = this.t;
+    item.min = readTime(item.line.text);
+    item.moved = 0;
+    item.acted = false;
+    if (item.reshow) this.reshows++;
+    this.current = item;
+    this.lastShown = item;
+    this.log.push({ id: item.line.id, who: item.line.who, text: item.line.text });
+    if (this.log.length > LOG_MAX) this.log.shift();
+    if ((PRIORITY[item.kind] ?? 0) <= PRIORITY.walktalk && item.kind !== 'reply' && !item.needed) this._ambientTimes.push(this.t);
+    item.rec = { id: item.line.id, kind: item.kind, needed: item.needed, chars: [...item.line.text].length, start: this.t, end: null,
+      reshow: !!item.reshow };
+    this.records.push(item.rec);
   }
-}
 
-function drawLineBubble(ctx, r, b, t) {
-  const { line } = b;
-  const L = TEXT.line;
-  const fadeIn = Math.min(1, b.age / 0.15);
-  const fadeOut = b.needed ? 1 : Math.min(1, (b.dwell - b.age) / 0.3);
-  ctx.save();
-  ctx.globalAlpha = Math.max(0, Math.min(fadeIn, fadeOut));
-  if (b.anchor) {
-    const tx = Math.min(Math.max(b.anchor.x, r.x + 28), r.x + r.w - 28);
-    const below = b.anchor.y > r.y + r.h;
-    const ey = below ? r.y + r.h : r.y;
-    const tipY = below ? Math.min(b.anchor.y, ey + 26) : Math.max(b.anchor.y, ey - 26);
-    ctx.beginPath();
-    ctx.moveTo(tx - 11, ey);
-    ctx.lineTo(tx + (b.anchor.x - tx) * 0.25, tipY);
-    ctx.lineTo(tx + 11, ey);
-    ctx.closePath();
-    ctx.fillStyle = hexAlpha(SHARED.bubble, 0.97);
-    ctx.fill();
+  _close(read = true) {
+    const cur = this.current;
+    if (!cur) return;
+    cur.rec.end = this.t;
+    if (!read && cur.needed && this.t - cur.start < cur.min) this.cutShort++;
+    this.current = null;
   }
-  fillRoundRect(ctx, r.x, r.y, r.w, r.h, 16, hexAlpha(SHARED.bubble, 0.97));
-  if (line.kind === 'hint') {
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = hexAlpha(SHARED.name, 0.55);
-    roundRect(ctx, r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3, 15);
-    ctx.stroke();
-  }
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = font(L.nameSize, 800);
-  ctx.fillStyle = NAME_COLOR[line.speaker] || SHARED.ink;
-  ctx.fillText(line.speaker, r.x + L.padX, r.y + 24);
-  ctx.font = font(L.size, 600);
-  ctx.fillStyle = SHARED.bubbleText;
-  b.wrap.lines.slice(0, MAX_LINES).forEach((text, i) => {
-    ctx.fillText(text, r.x + L.padX, r.y + L.padTop + 14 + i * L.lineH);
-  });
-  if (b.needed) {
-    // A small bobbing marker: click the bubble to go on.
-    const by = r.y + r.h - 14 + Math.sin(t * 5) * 2;
-    ctx.fillStyle = hexAlpha(SHARED.ink, 0.45);
-    ctx.beginPath();
-    ctx.moveTo(r.x + r.w - 24, by - 4);
-    ctx.lineTo(r.x + r.w - 14, by - 4);
-    ctx.lineTo(r.x + r.w - 19, by + 2);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
-}
 
-/** A pill button with a centred label; `hover` lifts it a little. */
-export function drawButton(ctx, rect, label, { hover = false, color = SHARED.name, textColor = SHARED.badge } = {}) {
-  const lift = hover ? 2 : 0;
-  fillRoundRect(ctx, rect.x, rect.y + 3, rect.w, rect.h, rect.h / 2, hexAlpha(SHARED.ink, 0.35));
-  fillRoundRect(ctx, rect.x, rect.y - lift, rect.w, rect.h, rect.h / 2, color);
-  ctx.save();
-  ctx.font = font(TEXT.buttonSize, 800);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = textColor;
-  ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - lift + 1);
-  ctx.restore();
+  /** Her own reply replaces the bubble; a needed line it cuts before its reading time comes back after it. */
+  _interrupt() {
+    const cur = this.current;
+    if (!cur) return;
+    const early = this.t - cur.start < cur.min;
+    cur.rec.end = this.t;
+    if (cur.needed && early) {
+      cur.rec.interrupted = true;
+      this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
+    }
+    this.current = null;
+  }
+
+  /**
+   * Adds a short line to the bubble on screen when it is the same speaker's reply (his "There!" joins his take);
+   * returns false when there is no such bubble or the text would not fit, and nothing is shown then.
+   */
+  merge(id, speaker) {
+    const cur = this.current;
+    const add = this.line(id);
+    if (!cur || !add || cur.kind !== 'reply' || cur.speaker !== speaker || cur.line.merged) return false;
+    const text = cur.line.text + ' ' + add.text;
+    if ([...text].length > BUDGET.lineMaxChars || wrap(text).length > 3) return false;
+    cur.line = { ...cur.line, text, merged: true };
+    cur.min = readTime(text);
+    cur.rec.chars = [...text].length;
+    cur.rec.merged = add.id;
+    this.log.push({ id: add.id, who: add.who, text: add.text });
+    if (this.log.length > LOG_MAX) this.log.shift();
+    return true;
+  }
+
+  /** She acted (Space, E, Q): a lingering needed bubble that was read may go. */
+  acted() {
+    if (this.current) this.current.acted = true;
+  }
+
+  /** R: the last line again, as her own reply (not counted as a re-show). */
+  repeat() {
+    const last = this.lastShown;
+    if (!last) return false;
+    this._interrupt();
+    this._show({ line: last.line, kind: 'reply', speaker: last.speaker, needed: false, at: last.at });
+    return true;
+  }
+
+  get busy() {
+    return !!this.current || this.queue.length > 0;
+  }
+
+  update(dt, movedPx = 0) {
+    this.t += dt;
+    const cur = this.current;
+    if (cur) {
+      cur.moved += movedPx;
+      const age = this.t - cur.start;
+      let done = age >= cur.min;
+      // a read needed line lingers only while nothing waits behind it
+      if (done && cur.needed && cur.kind !== 'reply' && !this.queue.length) {
+        done = cur.moved >= STAY_MOVE_PX || cur.acted || age >= cur.min + STAY_CAP_S;
+      }
+      if (done) this._close(true);
+    }
+    while (!this.current && this.queue.length) {
+      // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked
+      // a backlog: a needed line waits that she pressed past (rushedAt after it was queued)
+      const backlog = this.rushedAt !== null && this.queue.some(q => q.needed && q.queuedAt <= this.rushedAt);
+      const ni = backlog ? this.queue.findIndex(q => q.needed) : -1;
+      if (ni > 0) {
+        for (let i = 0; i < ni; i++) this.queue[i].passed = true;
+        this._show(this.queue.splice(ni, 1)[0]);
+        break;
+      }
+      const next = this.queue.shift();
+      // only a flavour line that needed lines went ahead of, and that has gone stale meanwhile, is dropped;
+      // at a reading pace nothing passes it, so nothing is dropped
+      if (!next.needed && next.passed && this.t > next.staleAt) {
+        this.staleDropped++;
+        continue;
+      }
+      this._show(next);
+    }
+    this.maxOnScreen = Math.max(this.maxOnScreen, this.current ? 1 : 0);
+  }
+
+  /**
+   * The text measures of plan 2.4 over [from, to] seconds. With plannedS (the day's band length), a run shorter than
+   * that is measured over the planned length: the share over plannedS, and "any 60 s" as the same part of the run.
+   */
+  measures(from = 0, to = this.t, plannedS = 0) {
+    const span = to - from;
+    const over = Math.max(span, plannedS);
+    const win = span > 0 && over > span ? (60 * span) / over : 60;
+    const recs = this.records.filter(r => r.start >= from && r.start <= to);
+    let onScreen = 0;
+    for (const r of this.records) {
+      const s = Math.max(from, r.start);
+      const e = Math.min(to, r.end ?? to);
+      if (e > s) onScreen += e - s;
+    }
+    let maxNew = 0;
+    for (const r of recs) maxNew = Math.max(maxNew, recs.filter(q => q.start >= r.start && q.start < r.start + win).length);
+    const needed = recs.filter(r => r.needed && !r.reshow);
+    return {
+      bubbles: recs.length,
+      share: over > 0 ? +(onScreen / over).toFixed(3) : 0,
+      overS: +over.toFixed(1),
+      windowS: +win.toFixed(1),
+      maxNewPer60s: maxNew,
+      neededLines: needed.length,
+      neededChars: needed.reduce((a, r) => a + r.chars, 0),
+      neededPushed: needed.filter(r => r.kind !== 'reply').length,
+      neededReplies: needed.filter(r => r.kind === 'reply').length,
+      optionalReplies: recs.filter(r => !r.needed && r.kind === 'reply').length,
+      reshows: this.reshows,
+      cutShort: this.cutShort,
+      staleDropped: this.staleDropped,
+      lost: this.lost + this.queue.filter(q => q.needed && q.lostCheck).length,
+      maxOnScreen: this.maxOnScreen,
+    };
+  }
 }
