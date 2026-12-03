@@ -4,7 +4,7 @@ import { line } from '../line.js';
 const N = { needed: true, day: 1 };
 const STORY = { kind: 'story', needed: true, day: 1 };
 const JOB = { kind: 'job', needed: true, day: 1 };
-// a job's done reaction is flavour (not needed to progress): it may be dropped if it waits too long
+// a job's done reaction is flavour (not needed to progress): it shows, unless a backlog passes it (pacing.js)
 const REACT = { kind: 'job', day: 1 };
 
 export const DAY1 = {

@@ -20,6 +20,7 @@ export class Bubbles {
     this.lost = 0;
     this.cutShort = 0;
     this.staleDropped = 0;
+    this.rushedAt = null;
     this.maxOnScreen = 0;
     this._ambientTimes = [];
   }
@@ -37,6 +38,9 @@ export class Bubbles {
     if (!line) return false;
     const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at };
     if (kind === 'reply') {
+      // her press while needed lines still wait (or cutting one short): she acts faster than she reads
+      const cur = this.current;
+      if (this.queue.some(q => q.needed) || (cur && cur.needed && this.t - cur.start < cur.min)) this.rushedAt = this.t;
       this._interrupt();
       this._show(item);
       return true;
@@ -44,7 +48,7 @@ export class Bubbles {
     // needed lines (plan 2.4: required to progress) always wait their turn and show
     if (item.needed) {
       if (!this.current) this._show(item);
-      else this.queue.push(item);
+      else this.queue.push({ ...item, queuedAt: this.t });
       return true;
     }
     const prio = PRIORITY[kind] ?? 0;
@@ -57,7 +61,7 @@ export class Bubbles {
         // ambient lines are dropped, never queued; other flavour waits, and is dropped once stale
         if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
         item.staleAt = this.t + BUDGET.flavourStaleS;
-        this.queue.push(item);
+        this.queue.push({ ...item, queuedAt: this.t });
         return true;
       }
     }
@@ -107,7 +111,7 @@ export class Bubbles {
     cur.rec.end = this.t;
     if (cur.needed && early) {
       cur.rec.interrupted = true;
-      this.queue.unshift({ ...cur, reshow: true });
+      this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
     }
     this.current = null;
   }
@@ -163,9 +167,19 @@ export class Bubbles {
       if (done) this._close(true);
     }
     while (!this.current && this.queue.length) {
+      // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked
+      // a backlog: a needed line waits that she pressed past (rushedAt after it was queued)
+      const backlog = this.rushedAt !== null && this.queue.some(q => q.needed && q.queuedAt <= this.rushedAt);
+      const ni = backlog ? this.queue.findIndex(q => q.needed) : -1;
+      if (ni > 0) {
+        for (let i = 0; i < ni; i++) this.queue[i].passed = true;
+        this._show(this.queue.splice(ni, 1)[0]);
+        break;
+      }
       const next = this.queue.shift();
-      // stale flavour: its moment has passed while it waited, so it is dropped (needed lines never are)
-      if (!next.needed && this.t > next.staleAt) {
+      // only a flavour line that needed lines went ahead of, and that has gone stale meanwhile, is dropped;
+      // at a reading pace nothing passes it, so nothing is dropped
+      if (!next.needed && next.passed && this.t > next.staleAt) {
         this.staleDropped++;
         continue;
       }

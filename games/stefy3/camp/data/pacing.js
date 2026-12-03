@@ -17,7 +17,8 @@ export const BUDGET = {
   ambientExchangesPerMin: 4,
   ambientCooldownS: 6,
   lineMaxChars: 75,
-  // a flavour line (not needed) that waits behind another bubble is stale this long after its trigger, then dropped
+  // in a backlog (she acts faster than she reads) needed lines go first; a flavour line they passed is dropped once
+  // it is this old. At a reading pace nothing is passed, so nothing is dropped
   flavourStaleS: 3,
 };
 
