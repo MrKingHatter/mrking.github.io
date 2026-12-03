@@ -93,8 +93,8 @@ const STEFY_BACK = [
   '................',
 ];
 
-// the left view's legs (rows 17-24): the sample's stride, standing, a short stride, passing with the back foot up
-const L_STRIDE = STEFY_WALK_L.slice(17);
+// the left view's legs (rows 17-24): standing, a short stride, passing with the back foot up
+// (the sample's stride is STEFY_WALK_L itself, frame 0 of WALK_LEFT)
 const L_STAND = [
   '....wwwwww......',
   '.....sss........',
