@@ -10,7 +10,7 @@ import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
 import { walkStefy, walkPerson } from './walk.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
-import { Beats, Dusk, Nap } from './daytime.js';
+import { Beats, Dusk, Nap, timeFade } from './daytime.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { DISASTER_LINES } from '../data/disasters.js';
@@ -59,6 +59,8 @@ export class CampGame {
     this.features = o.features || [];
     this.touched = new Set();
     this.time = 'noon';
+    this.timeFrom = null;
+    this.timeAt = null;
     this.modal = null;
     this.flashState = null;
     this.glow = null;
@@ -205,9 +207,17 @@ export class CampGame {
     if (spot) p.goal = { x: spot[0] * T, y: spot[1] * T };
   }
 
-  setTime(time) {
+  /** Steps the time of day; the renderer and the music fade from the old one (daytime.js timeFade), unless `cut`. */
+  setTime(time, cut = false) {
+    this.timeFrom = cut ? null : this.time;
+    this.timeAt = cut ? null : this.t;
     this.time = time;
     this.timeChanges++;
+  }
+
+  /** The old time's weight in the running time-of-day fade (0 when none runs). */
+  fadeLevel() {
+    return timeFade(this);
   }
 
   save(point) {
@@ -296,7 +306,7 @@ export class CampGame {
     if (target.type === 'obj') {
       const o = m.objects.get(target.id);
       if (o.id === 'porch' && this.dusk.phase === 'toPorch') {
-        this._sitAt(o);
+        this._sitAt(o, this.dusk.seat(this, 'S').x - (o.x + o.w / 2));
         this.dusk.sit(this);
         return true;
       }
@@ -335,10 +345,10 @@ export class CampGame {
     return false;
   }
 
-  _sitAt(o) {
+  _sitAt(o, dx = 0) {
     const s = this.m.stefy;
     if (s.carrying) return;
-    sitOn(this.m, o);
+    sitOn(this.m, o, dx);
     this.hints.reset();
   }
 
@@ -555,7 +565,7 @@ export class CampGame {
       }
     }
     if (d.point === 'dusk' || d.point === 'porch') {
-      this.setTime('night');
+      this.setTime('night', true);
       this.dusk.phase = 'toPorch';
     }
     const k = m.mikkel;

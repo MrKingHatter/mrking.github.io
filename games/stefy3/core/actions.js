@@ -106,15 +106,15 @@ export function pressSpace(g, target) {
 }
 
 /**
- * She sits on a bench: her feet on the bench's foot line in the middle, facing the screen, so the sit frame's seat
- * (4 px above the feet) lands on the drawn seat. The bench's foot is blocked ground, so where she stood is kept for
- * standing up.
+ * She sits on a bench: her feet on the bench's foot line in the middle (or `dx` px beside it, to leave room for him),
+ * facing the screen, so the sit frame's seat (4 px above the feet) lands on the drawn seat. The bench's foot is blocked
+ * ground, so where she stood is kept for standing up.
  */
-export function sitOn(m, o) {
+export function sitOn(m, o, dx = 0) {
   const s = m.stefy;
   s.sitFrom = { x: s.x, y: s.y };
   s.sit = true;
-  s.x = o.x + o.w / 2;
+  s.x = o.x + o.w / 2 + dx;
   s.y = o.y + o.h;
   s.fx = 0;
   s.fy = 1;

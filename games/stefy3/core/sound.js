@@ -50,7 +50,9 @@ export class CampSound {
 
   update(g) {
     const music = MUSIC_BY_TIME[g.time] || 'day';
-    if (music !== this.music) {
+    // a change of the time of day: the track turns over (the engine's short crossfade) at the middle of the light's
+    // slow fade (daytime.js timeFade), not on the frame the job ends
+    if (music !== this.music && !(this.music && g.fadeLevel?.() > 0.5)) {
       this.music = music;
       this.audio?.play?.(music);
     }
