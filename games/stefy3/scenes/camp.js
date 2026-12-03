@@ -20,6 +20,10 @@ const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute'
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk, try)', 'E/X: with Mikkel (move, put, do, carry)',
   'Q/Z: undo, forget, stop him', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
+// the bubble keeps its spot while the speaker wobbles this many px; further, it follows
+const BUBBLE_LEASH_PX = 3;
+// the HUD's first-time captions (day 1, once each): how long they stay
+const HUD_TIP_S = 7;
 
 /** String-light bulbs from the reception roof to the pole to the pine (static lights once the lights are up). */
 function campLights(g) {
@@ -71,6 +75,8 @@ export class CampScene extends Scene {
     this._ground = paintStatic(o.data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
     this._static = this._ground;
     this._prev = new Map();
+    this._bubPin = null;
+    this._hudTips = {};
     this._sound?.stop();
     this._sound = new CampSound({ audio, sfx: o.sfx, map: o.data.map, zones: o.data.zones });
     o.onGame?.(this.game);
@@ -441,41 +447,60 @@ export class CampScene extends Scene {
     const avoid = [...heads, ...icons, ...(tb ? [{ x: tb.x - g.cam.x, y: tb.y - g.cam.y, w: tb.w, h: tb.h, what: 'target' }] : [])];
     const ax = tx(anchor.x);
     const ay = ty(anchor.y);
-    const cands = [];
-    for (const dy of [0, -10, -20]) for (const dx of [0, -20, 20, -40, 40]) cands.push({ x: ax - w / 2 + dx, y: ay - h - 6 + dy });
-    cands.push({ x: ax + 10, y: ay - 4 }, { x: ax - w - 10, y: ay - 4 });
-    // further out: higher, wider, then below the feet
-    for (const dy of [-34, -48]) for (const dx of [0, -40, 40, -80, 80]) cands.push({ x: ax - w / 2 + dx, y: ay - h - 6 + dy });
-    for (const dx of [0, -40, 40, -80, 80]) cands.push({ x: ax - w / 2 + dx, y: ay + 30 });
-    // anywhere on screen (a speaker off-screen or boxed in): the top band first
-    for (const y of [16, 30, 44, 58, 110, 130]) for (const x of [2, 82, 162, 318 - w]) cands.push({ x, y });
+    // pinned: the spot is chosen once per bubble as an offset from the speaker, and follows the speaker on a loose leash
+    // (it stays put through small wobbles); it is chosen again only when it would cover something or its size changed
+    let pin = this._bubPin;
+    if (!pin || pin.item !== cur || pin.w !== w || pin.h !== h) {
+      pin = this._bubPin = { item: cur, w, h, lx: ax, ly: ay, off: null, at: pin && pin.item === cur ? pin.at : null };
+    }
+    const leash = (v, to) => (Math.abs(to - v) <= BUBBLE_LEASH_PX ? v : to - Math.sign(to - v) * BUBBLE_LEASH_PX);
+    pin.lx = leash(pin.lx, ax);
+    pin.ly = leash(pin.ly, ay);
+    const lx = pin.lx;
+    const ly = pin.ly;
     const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
     const over = (c, a) => Math.max(0, Math.min(c.x + w, a.x + a.w) - Math.max(c.x, a.x)) * Math.max(0, Math.min(c.y + h, a.y + a.h) - Math.max(c.y, a.y));
     const hit = (c) => avoid.some(a => over(c, a) > 0);
-    let pick = null;
-    for (const c of cands) {
-      const cc = clamp(c);
-      if (!hit(cc)) {
-        pick = cc;
-        break;
+    let pick = pin.off ? clamp({ x: lx + pin.off.x, y: ly + pin.off.y }) : null;
+    this.bubbleCovers = false;
+    if (!pick || hit(pick)) {
+      // offsets from the speaker's head: close above it first, then beside it, then further out
+      const offs = [];
+      for (const dy of [0, -10, -20]) for (const dx of [0, -20, 20, -40, 40]) offs.push({ x: -w / 2 + dx, y: -h - 4 + dy });
+      offs.push({ x: 10, y: -4 }, { x: -w - 10, y: -4 });
+      for (const dy of [-34, -48]) for (const dx of [0, -40, 40, -80, 80]) offs.push({ x: -w / 2 + dx, y: -h - 4 + dy });
+      for (const dx of [0, -40, 40, -80, 80]) offs.push({ x: -w / 2 + dx, y: 30 });
+      const cands = offs.map(o => ({ off: o, c: clamp({ x: lx + o.x, y: ly + o.y }) }));
+      // anywhere on screen (a speaker off-screen or boxed in): the top band first
+      for (const y of [16, 30, 44, 58, 110, 130]) for (const x of [2, 82, 162, 318 - w]) cands.push({ off: { x: x - lx, y: y - ly }, c: { x, y } });
+      const free = cands.filter(k => !hit(k.c));
+      let best;
+      if (free.length) {
+        // a re-pick takes the free spot nearest to where the bubble was, so it moves as little as it can
+        const prev = pin.at;
+        best = prev ? free.reduce((b, k) => (Math.hypot(k.c.x - prev.x, k.c.y - prev.y) < Math.hypot(b.c.x - prev.x, b.c.y - prev.y) ? k : b)) : free[0];
+      } else {
+        this.bubbleCovers = true;
+        const cost = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
+        best = cands.reduce((b, k) => (cost(k.c) < cost(b.c) ? k : b));
       }
+      pin.off = best.off;
+      pick = best.c;
     }
-    this.bubbleCovers = !pick;
-    if (!pick) {
-      const cost = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
-      pick = cands.map(clamp).reduce((best, c) => (cost(c) < cost(best) ? c : best));
-    }
+    pin.at = pick;
     this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
     this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay);
   }
 
   _hud(ctx, g) {
-    // faces row (top-left)
+    // faces row (top-left): "To do", then each waiting guest (or job) with the icon of what it needs
     const faces = facesModel(g, g.cam);
     this.facesUi = faces;
     let x = 3;
+    if (faces.length) x += chip(ctx, x, 5, 'To do') + 2;
     const faceArt = getArt('ui:face');
     const arrow = getArt('ui:arrow');
+    let letters = false;
     for (const f of faces) {
       // with icon art for the need, the icon stands for the word
       const need = iconArt(f.need) ? '' : f.need;
@@ -492,9 +517,13 @@ export class CampScene extends Scene {
         if (f.face && !getArt('icon:face-' + f.face)) drawText(ctx, f.face.slice(0, 1).toUpperCase(), x + 4, 5, INK_LIGHT.text);
         w = cw = 16;
         bottom = 19;
-        if (clue && face === f.face) w += 1 + chip(ctx, x + 17, 5, clue);
+        if (clue && face === f.face) {
+          w += 1 + chip(ctx, x + 17, 5, clue);
+          letters = true;
+        }
       } else {
         const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + need + (clue ? ' ' + clue : '');
+        if (clue) letters = true;
         w = cw = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui, f.need);
         bottom = 15;
       }
@@ -510,11 +539,22 @@ export class CampScene extends Scene {
       }
       x += w + 2;
     }
-    // bag and stars (top-right)
+    // the first time the row shows on day 1, one caption under it says what it is
+    // first-time captions, one at a time: what the row is, then (when one first shows) what its S and M letters mean
+    this._hudTip(ctx, g, 'faces', faces.length > 0, 3, 'Who waits, and for what');
+    this._hudTip(ctx, g, 'clue', letters && this._hudTipDone(g, 'faces'), 3, 'S: Stefy\'s job  M: Mikkel\'s');
+    // stars, and the bag when it holds something (top-right): each its own chip with its icon
     const stars = g.jobs.starCount();
-    const bag = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' ') : '';
-    const right = `${bag ? bag + '  ' : ''}* ${stars}/3`;
-    chip(ctx, 317 - (textWidth(right) + 6), 3, right, COLORS.ui, null, 'bag');
+    const starText = `Stars ${stars}/3`;
+    let rx = 317 - (textWidth(starText) + 6 + (iconArt('star') ? iconArt('star').w + 2 : 0));
+    chip(ctx, rx, 3, starText, COLORS.ui, 'star', 'bag');
+    const held = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
+    if (held) {
+      const bagText = iconArt('bag') ? held : 'bag: ' + held;
+      rx -= textWidth(bagText) + 6 + (iconArt('bag') ? iconArt('bag').w + 2 : 0) + 2;
+      chip(ctx, rx, 3, bagText, COLORS.ui, 'bag', 'bag');
+    }
+    this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'faces'), -1, '3 stars to earn today');
     // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows
     const items = keybarModel(g, g.targeting.target);
     const MAX_W = 316;
@@ -554,6 +594,32 @@ export class CampScene extends Scene {
       uiBox(ctx, 'polaroid', 160 - w / 2, 20, w, 14, '#ffffff', COLORS.uiDark);
       drawText(ctx, text, 165 - w / 2, 22, COLORS.text);
     }
+  }
+
+  /**
+   * A HUD caption shown once (day 1 only) under the top row for HUD_TIP_S: it starts the first time `when` holds while no
+   * bubble is up, and is not drawn over a bubble, a card or a map (its time still runs then). x -1 sets it flush right.
+   */
+  _hudTip(ctx, g, id, when, x, text) {
+    const tips = this._hudTips || (this._hudTips = {});
+    if (!(id in tips)) {
+      if (!when || g.day.day !== 1 || g.bub.current) return;
+      tips[id] = g.t;
+    }
+    if (g.t - tips[id] > HUD_TIP_S || g.modal || g.dusk?.active) return;
+    const w = textWidth(text) + 6;
+    const bx = x < 0 ? 317 - w : x;
+    const by = 26;
+    const bb = this.bubbleBox;
+    if (bb && bb.x < bx + w && bx < bb.x + bb.w && bb.y < by + 12 && by < bb.y + bb.h) return;
+    uiBox(ctx, 'hint', bx, by, w, 12, '#ffe9a8', COLORS.uiDark);
+    drawText(ctx, text, bx + 3, by + 1, inkOf('hint').text);
+  }
+
+  /** A first-time caption has been shown and its time is over. */
+  _hudTipDone(g, id) {
+    const at = this._hudTips?.[id];
+    return at !== undefined && g.t - at > HUD_TIP_S;
   }
 
   /** A panel (or another frame kind); returns the ink for text in it. */
