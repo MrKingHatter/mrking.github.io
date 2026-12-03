@@ -1,8 +1,9 @@
-/** title.js - the greybox title: start day 1, continue from the save, or the controls yard (arrows and Space) */
+/** title.js - the title: start day 1, continue from the save, or the controls yard (arrows and Space) */
 import { Scene } from '../engine.js';
 import { drawText, textWidth } from '../core/font.js';
 import { readSave, clearSave } from '../core/save.js';
-import { drawBox, COLORS } from '../gfx/greybox.js';
+import { drawBox, uiBox, COLORS } from '../gfx/greybox.js';
+import { getArt } from '../gfx/art.js';
 
 export class TitleScene extends Scene {
   constructor(storage) {
@@ -39,10 +40,14 @@ export class TitleScene extends Scene {
 
   render() {
     const ctx = this.world.globals.renderer.ctx;
-    ctx.fillStyle = '#2a2440';
-    ctx.fillRect(0, 0, 320, 180);
-    ctx.fillStyle = '#f6ecd8';
-    ctx.fillRect(296, 8, 12, 12);
+    const art = getArt('ui:title');
+    if (art?.draw) art.draw(ctx, this._t);
+    else {
+      ctx.fillStyle = '#2a2440';
+      ctx.fillRect(0, 0, 320, 180);
+      ctx.fillStyle = '#f6ecd8';
+      ctx.fillRect(296, 8, 12, 12);
+    }
     const title = 'Flowers for Stefy 3: Camping Stefy';
     drawText(ctx, title, 160 - textWidth(title) / 2, 34, '#ffe9a8', '#120c18');
     const sub = 'greybox (G0): boxes, controls, day 1';
@@ -53,7 +58,9 @@ export class TitleScene extends Scene {
     }
     this._items.forEach((it, i) => {
       const w = textWidth(it.text) + 12;
-      drawBox(ctx, 160 - w / 2, 84 + i * 18, w, 14, i === this._ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
+      const fill = i === this._ix ? '#ffe9a8' : COLORS.ui;
+      if (art) uiBox(ctx, 'choice', 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
+      else drawBox(ctx, 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
       drawText(ctx, it.text, 166 - w / 2, 86 + i * 18, COLORS.text);
     });
     const keys = 'Arrows: choose · Space or Enter: start · M: mute';
