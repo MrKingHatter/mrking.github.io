@@ -82,8 +82,11 @@ export function nearestWalkable(mask, x, y, maxR = 12) {
   return null;
 }
 
-/** A* over the mask (8-way, no corner cutting); returns pixel waypoints (cell centres) or null. */
-export function findPath(mask, from, to) {
+/**
+ * A* over the mask (8-way, no corner cutting), string-pulled at foot half-width hw; returns pixel waypoints or null.
+ * The last point is the exact goal when his feet fit there, else the nearest walkable cell centre.
+ */
+export function findPath(mask, from, to, hw = 3) {
   const s = nearestWalkable(mask, from.x, from.y);
   const g = nearestWalkable(mask, to.x, to.y);
   if (!s || !g) return null;
@@ -146,5 +149,34 @@ export function findPath(mask, from, to) {
     pts.push({ x: (x + 0.5) * CELL, y: ((i - x) / W + 0.5) * CELL });
   }
   pts.reverse();
-  return pts;
+  if (mask.fits(to.x, to.y, hw)) {
+    if (pts.length) pts[pts.length - 1] = { x: to.x, y: to.y };
+    else pts.push({ x: to.x, y: to.y });
+  }
+  return stringPull(mask, from, pts, hw);
+}
+
+/** True when a feet box of half-width hw fits all along the straight line from a to b. */
+export function clearLine(mask, a, b, hw = 3) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  const n = Math.max(1, Math.ceil(d));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    if (!mask.fits(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, hw)) return false;
+  }
+  return true;
+}
+
+/** Drops each waypoint while the line from the last kept point to the next one is clear, so the walk has no zigzag. */
+export function stringPull(mask, from, pts, hw = 3) {
+  if (pts.length < 2) return pts;
+  const out = [];
+  let last = from;
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (clearLine(mask, last, pts[i + 1], hw)) continue;
+    out.push(pts[i]);
+    last = pts[i];
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
 }

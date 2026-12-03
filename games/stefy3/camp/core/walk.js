@@ -4,7 +4,7 @@ import { STEFY_SPEED, MIKKEL_SPEED } from './model.js';
 
 const FOLLOW_BACK = 32;
 const FOLLOW_SIDE = 16;
-const REPLAN_S = 0.6;
+const REPLAN_PX = 8;
 const STUCK_S = 2;
 
 /** Moves Stefy by input (dx, dy in -1..1) with axis-separated collision; returns the pixels moved. */
@@ -28,9 +28,10 @@ export function walkStefy(m, dx, dy, dt) {
   return moved;
 }
 
-/** Follows a planned path at `speed`; returns 'arrived' | 'moving' | 'nopath'. */
+/** Follows a planned path at `speed`; returns 'arrived' | 'moving' | 'nopath'. A goal that moved under 8 px keeps the path. */
 export function followPath(a, m, goal, speed, dt) {
-  if (!a.path || a.pathGoal?.x !== goal.x || a.pathGoal?.y !== goal.y || a.pathVersion !== m.maskVersion) {
+  const moved = a.pathGoal ? Math.hypot(goal.x - a.pathGoal.x, goal.y - a.pathGoal.y) : Infinity;
+  if (!a.path || a.pathVersion !== m.maskVersion || moved >= REPLAN_PX || (moved > 0 && !a.path.length)) {
     a.path = findPath(m.mask, a, goal);
     a.pathGoal = { x: goal.x, y: goal.y };
     a.pathVersion = m.maskVersion;
@@ -97,7 +98,6 @@ export function followStefy(g, dt) {
   const ty = s.y - s.fy * FOLLOW_BACK + s.fx * FOLLOW_SIDE * side;
   const spot = nearestWalkable(g.m.mask, tx, ty, 6) || { x: s.x, y: s.y };
   const d = Math.hypot(spot.x - k.x, spot.y - k.y);
-  k.followT = (k.followT || 0) + dt;
   // hysteresis: at rest he stays put until the spot is 14 px away (her small turns and steps), and once walking he
   // stops within 4 px, so he does not start and stop every frame
   if (d < (k.following ? 4 : 14)) {
@@ -106,10 +106,6 @@ export function followStefy(g, dt) {
     return;
   }
   k.following = true;
-  if (k.followT > REPLAN_S) {
-    k.followT = 0;
-    k.path = null;
-  }
   followPath(k, g.m, spot, MIKKEL_SPEED * (d > 64 ? 1 : 0.85), dt);
 }
 
