@@ -18,7 +18,8 @@ export const PALETTE = Object.freeze({
   UI_TEXT: 0xfaf0de, UI_KEY: 0xffd26a, UI_PANEL: 0x1a1420,
   TARGET: 0xfff4d6,
   // character keys: an upper-case key is CHAR_<K>, a lower-case one CHAR_<K>_LC
-  CHAR_H: 0x281918, CHAR_H_LC: 0x402822, CHAR_J_LC: 0x744a36,
+  // Stefy's curls (H fill, h edge, j light), lifted from near-black to a mid brown after day 1's live play
+  CHAR_H: 0x553424, CHAR_H_LC: 0x6e4630, CHAR_J_LC: 0xa87850,
   CHAR_S_LC: 0xf2c098, CHAR_C_LC: 0xf09e92, CHAR_M_LC: 0xb25250, CHAR_E_LC: 0x24161c,
   CHAR_B: 0x3c70c8, CHAR_B_LC: 0x284e98,
   CHAR_W_LC: 0xf0e6ce, CHAR_W: 0xd2c4aa, CHAR_Z_LC: 0x784c32,
