@@ -1,5 +1,5 @@
 /** greybox.js - the greybox look: boxes on the real layout, labels, the outline on top, and the HUD (replaced at A1) */
-import { drawText, textWidth, wrap, LINE_HEIGHT, BUBBLE_MAX_W, BUBBLE_PAD } from '../core/font.js';
+import { drawText, textWidth, bubbleLines, LINE_HEIGHT, BUBBLE_MAX_W, BUBBLE_PAD } from '../core/font.js';
 import { gradeColor, sumsAt } from './grade.js';
 import { getArt, spriteCanvas } from './art.js';
 import { PALETTE } from './palette.js';
@@ -155,9 +155,7 @@ export function outline(ctx, b, t, dashed = false) {
 
 /** A speech bubble at screen (x, y) = its top-left; returns its box. */
 export function bubble(ctx, text, x, y, tailX, tailY) {
-  const lines = wrap(text);
-  const w = Math.min(BUBBLE_MAX_W, Math.max(...lines.map(textWidth)) + BUBBLE_PAD * 2);
-  const h = lines.length * LINE_HEIGHT + 4;
+  const { w, h, lines } = bubbleSize(text);
   uiBox(ctx, 'bubble', x, y, w, h, COLORS.ui, COLORS.uiDark);
   if (tailX !== undefined) {
     ctx.fillStyle = COLORS.uiDark;
@@ -172,8 +170,8 @@ export function bubble(ctx, text, x, y, tailX, tailY) {
 }
 
 export function bubbleSize(text) {
-  const lines = wrap(text);
-  return { w: Math.min(BUBBLE_MAX_W, Math.max(...lines.map(textWidth)) + BUBBLE_PAD * 2), h: lines.length * LINE_HEIGHT + 4, lines };
+  const lines = bubbleLines(text);
+  return { w: Math.min(BUBBLE_MAX_W, Math.max(...lines.map(textWidth)) + BUBBLE_PAD * 2), h: lines.length * LINE_HEIGHT + 3, lines };
 }
 
 /**
