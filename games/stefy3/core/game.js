@@ -98,7 +98,7 @@ export class CampGame {
   }
 
   pool(obj, who) {
-    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day');
+    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this.m.done);
   }
 
   pickLine(obj) {
@@ -247,6 +247,7 @@ export class CampGame {
         return true;
       }
     }
+    if (target.type === 'mikkel' && !m.stefy.carrying && this.hints.talk(this)) return true;
     if (target.type === 'person') {
       const social = this.day.social;
       if (social && target.id === social.guest && m.done.has(social.after) && !this.jobs.socialDone) {
@@ -255,7 +256,7 @@ export class CampGame {
         this.ev('social-open');
         return true;
       }
-      const chat = target.id === 'emma' ? 'emma_chat' : target.id === 'cyclist' ? 'cyc_chat' : null;
+      const chat = this.pool(target.id, target.id);
       if (chat) {
         this.say(chat, 'reply', target.id);
         return true;
@@ -295,7 +296,7 @@ export class CampGame {
       this.modal = { kind: 'pause', ix: 0 };
       return;
     }
-    if (inp.r) this.bub.repeat();
+    if (inp.r) this.hints.recall(this);
     if (inp.h) {
       this.hints.fire(this, 'key');
       return;
