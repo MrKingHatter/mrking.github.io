@@ -146,7 +146,9 @@ export function bubble(ctx, text, x, y, tailX, tailY) {
   if (tailX !== undefined) {
     ctx.fillStyle = COLORS.uiDark;
     const tx = Math.max(x + 3, Math.min(x + w - 4, tailX));
-    if (tailY > y + h) ctx.fillRect(tx, y + h, 2, Math.min(4, tailY - (y + h)));
+    const tail = getArt('ui:tail');
+    if (tailY > y + h && tail?.draw) tail.draw(ctx, tx, y + h - 1, tailY);
+    else if (tailY > y + h) ctx.fillRect(tx, y + h, 2, Math.min(4, tailY - (y + h)));
   }
   lines.forEach((l, i) => drawText(ctx, l, x + BUBBLE_PAD, y + 1 + i * LINE_HEIGHT, COLORS.text));
   return { x, y, w, h };
