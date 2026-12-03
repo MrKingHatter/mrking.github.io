@@ -2,7 +2,9 @@
 import { Scene } from '../engine.js';
 import { CampGame } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
-import { paintStatic, drawBox, label, shade, outline, bubble, bubbleSize, chip, COLORS } from '../gfx/greybox.js';
+import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, COLORS } from '../gfx/greybox.js';
+import { getArt, actorFrame, objectFrame, setCanvasFactory } from '../gfx/art.js';
+import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
 import { boxOf, refName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
@@ -57,7 +59,10 @@ export class CampScene extends Scene {
     this.game.pauseInput = (inp) => this._pauseInput(inp);
     this._layer = new LightLayer(this.game.m.w, this.game.m.h, o.makeCanvas);
     this._bakeKey = null;
-    this._static = paintStatic(o.data.map, this.game.m);
+    setCanvasFactory(o.makeCanvas);
+    this._ground = paintStatic(o.data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
+    this._static = this._ground;
+    this._prev = new Map();
     o.onGame?.(this.game);
   }
 
@@ -113,12 +118,67 @@ export class CampScene extends Scene {
 
   // --- drawing ---
 
+  /** The map objects whose art is baked into the static layer (shown, not carried), feet order. */
+  _bakedArt(g) {
+    const out = [];
+    for (const o of g.m.objects.values()) {
+      if (!o.visible || o.heldBy || o.hidden) continue;
+      const f = objectFrame(o, g);
+      if (f && f.bake) out.push({ o, f });
+    }
+    return out.sort((a, b) => a.o.y + a.o.h - (b.o.y + b.o.h));
+  }
+
+  /** Where an object's art sits: its anchor on the bottom centre of its box (layer pixels). */
+  _artAt(o, f) {
+    return { x: Math.round(o.x + o.w / 2) - f.ax, y: Math.round(o.y + o.h) - 1 - f.ay };
+  }
+
   _bake(g) {
-    const key = g.time + '|' + [...g.m.built].join(',');
+    const baked = this._bakedArt(g);
+    const key = g.time + '|' + [...g.m.built].join(',') + '|' + baked.map(b => b.o.id + '@' + b.f.i).join(',');
     if (key === this._bakeKey) return;
     this._bakeKey = key;
     this._lights = campLights(g);
+    // static art is composed ungraded into a copy of the ground, then graded once with the rest of the layer
+    if (baked.length) {
+      this._static = new Uint8ClampedArray(this._ground);
+      for (const { o, f } of baked) {
+        const at = this._artAt(o, f);
+        blitInto(this._static, g.m.w, g.m.h, f.sprite, at.x, at.y);
+      }
+    } else this._static = this._ground;
     this._layer.bake(this._static, g.time, this._lights);
+  }
+
+  /** A moving sprite at layer pixel (x, y), graded this frame with the light sums at its place. */
+  _sprite(ctx, s, x, y, tx, ty) {
+    const c = this._layer.gradeSprite(s, x, y);
+    ctx.drawImage(c, 0, 0, s.w, s.h, tx(x), ty(y), s.w, s.h);
+  }
+
+  /** An actor: its art frame for what it does and faces when drawn, else the greybox box. */
+  _actor(ctx, g, id, a, color, name, tx, ty, sit, facing) {
+    // walking while it moved in the last 0.15 s of game time (steady when a frame is drawn without an update)
+    const prev = this._prev.get(id);
+    const movedAt = prev && (Math.abs(prev.x - a.x) > 0.01 || Math.abs(prev.y - a.y) > 0.01) ? g.t : prev ? prev.movedAt : -1;
+    this._prev.set(id, { x: a.x, y: a.y, movedAt });
+    const moving = movedAt >= 0 && g.t - movedAt < 0.15;
+    const action = a.pose || (sit ? 'sit' : moving ? 'walk' : 'idle');
+    const f = actorFrame(id, action, facingOf(a.fx, a.fy), g.t);
+    if (!f) {
+      this._drawActor(ctx, a.x, a.y, a.w, a.h, shade(color, g.time, this._lights, a.x, a.y), name, tx, ty, a.pose, sit, facing);
+      return;
+    }
+    const x = Math.round(a.x) - f.ax;
+    const y = Math.round(a.y) - f.ay;
+    this._sprite(ctx, f.sprite, x, y, tx, ty);
+    if (a.pose && f.action !== a.pose) {
+      // a pose without its own art yet keeps the greybox stripes over the sprite
+      const pc = { wrapped: '#ffd68c', stuck: '#3f7a4a', soaked: '#4a90c8', soggy: '#4a90c8', lifted: '#ffffff' }[a.pose] || '#ffffff';
+      ctx.fillStyle = pc;
+      for (let i = 0; i < f.sprite.h; i += 3) ctx.fillRect(tx(x), ty(y + i), f.sprite.w, 1);
+    }
   }
 
   render() {
@@ -154,16 +214,23 @@ export class CampScene extends Scene {
         } });
         continue;
       }
+      const art = objectFrame(o, g);
+      if (art && art.bake) continue;
+      if (art) {
+        const at = this._artAt(o, art);
+        drawables.push({ y: o.y + o.h, draw: () => this._sprite(ctx, art.sprite, at.x, at.y, tx, ty) });
+        continue;
+      }
       drawables.push({ y: o.y + o.h, draw: () => this._drawObject(ctx, g, o, tx, ty) });
     }
     for (const p of m.people.values()) {
       if (!p.visible) continue;
-      drawables.push({ y: p.y, draw: () => this._drawActor(ctx, p.x, p.y, p.w, p.h, shade(p.color, time, L, p.x, p.y), p.name.replace('the ', ''), tx, ty, p.pose) });
+      drawables.push({ y: p.y, draw: () => this._actor(ctx, g, p.id, p, p.color, p.name.replace('the ', ''), tx, ty) });
     }
     const s = m.stefy;
-    drawables.push({ y: s.y, draw: () => this._drawActor(ctx, s.x, s.y, s.w, s.h, shade(COLORS.stefy, time, L, s.x, s.y), 'Stefy', tx, ty, s.pose, s.sit) });
+    drawables.push({ y: s.y, draw: () => this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit) });
     const k = m.mikkel;
-    if (k.present) drawables.push({ y: k.y, draw: () => this._drawActor(ctx, k.x, k.y, k.w, k.h, shade(COLORS.mikkel, time, L, k.x, k.y), 'Mikkel', tx, ty, k.pose, false, k) });
+    if (k.present) drawables.push({ y: k.y, draw: () => this._actor(ctx, g, 'mikkel', k, COLORS.mikkel, 'Mikkel', tx, ty, false, k) });
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw();
     // carried things
@@ -192,7 +259,7 @@ export class CampScene extends Scene {
       })();
       if (!at) continue;
       const w = textWidth(h.text) + 6;
-      drawBox(ctx, tx(at.x - w / 2), ty(at.y), w, 12, COLORS.key, COLORS.uiDark);
+      uiBox(ctx, 'key', tx(at.x - w / 2), ty(at.y), w, 12, COLORS.key, COLORS.uiDark);
       drawText(ctx, h.text, tx(at.x - w / 2) + 3, ty(at.y) + 1, '#ffffff');
     }
     this._bubbles(ctx, g, tx, ty, tgt);
@@ -236,11 +303,21 @@ export class CampScene extends Scene {
 
   _carried(ctx, o, a, tx, ty) {
     if (!o) return;
+    const art = objectFrame(o, this.game);
+    if (art) {
+      this._sprite(ctx, art.sprite, Math.round(a.x) - art.ax, Math.round(a.y - a.h + 4) - 1 - art.ay, tx, ty);
+      return;
+    }
     drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);
   }
 
   _glow(ctx, o, tx, ty, t) {
     if (!o) return;
+    const art = getArt('scene:glow');
+    if (art?.draw) {
+      art.draw(ctx, { x: tx(o.x), y: ty(o.y), w: o.w, h: o.h }, t, o.id);
+      return;
+    }
     ctx.fillStyle = Math.sin(t * 4) > 0 ? '#ffe9a8' : '#ffd36a';
     const b = { x: tx(o.x) - 3, y: ty(o.y) - 3, w: o.w + 6, h: o.h + 6 };
     ctx.fillRect(b.x, b.y, b.w, 1);
@@ -259,12 +336,15 @@ export class CampScene extends Scene {
     if (!text) return;
     const thereLine = g.lines.get('w_there');
     const there = place && thereLine && g.thereAt !== null && g.t - g.thereAt < readTime(thereLine.text) ? thereLine.text + ' ' : '';
-    const w = textWidth(there + text) + (place ? 6 : 16);
+    const ic = iconArt(thing && (g.m.objects.get(thing).icon || thing));
+    const iw = ic ? ic.w + 2 : 0;
+    const w = textWidth(there + text) + (place ? 6 : 16) + iw;
     const x = tx(k.x - w / 2);
     const y = ty(k.y - k.h - 26);
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
-    drawBox(ctx, x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
-    drawText(ctx, there + text, x + 3, y + 1, COLORS.text);
+    uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
+    if (ic) drawIcon(ctx, g.m.objects.get(thing).icon || thing, x + 3, y + Math.floor((12 - ic.h) / 2));
+    drawText(ctx, there + text, x + 3 + iw, y + 1, COLORS.text);
     this.iconBoxes.push({ x, y, w, h: 12, what: 'this' });
     // his work on the step: a bar under the icon fills while he does it
     if (o && o.phase === 'doing' && o.total) {
@@ -289,7 +369,7 @@ export class CampScene extends Scene {
     const text = thing ? `${key}: ${thing}, then ${key}: ${place}` : `${key}: ${place}`;
     const w = textWidth(text) + 6;
     const at = k.present ? k : g.m.stefy;
-    drawBox(ctx, tx(at.x - w / 2), ty(at.y - at.h - 40), w, 12, '#ffe9a8', COLORS.uiDark);
+    uiBox(ctx, 'hint', tx(at.x - w / 2), ty(at.y - at.h - 40), w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: tx(at.x - w / 2), y: ty(at.y - at.h - 40), w, h: 12, what: 'hint' });
     drawText(ctx, text, tx(at.x - w / 2) + 3, ty(at.y - at.h - 40) + 1, COLORS.text);
   }
@@ -347,8 +427,10 @@ export class CampScene extends Scene {
     this.facesUi = faces;
     let x = 3;
     for (const f of faces) {
-      const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + f.need + (f.clue ? (f.clue === 'up' || f.clue === 'weight' ? ' M' : ' S') : '');
-      const w = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui);
+      // with icon art for the need, the icon stands for the word
+      const need = iconArt(f.need) ? '' : f.need;
+      const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + need + (f.clue ? (f.clue === 'up' || f.clue === 'weight' ? ' M' : ' S') : '');
+      const w = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui, f.need);
       if (f.off) {
         const ax = x + w / 2 + Math.cos(f.ang) * 3;
         const ay = 18 + Math.sin(f.ang) * 2;
@@ -379,7 +461,7 @@ export class CampScene extends Scene {
       if (!row.length) return;
       const w = Math.min(MAX_W, rowW(row));
       const y = 165 - (rows.length - 1 - r) * 13;
-      drawBox(ctx, 318 - w, y, w, 13, COLORS.ui, COLORS.uiDark);
+      uiBox(ctx, 'keybar', 318 - w, y, w, 13, COLORS.ui, COLORS.uiDark);
       let px = 322 - w;
       row.forEach((i, n) => {
         if (n) px = drawText(ctx, ' · ', px, y + 1, COLORS.text) + 1;
@@ -396,13 +478,13 @@ export class CampScene extends Scene {
       }
       const text = `${fl.caption} · Album ${fl.n}/${ALBUM_TOTAL}`;
       const w = textWidth(text) + 10;
-      drawBox(ctx, 160 - w / 2, 20, w, 14, '#ffffff', COLORS.uiDark);
+      uiBox(ctx, 'polaroid', 160 - w / 2, 20, w, 14, '#ffffff', COLORS.uiDark);
       drawText(ctx, text, 165 - w / 2, 22, COLORS.text);
     }
   }
 
   _panel(ctx, x, y, w, h) {
-    drawBox(ctx, x, y, w, h, COLORS.ui, COLORS.uiDark);
+    uiBox(ctx, 'panel', x, y, w, h, COLORS.ui, COLORS.uiDark);
   }
 
   _modal(ctx, g) {
@@ -443,7 +525,7 @@ export class CampScene extends Scene {
       this._panel(ctx, 70, 120, 180, 30);
       md.social.choices.forEach((c, i) => {
         const x = 90 + i * 80;
-        drawBox(ctx, x, 126, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
+        uiBox(ctx, 'choice', x, 126, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
         drawText(ctx, `${c.icon} ${c.word}`, x + 6, 129, COLORS.text);
       });
     } else if (md.kind === 'pause') {

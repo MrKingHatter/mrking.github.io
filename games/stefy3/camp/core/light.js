@@ -14,6 +14,8 @@ export class LightLayer {
   constructor(w, h, makeCanvas) {
     this.w = w;
     this.h = h;
+    this._make = makeCanvas;
+    this._scratch = new Map();
     this.canvas = makeCanvas(w, h);
     this._ctx = this.canvas.getContext('2d');
     this.src = null;
@@ -171,6 +173,51 @@ export class LightLayer {
     }
     byTime.set(this.time, g);
     return g;
+  }
+
+  /**
+   * A moving sprite graded this frame at layer pixel (x, y): each pixel from its typed array with the static light sums
+   * under it (no lights there: the cached per-time grade). Returns a sprite-sized canvas to draw at once (it is reused).
+   */
+  gradeSprite(s, x, y) {
+    const key = s.w + 'x' + s.h;
+    let sc = this._scratch.get(key);
+    if (!sc) {
+      const c = this._make(s.w, s.h);
+      const cx = c.getContext('2d');
+      sc = { c, cx, img: cx.createImageData(s.w, s.h) };
+      this._scratch.set(key, sc);
+    }
+    const d = sc.img.data;
+    const b = this._clip(x, y, s.w, s.h);
+    if (!b || this._dark(b)) {
+      d.set(this._darkSprite(s));
+    } else {
+      const sd = s.data;
+      const W = this.w;
+      const out = [0, 0, 0];
+      for (let yy = 0; yy < s.h; yy++) {
+        for (let xx = 0; xx < s.w; xx++) {
+          const sp = (yy * s.w + xx) * 4;
+          if (!sd[sp + 3]) {
+            d[sp + 3] = 0;
+            continue;
+          }
+          const mx = x + xx;
+          const my = y + yy;
+          const inside = mx >= 0 && my >= 0 && mx < W && my < this.h;
+          const i = my * W + mx;
+          if (inside) gradePixel(sd[sp], sd[sp + 1], sd[sp + 2], this.time, this.sr[i], this.sadd[i * 3], this.sadd[i * 3 + 1], this.sadd[i * 3 + 2], out, 0);
+          else gradePixel(sd[sp], sd[sp + 1], sd[sp + 2], this.time, 0, 0, 0, 0, out, 0);
+          d[sp] = out[0];
+          d[sp + 1] = out[1];
+          d[sp + 2] = out[2];
+          d[sp + 3] = 255;
+        }
+      }
+    }
+    sc.cx.putImageData(sc.img, 0, 0);
+    return sc.c;
   }
 
   /**
