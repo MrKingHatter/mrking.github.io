@@ -199,8 +199,12 @@ export class CampScene extends Scene {
       this._drawActor(ctx, a.x, a.y, a.w, a.h, shade(color, g.time, this._lights, a.x, a.y), name, tx, ty, a.pose, sit, facing);
       return;
     }
-    const x = Math.round(a.x) - f.ax;
-    const y = Math.round(a.y) - f.ay;
+    // moved this update while she walks: drawn along with her (see _feet)
+    const along = movedAt === g.t && a !== g.m.stefy && g._wasMoving;
+    this._prev.get(id).along = along;
+    const at = this._feet(g, a, along);
+    const x = at.x - f.ax;
+    const y = at.y - f.ay;
     this._sprite(ctx, f.sprite, x, y, tx, ty);
     if (a.pose && f.action !== a.pose) {
       // a pose without its own art yet keeps the greybox stripes over the sprite
@@ -211,16 +215,30 @@ export class CampScene extends Scene {
   }
 
   /**
-   * The camera in whole layer pixels, rounded from her side: her screen spot is round(her - cam), so while the camera
-   * follows her (cam = her - a third of the view, a fraction apart) she holds still on screen and the world scrolls in
-   * whole pixels with her drawn position. Rounding the camera and her separately made her jump a pixel back and forth.
+   * An actor's drawn feet pixel. Walking along with her (`along`), it is her pixel plus its whole offset from her:
+   * rounded on its own, its fraction stepped on other frames than hers (and the camera's), so it flicked a pixel back
+   * and forth beside her.
+   */
+  _feet(g, a, along) {
+    const s = g.m.stefy;
+    if (!along) return { x: Math.round(a.x), y: Math.round(a.y) };
+    return { x: Math.round(s.x) + Math.round(a.x - s.x), y: Math.round(s.y) + Math.round(a.y - s.y) };
+  }
+
+  /**
+   * The camera in whole layer pixels: its own rounding, a function of the camera alone, so a camera that stands still
+   * never moves on screen. While it follows her it sits a whole number of pixels from her (the dead zone's edges are
+   * whole), so it is taken from her drawn pixel and the world scrolls on the very frame she steps (no float error at
+   * the .5 edge). Deriving it from her drawn pixel at every offset shook the whole world a pixel back and forth while
+   * she walked inside the dead zone (measured: 33 reversals a second on each axis).
    */
   _camPx(g) {
     const s = g.m.stefy;
-    return {
-      x: Math.round(s.x) - Math.round(s.x - g.cam.x),
-      y: Math.round(s.y) - Math.round(s.y - g.cam.y),
+    const px = (her, cam) => {
+      const off = her - cam;
+      return Math.abs(off - Math.round(off)) < 1e-6 ? Math.round(her) - Math.round(off) : Math.round(cam);
     };
+    return { x: px(s.x, g.cam.x), y: px(s.y, g.cam.y) };
   }
 
   render() {
@@ -353,8 +371,9 @@ export class CampScene extends Scene {
     if (art) {
       // held up in the drawn hands (2 px below the top of the actor's hold frame), else on the greybox box's head
       const hold = actorFrame(id, 'hold', facingOf(a.fx, a.fy), 0);
-      const bottom = hold ? Math.round(a.y) - hold.ay + 2 : Math.round(a.y - a.h + 4) - 1;
-      this._sprite(ctx, art.sprite, Math.round(a.x) - art.ax, bottom - art.ay, tx, ty);
+      const at = this._feet(this.game, a, this._prev.get(id)?.along);
+      const bottom = hold ? at.y - hold.ay + 2 : Math.round(a.y - a.h + 4) - 1;
+      this._sprite(ctx, art.sprite, at.x - art.ax, bottom - art.ay, tx, ty);
       return;
     }
     drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);
@@ -370,8 +389,9 @@ export class CampScene extends Scene {
     if (actor ? actor.visible === false : !o || !o.visible || o.heldBy) return;
     const s = art.frames[Math.floor(Math.max(0, g.t - d.t) * (art.fps || 6)) % art.frames.length];
     const [ax, ay] = anchorOf(art, s);
-    const x = actor ? Math.round(actor.x) - ax : Math.round(o.x + o.w / 2) - ax;
-    const y = actor ? Math.round(actor.y) - ay : Math.round(o.y + o.h) - 1 - ay;
+    const feet = actor && this._feet(g, actor, this._prev.get(art.on === 'S' ? 'stefy' : art.on === 'M' ? 'mikkel' : art.on)?.along);
+    const x = actor ? feet.x - ax : Math.round(o.x + o.w / 2) - ax;
+    const y = actor ? feet.y - ay : Math.round(o.y + o.h) - 1 - ay;
     this._sprite(ctx, s, x, y, tx, ty);
   }
 
