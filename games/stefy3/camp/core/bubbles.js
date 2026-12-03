@@ -19,6 +19,7 @@ export class Bubbles {
     this.reshows = 0;
     this.lost = 0;
     this.cutShort = 0;
+    this.staleDropped = 0;
     this.maxOnScreen = 0;
     this._ambientTimes = [];
   }
@@ -40,20 +41,27 @@ export class Bubbles {
       this._show(item);
       return true;
     }
-    if (item.needed || kind === 'needed') {
-      item.needed = true;
+    // needed lines (plan 2.4: required to progress) always wait their turn and show
+    if (item.needed) {
       if (!this.current) this._show(item);
       else this.queue.push(item);
       return true;
     }
     const prio = PRIORITY[kind] ?? 0;
+    const ambient = prio <= PRIORITY.walktalk;
     if (this.current) {
       const cur = this.current;
       const curPrio = PRIORITY[cur.kind] ?? 0;
-      if (cur.needed || cur.kind === 'reply' || curPrio >= prio) return false;
-      this._close(false);
+      if (!cur.needed && cur.kind !== 'reply' && curPrio < prio) this._close(false);
+      else {
+        // ambient lines are dropped, never queued; other flavour waits, and is dropped once stale
+        if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
+        item.staleAt = this.t + BUDGET.flavourStaleS;
+        this.queue.push(item);
+        return true;
+      }
     }
-    if (prio <= PRIORITY.walktalk && !this._ambientAllowed()) return false;
+    if (ambient && !this._ambientAllowed()) return false;
     this._show(item);
     return true;
   }
@@ -154,7 +162,15 @@ export class Bubbles {
       }
       if (done) this._close(true);
     }
-    if (!this.current && this.queue.length) this._show(this.queue.shift());
+    while (!this.current && this.queue.length) {
+      const next = this.queue.shift();
+      // stale flavour: its moment has passed while it waited, so it is dropped (needed lines never are)
+      if (!next.needed && this.t > next.staleAt) {
+        this.staleDropped++;
+        continue;
+      }
+      this._show(next);
+    }
     this.maxOnScreen = Math.max(this.maxOnScreen, this.current ? 1 : 0);
   }
 
@@ -189,6 +205,7 @@ export class Bubbles {
       optionalReplies: recs.filter(r => !r.needed && r.kind === 'reply').length,
       reshows: this.reshows,
       cutShort: this.cutShort,
+      staleDropped: this.staleDropped,
       lost: this.lost + this.queue.filter(q => q.needed && q.lostCheck).length,
       maxOnScreen: this.maxOnScreen,
     };

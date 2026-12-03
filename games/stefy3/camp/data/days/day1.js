@@ -4,6 +4,8 @@ import { line } from '../line.js';
 const N = { needed: true, day: 1 };
 const STORY = { kind: 'story', needed: true, day: 1 };
 const JOB = { kind: 'job', needed: true, day: 1 };
+// a job's done reaction is flavour (not needed to progress): it may be dropped if it waits too long
+const REACT = { kind: 'job', day: 1 };
 
 export const DAY1 = {
   day: 1,
@@ -73,18 +75,18 @@ export const DAY1 = {
     line('b_mikkel', 'M', 'Reporting for duty. I work for carbonara.', STORY),
     line('b_lights', 'S', 'The lights go up there. Somehow.', STORY),
     line('j2_undo', 'M', '...Taller than 170?', { ...JOB, tags: ['joke:height'] }),
-    line('j2_done', 'M', 'Up. Easy.', JOB),
+    line('j2_done', 'M', 'Up. Easy.', REACT),
     line('b_emma', 'emma', 'My tent pole is stuck in the pine!', STORY),
     line('b_ladder', 'S', 'The ladder is by the shed.', STORY),
-    line('j3_done', 'emma', 'My pole! Thank you!', JOB),
+    line('j3_done', 'emma', 'My pole! Thank you!', REACT),
     line('b_sea', 'emma', 'Can my tent go by the sea?', STORY),
-    line('j4_done', 'emma', 'By the sea! Perfect.', JOB),
+    line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
     line('b_cyclist', 'cyclist', 'Buongiorno! Una piazzola?', { ...STORY, tags: ['lang:it'] }),
     line('b_leak', 'S', 'And the shower leaks. Of course.', STORY),
     line('j5_s', 'S', 'Buongiorno! Pitch 2, by the pine.', { ...JOB, tags: ['lang:it'] }),
     line('j5_c', 'cyclist', 'Grazie mille!', { ...JOB, tags: ['lang:it'] }),
-    line('j5_done', 'S', 'Checked in. Easy.', JOB),
-    line('j6_done', 'M', 'Fixed. No more rain inside.', JOB),
+    line('j5_done', 'S', 'Checked in. Easy.', REACT),
+    line('j6_done', 'M', 'Fixed. No more rain inside.', REACT),
     line('b_dusk', 'S', 'Lights on. Look at my camp.', STORY),
     line('p_sign', 'S', 'The C is back.', { kind: 'story', ...N }),
     line('p_lights', 'S', 'Lights. He did that. Fine.', { kind: 'story', ...N }),

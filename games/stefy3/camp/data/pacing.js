@@ -17,6 +17,8 @@ export const BUDGET = {
   ambientExchangesPerMin: 4,
   ambientCooldownS: 6,
   lineMaxChars: 75,
+  // a flavour line (not needed) that waits behind another bubble is stale this long after its trigger, then dropped
+  flavourStaleS: 3,
 };
 
 // The band's nominal minutes per day (7.2): day 1 8, days 2-6 7, day 7 10.
