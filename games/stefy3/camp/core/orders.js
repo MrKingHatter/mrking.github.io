@@ -76,7 +76,7 @@ export function pressE(g, target) {
     }
     const out = g.jobs.evaluate('M', null, target);
     if (out.type === 'step' || out.type === 'disaster') {
-      g.say('w_there', 'reply', 'M');
+      g.there();
       startOrder(g, { kind: 'use', place: target, label: refName(m, target) });
       g.ev('youDo', target.id);
       return true;
@@ -105,7 +105,7 @@ export function pressE(g, target) {
   const place = target || { type: 'stefy', id: 'S' };
   if (place.type === 'stefy' || place.type === 'mikkel') {
     k.held = null;
-    g.say('w_there', 'reply', 'M');
+    g.there();
     startOrder(g, { kind: 'bring', thing, place: { type: 'stefy', id: 'S' } });
     g.ev('there', 'stefy');
     return true;
@@ -121,7 +121,7 @@ export function pressE(g, target) {
     return true;
   }
   k.held = null;
-  g.say('w_there', 'reply', 'M');
+  g.there();
   startOrder(g, { kind: 'pair', thing, place });
   g.ev('there', place.id);
   return true;

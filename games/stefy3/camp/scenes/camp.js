@@ -9,6 +9,7 @@ import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
 import { ALBUM_TOTAL } from '../core/jobs.js';
 import { clearSave } from '../core/save.js';
+import { readTime } from '../data/pacing.js';
 
 const T = 16;
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
@@ -250,11 +251,13 @@ export class CampScene extends Scene {
     const place = o?.place ? refName(g.m, o.place).replace(/^the /, '') : null;
     const text = thingName ? (place ? `${thingName} > ${place}` : `${thingName} > `) : place ? `> ${place}` : '';
     if (!text) return;
-    const w = textWidth(text) + (place ? 6 : 16);
+    const thereLine = g.lines.get('w_there');
+    const there = place && thereLine && g.thereAt !== null && g.t - g.thereAt < readTime(thereLine.text) ? thereLine.text + ' ' : '';
+    const w = textWidth(there + text) + (place ? 6 : 16);
     const x = tx(k.x - w / 2);
     const y = ty(k.y - k.h - 26);
     drawBox(ctx, x, y, w, 12, COLORS.ui, COLORS.uiDark);
-    drawText(ctx, text, x + 3, y + 1, COLORS.text);
+    drawText(ctx, there + text, x + 3, y + 1, COLORS.text);
     if (!place) {
       ctx.fillStyle = Math.sin(g.t * 8) > 0 ? COLORS.key : COLORS.uiDark;
       ctx.fillRect(x + w - 10, y + 3, 7, 6);

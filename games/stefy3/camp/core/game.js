@@ -48,6 +48,7 @@ export class CampGame {
     this.modal = null;
     this.flashState = null;
     this.glow = null;
+    this.thereAt = null;
     this.events = [];
     this.cam = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
     this.finished = false;
@@ -71,7 +72,22 @@ export class CampGame {
   }
 
   say(id, kind, speaker, at = null) {
+    // guest chatter and other ambient lines wait for no one: dropped while either of them works on a job
+    const k = this.m.mikkel;
+    const ambient = kind === 'chatter' || kind === 'overheard' || kind === 'walktalk';
+    const lineKind = typeof id === 'string' ? this.lines.get(id)?.kind : id?.kind;
+    if (ambient && (k.order || this.m.stefy.busy) && lineKind !== 'disaster') return false;
     return this.bub.say(id, kind, speaker, at);
+  }
+
+  /** His "There!": joins his take when it is still up, else it shows on the order icon over his head. */
+  there() {
+    if (this.bub.merge('w_there', 'M')) return;
+    this.thereAt = this.t;
+    const l = this.lines.get('w_there');
+    if (!l) return;
+    this.bub.log.push({ id: l.id, who: l.who, text: l.text });
+    if (this.bub.log.length > 30) this.bub.log.shift();
   }
 
   lineWho(id) {

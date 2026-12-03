@@ -1,5 +1,6 @@
 /** bubbles.js - one bubble at a time: priorities, the needed queue, reading time, R to repeat, the line log, the text measures */
 import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
+import { wrap } from './font.js';
 
 const LOG_MAX = 30;
 const STAY_MOVE_PX = 48;
@@ -103,6 +104,25 @@ export class Bubbles {
     this.current = null;
   }
 
+  /**
+   * Adds a short line to the bubble on screen when it is the same speaker's reply (his "There!" joins his take);
+   * returns false when there is no such bubble or the text would not fit, and nothing is shown then.
+   */
+  merge(id, speaker) {
+    const cur = this.current;
+    const add = this.line(id);
+    if (!cur || !add || cur.kind !== 'reply' || cur.speaker !== speaker || cur.line.merged) return false;
+    const text = cur.line.text + ' ' + add.text;
+    if ([...text].length > BUDGET.lineMaxChars || wrap(text).length > 3) return false;
+    cur.line = { ...cur.line, text, merged: true };
+    cur.min = readTime(text);
+    cur.rec.chars = [...text].length;
+    cur.rec.merged = add.id;
+    this.log.push({ id: add.id, who: add.who, text: add.text });
+    if (this.log.length > LOG_MAX) this.log.shift();
+    return true;
+  }
+
   /** She acted (Space, E, Q): a lingering needed bubble that was read may go. */
   acted() {
     if (this.current) this.current.acted = true;
@@ -128,7 +148,8 @@ export class Bubbles {
       cur.moved += movedPx;
       const age = this.t - cur.start;
       let done = age >= cur.min;
-      if (done && cur.needed && cur.kind !== 'reply') {
+      // a read needed line lingers only while nothing waits behind it
+      if (done && cur.needed && cur.kind !== 'reply' && !this.queue.length) {
         done = cur.moved >= STAY_MOVE_PX || cur.acted || age >= cur.min + STAY_CAP_S;
       }
       if (done) this._close(true);
@@ -137,8 +158,14 @@ export class Bubbles {
     this.maxOnScreen = Math.max(this.maxOnScreen, this.current ? 1 : 0);
   }
 
-  /** The text measures of plan 2.4 over [from, to] seconds. */
-  measures(from = 0, to = this.t) {
+  /**
+   * The text measures of plan 2.4 over [from, to] seconds. With plannedS (the day's band length), a run shorter than
+   * that is measured over the planned length: the share over plannedS, and "any 60 s" as the same part of the run.
+   */
+  measures(from = 0, to = this.t, plannedS = 0) {
+    const span = to - from;
+    const over = Math.max(span, plannedS);
+    const win = span > 0 && over > span ? (60 * span) / over : 60;
     const recs = this.records.filter(r => r.start >= from && r.start <= to);
     let onScreen = 0;
     for (const r of this.records) {
@@ -147,11 +174,13 @@ export class Bubbles {
       if (e > s) onScreen += e - s;
     }
     let maxNew = 0;
-    for (const r of recs) maxNew = Math.max(maxNew, recs.filter(q => q.start >= r.start && q.start < r.start + 60).length);
+    for (const r of recs) maxNew = Math.max(maxNew, recs.filter(q => q.start >= r.start && q.start < r.start + win).length);
     const needed = recs.filter(r => r.needed && !r.reshow);
     return {
       bubbles: recs.length,
-      share: to > from ? +(onScreen / (to - from)).toFixed(3) : 0,
+      share: over > 0 ? +(onScreen / over).toFixed(3) : 0,
+      overS: +over.toFixed(1),
+      windowS: +win.toFixed(1),
       maxNewPer60s: maxNew,
       neededLines: needed.length,
       neededChars: needed.reduce((a, r) => a + r.chars, 0),

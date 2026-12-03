@@ -39,15 +39,16 @@ export const DAY1 = {
   social: { id: 'emmaSocial', guest: 'emma', after: 'j4', ask: 'so_ask',
     choices: [{ icon: '♥', word: 'sweet', reply: 'so_sweet' }, { icon: '!', word: 'mean', reply: 'so_mean' }] },
 
-  // Beats: `on` is when it fires; `say` lines in order; `open` jobs; `spawn` people; `hint` in-world key hints.
+  // Beats: `on` is when it fires; `say` lines in order (a job's done line is said by the job); `open` jobs; `spawn` people;
+  // `hint` in-world key hints.
   beats: [
     { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], open: ['j1'], keyHint: 'move' },
-    { id: 'reception', on: { job: 'j1' }, say: ['j1_done'] },
+    { id: 'reception', on: { job: 'j1' } },
     { id: 'phone', on: { after: 'reception', area: 'reception', wait: 4, orAfter: 20 }, sfx: 'phone', say: ['b_phone'] },
     { id: 'mikkel', on: { after: 'phone', wait: 2 }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], open: ['j2'] },
-    { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['j2_done', 'b_emma', 'b_ladder'], open: ['j3'] },
-    { id: 'emmaSea', on: { job: 'j3' }, say: ['j3_done', 'b_sea'], open: ['j4'] },
-    { id: 'free', on: { job: 'j4' }, spawn: ['cyclist'], say: ['j4_done', 'b_cyclist', 'b_leak'], open: ['j5', 'j6'], glow: 'bench' },
+    { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], open: ['j3'] },
+    { id: 'emmaSea', on: { job: 'j3' }, say: ['b_sea'], open: ['j4'] },
+    { id: 'free', on: { job: 'j4' }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'], glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
   ],
 
