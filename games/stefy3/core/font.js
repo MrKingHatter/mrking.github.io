@@ -2,8 +2,8 @@
 import { GLYPHS, ACCENTS, COMPOSED, LINE_HEIGHT } from '../data/font-data.js';
 
 export { LINE_HEIGHT };
-export const BUBBLE_MAX_W = 160;
-export const BUBBLE_PAD = 4;
+export const BUBBLE_MAX_W = 136;
+export const BUBBLE_PAD = 3;
 export const BUBBLE_INNER_W = BUBBLE_MAX_W - 2 * BUBBLE_PAD;
 export const BUBBLE_MAX_LINES = 3;
 
@@ -63,6 +63,20 @@ export function wrap(text, maxW = BUBBLE_INNER_W) {
   }
   if (cur) lines.push(cur);
   return lines;
+}
+
+/** A bubble's lines: the same count as wrap() gives, wrapped to the narrowest width that keeps that count (a tight box). */
+export function bubbleLines(text) {
+  const lines = wrap(text);
+  if (lines.length < 2) return lines;
+  let lo = 1;
+  let hi = BUBBLE_INNER_W;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (wrap(text, mid).length <= lines.length) hi = mid;
+    else lo = mid + 1;
+  }
+  return wrap(text, lo);
 }
 
 /** Draws one line at (x, y) = the top of the 10-row cell; returns the x after it. */
