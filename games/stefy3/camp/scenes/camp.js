@@ -12,6 +12,7 @@ import { keybarModel } from '../core/keybar.js';
 import { ALBUM_TOTAL } from '../core/jobs.js';
 import { clearSave } from '../core/save.js';
 import { readTime } from '../data/pacing.js';
+import { CampSound } from '../core/sound.js';
 
 const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
@@ -64,10 +65,14 @@ export class CampScene extends Scene {
     this._ground = paintStatic(o.data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
     this._static = this._ground;
     this._prev = new Map();
+    this._sound?.stop();
+    this._sound = new CampSound({ audio, sfx: o.sfx, map: o.data.map, zones: o.data.zones });
     o.onGame?.(this.game);
   }
 
   exit() {
+    this._sound?.stop();
+    this._sound = null;
     this.game = null;
   }
 
@@ -86,6 +91,7 @@ export class CampScene extends Scene {
     g.input({ space: p('space'), e: p('e'), q: p('q'), h: p('h'), r: p('r'), m: p('m'), esc: p('esc'),
       up: p('up'), down: p('down'), left: p('left'), right: p('right') });
     g.update(dt, g.modal ? { dx: 0, dy: 0 } : this._axes());
+    this._sound?.update(g);
     if (g.finished && !this._leaving) {
       this._leaving = true;
       this.manager.transitionTo('title', { done: g.day.day });

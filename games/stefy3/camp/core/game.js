@@ -83,6 +83,7 @@ export class CampGame {
 
   /** His "There!": joins his take when it is still up, else it shows on the order icon over his head. */
   there() {
+    this.sfx('there');
     if (this.bub.merge('w_there', 'M')) return;
     this.thereAt = this.t;
     const l = this.lines.get('w_there');

@@ -11,6 +11,7 @@ import { DAY1 } from '../data/days/day1.js';
 import { OBJECT_LINES } from '../data/lines-camp.js';
 import { YARD } from '../data/yard.js';
 import { SFX } from '../data/sfx.js';
+import { TRACKS } from '../data/music.js';
 import { yardFeatures } from './yard.js';
 
 export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: [OBJECT_LINES] };
@@ -55,6 +56,7 @@ export function bootCamp(o) {
   mapKeys(input);
   world.addSystem(new FrameSystem(offscreen));
   const audio = new AudioSystem();
+  audio.setTracks(TRACKS);
   world.addSystem(audio);
   world.globals.volume = new Volume(o.storage, audio);
   const scenes = new SceneManager();

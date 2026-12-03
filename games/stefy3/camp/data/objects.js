@@ -10,7 +10,7 @@ export const OBJECTS = [
   { id: 'arch', name: 'the arch', tag: 'place', area: 'gate', at: [29.4, 1], size: [20, 8], foot: 0 },
   // 2 Reception
   { id: 'bell', name: 'the bell', tag: 'place', area: 'reception', at: [37, 5], size: [8, 6], foot: 0, toy: true },
-  { id: 'duckie', name: 'Duckie', tag: 'place', area: 'reception', at: [39.5, 4.8], size: [10, 10], foot: 0 },
+  { id: 'duckie', name: 'Duckie', tag: 'place', area: 'reception', sfx: 'quack', at: [39.5, 4.8], size: [10, 10], foot: 0 },
   { id: 'peach', name: 'Peach', tag: 'place', area: 'reception', at: [42, 4.7], size: [10, 12], foot: 0 },
   { id: 'guestbook', name: 'the guest book', tag: 'place', area: 'reception', at: [44.5, 5], size: [10, 6], foot: 0 },
   { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },

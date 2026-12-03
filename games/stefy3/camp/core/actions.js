@@ -87,6 +87,7 @@ export function pressSpace(g, target) {
     return true;
   }
   const id = target.type === 'mikkel' ? 'mikkel' : target.id;
+  if (target.type === 'obj' && m.objects.get(target.id)?.sfx) g.sfx?.(m.objects.get(target.id).sfx);
   const line = g.pool(id, 'S');
   if (line) {
     g.say(line, 'reply', 'S');
