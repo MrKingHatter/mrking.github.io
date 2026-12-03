@@ -20,6 +20,9 @@ const VIEW_W = 320;
 const VIEW_H = 180;
 // seconds without a bubble before the camp's own small moment (an ambient line)
 const AMBIENT_QUIET_S = 14;
+// a job's lines (her step, its reply, the done line) come up to a step's length before the beat the job brings on, and
+// belong to that beat's moment
+const MOMENT_GRACE_S = 4;
 
 export class CampGame {
   /**
@@ -40,8 +43,12 @@ export class CampGame {
     this.bub = new Bubbles(this.lines.byId);
     // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
     // with a thing (w_carry_<thing>) after he set it down
-    this.bub.obsolete = (l) => (!!l.until && this.m.done.has(l.until)) ||
-      (l.id.startsWith('w_carry_') && this.m.mikkel.carrying !== l.id.slice(8));
+    this.bub.obsolete = (l, item, up = false) => (!!l.until && this.m.done.has(l.until)) ||
+      (l.id.startsWith('w_carry_') && this.m.mikkel.carrying !== l.id.slice(8)) ||
+      // its moment passed: she brought on a later beat since it was said (a job's done line belongs to the next one),
+      // or, still waiting, its beat's jobs are already under way (a rushed opening)
+      (!!item && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
+      (!!item && !up && this._beatJobsUnderWay(l.id));
     this.jobs = new Jobs(this, this.day);
     this.targeting = new Targeting();
     this.hints = new Hints();
@@ -78,6 +85,21 @@ export class CampGame {
   }
 
   // --- hooks used by the modules ---
+  /** Every job the beat that says this line opens is under way (a thing of it held or carried, his order on it) or done. */
+  _beatJobsUnderWay(lineId) {
+    const b = (this.day.beats || []).find(x => x.open && x.say?.includes(lineId));
+    if (!b) return false;
+    const k = this.m.mikkel;
+    const s = this.m.stefy;
+    return b.open.every(id => {
+      const j = this.jobs.get(id);
+      if (!j) return false;
+      if (j.state === 'done') return true;
+      return j.steps.some(st => (st.thing && [k.held, k.carrying, s.carrying].includes(st.thing)) ||
+        (k.order && ((st.thing && k.order.thing === st.thing) || k.order.place?.id === st.place)));
+    });
+  }
+
   ev(kind, a) {
     this.events.push({ t: +this.t.toFixed(2), kind, a: a ?? null });
   }
