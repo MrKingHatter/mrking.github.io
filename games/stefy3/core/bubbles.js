@@ -217,7 +217,7 @@ export class Bubbles {
     }
     while (!this.current && this.queue.length) {
       // a waiting line that is no longer true (the job it named got done meanwhile) goes unshown
-      const gone = this.obsolete ? this.queue.filter(q => this.obsolete(q.line, q)) : [];
+      const gone = this.queue.filter(q => this.obsolete?.(q.line, q) || this.over?.(q.line));
       if (gone.length) {
         this.obsoleteDropped += gone.length;
         this.queue = this.queue.filter(q => !gone.includes(q));

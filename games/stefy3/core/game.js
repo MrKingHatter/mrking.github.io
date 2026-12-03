@@ -261,6 +261,11 @@ export class CampGame {
   onJobDone(job) {
     this.hints.reset();
     if (this._rJobs?.every(id => this.m.done.has(id))) this.keyHints.drop('r');
+    // a key hint or the hint's icons on this job's things and places are over once it is done ("E: send Mikkel" on the
+    // lights after they are hung)
+    const spots = new Set(job.steps.flatMap(s => [s.thing, s.place]).filter(Boolean));
+    for (const h of this.keyHints.list()) if (spots.has(h.on)) this.keyHints.drop(h.id);
+    if (this.hints.icons?.job === job.id) this.hints.icons = null;
     if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
     if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
     if (job.id === 'j2') this.keyHints.use('e');
