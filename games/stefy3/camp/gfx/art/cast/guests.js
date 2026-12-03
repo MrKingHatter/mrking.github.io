@@ -108,10 +108,11 @@ export const TOM = {
   },
 };
 
-// Duckie: the white crocheted duck plush with a small orange beak and a crooked yellow crown (the sample's DUCK, exact)
+// Duckie: the white crocheted duck plush with a small orange beak and a crooked yellow crown (the sample's DUCK, with
+// the notch between the crown points in dark gold, not the outline, so the points do not read as cut apart)
 export const DUCK = [
   '..........',
-  '......F.F.',
+  '......FfF.',
   '....FFFF..',
   '...vvvvv..',
   '..vevvevV.',
