@@ -1,0 +1,43 @@
+/** objects.js - every object on the day 1 camp: things (carryable) and places (stay put), with hit boxes in pixels */
+// at: top-left in tiles; size: [w, h] in px; solid: the bottom `foot` px of the box block walking.
+// icon: the need/thing icon text; from: shown from this beat or job on; day1 only.
+
+export const OBJECTS = [
+  // 1 Gate and sign
+  { id: 'sign', name: 'the sign', tag: 'place', area: 'gate', at: [26, 1.6], size: [72, 14], foot: 6, icon: 'Sign' },
+  { id: 'letterC', name: 'the C', tag: 'thing', area: 'gate', at: [30.2, 5], size: [8, 8], icon: 'C', mergeInto: 'sign' },
+  { id: 'postbox', name: 'the postbox', tag: 'place', area: 'gate', at: [34.3, 2], size: [10, 14], foot: 6 },
+  { id: 'arch', name: 'the arch', tag: 'place', area: 'gate', at: [29.4, 1], size: [20, 8], foot: 0 },
+  // 2 Reception
+  { id: 'bell', name: 'the bell', tag: 'place', area: 'reception', at: [37, 5], size: [8, 6], foot: 0, toy: true },
+  { id: 'duckie', name: 'Duckie', tag: 'place', area: 'reception', at: [39.5, 4.8], size: [10, 10], foot: 0 },
+  { id: 'peach', name: 'Peach', tag: 'place', area: 'reception', at: [42, 4.7], size: [10, 12], foot: 0 },
+  { id: 'guestbook', name: 'the guest book', tag: 'place', area: 'reception', at: [44.5, 5], size: [10, 6], foot: 0 },
+  { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },
+  { id: 'lights', name: 'the string lights', tag: 'place', area: 'reception', at: [33.2, 7.3], size: [8, 28], foot: 6, icon: 'Lights' },
+  // 4 Showers and the shed
+  { id: 'shed', name: 'the shed', tag: 'place', area: 'showers', at: [48.5, 10], size: [56, 26], foot: 20 },
+  { id: 'ladder', name: 'the ladder', tag: 'thing', area: 'showers', at: [46.4, 12.2], size: [10, 20], icon: 'Ladder' },
+  { id: 'wrench', name: 'the wrench', tag: 'thing', area: 'reception', at: [35.2, 9.4], size: [10, 6], icon: 'Wrench' },
+  { id: 'shower', name: 'the shower', tag: 'place', area: 'showers', at: [53, 13], size: [36, 28], foot: 18, icon: 'Shower' },
+  { id: 'demure', name: 'the shower sign', tag: 'place', area: 'showers', at: [50.4, 14.6], size: [14, 10], foot: 4 },
+  // 3 Upper pitches
+  { id: 'pine', name: 'the washing-line pine', tag: 'place', area: 'upper', at: [17.5, 11], size: [26, 36], foot: 10, icon: 'Pine' },
+  { id: 'tent', name: 'Emma\'s tent', tag: 'thing', area: 'upper', at: [20.6, 13.3], size: [16, 12], icon: 'Tent', from: 'j2', heavy: true, pitchable: true },
+  { id: 'tap', name: 'the tap', tag: 'place', area: 'upper', at: [26.3, 12], size: [8, 12], foot: 5 },
+  // 6 Oleander path
+  { id: 'bench', name: 'the bench', tag: 'place', area: 'oleander', at: [24.6, 18.1], size: [28, 10], foot: 6, sit: true },
+  { id: 'hedge', name: 'the oleander hedge', tag: 'place', area: 'oleander', at: [32.2, 17.2], size: [56, 12], foot: 12 },
+  // 5 Bar
+  { id: 'bar', name: 'the bar', tag: 'place', area: 'bar', at: [38, 18], size: [96, 28], foot: 18 },
+  { id: 'umbrella', name: 'the bar umbrella', tag: 'place', area: 'bar', at: [44.2, 21.5], size: [14, 24], foot: 6 },
+  // The cove
+  { id: 'boat', name: 'the rowing boat', tag: 'place', area: 'cove', at: [42.8, 27.6], size: [30, 12], foot: 8 },
+  // The day's hidden flower (stars)
+  { id: 'flower', name: 'a little flower', tag: 'thing', area: 'showers', at: [55.2, 10.3], size: [8, 8], icon: 'Flower', hidden: true },
+];
+
+export const PEOPLE = [
+  { id: 'emma', name: 'Emma', tag: 'place', area: 'upper', size: [12, 22], color: '#c070c8', from: 'j2' },
+  { id: 'cyclist', name: 'the cyclist', tag: 'place', area: 'reception', size: [12, 22], color: '#50a060', from: 'j4' },
+];

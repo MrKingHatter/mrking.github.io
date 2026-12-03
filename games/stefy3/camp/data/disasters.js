@@ -1,0 +1,35 @@
+/** disasters.js - wrong workers and wrong pairs: the caption (the album's polaroid), the reaction, the undo line */
+import { line } from './line.js';
+
+const D = { kind: 'disaster' };
+
+// pose: what the disaster does to its actor; moves: things or guests it moves (undo puts them back).
+export const DISASTERS = {
+  wrapped: { job: 'j2', who: 'S', caption: 'Wrapped in lights', pose: { S: 'wrapped' }, react: 'd_wrapped', undo: 'j2_undo', joke: 'chair' },
+  stuckPine: { job: 'j3', who: 'S', caption: 'Stuck in the pine', pose: { S: 'stuck' }, react: 'd_stuck', undo: 'd_stuck_u' },
+  tentSea: { job: 'j4', who: 'M', caption: 'A tent IN the sea', pose: { M: 'soggy' }, moves: { tent: 'sea' }, react: 'd_sea', undo: 'd_sea_u' },
+  ciaoBolle: { job: 'j5', who: 'M', caption: 'Ciao bølle', moves: { cyclist: 'gate' }, react: 'd_ciao', undo: 'd_ciao_u' },
+  soaked: { job: 'j6', who: 'S', caption: 'Soaked, curls everywhere', pose: { S: 'soaked' }, react: 'd_soak', undo: 'd_soak_u' },
+  // controls yard
+  scrambled: { job: 'y_cook', who: 'S', caption: 'Scrambled carbonara', react: 'd_scr', undo: 'd_scr_u' },
+  cream: { job: 'y_cook', who: 'M', caption: 'Cream. In carbonara.', react: 'd_cream', undo: 'd_cream_u' },
+  gullBad: { job: 'y_gull', who: 'M', caption: 'Mikkel vs the seagull', react: 'd_gull', undo: 'd_gull_u' },
+};
+
+export const DISASTER_LINES = [
+  line('d_wrapped', 'S', 'Mmmh. Help.', D),
+  line('d_chair', 'M', 'You\'ll even get a chair!', { ...D, tags: ['joke:chair'] }),
+  line('d_stuck', 'S', 'Okay. Up is easy. Down is not.', D),
+  line('d_stuck_u', 'M', 'Got you. Ladders exist, boss.', { ...D, needed: true }),
+  line('d_sea', 'M', 'In the sea. As ordered.', D),
+  line('d_sea_u', 'M', 'Soggy. Try again?', { ...D, needed: true }),
+  line('d_ciao', 'M', 'Ciao bølle!', { ...D, tags: ['joke:bolle'] }),
+  line('d_ciao_u', 'S', 'Wait! Come back! He\'s new!', { ...D, needed: true }),
+  line('d_soak', 'S', 'My hair. My HAIR.', { ...D, tags: ['joke:hair'] }),
+  line('d_soak_u', 'M', 'Pretty curls, though.', { ...D, needed: true, tags: ['joke:hair'] }),
+  line('d_scr', 'S', 'Scrambled. We dont wanna a soup.', { ...D, tags: ['joke:carbonara'] }),
+  line('d_scr_u', 'S', 'Again. Pan off the heat first.', { ...D, needed: true }),
+  line('d_gull', 'M', 'It took my hat. And my dignity.', D),
+  line('d_gull_u', 'S', 'Fine. Next time, I stamp.', { ...D, needed: true }),
+  line('d_short', 'S', 'Again? No.', D),
+];

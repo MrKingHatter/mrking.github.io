@@ -1,0 +1,427 @@
+/** camp.js - the camp scene: one day on the map (or the controls yard), its drawing in the sample's layer order, and the pause menu */
+import { Scene } from '../engine.js';
+import { CampGame } from '../core/game.js';
+import { LightLayer } from '../core/light.js';
+import { paintStatic, drawBox, label, shade, outline, bubble, bubbleSize, chip, COLORS } from '../gfx/greybox.js';
+import { drawText, textWidth } from '../core/font.js';
+import { boxOf, refName } from '../core/model.js';
+import { facesModel } from '../core/faces.js';
+import { keybarModel } from '../core/keybar.js';
+import { ALBUM_TOTAL } from '../core/jobs.js';
+import { clearSave } from '../core/save.js';
+
+const T = 16;
+const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
+const CONTROLS = ['WASD / arrows: walk', 'Space / Enter: Stefy', 'E / X: "Mikkel!" (this, then there)',
+  'Q / Z: !impissed (undo, cancel)', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
+const LIGHT_BULB = [255, 214, 140];
+
+/** String-light bulbs from the reception roof to the pole to the pine (static lights once the lights are up). */
+function campLights(g) {
+  const out = [];
+  if (g.time === 'noon') return out;
+  const k = g.time === 'dusk' ? 0.42 : 0.3;
+  const r = g.time === 'dusk' ? 12 : 15;
+  if (g.m.built.has('lightsUp')) {
+    const pts = [[37 * T, 4.4 * T], [33.5 * T, 7.4 * T], [19 * T, 11.2 * T]];
+    for (let s = 0; s < pts.length - 1; s++) {
+      const [ax, ay] = pts[s];
+      const [bx, by] = pts[s + 1];
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 14));
+      for (let i = 0; i < n; i++) out.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n + 4 * Math.sin((i / n) * Math.PI), r, LIGHT_BULB, k]);
+    }
+  }
+  out.push([40 * T, 4.2 * T, g.time === 'dusk' ? 26 : 34, [255, 200, 120], g.time === 'dusk' ? 0.16 : 0.4]);
+  return out;
+}
+
+export class CampScene extends Scene {
+  /** @param {{ data: object, name: string, storage: Storage, makeCanvas: Function, features?: Function }} o */
+  constructor(o) {
+    super(o.name);
+    this._o = o;
+    this.game = null;
+  }
+
+  enter(params = {}) {
+    const o = this._o;
+    const audio = this.world.globals.audio;
+    this.volume = this.world.globals.volume;
+    this.game = new CampGame({
+      data: o.data, storage: o.storage, seed: params.seed ?? 1, save: params.save || null,
+      features: o.features ? o.features() : [],
+      sfx: (name) => { if (o.sfx?.[name]) audio?.playSfx?.(o.sfx[name]); },
+    });
+    this.game.onMute = () => this.volume?.toggleMute();
+    this.game.pauseInput = (inp) => this._pauseInput(inp);
+    this._layer = new LightLayer(this.game.m.w, this.game.m.h, o.makeCanvas);
+    this._bakeKey = null;
+    this._static = paintStatic(o.data.map, this.game.m);
+    o.onGame?.(this.game);
+  }
+
+  exit() {
+    this.game = null;
+  }
+
+  _axes() {
+    const inp = this.world.globals.input;
+    const dx = (inp.actionDown('right') ? 1 : 0) - (inp.actionDown('left') ? 1 : 0);
+    const dy = (inp.actionDown('down') ? 1 : 0) - (inp.actionDown('up') ? 1 : 0);
+    return { dx, dy };
+  }
+
+  update(dt) {
+    const g = this.game;
+    if (!g) return;
+    const inp = this.world.globals.input;
+    const p = (a) => inp.actionPressed(a);
+    g.input({ space: p('space'), e: p('e'), q: p('q'), h: p('h'), r: p('r'), m: p('m'), esc: p('esc'),
+      up: p('up'), down: p('down'), left: p('left'), right: p('right') });
+    g.update(dt, g.modal ? { dx: 0, dy: 0 } : this._axes());
+    if (g.finished && !this._leaving) {
+      this._leaving = true;
+      this.manager.transitionTo('title', { done: g.day.day });
+    }
+  }
+
+  _pauseInput(inp) {
+    const g = this.game;
+    const md = g.modal;
+    if (md.sub) {
+      if (inp.esc || inp.space) md.sub = null;
+      return;
+    }
+    if (inp.esc) {
+      g.modal = null;
+      return;
+    }
+    if (inp.up) md.ix = (md.ix + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length;
+    if (inp.down) md.ix = (md.ix + 1) % PAUSE_ITEMS.length;
+    const item = PAUSE_ITEMS[md.ix];
+    if (item === 'Volume' && (inp.left || inp.right)) this.volume?.nudge(inp.left ? -1 : 1);
+    if (!inp.space) return;
+    if (item === 'Resume') g.modal = null;
+    else if (item === 'Mute') this.volume?.toggleMute();
+    else if (item === 'New game') {
+      clearSave(this._o.storage);
+      g.modal = null;
+      this.manager.transitionTo('title', {});
+    } else if (item !== 'Volume') md.sub = item;
+  }
+
+  // --- drawing ---
+
+  _bake(g) {
+    const key = g.time + '|' + [...g.m.built].join(',');
+    if (key === this._bakeKey) return;
+    this._bakeKey = key;
+    this._lights = campLights(g);
+    this._layer.bake(this._static, g.time, this._lights);
+  }
+
+  render() {
+    const g = this.game;
+    const r = this.world.globals.renderer;
+    if (!g || !r) return;
+    const ctx = r.ctx;
+    this._bake(g);
+    const cam = g.cam;
+    const cx = Math.round(cam.x);
+    const cy = Math.round(cam.y);
+    ctx.drawImage(this._layer.canvas, cx, cy, 320, 180, 0, 0, 320, 180);
+    const time = g.time;
+    const L = this._lights;
+    const m = g.m;
+    const tx = (x) => Math.round(x - cx);
+    const ty = (y) => Math.round(y - cy);
+    // barriers
+    for (const b of g.data.map.BARRIERS || []) {
+      if (m.done.has(b.until)) continue;
+      drawBox(ctx, tx(b.rect[0] * T), ty(b.rect[1] * T), b.rect[2] * T, b.rect[3] * T, shade(COLORS.barrier, time, L, b.rect[0] * T, b.rect[1] * T));
+    }
+    // things and places, people, the two leads: sorted by the y of their feet
+    const drawables = [];
+    for (const o of m.objects.values()) {
+      if (!o.visible || o.heldBy) continue;
+      if (o.hidden && !this._o.showHidden) {
+        drawables.push({ y: o.y + o.h, draw: () => {
+          ctx.fillStyle = shade('#f0a0c0', time, L, o.x, o.y);
+          ctx.fillRect(tx(o.x + 2), ty(o.y + 3), 3, 3);
+          ctx.fillStyle = shade('#4a8a3a', time, L, o.x, o.y);
+          ctx.fillRect(tx(o.x + 3), ty(o.y + 6), 1, 2);
+        } });
+        continue;
+      }
+      drawables.push({ y: o.y + o.h, draw: () => this._drawObject(ctx, g, o, tx, ty) });
+    }
+    for (const p of m.people.values()) {
+      if (!p.visible) continue;
+      drawables.push({ y: p.y, draw: () => this._drawActor(ctx, p.x, p.y, p.w, p.h, shade(p.color, time, L, p.x, p.y), p.name.replace('the ', ''), tx, ty, p.pose) });
+    }
+    const s = m.stefy;
+    drawables.push({ y: s.y, draw: () => this._drawActor(ctx, s.x, s.y, s.w, s.h, shade(COLORS.stefy, time, L, s.x, s.y), 'Stefy', tx, ty, s.pose, s.sit) });
+    const k = m.mikkel;
+    if (k.present) drawables.push({ y: k.y, draw: () => this._drawActor(ctx, k.x, k.y, k.w, k.h, shade(COLORS.mikkel, time, L, k.x, k.y), 'Mikkel', tx, ty, k.pose) });
+    drawables.sort((a, b) => a.y - b.y);
+    for (const d of drawables) d.draw();
+    // carried things
+    if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty);
+    if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty);
+    for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
+    // the sit spot glows softly once; the porch glows at dusk
+    if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
+    if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get('porch'), tx, ty, g.t);
+    // the held "this?": its icon over his head with an empty, pulsing slot
+    if (k.present && (k.held || k.order)) this._thisIcon(ctx, g, tx, ty);
+    if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
+    // the target's outline, on top of everything
+    const tgt = g.targeting.target;
+    if (tgt && !g.modal && !g.dusk.active) {
+      const b = boxOf(m, tgt);
+      if (b) outline(ctx, { x: b.x - cx, y: b.y - cy, w: b.w, h: b.h }, g.t, tgt.type === 'zone');
+    }
+    for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
+    // in-world key hints
+    for (const h of g.keyHints.list()) {
+      const at = h.on === 'S' ? { x: s.x, y: s.y - s.h - 16 } : (() => {
+        const o = m.objects.get(h.on);
+        return o && o.visible && !o.heldBy ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
+      })();
+      if (!at) continue;
+      const w = textWidth(h.text) + 6;
+      drawBox(ctx, tx(at.x - w / 2), ty(at.y), w, 12, COLORS.key, COLORS.uiDark);
+      drawText(ctx, h.text, tx(at.x - w / 2) + 3, ty(at.y) + 1, '#ffffff');
+    }
+    this._bubbles(ctx, g, tx, ty, tgt);
+    this._hud(ctx, g);
+    this._modal(ctx, g);
+  }
+
+  _drawObject(ctx, g, o, tx, ty) {
+    const fill = shade(o.tag === 'thing' ? COLORS.thing : COLORS.place, g.time, this._lights, o.x + o.w / 2, o.y + o.h);
+    drawBox(ctx, tx(o.x), ty(o.y), o.w, o.h, fill);
+    if (o.id === 'sign') {
+      const text = g.m.built.has('signC') ? 'C_MP_NG ST_FY' : '__MP_NG ST_FY';
+      drawText(ctx, text, tx(o.x) + 2, ty(o.y) + 2, COLORS.text);
+      return;
+    }
+    const name = (o.icon || o.name.replace(/^the /, '')).slice(0, 10);
+    if (o.w >= 24 || o.tag === 'thing') label(ctx, name, tx(o.x + o.w / 2), ty(o.y + o.h / 2) - 5, COLORS.text);
+    if (o.id === 'shower' && !g.m.built.has('showerFixed')) {
+      ctx.fillStyle = '#4a90c8';
+      ctx.fillRect(tx(o.x + 6 + ((g.t * 20) % 20)), ty(o.y + o.h + 1), 1, 2);
+    }
+  }
+
+  _drawActor(ctx, x, y, w, h, fill, name, tx, ty, pose, sit) {
+    const hh = sit ? h - 6 : h;
+    drawBox(ctx, tx(x - w / 2), ty(y - hh), w, hh, fill);
+    ctx.fillStyle = '#f2d2b0';
+    ctx.fillRect(tx(x - 3), ty(y - hh + 2), 6, 5);
+    if (pose) {
+      const pc = { wrapped: '#ffd68c', stuck: '#3f7a4a', soaked: '#4a90c8', soggy: '#4a90c8', lifted: '#ffffff' }[pose] || '#ffffff';
+      ctx.fillStyle = pc;
+      for (let i = 0; i < hh; i += 3) ctx.fillRect(tx(x - w / 2 - 1), ty(y - hh + i), w + 2, 1);
+    }
+    label(ctx, name, tx(x), ty(y - hh - 11), COLORS.uiDark);
+  }
+
+  _carried(ctx, o, a, tx, ty) {
+    if (!o) return;
+    drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);
+  }
+
+  _glow(ctx, o, tx, ty, t) {
+    if (!o) return;
+    ctx.fillStyle = Math.sin(t * 4) > 0 ? '#ffe9a8' : '#ffd36a';
+    const b = { x: tx(o.x) - 3, y: ty(o.y) - 3, w: o.w + 6, h: o.h + 6 };
+    ctx.fillRect(b.x, b.y, b.w, 1);
+    ctx.fillRect(b.x, b.y + b.h - 1, b.w, 1);
+    ctx.fillRect(b.x, b.y, 1, b.h);
+    ctx.fillRect(b.x + b.w - 1, b.y, 1, b.h);
+  }
+
+  _thisIcon(ctx, g, tx, ty) {
+    const k = g.m.mikkel;
+    const o = k.order;
+    const thing = k.held || o?.thing;
+    const thingName = thing ? (g.m.objects.get(thing).icon || 'thing') : null;
+    const place = o?.place ? refName(g.m, o.place).replace(/^the /, '') : null;
+    const text = thingName ? (place ? `${thingName} > ${place}` : `${thingName} > `) : place ? `> ${place}` : '';
+    if (!text) return;
+    const w = textWidth(text) + (place ? 6 : 16);
+    const x = tx(k.x - w / 2);
+    const y = ty(k.y - k.h - 26);
+    drawBox(ctx, x, y, w, 12, COLORS.ui, COLORS.uiDark);
+    drawText(ctx, text, x + 3, y + 1, COLORS.text);
+    if (!place) {
+      ctx.fillStyle = Math.sin(g.t * 8) > 0 ? COLORS.key : COLORS.uiDark;
+      ctx.fillRect(x + w - 10, y + 3, 7, 6);
+    }
+  }
+
+  _hintIcons(ctx, g, tx, ty) {
+    const k = g.m.mikkel;
+    const ic = g.hints.icons;
+    const thing = ic.thing ? (g.m.objects.get(ic.thing)?.icon || ic.thing) : '';
+    const place = refName(g.m, g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place }).replace(/^the /, '');
+    const text = thing ? `${thing} > ${place}` : `> ${place}`;
+    const w = textWidth(text) + 6;
+    const at = k.present ? k : g.m.stefy;
+    drawBox(ctx, tx(at.x - w / 2), ty(at.y - at.h - 40), w, 12, '#ffe9a8', COLORS.uiDark);
+    drawText(ctx, text, tx(at.x - w / 2) + 3, ty(at.y - at.h - 40) + 1, COLORS.text);
+  }
+
+  /** The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over a lead's face. */
+  _bubbles(ctx, g, tx, ty, tgt) {
+    const cur = g.bub.current;
+    this.bubbleBox = null;
+    if (!cur) return;
+    const m = g.m;
+    const sp = cur.speaker === 'S' ? m.stefy : cur.speaker === 'M' ? m.mikkel : m.people.get(cur.speaker);
+    const anchor = cur.at || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
+    const { w, h } = bubbleSize(cur.line.text);
+    const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp].filter(Boolean).map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
+    const tb = tgt ? boxOf(m, tgt) : null;
+    const avoid = tb ? [...heads, { x: tb.x - g.cam.x, y: tb.y - g.cam.y, w: tb.w, h: tb.h }] : heads;
+    const ax = tx(anchor.x);
+    const ay = ty(anchor.y);
+    const cands = [];
+    for (const dy of [0, -10, -20]) for (const dx of [0, -20, 20, -40, 40]) cands.push({ x: ax - w / 2 + dx, y: ay - h - 6 + dy });
+    cands.push({ x: ax + 10, y: ay - 4 }, { x: ax - w - 10, y: ay - 4 });
+    const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
+    const hit = (c) => avoid.some(a => c.x < a.x + a.w && c.x + w > a.x && c.y < a.y + a.h && c.y + h > a.y);
+    let pick = null;
+    for (const c of cands) {
+      const cc = clamp(c);
+      if (!hit(cc)) {
+        pick = cc;
+        break;
+      }
+    }
+    this.bubbleCovers = !pick;
+    pick = pick || clamp(cands[0]);
+    this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay);
+  }
+
+  _hud(ctx, g) {
+    // faces row (top-left)
+    const faces = facesModel(g, g.cam);
+    this.facesUi = faces;
+    let x = 3;
+    for (const f of faces) {
+      const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + f.need + (f.clue ? (f.clue === 'up' || f.clue === 'weight' ? ' M' : ' S') : '');
+      const w = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui);
+      if (f.off) {
+        const ax = x + w / 2 + Math.cos(f.ang) * 3;
+        const ay = 18 + Math.sin(f.ang) * 2;
+        ctx.fillStyle = COLORS.key;
+        ctx.fillRect(Math.round(ax) - 1, Math.round(ay), 3, 3);
+        ctx.fillRect(Math.round(ax + Math.cos(f.ang) * 3), Math.round(ay + Math.sin(f.ang) * 3) + 1, 1, 1);
+      }
+      x += w + 2;
+    }
+    // bag and stars (top-right)
+    const stars = g.jobs.starCount();
+    const bag = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' ') : '';
+    const right = `${bag ? bag + '  ' : ''}* ${stars}/3`;
+    chip(ctx, 317 - (textWidth(right) + 6), 3, right);
+    // key bar (bottom)
+    const items = keybarModel(g, g.targeting.target);
+    this.keybarUi = items;
+    if (items.length) {
+      const text = items.map(i => `${i.key}: ${i.text}`).join(' · ');
+      const w = Math.min(316, textWidth(text) + 8);
+      drawBox(ctx, 318 - w, 165, w, 13, COLORS.ui, COLORS.uiDark);
+      let px = 322 - w;
+      items.forEach((i, n) => {
+        if (n) px = drawText(ctx, ' · ', px, 166, COLORS.text) + 1;
+        px = drawText(ctx, i.key, px, 166, COLORS.key) + 1;
+        px = drawText(ctx, ': ' + i.text, px, 166, COLORS.text) + 1;
+      });
+    }
+    // the camera flash and the polaroid
+    const fl = g.flashState;
+    if (fl && g.t - fl.t < 2.5) {
+      if (g.t - fl.t < 0.12) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 320, 180);
+      }
+      const text = `${fl.caption} · Album ${fl.n}/${ALBUM_TOTAL}`;
+      const w = textWidth(text) + 10;
+      drawBox(ctx, 160 - w / 2, 20, w, 14, '#ffffff', COLORS.uiDark);
+      drawText(ctx, text, 165 - w / 2, 22, COLORS.text);
+    }
+  }
+
+  _panel(ctx, x, y, w, h) {
+    drawBox(ctx, x, y, w, h, COLORS.ui, COLORS.uiDark);
+  }
+
+  _modal(ctx, g) {
+    const d = g.dusk;
+    if (d.phase === 'book') {
+      this._panel(ctx, 60, 24, 200, 120);
+      label(ctx, 'Guest book · Day ' + g.day.day, 160, 30);
+      const n = g.jobs.starCount();
+      label(ctx, `Stars: ${'*'.repeat(n)}${'.'.repeat(3 - n)}  (guests ${g.jobs.guestsHappy() ? 'happy' : '...'}, flower ${g.jobs.stars.flower ? 'found' : '...'}, together ${Math.min(g.jobs.stars.combo, g.day.combo)}/${g.day.combo})`, 160, 46);
+      label(ctx, 'Pressed: ' + g.day.flower, 160, 62);
+      label(ctx, 'Sign: the ' + g.day.signLetter + ' is back', 160, 76);
+      label(ctx, g.lines.get(g.day.guestbook).text, 160, 96);
+      label(ctx, 'Space: close', 160, 128, COLORS.key);
+      return;
+    }
+    if (d.phase === 'end') {
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(0, 0, 320, 180);
+      label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 80, '#ffffff');
+      label(ctx, 'Space: back to the title', 160, 96, '#ffe9a8');
+      return;
+    }
+    const md = g.modal;
+    if (!md) {
+      for (const f of g.features) f.renderModal?.(ctx, g);
+      return;
+    }
+    if (md.kind === 'box') {
+      this._panel(ctx, 40, 128, 240, 34);
+      drawText(ctx, (md.line.who === 'M' ? 'Mikkel: ' : 'Stefy: ') + md.line.text, 46, 133, COLORS.text);
+      drawText(ctx, 'Space', 250, 149, COLORS.key);
+    } else if (md.kind === 'card') {
+      this._panel(ctx, 110, 60, 100, 50);
+      label(ctx, 'Nickname card', 160, 66);
+      label(ctx, md.card, 160, 82, COLORS.key);
+      label(ctx, 'Space', 160, 98, COLORS.key);
+    } else if (md.kind === 'social') {
+      this._panel(ctx, 70, 120, 180, 30);
+      md.social.choices.forEach((c, i) => {
+        const x = 90 + i * 80;
+        drawBox(ctx, x, 126, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
+        drawText(ctx, `${c.icon} ${c.word}`, x + 6, 129, COLORS.text);
+      });
+    } else if (md.kind === 'pause') {
+      this._pause(ctx, g, md);
+    } else md.render?.(ctx, g);
+  }
+
+  _pause(ctx, g, md) {
+    ctx.fillStyle = 'rgba(20,10,20,0.6)';
+    ctx.fillRect(0, 0, 320, 180);
+    this._panel(ctx, 20, 14, 280, 152);
+    drawText(ctx, 'Paused', 28, 18, COLORS.key);
+    PAUSE_ITEMS.forEach((it, i) => {
+      let text = it;
+      if (it === 'Volume') text = `Volume  ${'#'.repeat(this.volume ? this.volume.level / 10 : 5)}${'.'.repeat(10 - (this.volume ? this.volume.level / 10 : 5))} ${this.volume?.level ?? 50}`;
+      if (it === 'Mute') text = this.volume?.muted ? 'Mute: on (M)' : 'Mute: off (M)';
+      drawText(ctx, (i === md.ix ? '> ' : '  ') + text, 28, 32 + i * 11, i === md.ix ? COLORS.key : COLORS.text);
+    });
+    if (!md.sub) return;
+    this._panel(ctx, 130, 20, 164, 140);
+    let rows = [];
+    if (md.sub === 'Controls') rows = CONTROLS;
+    if (md.sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
+    if (md.sub === 'Line log') rows = g.bub.log.slice(-12).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
+    rows.slice(0, 12).forEach((t, i) => drawText(ctx, t.length > 34 ? t.slice(0, 33) + '…' : t, 134, 24 + i * 11, COLORS.text));
+  }
+}

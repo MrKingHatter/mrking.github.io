@@ -1,0 +1,34 @@
+/** refusals.js - Mikkel at work: "This?", "There!", busy and refusal lines (a pair with no outcome changes nothing) */
+import { line } from './line.js';
+
+const W = { kind: 'refusal' };
+
+export const WORK_LINES = [
+  line('w_this', 'M', 'This?', { kind: 'refusal', needed: true }),
+  line('w_there', 'M', 'There!', { kind: 'refusal', needed: true }),
+  line('w_busy', 'M', 'One thing at a time, boss.', W),
+  line('w_cancel', 'M', 'Okay. Not that.', W),
+  line('w_drop', 'M', 'Fine. Dropping it.', W),
+  line('w_wait', 'M', '...wait.', W),
+  line('w_follow', 'M', 'Right behind you, boss.', W),
+  line('w_impissed', 'S', '!impissed', { kind: 'refusal', tags: ['joke:impissed', 'mean'] }),
+  line('w_right_S', 'M', 'That one is yours, boss.', W),
+  line('w_right_M', 'M', 'Let me do that one.', W),
+  line('w_heavy', 'S', 'Too heavy. Mikkel?', W),
+  line('w_notthere', 'S', 'Not there.', W),
+  line('w_down', 'S', 'Down it goes.', W),
+  line('w_blocked', 'M', 'Q first, boss? It\'s a mess.', W),
+];
+
+export const REFUSALS = [
+  'Listennnnn, even I don\'t know what that means.',
+  'Boss. No.',
+  'I can, but why?',
+  'That goes where now?',
+  'Even I have limits. Small ones.',
+  'Is this a test?',
+  'I\'m tall, not magic.',
+  'Hmm. No outcome detected.',
+  'My manual says no.',
+  'Bold plan. No.',
+].map((t, i) => line('rf_' + (i + 1), 'M', t, W));

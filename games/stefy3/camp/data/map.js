@@ -1,0 +1,61 @@
+/** map.js - the camp's layout in 16 px tiles (gate 4a): areas, walkable ground by state, locked parts, beat barriers */
+// Rects are [x, y, w, h] in tiles. North (y 0) is the road and the gate; south is the sea. Day 1 opens areas 1-6 and
+// the cove by the bar; the rest is drawn but locked until the job its zone names (data/zones.js, `opensBy`).
+
+export const TILE = 16;
+export const MAP_W = 60;
+export const MAP_H = 40;
+
+export const AREAS = [
+  { id: 'gate', n: 1, name: 'the gate', rect: [24, 0, 12, 7] },
+  { id: 'reception', n: 2, name: 'reception', rect: [34, 0, 14, 11] },
+  { id: 'upper', n: 3, name: 'the upper pitches', rect: [12, 7, 16, 11] },
+  { id: 'showers', n: 4, name: 'the showers', rect: [44, 9, 14, 8] },
+  { id: 'bar', n: 5, name: 'the bar', rect: [36, 17, 12, 9] },
+  { id: 'oleander', n: 6, name: 'the oleander path', rect: [24, 17, 12, 6] },
+  { id: 'cove', n: 11, name: 'the cove', rect: [34, 26, 14, 8] },
+  { id: 'path', n: 0, name: 'the main path', rect: [28, 7, 4, 10] },
+];
+
+// Walkable ground on day 1 (kind = how the greybox paints it).
+export const WALK = [
+  { rect: [26, 1, 10, 6], kind: 'path' },
+  { rect: [34, 6, 14, 5], kind: 'path' },
+  { rect: [28, 6, 4, 13], kind: 'path' },
+  { rect: [44, 10, 12, 6], kind: 'grass' },
+  { rect: [14, 11, 14, 7], kind: 'grass' },
+  { rect: [24, 18, 14, 4], kind: 'path' },
+  { rect: [36, 18, 10, 8], kind: 'path' },
+  { rect: [37, 26, 8, 4], kind: 'sand' },
+];
+
+// Drawn but not walkable on day 1. `zone` names the locked zone in zones.js.
+export const SCENERY = [
+  { rect: [20, 0, 40, 1], kind: 'road' },
+  { rect: [0, 0, 10, 5], kind: 'cliff', zone: 'cliffSteps' },
+  { rect: [0, 6, 6, 22], kind: 'wood', zone: 'pineWood' },
+  { rect: [6, 6, 3, 22], kind: 'water', zone: 'stream' },
+  { rect: [10, 22, 20, 7], kind: 'locked', zone: 'lowerPitches' },
+  { rect: [0, 30, 34, 10], kind: 'sand', zone: 'longBeach' },
+  { rect: [30, 22, 6, 12], kind: 'rock' },
+  { rect: [34, 30, 26, 10], kind: 'water' },
+  { rect: [0, 36, 34, 4], kind: 'water' },
+  { rect: [46, 18, 14, 12], kind: 'hedge' },
+  { rect: [9, 6, 5, 16], kind: 'hedge' },
+];
+
+// Beat barriers: bushes on the path that clear when the job is done ("only the path to reception is open").
+export const BARRIERS = [
+  { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },
+];
+
+// Where people stand at each beat (tile coords of the feet).
+export const SPOTS = {
+  start: [30, 3],
+  mikkelGate: [31, 1.5],
+  emmaPine: [21, 15],
+  cyclistDesk: [39, 9],
+  cyclistPitch: [23, 16],
+  covePitch: [39.5, 28.5],
+  porch: [44.5, 9.6],
+};
