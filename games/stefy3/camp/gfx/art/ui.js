@@ -4,6 +4,7 @@
 // ui:album, ui:guestbook, ui:flash, ui:title (see each def's draw signature below).
 import { ICONS, FACES, UI_KEYS, arrowGrids } from './ui/icons.js';
 import * as F from './ui/frames.js';
+import * as GB from './ui/guestbook.js';
 import { drawTitle, drawMoon } from './ui/title.js';
 
 /** Registers the ui art (called once by the registry). */
@@ -22,7 +23,8 @@ export function register(registerArt) {
   // draw(ctx, x, y, w, h, fill): a short one is the caption strip, a tall one a full polaroid with its photo window
   registerArt('ui:polaroid', { draw: F.polaroid, corners: F.photoCorners });
   registerArt('ui:album', { draw: F.album, corners: F.photoCorners });
-  registerArt('ui:guestbook', { draw: F.guestbook });
+  // draw(ctx, x, y, w, h): the open book; entry(ctx, x, y, w, h, e): the day's entry written in it (ui/guestbook.js)
+  registerArt('ui:guestbook', { draw: GB.book, entry: GB.entry });
   // draw(ctx, x, y, w, h, t): t seconds after the shutter
   registerArt('ui:flash', { draw: F.flash });
   // draw(ctx, tx, by, tailY): by is the bubble's bottom edge

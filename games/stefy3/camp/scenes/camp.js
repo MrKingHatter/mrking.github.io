@@ -2,7 +2,7 @@
 import { Scene } from '../engine.js';
 import { CampGame } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
-import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, INK_PAPER, COLORS } from '../gfx/greybox.js';
+import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
@@ -565,17 +565,32 @@ export class CampScene extends Scene {
   _modal(ctx, g) {
     const d = g.dusk;
     if (d.phase === 'book') {
-      // the guest book is paper: dark ink on its pages
+      // the guest book: the day's entry written in it (art), or a greybox panel with the same entry as plain lines
       const book = getArt('ui:guestbook');
-      if (book?.draw) book.draw(ctx, 60, 24, 200, 120);
-      const ink = book?.draw ? INK_PAPER : this._panel(ctx, 60, 24, 200, 120);
-      label(ctx, 'Guest book · Day ' + g.day.day, 160, 30, ink.text);
-      const n = g.jobs.starCount();
-      label(ctx, `Stars: ${'*'.repeat(n)}${'.'.repeat(3 - n)}  (guests ${g.jobs.guestsHappy() ? 'happy' : '...'}, flower ${g.jobs.stars.flower ? 'found' : '...'}, together ${Math.min(g.jobs.stars.combo, g.day.combo)}/${g.day.combo})`, 160, 46, ink.text);
-      label(ctx, 'Pressed: ' + g.day.flower, 160, 62, ink.text);
-      label(ctx, 'Sign: the ' + g.day.signLetter + ' is back', 160, 76, ink.text);
-      label(ctx, g.lines.get(g.day.guestbook).text, 160, 96, ink.text);
-      label(ctx, 'Space: close', 160, 128, ink.key);
+      const together = Math.min(g.jobs.stars.combo, g.day.combo) >= g.day.combo;
+      const e = {
+        day: g.day.day, caption: g.lines.get(g.day.guestbook).text,
+        stars: [g.jobs.guestsHappy(), !!g.jobs.stars.flower, together],
+        flower: g.day.flower && g.day.flower !== '-' ? g.day.flower : null,
+        sign: g.day.signLetter && g.day.signLetter !== '-' ? g.day.signLetter : null,
+      };
+      if (book?.entry) {
+        book.draw(ctx, 40, 14, 240, 132);
+        book.entry(ctx, 40, 14, 240, 132, e);
+      } else {
+        const ink = this._panel(ctx, 60, 24, 200, 120);
+        drawText(ctx, 'Day ' + e.day, 68, 30, ink.text);
+        drawText(ctx, e.caption, 68, 46, ink.text);
+        drawText(ctx, e.stars.map(s => (s ? '*' : '.')).join(' '), 68, 62, ink.text);
+        if (e.flower) drawText(ctx, e.flower, 68, 78, ink.text);
+        if (e.sign) drawText(ctx, 'the ' + e.sign + ' is back', 68, 94, ink.text);
+      }
+      // the key hint under the book, like the key bar
+      const hw = textWidth('Space') + textWidth(': close') + 8;
+      uiBox(ctx, 'keybar', 160 - Math.ceil(hw / 2), 149, hw, 13, COLORS.ui, COLORS.uiDark);
+      const kink = inkOf('keybar');
+      const kx = drawText(ctx, 'Space', 164 - Math.ceil(hw / 2), 150, kink.key) + 1;
+      drawText(ctx, ': close', kx, 150, kink.text);
       return;
     }
     if (d.phase === 'end') {
