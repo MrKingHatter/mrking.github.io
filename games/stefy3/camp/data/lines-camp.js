@@ -26,6 +26,7 @@ export const OBJECT_LINES = [
   ...O('demure', 'showers', ['BE DEMURE. ...I failed.', 'Still failing. Proudly.'], ['Very demure. Very mindful.']),
   ...O('pine', 'upper', ['Tall pine. Smells like holiday.', 'Do not climb. Learned.'], ['I can reach that branch.', 'Nice pine.']),
   ...O('tent', 'upper', ['Emma\'s tent. Heavy. Not my job.'], ['This? The tent. Where to, boss?', 'Tent. Got it.']),
+  ...O('chair', 'upper', ['Emma\'s chair. My size. Finally.'], ['This? A chair. For Emma?']),
   ...O('tap', 'upper', ['Cold water. Good.'], ['Works. I checked.']),
   ...O('bench', 'oleander', ['A bench. In the shade. Mine.'], ['Sit, boss. I\'ll guard.']),
   ...O('hedge', 'oleander', ['Pretty but don\'t eat it. Poison. Like me.', 'Oleander. Pink and mean.'], ['Pretty. Like the boss.']),

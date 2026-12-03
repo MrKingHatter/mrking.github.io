@@ -42,14 +42,18 @@ export const DAY1 = {
     choices: [{ icon: '♥', word: 'sweet', reply: 'so_sweet' }, { icon: '!', word: 'mean', reply: 'so_mean' }] },
 
   // Beats: `on` is when it fires; `say` lines in order (a job's done line is said by the job); `open` jobs; `spawn` people;
-  // `hint` in-world key hints.
+  // `keyHint` in-world key hints (with `hintIfHeld`: only while he holds that thing); `show` things.
+  // `on.held` / `on.free`: the beat waits until he holds / no longer holds that thing; `on.unless`: never after that beat.
   beats: [
     { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], open: ['j1'], keyHint: 'move' },
     { id: 'reception', on: { job: 'j1' } },
     { id: 'phone', on: { after: 'reception', area: 'reception', wait: 4, orAfter: 20 }, sfx: 'phone', say: ['b_phone'] },
     { id: 'mikkel', on: { after: 'phone', wait: 2 }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], open: ['j2'] },
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], open: ['j3'] },
-    { id: 'emmaSea', on: { job: 'j3' }, say: ['b_sea'], open: ['j4'] },
+    // Q = forget (G0c finding 8, step 4): she asks for her chair, then changes her mind while he holds it
+    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair'] },
+    { id: 'mind', on: { after: 'chair', held: 'chair', wait: 0.8, orAfter: 15 }, say: ['b_mind'], keyHint: 'qForget', hintIfHeld: 'chair' },
+    { id: 'emmaSea', on: { after: 'mind', free: 'chair' }, say: ['b_sea'], open: ['j4'] },
     { id: 'free', on: { job: 'j4' }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'], glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
   ],
@@ -79,6 +83,8 @@ export const DAY1 = {
     line('b_emma', 'emma', 'My tent pole is stuck in the pine!', STORY),
     line('b_ladder', 'S', 'The ladder is by the shed.', STORY),
     line('j3_done', 'emma', 'My pole! Thank you!', REACT),
+    line('b_chair', 'emma', 'Oh! And my chair, please?', STORY),
+    line('b_mind', 'emma', 'No, wait. The tent first!', STORY),
     line('b_sea', 'emma', 'Can my tent go by the sea?', STORY),
     line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
     line('b_cyclist', 'cyclist', 'Buongiorno! Una piazzola?', { ...STORY, tags: ['lang:it'] }),
