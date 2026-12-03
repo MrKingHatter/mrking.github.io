@@ -8,6 +8,23 @@ const T = 16;
 const NAP_S = 30;
 const DOZE_S = 1.5;
 export const NAP_KEYS = [{ key: 'Space/Esc', text: 'wake up' }];
+// a change of the time of day (noon to dusk, dusk to night) is a cross-dissolve of this long, eased in and out; the
+// music turns over at its middle (sound.js)
+export const TIME_FADE_S = 4;
+// the porch: she sits left of the bench's middle, he walks over and sits right of it (px from the middle)
+const SEAT_DX = 6;
+// he gets this long to walk to the bench before he is put on it; then both sit a moment before the first porch line
+const JOIN_MAX_S = 6;
+const JOIN_SETTLE_S = 1.2;
+// the end card darkens in over this long
+export const END_FADE_S = 1.5;
+
+/** The old time's weight in the time-of-day cross-dissolve: 1 at the change, eased down to 0 after TIME_FADE_S. */
+export function timeFade(g) {
+  if (g.timeAt === null || g.timeAt === undefined) return 0;
+  const x = Math.min(1, Math.max(0, (g.t - g.timeAt) / TIME_FADE_S));
+  return 1 - x * x * (3 - 2 * x);
+}
 
 /**
  * Steps the time of day (a beat's `time`: 'morning' | 'noon' | 'dusk' | 'night' | 'storm', or any registered grade set);
@@ -241,14 +258,50 @@ export class Dusk {
     g.ev('pan-done');
   }
 
-  /** She sat on the porch bench at dusk. */
+  /** Where each of them sits on the porch bench: her left of its middle, him right of it (feet on its foot line). */
+  seat(g, who) {
+    const o = g.m.objects.get('porch');
+    return { x: o.x + o.w / 2 + (who === 'M' ? SEAT_DX : -SEAT_DX), y: o.y + o.h };
+  }
+
+  /** She sat on the porch bench at dusk: Mikkel walks over and sits beside her, then the porch lines. */
   sit(g) {
     if (this.phase !== 'toPorch') return false;
+    this.phase = 'join';
+    this.t = 0;
+    this.joined = null;
+    const k = g.m.mikkel;
+    if (k.present) {
+      const at = this.seat(g, 'M');
+      k.order = null;
+      k.pending = null;
+      k.held = null;
+      k.pose = null;
+      k.script = { x: at.x, y: at.y + 8 };
+    }
+    g.ev('porch-sit');
+    return true;
+  }
+
+  _sitMikkel(g) {
+    const k = g.m.mikkel;
+    const at = this.seat(g, 'M');
+    k.script = null;
+    k.path = null;
+    k.x = at.x;
+    k.y = at.y;
+    k.fx = 0;
+    k.fy = 1;
+    k.pose = 'sit';
+    this.joined = this.t;
+    g.ev('porch-join');
+  }
+
+  _openPorch(g) {
     this.phase = 'porch';
     this.porchIx = 0;
     g.box(this.day.porch[0]);
     g.save('porch');
-    return true;
   }
 
   _nextPorch(g) {
@@ -263,6 +316,7 @@ export class Dusk {
       return;
     }
     this.phase = 'end';
+    this.t = 0;
     g.box(null);
     g.save('porch');
     g.ev('day-end');
@@ -271,7 +325,17 @@ export class Dusk {
   update(g, dt) {
     if (!this.phase) return;
     this.t += dt;
-    if (this.phase === 'lightsOn' && this.t >= 2.5 && !g.bub.current) {
+    if (this.phase === 'join') {
+      const k = g.m.mikkel;
+      if (this.joined === null && (!k.present || !k.script || this.t >= JOIN_MAX_S)) {
+        if (k.present) this._sitMikkel(g);
+        else this.joined = this.t;
+      }
+      if (this.joined !== null && this.t - this.joined >= JOIN_SETTLE_S) this._openPorch(g);
+      return;
+    }
+    // the pan waits for the light to finish fading to dusk
+    if (this.phase === 'lightsOn' && this.t >= Math.max(2.5, TIME_FADE_S + 0.3) && !g.bub.current) {
       this.phase = 'pan';
       this.stop = -1;
       this._nextStop(g);

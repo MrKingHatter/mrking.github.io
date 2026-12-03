@@ -31,6 +31,7 @@ export function keybarModel(g, target) {
       items.push(out.type === 'none' && target.type !== 'zone' ? { key: 'Space', text: `put ${t} here (it won't fit)`, short: `put ${t} (no)` } : { key: 'Space', text: `put ${t} on ${name}`, short: `put ${t}` });
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
     else if (target.type === 'mikkel' && g.hints.canTalk(g)) items.push({ key: 'Space', text: 'talk to Mikkel', short: 'talk' });
+    else if (o?.id === 'porch' && g.dusk?.phase === 'toPorch') items.push({ key: 'Space', text: 'sit with Mikkel (end the day)', short: 'sit down' });
     else if (o?.sit) items.push({ key: 'Space', text: 'sit down' });
     else if (o?.toy) items.push({ key: 'Space', text: `ring ${name}`, short: 'ring' });
     else if (g.jobs.evaluate('S', null, target).type === 'step') items.push({ key: 'Space', text: `use ${name}`, short: 'use' });

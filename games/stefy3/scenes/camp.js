@@ -13,6 +13,7 @@ import { ALBUM_TOTAL } from '../core/jobs.js';
 import { clearSave } from '../core/save.js';
 import { readTime } from '../data/pacing.js';
 import { CampSound } from '../core/sound.js';
+import { END_FADE_S } from '../core/daytime.js';
 
 const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
@@ -70,6 +71,9 @@ export class CampScene extends Scene {
     this.game.onMute = () => this.volume?.toggleMute();
     this.game.pauseInput = (inp) => this._pauseInput(inp);
     this._layer = new LightLayer(this.game.m.w, this.game.m.h, o.makeCanvas);
+    // the time of day before the last change, kept to fade it out over the new one (daytime.js timeFade)
+    this._oldLayer = new LightLayer(this.game.m.w, this.game.m.h, o.makeCanvas);
+    this._fading = false;
     this._bakeKey = null;
     setCanvasFactory(o.makeCanvas);
     this._ground = paintStatic(o.data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
@@ -166,6 +170,11 @@ export class CampScene extends Scene {
     const baked = this._bakedArt(g);
     const key = g.time + '|' + [...g.m.built].join(',') + '|' + baked.map(b => b.o.id + '@' + b.f.i).join(',');
     if (key === this._bakeKey) return;
+    // a new time of day: the layer graded for the old one is kept and fades out over the new one
+    if (this._bakeKey && this._layer.time !== g.time && g.timeAt !== null) {
+      [this._layer, this._oldLayer] = [this._oldLayer, this._layer];
+      this._fading = true;
+    }
     this._bakeKey = key;
     this._lights = campLights(g);
     // static art is composed ungraded into a copy of the ground, then graded once with the rest of the layer
@@ -179,10 +188,15 @@ export class CampScene extends Scene {
     this._layer.bake(this._static, g.time, this._lights);
   }
 
-  /** A moving sprite at layer pixel (x, y), graded this frame with the light sums at its place. */
+  /** A moving sprite at layer pixel (x, y), graded this frame with the light sums at its place (and faded from the old time's grade). */
   _sprite(ctx, s, x, y, tx, ty) {
     const c = this._layer.gradeSprite(s, x, y);
     ctx.drawImage(c, 0, 0, s.w, s.h, tx(x), ty(y), s.w, s.h);
+    if (this._fadeA > 0) {
+      ctx.globalAlpha = this._fadeA;
+      ctx.drawImage(this._oldLayer.gradeSprite(s, x, y), 0, 0, s.w, s.h, tx(x), ty(y), s.w, s.h);
+      ctx.globalAlpha = 1;
+    }
   }
 
   /** An actor: its art frame for what it does and faces when drawn, else the greybox box. */
@@ -249,6 +263,12 @@ export class CampScene extends Scene {
     this._bake(g);
     const { x: cx, y: cy } = this._camPx(g);
     ctx.drawImage(this._layer.canvas, cx, cy, 320, 180, 0, 0, 320, 180);
+    this._fadeA = this._fading ? g.fadeLevel() : 0;
+    if (this._fadeA > 0) {
+      ctx.globalAlpha = this._fadeA;
+      ctx.drawImage(this._oldLayer.canvas, cx, cy, 320, 180, 0, 0, 320, 180);
+      ctx.globalAlpha = 1;
+    } else this._fading = false;
     const time = g.time;
     const L = this._lights;
     const m = g.m;
@@ -685,11 +705,14 @@ export class CampScene extends Scene {
       return;
     }
     if (d.phase === 'end') {
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      const k = Math.min(1, d.t / END_FADE_S);
+      ctx.fillStyle = `rgba(0,0,0,${(0.6 * k).toFixed(3)})`;
       ctx.fillRect(0, 0, 320, 180);
+      ctx.globalAlpha = k;
       label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 72, '#ffffff');
       label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
       label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
+      ctx.globalAlpha = 1;
       return;
     }
     const md = g.modal;
