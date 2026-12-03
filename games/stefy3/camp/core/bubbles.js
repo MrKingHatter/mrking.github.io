@@ -1,0 +1,167 @@
+/** bubbles.js - one bubble at a time: priorities, the needed queue, reading time, R to repeat, the line log, the text measures */
+import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
+
+const LOG_MAX = 30;
+const STAY_MOVE_PX = 48;
+const STAY_CAP_S = 1;
+
+export class Bubbles {
+  /** @param {Map<string, object>} lines - every line by id */
+  constructor(lines) {
+    this._lines = lines;
+    this.current = null;
+    this.queue = [];
+    this.log = [];
+    this.records = [];
+    this.lastShown = null;
+    this.t = 0;
+    this.reshows = 0;
+    this.lost = 0;
+    this.cutShort = 0;
+    this.maxOnScreen = 0;
+    this._ambientTimes = [];
+  }
+
+  line(id) {
+    return this._lines.get(id) || null;
+  }
+
+  /**
+   * Shows or queues a line. kind: 'reply' (her own key press) | 'needed' | 'hint' | 'work' | 'walktalk' | 'overheard'
+   * | 'chatter'. speaker: the actor id the bubble sits on. Returns true when it is (or will be) shown.
+   */
+  say(idOrLine, kind, speaker, at = null) {
+    const line = typeof idOrLine === 'string' ? this.line(idOrLine) : idOrLine;
+    if (!line) return false;
+    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at };
+    if (kind === 'reply') {
+      this._interrupt();
+      this._show(item);
+      return true;
+    }
+    if (item.needed || kind === 'needed') {
+      item.needed = true;
+      if (!this.current) this._show(item);
+      else this.queue.push(item);
+      return true;
+    }
+    const prio = PRIORITY[kind] ?? 0;
+    if (this.current) {
+      const cur = this.current;
+      const curPrio = PRIORITY[cur.kind] ?? 0;
+      if (cur.needed || cur.kind === 'reply' || curPrio >= prio) return false;
+      this._close(false);
+    }
+    if (prio <= PRIORITY.walktalk && !this._ambientAllowed()) return false;
+    this._show(item);
+    return true;
+  }
+
+  _ambientAllowed() {
+    const win = this.records.filter(r => r.start > this.t - 60);
+    if (win.length >= BUDGET.newBubblesPer60s) return false;
+    this._ambientTimes = this._ambientTimes.filter(t => t > this.t - 60);
+    if (this._ambientTimes.length >= BUDGET.ambientExchangesPerMin) return false;
+    const last = this._ambientTimes[this._ambientTimes.length - 1];
+    return last === undefined || this.t - last >= BUDGET.ambientCooldownS;
+  }
+
+  _show(item) {
+    item.start = this.t;
+    item.min = readTime(item.line.text);
+    item.moved = 0;
+    item.acted = false;
+    if (item.reshow) this.reshows++;
+    this.current = item;
+    this.lastShown = item;
+    this.log.push({ id: item.line.id, who: item.line.who, text: item.line.text });
+    if (this.log.length > LOG_MAX) this.log.shift();
+    if ((PRIORITY[item.kind] ?? 0) <= PRIORITY.walktalk && item.kind !== 'reply' && !item.needed) this._ambientTimes.push(this.t);
+    item.rec = { id: item.line.id, kind: item.kind, needed: item.needed, chars: [...item.line.text].length, start: this.t, end: null,
+      reshow: !!item.reshow };
+    this.records.push(item.rec);
+  }
+
+  _close(read = true) {
+    const cur = this.current;
+    if (!cur) return;
+    cur.rec.end = this.t;
+    if (!read && cur.needed && this.t - cur.start < cur.min) this.cutShort++;
+    this.current = null;
+  }
+
+  /** Her own reply replaces the bubble; a needed line it cuts before its reading time comes back after it. */
+  _interrupt() {
+    const cur = this.current;
+    if (!cur) return;
+    const early = this.t - cur.start < cur.min;
+    cur.rec.end = this.t;
+    if (cur.needed && early) {
+      cur.rec.interrupted = true;
+      this.queue.unshift({ ...cur, reshow: true });
+    }
+    this.current = null;
+  }
+
+  /** She acted (Space, E, Q): a lingering needed bubble that was read may go. */
+  acted() {
+    if (this.current) this.current.acted = true;
+  }
+
+  /** R: the last line again, as her own reply (not counted as a re-show). */
+  repeat() {
+    const last = this.lastShown;
+    if (!last) return false;
+    this._interrupt();
+    this._show({ line: last.line, kind: 'reply', speaker: last.speaker, needed: false, at: last.at });
+    return true;
+  }
+
+  get busy() {
+    return !!this.current || this.queue.length > 0;
+  }
+
+  update(dt, movedPx = 0) {
+    this.t += dt;
+    const cur = this.current;
+    if (cur) {
+      cur.moved += movedPx;
+      const age = this.t - cur.start;
+      let done = age >= cur.min;
+      if (done && cur.needed && cur.kind !== 'reply') {
+        done = cur.moved >= STAY_MOVE_PX || cur.acted || age >= cur.min + STAY_CAP_S;
+      }
+      if (done) this._close(true);
+    }
+    if (!this.current && this.queue.length) this._show(this.queue.shift());
+    this.maxOnScreen = Math.max(this.maxOnScreen, this.current ? 1 : 0);
+  }
+
+  /** The text measures of plan 2.4 over [from, to] seconds. */
+  measures(from = 0, to = this.t) {
+    const recs = this.records.filter(r => r.start >= from && r.start <= to);
+    let onScreen = 0;
+    for (const r of this.records) {
+      const s = Math.max(from, r.start);
+      const e = Math.min(to, r.end ?? to);
+      if (e > s) onScreen += e - s;
+    }
+    let maxNew = 0;
+    for (const r of recs) maxNew = Math.max(maxNew, recs.filter(q => q.start >= r.start && q.start < r.start + 60).length);
+    const needed = recs.filter(r => r.needed && !r.reshow);
+    return {
+      bubbles: recs.length,
+      share: to > from ? +(onScreen / (to - from)).toFixed(3) : 0,
+      maxNewPer60s: maxNew,
+      neededLines: needed.length,
+      neededChars: needed.reduce((a, r) => a + r.chars, 0),
+      neededPushed: needed.filter(r => r.kind !== 'reply').length,
+      neededReplies: needed.filter(r => r.kind === 'reply').length,
+      optionalReplies: recs.filter(r => !r.needed && r.kind === 'reply').length,
+      reshows: this.reshows,
+      cutShort: this.cutShort,
+      lost: this.lost + this.queue.filter(q => q.needed && q.lostCheck).length,
+      maxOnScreen: this.maxOnScreen,
+    };
+  }
+}

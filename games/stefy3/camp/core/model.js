@@ -1,0 +1,118 @@
+/** model.js - the camp's live state built from data: objects, zones, people, the two leads and the walk mask */
+import { WalkMask, CELL, nearestWalkable } from './nav.js';
+
+export const REACH = 20;
+export const ZONE_EDGE = 12;
+export const STEFY_SPEED = 60;
+export const MIKKEL_SPEED = 84;
+
+const T = 16;
+
+/**
+ * @param {{ map: object, objects: object[], people: object[], zones: object[] }} data
+ */
+export function createModel(data) {
+  const { map } = data;
+  const m = {
+    map,
+    w: map.MAP_W * T,
+    h: map.MAP_H * T,
+    objects: new Map(),
+    zones: new Map(),
+    people: new Map(),
+    stefy: { id: 'S', x: 0, y: 0, fx: 0, fy: 1, carrying: null, pose: null, busy: null, sit: false, w: 10, h: 18, moved: 0 },
+    mikkel: { id: 'M', x: 0, y: 0, fx: 0, fy: 1, present: false, held: null, carrying: null, order: null, pending: null,
+      orderSeq: 0, pose: null, path: null, stuck: 0, stuckCount: 0, progressT: 0, w: 10, h: 24, lifted: false },
+    done: new Set(),
+    built: new Set(),
+    mask: null,
+    maskVersion: 0,
+  };
+  for (const o of data.objects) {
+    m.objects.set(o.id, { ...o, x: o.at[0] * T, y: o.at[1] * T, w: o.size[0], h: o.size[1], visible: !o.from, heldBy: null,
+      home: { x: o.at[0] * T, y: o.at[1] * T } });
+  }
+  for (const z of data.zones) {
+    m.zones.set(z.id, { ...z, x: z.rect[0] * T, y: z.rect[1] * T, w: z.rect[2] * T, h: z.rect[3] * T });
+  }
+  for (const p of data.people) {
+    m.people.set(p.id, { ...p, x: -100, y: -100, w: p.size[0], h: p.size[1], visible: false, path: null, moveSeq: 0, pose: null });
+  }
+  rebuildMask(m);
+  return m;
+}
+
+/** Re-derives the walk mask from the map, solids, barriers and what is built. */
+export function rebuildMask(m) {
+  const { map } = m;
+  const mask = new WalkMask(m.w / CELL, m.h / CELL);
+  for (const r of map.WALK) mask.fillPx(r.rect[0] * T, r.rect[1] * T, r.rect[2] * T, r.rect[3] * T, 1);
+  for (const b of map.BARRIERS || []) {
+    if (!m.done.has(b.until)) mask.fillPx(b.rect[0] * T, b.rect[1] * T, b.rect[2] * T, b.rect[3] * T, 0);
+  }
+  for (const o of m.objects.values()) {
+    if (!o.visible || !o.foot || o.heldBy) continue;
+    mask.fillPx(o.x, o.y + o.h - o.foot, o.w, o.foot, 0);
+  }
+  m.mask = mask;
+  m.maskVersion++;
+}
+
+export const feetOf = (a) => ({ x: a.x, y: a.y });
+
+/** The hit box of a target ref { type, id } as a pixel rect. */
+export function boxOf(m, ref) {
+  if (!ref) return null;
+  if (ref.type === 'obj') {
+    const o = m.objects.get(ref.id);
+    return o ? { x: o.x, y: o.y, w: o.w, h: o.h } : null;
+  }
+  if (ref.type === 'zone') {
+    const z = m.zones.get(ref.id);
+    return z ? { x: z.x, y: z.y, w: z.w, h: z.h } : null;
+  }
+  const a = ref.type === 'mikkel' ? m.mikkel : ref.type === 'stefy' ? m.stefy : m.people.get(ref.id);
+  return a ? { x: a.x - a.w / 2, y: a.y - a.h, w: a.w, h: a.h } : null;
+}
+
+export function distToBox(x, y, b) {
+  const dx = Math.max(b.x - x, 0, x - (b.x + b.w));
+  const dy = Math.max(b.y - y, 0, y - (b.y + b.h));
+  return Math.hypot(dx, dy);
+}
+
+/** Where someone stands to act on a ref: the nearest walkable point below its box. */
+export function standPoint(m, ref) {
+  const b = boxOf(m, ref);
+  if (!b) return null;
+  if (ref.type === 'zone') {
+    const z = m.zones.get(ref.id);
+    if (z.kind === 'sea') return nearestWalkable(m.mask, b.x + b.w / 2, b.y - 6, 20) || { x: b.x, y: b.y };
+    return nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h / 2, 20);
+  }
+  return nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h + 4, 20);
+}
+
+export function refName(m, ref) {
+  if (!ref) return '';
+  if (ref.type === 'obj') return m.objects.get(ref.id)?.name || ref.id;
+  if (ref.type === 'zone') return m.zones.get(ref.id)?.name || ref.id;
+  if (ref.type === 'mikkel') return 'Mikkel';
+  if (ref.type === 'stefy') return 'Stefy';
+  return m.people.get(ref.id)?.name || ref.id;
+}
+
+export const sameRef = (a, b) => !!a && !!b && a.type === b.type && a.id === b.id;
+
+/** The area id a pixel point is in (first match). */
+export function areaAt(m, x, y) {
+  for (const a of m.map.AREAS) {
+    const [ax, ay, aw, ah] = a.rect;
+    if (x >= ax * T && x < (ax + aw) * T && y >= ay * T && y < (ay + ah) * T) return a.id;
+  }
+  return null;
+}
+
+export function areaName(m, id) {
+  return m.map.AREAS.find(a => a.id === id)?.name || id;
+}

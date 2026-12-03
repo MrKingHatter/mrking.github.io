@@ -1,0 +1,251 @@
+/** orders.js - Mikkel: his take, the held "this?", "There!", his orders walked and done, and the Q order (plan 2.3) */
+import { standPoint, sameRef, refName, boxOf, rebuildMask } from './model.js';
+import { walkMikkel, followStefy } from './walk.js';
+import { refOfPlace } from './jobs.js';
+
+const DO_S = 1.2;
+
+/** Puts a thing down on a place after a right pair (it stays there: M4). */
+export function placeThing(g, thingId, placeRef) {
+  const m = g.m;
+  const o = m.objects.get(thingId);
+  if (!o) return;
+  if (o.heldBy === 'M') m.mikkel.carrying = null;
+  if (o.heldBy === 'S') m.stefy.carrying = null;
+  o.heldBy = null;
+  const b = boxOf(m, placeRef);
+  if (o.mergeInto && placeRef.id === o.mergeInto) {
+    o.visible = false;
+  } else if (b) {
+    o.x = Math.round(b.x + b.w / 2 - o.w / 2 + (placeRef.type === 'zone' ? 0 : 10));
+    o.y = Math.round(b.y + b.h - o.h + (placeRef.type === 'zone' ? -4 : 2));
+    o.placed = placeRef.id;
+  }
+  if (o.pitchable && placeRef.type === 'zone') o.carry = false;
+  rebuildMask(m);
+}
+
+export function dropAt(g, thingId, x, y) {
+  const o = g.m.objects.get(thingId);
+  if (!o) return;
+  if (o.heldBy === 'M') g.m.mikkel.carrying = null;
+  if (o.heldBy === 'S') g.m.stefy.carrying = null;
+  o.heldBy = null;
+  o.x = Math.round(x - o.w / 2);
+  o.y = Math.round(y - o.h);
+  rebuildMask(g.m);
+}
+
+function takeLine(g, ref) {
+  const id = ref.type === 'mikkel' ? 'mikkel' : ref.id;
+  return g.pool(id, 'M');
+}
+
+function startOrder(g, order) {
+  const k = g.m.mikkel;
+  if (k.order && k.order.phase === 'doing') {
+    k.pending = order;
+    g.say('w_busy', 'work', 'M');
+    return;
+  }
+  if (k.order && k.carrying && k.order.thing !== order.thing) dropAt(g, k.carrying, k.x, k.y);
+  k.orderSeq++;
+  k.order = { ...order, phase: order.thing ? 'toThing' : 'toPlace', t: 0, seq: k.orderSeq };
+  k.path = null;
+  k.stuck = 0;
+}
+
+/** E: the grammar of gate 2 (nothing held / "this?" held), after the yard features had their turn. */
+export function pressE(g, target) {
+  const m = g.m;
+  const k = m.mikkel;
+  if (!k.present) return false;
+  for (const f of g.features) if (f.onE?.(g, target)) return true;
+  if (!k.held) {
+    if (!target) return false;
+    if (target.type === 'obj' && m.objects.get(target.id).tag === 'thing') {
+      const o = m.objects.get(target.id);
+      if (o.carry === false || o.heldBy) {
+        g.say(takeLine(g, target), 'reply', 'M');
+        return true;
+      }
+      k.held = target.id;
+      g.say(takeLine(g, target), 'reply', 'M');
+      g.ev('this', target.id);
+      return true;
+    }
+    const out = g.jobs.evaluate('M', null, target);
+    if (out.type === 'step' || out.type === 'disaster') {
+      g.say('w_there', 'reply', 'M');
+      startOrder(g, { kind: 'use', place: target, label: refName(m, target) });
+      g.ev('youDo', target.id);
+      return true;
+    }
+    if (out.type === 'blocked') {
+      g.say('w_blocked', 'reply', 'M');
+      return true;
+    }
+    g.say(takeLine(g, target), 'reply', 'M');
+    return true;
+  }
+  // a "this?" is held
+  const thing = k.held;
+  if (target && target.type === 'obj' && target.id === thing) {
+    k.held = null;
+    g.say('w_cancel', 'reply', 'M');
+    g.ev('cancel', thing);
+    return true;
+  }
+  if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') {
+    k.held = target.id;
+    g.say(takeLine(g, target), 'reply', 'M');
+    g.ev('this', target.id);
+    return true;
+  }
+  const place = target || { type: 'stefy', id: 'S' };
+  if (place.type === 'stefy' || place.type === 'mikkel') {
+    k.held = null;
+    g.say('w_there', 'reply', 'M');
+    startOrder(g, { kind: 'bring', thing, place: { type: 'stefy', id: 'S' } });
+    g.ev('there', 'stefy');
+    return true;
+  }
+  const out = g.jobs.evaluate('M', thing, place);
+  if (out.type === 'none') {
+    g.say(g.refusal(), 'reply', 'M');
+    g.ev('refusal', thing + '>' + place.id);
+    return true;
+  }
+  if (out.type === 'blocked') {
+    g.say('w_blocked', 'reply', 'M');
+    return true;
+  }
+  k.held = null;
+  g.say('w_there', 'reply', 'M');
+  startOrder(g, { kind: 'pair', thing, place });
+  g.ev('there', place.id);
+  return true;
+}
+
+/** Q: in a fight her stamp; else undo the nearest disaster; else cancel the "this?"; else !impissed. */
+export function pressQ(g) {
+  const k = g.m.mikkel;
+  for (const f of g.features) if (f.onQ?.(g)) return true;
+  if (g.jobs.undoNearest()) {
+    g.ev('undo');
+    return true;
+  }
+  if (k.held) {
+    k.held = null;
+    g.say('w_cancel', 'reply', 'M');
+    g.ev('cancel');
+    return true;
+  }
+  g.say('w_impissed', 'reply', 'S');
+  if (k.order) {
+    if (k.carrying) dropAt(g, k.carrying, k.x, k.y);
+    k.order = null;
+    k.pending = null;
+    k.orderSeq++;
+  }
+  g.ev('impissed');
+  return true;
+}
+
+/** Clears a held "this?" (a fight or a carry starting pops the icon). */
+export function clearHeld(g) {
+  g.m.mikkel.held = null;
+}
+
+export function updateMikkel(g, dt) {
+  const m = g.m;
+  const k = m.mikkel;
+  if (!k.present) return;
+  for (const f of g.features) if (f.drivesMikkel?.(g, dt)) return;
+  if (k.script) {
+    const r = walkMikkel(g, k.script, dt);
+    if (r !== 'moving') k.script = null;
+    return;
+  }
+  const o = k.order;
+  if (!o) {
+    if (k.pending) {
+      const p = k.pending;
+      k.pending = null;
+      startOrder(g, p);
+      return;
+    }
+    if (k.pose === 'soggy' || k.pose === 'busy') return;
+    followStefy(g, dt);
+    return;
+  }
+  if (o.phase === 'toThing') {
+    const thing = m.objects.get(o.thing);
+    if (!thing || (thing.heldBy && thing.heldBy !== 'M')) {
+      k.order = null;
+      return;
+    }
+    const goal = standPoint(m, { type: 'obj', id: o.thing });
+    if (walkMikkel(g, goal, dt) !== 'moving') {
+      thing.heldBy = 'M';
+      k.carrying = o.thing;
+      rebuildMask(m);
+      o.phase = 'toPlace';
+      k.path = null;
+    }
+    return;
+  }
+  if (o.phase === 'toPlace') {
+    const goal = o.place.type === 'stefy' ? { x: m.stefy.x, y: m.stefy.y + 2 } : standPoint(m, o.place);
+    const r = walkMikkel(g, goal, dt);
+    const near = o.place.type === 'stefy' && Math.hypot(m.stefy.x - k.x, m.stefy.y - k.y) < 14;
+    if (r !== 'moving' || near) {
+      o.phase = 'doing';
+      o.t = o.kind === 'bring' ? 0.3 : (stepDur(g, o) || DO_S);
+      k.path = null;
+    }
+    return;
+  }
+  if (o.phase === 'doing') {
+    o.t -= dt;
+    if (o.t > 0) return;
+    finishOrder(g, o);
+  }
+}
+
+function stepDur(g, o) {
+  const out = g.jobs.evaluate('M', o.thing || null, o.place);
+  return out.step?.dur || 0;
+}
+
+function finishOrder(g, o) {
+  const m = g.m;
+  const k = m.mikkel;
+  k.order = null;
+  if (o.kind === 'bring') {
+    const s = m.stefy;
+    if (!s.carrying && !s.pose) {
+      const t = m.objects.get(o.thing);
+      t.heldBy = 'S';
+      k.carrying = null;
+      s.carrying = o.thing;
+    } else dropAt(g, o.thing, k.x, k.y);
+    return;
+  }
+  const out = g.jobs.evaluate('M', o.thing || null, o.place);
+  if (out.type === 'step') {
+    if (o.thing) placeThing(g, o.thing, o.place);
+    g.jobs.completeStep(out.job, out.step);
+    if (out.job.state === 'done' && out.job.done) g.say(out.job.done, 'needed', g.lineWho(out.job.done));
+    return;
+  }
+  if (out.type === 'disaster') {
+    g.jobs.trigger(out.disaster);
+    return;
+  }
+  if (o.thing && k.carrying) dropAt(g, o.thing, k.x, k.y);
+  if (out.type === 'blocked') g.say('w_blocked', 'work', 'M');
+  else g.say(g.refusal(), 'work', 'M');
+}
+
+export { refOfPlace, sameRef };

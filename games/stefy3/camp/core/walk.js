@@ -1,0 +1,117 @@
+/** walk.js - free 8-way walking for Stefy, path following for Mikkel and the guests, and his follow spot behind her */
+import { findPath, nearestWalkable } from './nav.js';
+import { STEFY_SPEED, MIKKEL_SPEED } from './model.js';
+
+const FOLLOW_BACK = 32;
+const FOLLOW_SIDE = 16;
+const REPLAN_S = 0.6;
+const STUCK_S = 2;
+
+/** Moves Stefy by input (dx, dy in -1..1) with axis-separated collision; returns the pixels moved. */
+export function walkStefy(m, dx, dy, dt) {
+  const s = m.stefy;
+  if (!dx && !dy) return 0;
+  const l = Math.hypot(dx, dy);
+  s.fx = dx / l;
+  s.fy = dy / l;
+  if (s.pose || s.sit || s.busy?.still) return 0;
+  const step = STEFY_SPEED * dt;
+  const nx = s.x + (dx / l) * step;
+  const ny = s.y + (dy / l) * step;
+  const ox = s.x;
+  const oy = s.y;
+  const free = !m.mask.fits(s.x, s.y);
+  if (free || m.mask.fits(nx, s.y)) s.x = nx;
+  if (free || m.mask.fits(s.x, ny)) s.y = ny;
+  const moved = Math.hypot(s.x - ox, s.y - oy);
+  s.moved += moved;
+  return moved;
+}
+
+/** Follows a planned path at `speed`; returns 'arrived' | 'moving' | 'nopath'. */
+export function followPath(a, m, goal, speed, dt) {
+  if (!a.path || a.pathGoal?.x !== goal.x || a.pathGoal?.y !== goal.y || a.pathVersion !== m.maskVersion) {
+    a.path = findPath(m.mask, a, goal);
+    a.pathGoal = { x: goal.x, y: goal.y };
+    a.pathVersion = m.maskVersion;
+    if (!a.path) return 'nopath';
+  }
+  let budget = speed * dt;
+  while (budget > 0 && a.path.length) {
+    const wp = a.path[0];
+    const dx = wp.x - a.x;
+    const dy = wp.y - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= budget) {
+      a.x = wp.x;
+      a.y = wp.y;
+      a.path.shift();
+      budget -= d;
+    } else {
+      a.x += (dx / d) * budget;
+      a.y += (dy / d) * budget;
+      a.fx = dx / d;
+      a.fy = dy / d;
+      budget = 0;
+    }
+  }
+  return a.path.length ? 'moving' : 'arrived';
+}
+
+/** Mikkel walks to `goal` with the stuck rule (no progress for 2 s: re-plan and say "...wait"; off-screen: skip a cell). */
+export function walkMikkel(g, goal, dt) {
+  const k = g.m.mikkel;
+  const before = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : Infinity;
+  const r = followPath(k, g.m, goal, MIKKEL_SPEED, dt);
+  const after = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : 0;
+  if (r === 'moving' && after >= before - 0.01) {
+    k.stuck += dt;
+    if (k.stuck >= STUCK_S) {
+      k.stuck = 0;
+      k.stuckCount++;
+      const old = k.path;
+      k.path = null;
+      g.say('w_wait', 'work', 'M');
+      if (!g.onScreen({ x: k.x, y: k.y }) && old?.length) {
+        const wp = old[0];
+        k.x = wp.x;
+        k.y = wp.y;
+      }
+    }
+  } else {
+    k.stuck = 0;
+  }
+  if (r === 'nopath') {
+    const near = nearestWalkable(g.m.mask, goal.x, goal.y, 30);
+    if (near && (near.x !== goal.x || near.y !== goal.y)) return walkMikkel(g, near, dt);
+  }
+  return r;
+}
+
+/** With no order he follows two tiles behind her and one to the side. */
+export function followStefy(g, dt) {
+  const k = g.m.mikkel;
+  const s = g.m.stefy;
+  const side = k.followSide || 1;
+  const tx = s.x - s.fx * FOLLOW_BACK - s.fy * FOLLOW_SIDE * side;
+  const ty = s.y - s.fy * FOLLOW_BACK + s.fx * FOLLOW_SIDE * side;
+  const spot = nearestWalkable(g.m.mask, tx, ty, 6) || { x: s.x, y: s.y };
+  const d = Math.hypot(spot.x - k.x, spot.y - k.y);
+  k.followT = (k.followT || 0) + dt;
+  if (d < 6) {
+    k.path = null;
+    return;
+  }
+  if (k.followT > REPLAN_S) {
+    k.followT = 0;
+    k.path = null;
+  }
+  followPath(k, g.m, spot, MIKKEL_SPEED * (d > 64 ? 1 : 0.85), dt);
+}
+
+/** A guest walks towards a pixel goal (routine moves, a disaster sending them off). */
+export function walkPerson(p, m, dt, speed = 50) {
+  if (!p.goal) return;
+  const r = followPath(p, m, p.goal, speed, dt);
+  if (r !== 'moving') p.goal = null;
+}

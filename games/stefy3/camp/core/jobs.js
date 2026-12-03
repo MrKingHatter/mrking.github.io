@@ -1,0 +1,273 @@
+/** jobs.js - jobs as data: open steps, right and wrong outcomes, disasters with scoped undo, the album, the stars and combo */
+import { DISASTERS } from '../data/disasters.js';
+import { rebuildMask, boxOf, sameRef } from './model.js';
+
+export const ALBUM_TOTAL = 45;
+const FULL_DISASTER_S = 2.5;
+const SHORT_DISASTER_S = 1;
+const COMBO_S = 2;
+
+const refOfPlace = (id, m) => (m.zones.has(id) ? { type: 'zone', id } : m.people.has(id) ? { type: 'person', id } :
+  id === 'mikkel' ? { type: 'mikkel', id: 'M' } : { type: 'obj', id });
+
+export class Jobs {
+  constructor(g, day) {
+    this.g = g;
+    this.day = day;
+    this.list = day.jobs.map(j => ({ ...j, state: 'hidden', stepIx: 0, steps: j.steps.map(s => ({ ...s, done: false })) }));
+    this.open = [];
+    this.album = [];
+    this.tries = {};
+    this.clueBack = new Set();
+    this.disasters = [];
+    this.stars = { happy: false, flower: false, combo: 0 };
+    this.socialDone = false;
+    this.progressT = 0;
+    this.maxOpen = 0;
+    this._overlap = 0;
+    this._comboKeys = new Set();
+    this._overlapKey = null;
+    this.log = [];
+  }
+
+  get(id) {
+    return this.list.find(j => j.id === id);
+  }
+
+  openJob(id) {
+    const j = this.get(id);
+    if (!j || j.state !== 'hidden') return;
+    j.state = 'open';
+    this.maxOpen = Math.max(this.maxOpen, this.list.filter(x => x.state === 'open').length);
+    this.log.push({ t: this.g.t, ev: 'open', job: id });
+  }
+
+  openJobs() {
+    return this.list.filter(j => j.state === 'open');
+  }
+
+  isBlocked(job) {
+    return this.disasters.some(d => d.job === job.id && !d.short);
+  }
+
+  /** The next undone step of an open job. */
+  nextStep(job) {
+    return job.steps.find(s => !s.done) || null;
+  }
+
+  /**
+   * What a pair (or a use when thing is null) by `who` on `place` would do now.
+   * @returns {{ type: 'step'|'disaster'|'blocked'|'none', job?, step?, disaster? }}
+   */
+  evaluate(who, thing, placeRef) {
+    const m = this.g.m;
+    for (const job of this.openJobs()) {
+      const step = this.nextStep(job);
+      if (!step) continue;
+      const stepRef = refOfPlace(step.place, m);
+      const placeMatch = sameRef(stepRef, placeRef);
+      const thingMatch = (step.thing || null) === (thing || null);
+      if (placeMatch && thingMatch) {
+        if (this.isBlocked(job)) return { type: 'blocked', job };
+        if (step.who === who || (who === 'M' && !job.wrong.M && step.kind === 'pair')) return { type: 'step', job, step };
+        const wrongId = job.wrong[who];
+        if (wrongId) return { type: 'disaster', job, disaster: wrongId };
+        return { type: 'step', job, step };
+      }
+      // Her on his job (a place he must use, or his pair's place), even without the thing.
+      if (who === 'S' && placeMatch && job.wrong.S && step.who === 'M') {
+        if (this.isBlocked(job)) return { type: 'blocked', job };
+        return { type: 'disaster', job, disaster: job.wrong.S };
+      }
+      for (const p of job.wrong.pairs || []) {
+        if (p.thing === thing && sameRef(refOfPlace(p.place, m), placeRef) && who === 'M') {
+          if (this.isBlocked(job)) return { type: 'blocked', job };
+          return { type: 'disaster', job, disaster: p.disaster };
+        }
+      }
+    }
+    return { type: 'none' };
+  }
+
+  /** Marks a step done; finishes the job when it was the last one. */
+  completeStep(job, step) {
+    step.done = true;
+    this.progressT = this.g.t;
+    this.log.push({ t: this.g.t, ev: 'step', job: job.id });
+    if (job.steps.every(s => s.done)) this.finish(job);
+  }
+
+  finish(job) {
+    const g = this.g;
+    job.state = 'done';
+    g.m.done.add(job.id);
+    for (const b of job.builds || []) g.m.built.add(b);
+    this.log.push({ t: g.t, ev: 'done', job: job.id });
+    g.onJobDone?.(job);
+    rebuildMask(g.m);
+    g.save?.('job');
+  }
+
+  // --- disasters and scoped undo ---
+
+  /** Opens a disaster: records the inverse of each change it makes (its job's things, the actor poses, guests moved). */
+  trigger(disasterId) {
+    const g = this.g;
+    const m = g.m;
+    const def = DISASTERS[disasterId];
+    if (!def) return null;
+    const key = disasterId;
+    this.tries[key] = (this.tries[key] || 0) + 1;
+    const repeat = this.album.some(a => a.id === disasterId && a.day === this.day.day);
+    const d = { id: disasterId, job: def.job, t: g.t, short: repeat, until: g.t + (repeat ? SHORT_DISASTER_S : FULL_DISASTER_S),
+      inverse: [], orderSeq: m.mikkel.orderSeq };
+    for (const [who, pose] of Object.entries(def.pose || {})) {
+      const a = who === 'S' ? m.stefy : m.mikkel;
+      d.inverse.push({ kind: 'pose', who, pose: a.pose, x: a.x, y: a.y, orderSeq: m.mikkel.orderSeq });
+      a.pose = pose;
+    }
+    for (const [id, where] of Object.entries(def.moves || {})) {
+      if (m.objects.has(id)) {
+        const o = m.objects.get(id);
+        d.inverse.push({ kind: 'thing', id, x: o.x, y: o.y, heldBy: o.heldBy, visible: o.visible });
+        const z = m.zones.get(where);
+        if (o.heldBy === 'M') m.mikkel.carrying = null;
+        o.heldBy = null;
+        if (z) {
+          o.x = z.x + z.w / 2 - o.w / 2;
+          o.y = z.y + 8;
+        }
+      } else if (m.people.has(id)) {
+        const p = m.people.get(id);
+        d.inverse.push({ kind: 'guest', id, x: p.x, y: p.y, moveSeq: p.moveSeq + 1 });
+        p.moveSeq++;
+        g.walkPersonTo?.(p, where);
+      }
+    }
+    if (def.pose?.M || def.who === 'M') d.inverse.push({ kind: 'mikkel', x: m.mikkel.x, y: m.mikkel.y, orderSeq: m.mikkel.orderSeq });
+    this.disasters.push(d);
+    this.progressT = g.t;
+    if (!repeat) {
+      this.album.push({ id: disasterId, caption: def.caption, day: this.day.day });
+      g.flash?.(def.caption, this.album.length);
+      g.say(def.react, 'chatter', def.who);
+      if (def.joke === 'chair') g.say('d_chair', 'chatter', 'M');
+    } else {
+      g.say('d_short', 'chatter', 'S');
+    }
+    if (this.tries[key] === 2) {
+      g.say(def.who === 'S' ? 'w_right_M' : 'w_right_S', 'hint', 'M');
+      this.clueBack.add(def.job);
+    }
+    g.onDisaster?.(d);
+    return d;
+  }
+
+  /** Q: undo the open disaster nearest to her that is on screen. */
+  undoNearest() {
+    const g = this.g;
+    const open = this.disasters.filter(d => !d.short);
+    if (!open.length) return false;
+    const s = g.m.stefy;
+    const placeOf = (d) => {
+      const job = this.get(d.job);
+      const step = job ? this.nextStep(job) : null;
+      const b = step ? boxOf(g.m, refOfPlace(step.place, g.m)) : null;
+      return b ? { x: b.x + b.w / 2, y: b.y + b.h } : { x: s.x, y: s.y };
+    };
+    open.sort((a, b) => {
+      const pa = placeOf(a);
+      const pb = placeOf(b);
+      return Math.hypot(pa.x - s.x, pa.y - s.y) - Math.hypot(pb.x - s.x, pb.y - s.y);
+    });
+    const d = open.find(x => g.onScreen?.(placeOf(x)) ?? true) || open[0];
+    this.undo(d);
+    return true;
+  }
+
+  undo(d) {
+    const g = this.g;
+    const m = g.m;
+    for (const inv of [...d.inverse].reverse()) {
+      if (inv.kind === 'pose') {
+        const a = inv.who === 'S' ? m.stefy : m.mikkel;
+        if (inv.who === 'M' && m.mikkel.orderSeq !== inv.orderSeq) continue;
+        a.pose = inv.pose;
+      } else if (inv.kind === 'thing') {
+        const o = m.objects.get(inv.id);
+        o.x = inv.x;
+        o.y = inv.y;
+        o.visible = inv.visible;
+        o.heldBy = null;
+      } else if (inv.kind === 'guest') {
+        const p = m.people.get(inv.id);
+        if (p.moveSeq !== inv.moveSeq) continue;
+        p.path = null;
+        p.x = inv.x;
+        p.y = inv.y;
+      } else if (inv.kind === 'mikkel') {
+        if (m.mikkel.orderSeq !== inv.orderSeq) continue;
+        g.placeMikkel?.(inv.x, inv.y);
+      }
+    }
+    this.disasters = this.disasters.filter(x => x !== d);
+    rebuildMask(m);
+    const def = DISASTERS[d.id];
+    if (!d.short && def.undo) g.say(def.undo, 'reply', g.lineWho(def.undo));
+    this.log.push({ t: g.t, ev: 'undo', disaster: d.id });
+    g.onUndo?.(d);
+  }
+
+  /** Short repeats undo themselves after 1 s. */
+  update(dt) {
+    const g = this.g;
+    for (const d of [...this.disasters]) if (d.short && g.t >= d.until) this.undo(d);
+    this._combo(dt);
+  }
+
+  // --- stars ---
+
+  _combo(dt) {
+    const m = this.g.m;
+    const her = m.stefy.busy && !m.stefy.busy.together ? m.stefy.busy.key : this._herCarryKey();
+    const his = m.mikkel.order && !m.mikkel.order.together ? 'o' + m.mikkel.orderSeq : null;
+    if (her && his) {
+      const key = her + '|' + his;
+      if (key !== this._overlapKey) {
+        this._overlapKey = key;
+        this._overlap = 0;
+      }
+      this._overlap += dt;
+      if (this._overlap >= COMBO_S && !this._comboKeys.has(key)) {
+        this._comboKeys.add(key);
+        this.stars.combo++;
+        this.g.onCombo?.(this.stars.combo);
+      }
+    } else {
+      this._overlapKey = null;
+      this._overlap = 0;
+    }
+  }
+
+  _herCarryKey() {
+    const c = this.g.m.stefy.carrying;
+    if (!c) return null;
+    for (const j of this.openJobs()) {
+      const st = this.nextStep(j);
+      if (st && st.who === 'S' && st.thing === c) return 'carry:' + j.id;
+    }
+    return null;
+  }
+
+  guestsHappy() {
+    const guests = this.day.guests || [];
+    const jobsDone = this.list.filter(j => j.guest && guests.includes(j.guest)).every(j => j.state === 'done');
+    return jobsDone && (!this.day.social || this.socialDone);
+  }
+
+  starCount() {
+    return (this.guestsHappy() ? 1 : 0) + (this.stars.flower ? 1 : 0) + (this.stars.combo >= this.day.combo ? 1 : 0);
+  }
+}
+
+export { refOfPlace };

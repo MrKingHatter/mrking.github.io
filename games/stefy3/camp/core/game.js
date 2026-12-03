@@ -1,0 +1,474 @@
+/** game.js - one camp (day 1 or the controls yard): the state, the order of updates and the hooks every module calls */
+import { createModel, rebuildMask, areaAt, standPoint, sameRef } from './model.js';
+import { Bubbles } from './bubbles.js';
+import { Jobs } from './jobs.js';
+import { Lines } from './lines.js';
+import { Rng } from './rng.js';
+import { Targeting } from './targeting.js';
+import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
+import { pressSpace, updateStefy } from './actions.js';
+import { walkStefy, walkPerson } from './walk.js';
+import { Hints } from './hints.js';
+import { KeyHints } from './keyhints.js';
+import { Beats, Dusk } from './daytime.js';
+import { snapshot, writeSave } from './save.js';
+import { WORK_LINES, REFUSALS } from '../data/refusals.js';
+import { DISASTER_LINES } from '../data/disasters.js';
+
+const T = 16;
+const VIEW_W = 320;
+const VIEW_H = 180;
+
+export class CampGame {
+  /**
+   * @param {{ data: object, storage: Storage, seed?: number, sfx?: Function, features?: object[], save?: object }} o
+   * data: { map, objects, people, zones, day, lines: object[][] }
+   */
+  constructor(o) {
+    this.data = o.data;
+    this.day = o.data.day;
+    this.storage = o.storage;
+    this.seed = o.seed ?? 1;
+    this.rng = new Rng(this.seed);
+    this._sfx = o.sfx || (() => {});
+    this.t = 0;
+    this.dt = 0;
+    this.m = createModel(o.data);
+    this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, REFUSALS, DISASTER_LINES);
+    this.bub = new Bubbles(this.lines.byId);
+    this.jobs = new Jobs(this, this.day);
+    this.targeting = new Targeting();
+    this.hints = new Hints();
+    this.keyHints = new KeyHints();
+    this.beats = new Beats(this.day);
+    this.dusk = new Dusk(this.day);
+    this.features = o.features || [];
+    this.touched = new Set();
+    this.time = 'noon';
+    this.modal = null;
+    this.flashState = null;
+    this.glow = null;
+    this.events = [];
+    this.cam = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
+    this.finished = false;
+    this.saves = 0;
+    this.sitMoments = 0;
+    this.boxRecs = [];
+    this.timeChanges = 0;
+    const s = this.m.stefy;
+    const start = this.data.map.SPOTS.start;
+    s.x = start[0] * T;
+    s.y = start[1] * T;
+    for (const f of this.features) f.init?.(this);
+    if (o.save) this._restore(o.save);
+    else this.beats.update(this);
+    this._camTo(s.x, s.y, true);
+  }
+
+  // --- hooks used by the modules ---
+  ev(kind, a) {
+    this.events.push({ t: +this.t.toFixed(2), kind, a: a ?? null });
+  }
+
+  say(id, kind, speaker, at = null) {
+    return this.bub.say(id, kind, speaker, at);
+  }
+
+  lineWho(id) {
+    return this.lines.get(id)?.who || 'S';
+  }
+
+  pool(obj, who) {
+    return this.lines.next(obj, who, this.time === 'noon' ? 'day' : 'eve');
+  }
+
+  pickLine(obj) {
+    return obj === 'letterC' ? 'j1_pick' : null;
+  }
+
+  refusal() {
+    return REFUSALS[this.rng.int(REFUSALS.length)];
+  }
+
+  sfx(name) {
+    this._sfx(name);
+  }
+
+  flash(caption, n) {
+    this.flashState = { caption, n, t: this.t };
+    this.sfx('flash');
+    this.keyHints.show('q');
+  }
+
+  onScreen(p) {
+    const c = this.cam;
+    return p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h;
+  }
+
+  placeMikkel(x, y) {
+    const k = this.m.mikkel;
+    k.x = x;
+    k.y = y;
+    k.path = null;
+  }
+
+  walkPersonTo(p, where) {
+    const spot = where === 'gate' ? [30, 2.5] : this.data.map.SPOTS[where];
+    if (spot) p.goal = { x: spot[0] * T, y: spot[1] * T };
+  }
+
+  setTime(time) {
+    this.time = time;
+    this.timeChanges++;
+  }
+
+  save(point) {
+    if (!this.storage) return;
+    this.saves++;
+    writeSave(this.storage, snapshot(this, point));
+    this.ev('save', point);
+  }
+
+  onJobDone(job) {
+    this.hints.reset();
+    if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
+    if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
+    if (job.id === 'j2') this.keyHints.use('e');
+    if (job.id === 'j3') {
+      this.keyHints.use('eThis');
+      this.keyHints.use('eThere');
+    }
+  }
+
+  onUndo(d) {
+    if (d.id === 'wrapped') this.keyHints.show('e');
+    for (const f of this.features) f.onUndo?.(this, d);
+  }
+
+  spawn(who) {
+    const m = this.m;
+    const SP = this.data.map.SPOTS;
+    if (who === 'mikkel') {
+      const k = m.mikkel;
+      k.present = true;
+      k.x = SP.mikkelGate[0] * T;
+      k.y = SP.mikkelGate[1] * T;
+      k.script = { x: m.stefy.x - 20, y: m.stefy.y + 8 };
+      return;
+    }
+    const p = m.people.get(who);
+    if (!p) return;
+    p.visible = true;
+    if (who === 'emma') {
+      p.x = SP.emmaPine[0] * T;
+      p.y = SP.emmaPine[1] * T;
+      const tent = m.objects.get('tent');
+      if (tent) tent.visible = true;
+      this.keyHints.show('eThis');
+      this.keyHints.show('eThere');
+    } else if (who === 'cyclist') {
+      p.x = 30 * T;
+      p.y = 2.5 * T;
+      p.goal = { x: SP.cyclistDesk[0] * T, y: SP.cyclistDesk[1] * T };
+    } else {
+      const spot = SP[who];
+      if (spot) {
+        p.x = spot[0] * T;
+        p.y = spot[1] * T;
+      }
+    }
+    for (const o of m.objects.values()) if (o.from && m.done.has(o.from)) o.visible = true;
+    rebuildMask(m);
+  }
+
+  /** Opens a key-closed box (porch line or nickname card); null closes it. */
+  box(lineId, opts = {}) {
+    const now = this.boxRecs[this.boxRecs.length - 1];
+    if (now && now.end === null) now.end = this.t;
+    if (!lineId && !opts.card) {
+      this.modal = null;
+      return;
+    }
+    const line = lineId ? this.lines.get(lineId) : null;
+    this.modal = { kind: opts.card ? 'card' : 'box', line, card: opts.card || null };
+    const text = line ? line.text : opts.card;
+    this.boxRecs.push({ id: lineId || 'card', chars: [...text].length, start: this.t, end: null });
+    this.bub.log.push({ id: lineId || 'card', who: line?.who || 'S', text });
+  }
+
+  finishDay() {
+    this.finished = true;
+    this.ev('finished');
+  }
+
+  /** Non-job Space on a place: the toys, the sit spot, the porch, Emma's social step, the guests' chatter. */
+  special(target) {
+    const m = this.m;
+    if (areaAt(m, m.stefy.x, m.stefy.y) === 'reception' && target.type === 'obj') this.touched.add(target.id);
+    if (target.type === 'obj') {
+      const o = m.objects.get(target.id);
+      if (o.id === 'porch' && this.dusk.phase === 'toPorch') {
+        this._sitAt(o);
+        this.dusk.sit(this);
+        return true;
+      }
+      if (o.toy) {
+        this.sfx('bell');
+        this.say(this.pool(o.id, 'S'), 'reply', 'S');
+        this.ev('toy', o.id);
+        return true;
+      }
+      if (o.sit) {
+        this._sitAt(o);
+        if (this.sitMoments === 0) {
+          this.say('sit_1', 'reply', 'S');
+          if (m.mikkel.present) this.say('sit_2', 'chatter', 'M');
+        }
+        this.sitMoments++;
+        this.ev('sit', o.id);
+        return true;
+      }
+    }
+    if (target.type === 'person') {
+      const social = this.day.social;
+      if (social && target.id === social.guest && m.done.has(social.after) && !this.jobs.socialDone) {
+        this.modal = { kind: 'social', ix: 0, social };
+        this.say(social.ask, 'reply', social.guest);
+        this.ev('social-open');
+        return true;
+      }
+      const chat = target.id === 'emma' ? 'emma_chat' : target.id === 'cyclist' ? 'cyc_chat' : null;
+      if (chat) {
+        this.say(chat, 'reply', target.id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  _sitAt(o) {
+    const s = this.m.stefy;
+    if (s.carrying) return;
+    s.sit = true;
+    s.x = o.x + o.w / 2;
+    s.y = Math.max(s.y, o.y + o.h + 10);
+    this.hints.reset();
+  }
+
+  // --- input ---
+
+  /** One frame of input (pressed flags) and movement axes. */
+  input(inp) {
+    if (this.finished) return;
+    const acted = inp.space || inp.e || inp.q;
+    if (acted) this.bub.acted();
+    if (inp.m) this.onMute?.();
+    if (this.modal) {
+      this._modalInput(inp);
+      return;
+    }
+    if (this.dusk.active) {
+      if (inp.space && this.dusk.key(this, 'space')) return;
+      if (inp.esc && this.dusk.key(this, 'esc')) return;
+      if (inp.r) this.bub.repeat();
+      return;
+    }
+    if (inp.esc) {
+      this.modal = { kind: 'pause', ix: 0 };
+      return;
+    }
+    if (inp.r) this.bub.repeat();
+    if (inp.h) {
+      this.hints.fire(this, 'key');
+      return;
+    }
+    const target = this.targeting.target;
+    if (inp.space) {
+      this.hints.reset();
+      if (pressSpace(this, target)) this.keyHints.use('space');
+    } else if (inp.e) {
+      this.hints.reset();
+      pressE(this, target);
+    } else if (inp.q) {
+      if (pressQ(this)) this.keyHints.use('q');
+    }
+  }
+
+  _modalInput(inp) {
+    const md = this.modal;
+    if (md.kind === 'social') {
+      const n = md.social.choices.length;
+      if (inp.left || inp.up) md.ix = (md.ix + n - 1) % n;
+      if (inp.right || inp.down) md.ix = (md.ix + 1) % n;
+      if (inp.space) {
+        const c = md.social.choices[md.ix];
+        this.modal = null;
+        this.jobs.socialDone = true;
+        this.say(c.reply, 'reply', 'S');
+        this.say('so_thanks', 'chatter', md.social.guest);
+        this.ev('social', c.word);
+      } else if (inp.esc) this.modal = null;
+      return;
+    }
+    if (md.kind === 'box' || md.kind === 'card') {
+      if (inp.space) this.dusk.key(this, 'space');
+      return;
+    }
+    if (md.kind === 'pause') {
+      this.pauseInput?.(inp);
+      return;
+    }
+    md.input?.(inp, this);
+  }
+
+  // --- the frame ---
+
+  update(dt, axes) {
+    this.dt = dt;
+    this.t += dt;
+    if (this.finished) return;
+    const s = this.m.stefy;
+    let moved = 0;
+    if (!this.modal && !this.dusk.active) {
+      if ((axes.dx || axes.dy) && s.sit) {
+        s.sit = false;
+      }
+      moved = walkStefy(this.m, axes.dx, axes.dy, dt);
+      if (moved > 0 && !this._wasMoving) this.keyHints.use('move');
+      this._wasMoving = moved > 0;
+    }
+    updateStefy(this);
+    for (const f of this.features) f.update?.(this, dt);
+    updateMikkel(this, dt);
+    for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
+    this.jobs.update(dt);
+    this.beats.update(this);
+    this.dusk.update(this, dt);
+    const limit = this.features.find(f => f.limit)?.limit;
+    this.targeting.update(this.m, dt, limit ? (ref, b) => limit(this, ref, b) : null);
+    if (this.targeting.target?.id === 'letterC') this.keyHints.show('space');
+    const paused = s.sit || !!this.modal || this.dusk.active || !!s.busy;
+    this.hints.update(this, dt, paused);
+    if (this.jobs.progressT === this.t) this.hints.reset();
+    this.bub.update(dt, moved);
+    this._camera(dt);
+  }
+
+  _camTo(x, y, snap) {
+    const c = this.cam;
+    const tx = Math.max(0, Math.min(this.m.w - c.w, x - c.w / 2));
+    const ty = Math.max(0, Math.min(this.m.h - c.h, y - c.h / 2));
+    if (snap) {
+      c.x = tx;
+      c.y = ty;
+    }
+    return { tx, ty };
+  }
+
+  _camera(dt) {
+    const c = this.cam;
+    const s = this.m.stefy;
+    if (this.dusk.cam) {
+      const { tx, ty } = this._camTo(this.dusk.cam.x, this.dusk.cam.y, false);
+      c.x += (tx - c.x) * Math.min(1, dt * 3);
+      c.y += (ty - c.y) * Math.min(1, dt * 3);
+      return;
+    }
+    // dead zone: she stays in the middle third
+    const sx = s.x - c.x;
+    const sy = s.y - c.y;
+    let nx = c.x;
+    let ny = c.y;
+    if (sx < c.w / 3) nx = s.x - c.w / 3;
+    if (sx > (c.w * 2) / 3) nx = s.x - (c.w * 2) / 3;
+    if (sy < c.h / 3) ny = s.y - c.h / 3;
+    if (sy > (c.h * 2) / 3) ny = s.y - (c.h * 2) / 3;
+    const ease = s.sit ? Math.min(1, dt * 2) : 1;
+    c.x += (Math.max(0, Math.min(this.m.w - c.w, nx)) - c.x) * ease;
+    c.y += (Math.max(0, Math.min(this.m.h - c.h, ny)) - c.y) * ease;
+  }
+
+  // --- save and load ---
+
+  _restore(d) {
+    const m = this.m;
+    this.rng.state = d.rng >>> 0;
+    for (const b of d.beat) {
+      const beat = this.day.beats.find(x => x.id === b);
+      if (!beat) continue;
+      this.beats.fired.add(b);
+      this.beats.firedAt[b] = 0;
+      for (const w of beat.spawn || []) this.spawn(w);
+    }
+    for (const js of d.jobs) {
+      const j = this.jobs.get(js.id);
+      if (!j) continue;
+      j.state = js.state;
+      j.steps.forEach((s, i) => { s.done = !!js.steps[i]; });
+    }
+    for (const id of d.done) m.done.add(id);
+    for (const id of d.built) m.built.add(id);
+    for (const t of d.things) {
+      const o = m.objects.get(t.id);
+      if (!o) continue;
+      o.x = t.x;
+      o.y = t.y;
+      o.visible = t.visible;
+      o.heldBy = null;
+      if (!t.carry) o.carry = false;
+      o.placed = t.placed;
+    }
+    this.jobs.album = d.album || [];
+    this.jobs.stars = { happy: false, flower: !!d.stars?.flower, combo: d.stars?.combo || 0 };
+    this.jobs.socialDone = !!d.social;
+    this.jobs.tries = d.tries || {};
+    this.lines.pos = d.pools || {};
+    // an open disaster is undone on load: its things go back
+    for (const dd of d.disasters || []) {
+      for (const inv of dd.inverse) {
+        if (inv.kind !== 'thing') continue;
+        const o = m.objects.get(inv.id);
+        o.x = inv.x;
+        o.y = inv.y;
+        o.visible = inv.visible;
+      }
+    }
+    for (const p of m.people.values()) {
+      if (!p.visible) continue;
+      const spot = p.id === 'cyclist' ? (m.done.has('j5') ? 'cyclistPitch' : 'cyclistDesk') : p.id === 'emma' ? 'emmaPine' : null;
+      if (spot) {
+        p.x = this.data.map.SPOTS[spot][0] * T;
+        p.y = this.data.map.SPOTS[spot][1] * T;
+      }
+    }
+    if (d.point === 'dusk' || d.point === 'porch') {
+      this.setTime('night');
+      this.dusk.phase = 'toPorch';
+    }
+    const k = m.mikkel;
+    if (k.present) {
+      k.script = null;
+      k.x = m.stefy.x - 20;
+      k.y = m.stefy.y;
+    }
+    rebuildMask(m);
+    this.ev('loaded', d.point);
+  }
+
+  /** The state hash of the determinism assert (day, beats, jobs, placed things, positions to a pixel, collections, rng). */
+  stateHash() {
+    const m = this.m;
+    const parts = [this.day.day, [...this.beats.fired].join(','), this.jobs.list.map(j => j.state + j.steps.map(s => +s.done).join('')).join('|'),
+      [...m.objects.values()].filter(o => o.tag === 'thing').map(o => `${o.id}@${Math.round(o.x)},${Math.round(o.y)},${+o.visible}`).join(';'),
+      `S${Math.round(m.stefy.x)},${Math.round(m.stefy.y)}`, `M${Math.round(m.mikkel.x)},${Math.round(m.mikkel.y)}`,
+      this.jobs.album.map(a => a.id).join(','), this.jobs.stars.combo, +this.jobs.stars.flower, this.rng.state];
+    let h = 2166136261;
+    for (const ch of parts.join('#')) {
+      h ^= ch.charCodeAt(0);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16);
+  }
+}
+
+export { standPoint, sameRef, clearHeld };

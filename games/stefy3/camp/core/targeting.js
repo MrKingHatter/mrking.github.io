@@ -1,0 +1,88 @@
+/** targeting.js - the one outlined target: things, places, zones, people and Mikkel; facing-weighted, sticky (gate 2 §1) */
+import { REACH, ZONE_EDGE, boxOf, distToBox, sameRef } from './model.js';
+
+const CONE_COS = Math.cos((35 * Math.PI) / 180);
+const OFF_CONE = 2.2;
+const STICKY_PX = 4;
+const STICKY_S = 0.15;
+
+/** Every candidate in reach with its score (lower is better). `limit(ref)` can veto (the torch circle). */
+export function candidates(m, limit = null) {
+  const s = m.stefy;
+  const out = [];
+  const fl = Math.hypot(s.fx, s.fy) || 1;
+  const consider = (ref, b) => {
+    if (!b) return;
+    const d = distToBox(s.x, s.y, b);
+    if (d > REACH) return;
+    if (limit && !limit(ref, b)) return;
+    const cx = b.x + b.w / 2 - s.x;
+    const cy = b.y + b.h / 2 - s.y;
+    const cl = Math.hypot(cx, cy) || 1;
+    const cos = (cx * s.fx + cy * s.fy) / (cl * fl);
+    const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3);
+    out.push({ ref, score, d });
+  };
+  for (const o of m.objects.values()) {
+    if (!o.visible || o.heldBy || o.id === s.carrying) continue;
+    consider({ type: 'obj', id: o.id }, boxOf(m, { type: 'obj', id: o.id }));
+  }
+  for (const p of m.people.values()) if (p.visible) consider({ type: 'person', id: p.id }, boxOf(m, { type: 'person', id: p.id }));
+  if (m.mikkel.present && !m.mikkel.lifted) consider({ type: 'mikkel', id: 'M' }, boxOf(m, { type: 'mikkel', id: 'M' }));
+  out.sort((a, b) => a.score - b.score);
+  if (!out.length) {
+    for (const z of m.zones.values()) {
+      if (z.hidden) continue;
+      const d = distToBox(s.x, s.y, z);
+      const inside = d === 0;
+      if (inside || d <= ZONE_EDGE) {
+        if (limit && !limit({ type: 'zone', id: z.id }, z)) continue;
+        out.push({ ref: { type: 'zone', id: z.id }, score: 50 + d - (z.kind === 'pitch' ? 1 : 0), d });
+      }
+    }
+    out.sort((a, b) => a.score - b.score);
+  }
+  return out;
+}
+
+export class Targeting {
+  constructor() {
+    this.target = null;
+    this._challenger = null;
+    this._challengeT = 0;
+    this.switches = 0;
+  }
+
+  update(m, dt, limit = null) {
+    const list = candidates(m, limit);
+    const best = list[0] || null;
+    const cur = this.target ? list.find(c => sameRef(c.ref, this.target)) : null;
+    if (!best) {
+      this._set(null);
+      return null;
+    }
+    if (!cur) {
+      this._set(best.ref);
+      return this.target;
+    }
+    if (sameRef(best.ref, cur.ref) || best.score > cur.score - STICKY_PX) {
+      this._challenger = null;
+      this._challengeT = 0;
+      return this.target;
+    }
+    if (!sameRef(this._challenger, best.ref)) {
+      this._challenger = best.ref;
+      this._challengeT = 0;
+    }
+    this._challengeT += dt;
+    if (this._challengeT >= STICKY_S) this._set(best.ref);
+    return this.target;
+  }
+
+  _set(ref) {
+    if (!sameRef(ref, this.target) && (ref || this.target)) this.switches++;
+    this.target = ref;
+    this._challenger = null;
+    this._challengeT = 0;
+  }
+}

@@ -1,0 +1,150 @@
+/** nav.js - the one walk mask (8 px cells) for her collision and his A*, re-planned when a layer changes the mask */
+
+export const CELL = 8;
+
+export class WalkMask {
+  /** @param {number} w @param {number} h - size in cells */
+  constructor(w, h) {
+    this.w = w;
+    this.h = h;
+    this.cells = new Uint8Array(w * h);
+    this.version = 0;
+  }
+
+  /** Marks a pixel rect walkable (1) or blocked (0). */
+  fillPx(x, y, w, h, v) {
+    const x0 = Math.max(0, Math.floor(x / CELL));
+    const y0 = Math.max(0, Math.floor(y / CELL));
+    const x1 = Math.min(this.w, Math.ceil((x + w) / CELL));
+    const y1 = Math.min(this.h, Math.ceil((y + h) / CELL));
+    for (let cy = y0; cy < y1; cy++) for (let cx = x0; cx < x1; cx++) this.cells[cy * this.w + cx] = v;
+    this.version++;
+  }
+
+  walkableCell(cx, cy) {
+    return cx >= 0 && cy >= 0 && cx < this.w && cy < this.h && this.cells[cy * this.w + cx] === 1;
+  }
+
+  walkablePx(x, y) {
+    return this.walkableCell(Math.floor(x / CELL), Math.floor(y / CELL));
+  }
+
+  /** True when a feet box (half-width hw, depth 3 px) at (x, y) stays on walkable cells. */
+  fits(x, y, hw = 3) {
+    return this.walkablePx(x - hw, y - 3) && this.walkablePx(x + hw - 0.01, y - 3) &&
+      this.walkablePx(x - hw, y - 0.01) && this.walkablePx(x + hw - 0.01, y - 0.01);
+  }
+
+  /** Cells reachable from a pixel point (flood fill, 4-way). */
+  flood(x, y) {
+    const seen = new Uint8Array(this.w * this.h);
+    const sx = Math.floor(x / CELL);
+    const sy = Math.floor(y / CELL);
+    if (!this.walkableCell(sx, sy)) return seen;
+    const q = [sy * this.w + sx];
+    seen[q[0]] = 1;
+    while (q.length) {
+      const i = q.pop();
+      const cx = i % this.w;
+      const cy = (i - cx) / this.w;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        const j = ny * this.w + nx;
+        if (this.walkableCell(nx, ny) && !seen[j]) {
+          seen[j] = 1;
+          q.push(j);
+        }
+      }
+    }
+    return seen;
+  }
+}
+
+/** The nearest walkable cell centre to a pixel point (searching outwards), as pixels. */
+export function nearestWalkable(mask, x, y, maxR = 12) {
+  const cx = Math.floor(x / CELL);
+  const cy = Math.floor(y / CELL);
+  for (let r = 0; r <= maxR; r++) {
+    let best = null;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (!mask.walkableCell(cx + dx, cy + dy)) continue;
+        const px = (cx + dx + 0.5) * CELL;
+        const py = (cy + dy + 0.5) * CELL;
+        const d = (px - x) ** 2 + (py - y) ** 2;
+        if (!best || d < best.d) best = { x: px, y: py, d };
+      }
+    }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return null;
+}
+
+/** A* over the mask (8-way, no corner cutting); returns pixel waypoints (cell centres) or null. */
+export function findPath(mask, from, to) {
+  const s = nearestWalkable(mask, from.x, from.y);
+  const g = nearestWalkable(mask, to.x, to.y);
+  if (!s || !g) return null;
+  const W = mask.w;
+  const sx = Math.floor(s.x / CELL);
+  const sy = Math.floor(s.y / CELL);
+  const gx = Math.floor(g.x / CELL);
+  const gy = Math.floor(g.y / CELL);
+  const start = sy * W + sx;
+  const goal = gy * W + gx;
+  const N = W * mask.h;
+  const gs = new Float32Array(N).fill(Infinity);
+  const came = new Int32Array(N).fill(-1);
+  const closed = new Uint8Array(N);
+  const open = [start];
+  const fs = new Float32Array(N).fill(Infinity);
+  const h = (i) => {
+    const x = i % W;
+    const y = (i - x) / W;
+    const dx = Math.abs(x - gx);
+    const dy = Math.abs(y - gy);
+    return Math.max(dx, dy) + 0.414 * Math.min(dx, dy);
+  };
+  gs[start] = 0;
+  fs[start] = h(start);
+  while (open.length) {
+    let bi = 0;
+    for (let k = 1; k < open.length; k++) if (fs[open[k]] < fs[open[bi]]) bi = k;
+    const cur = open[bi];
+    open[bi] = open[open.length - 1];
+    open.pop();
+    if (cur === goal) break;
+    if (closed[cur]) continue;
+    closed[cur] = 1;
+    const cx = cur % W;
+    const cy = (cur - cx) / W;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (!mask.walkableCell(nx, ny)) continue;
+        if (dx && dy && (!mask.walkableCell(cx + dx, cy) || !mask.walkableCell(cx, cy + dy))) continue;
+        const j = ny * W + nx;
+        if (closed[j]) continue;
+        const ng = gs[cur] + (dx && dy ? 1.414 : 1);
+        if (ng < gs[j]) {
+          gs[j] = ng;
+          fs[j] = ng + h(j);
+          came[j] = cur;
+          open.push(j);
+        }
+      }
+    }
+  }
+  if (came[goal] === -1 && goal !== start) return null;
+  const pts = [];
+  for (let i = goal; i !== -1 && i !== start; i = came[i]) {
+    const x = i % W;
+    pts.push({ x: (x + 0.5) * CELL, y: ((i - x) / W + 0.5) * CELL });
+  }
+  pts.reverse();
+  return pts;
+}
