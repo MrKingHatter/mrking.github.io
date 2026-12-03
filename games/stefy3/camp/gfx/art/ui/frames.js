@@ -179,26 +179,6 @@ export function photoCorners(ctx, x, y, w, h) {
   }
 }
 
-/** The guest-book page: an open book, leather cover, two pages, the spine and a ribbon. */
-export function guestbook(ctx, x, y, w, h) {
-  rr(ctx, x, y, w, h, P.OUTLINE, 2);
-  rr(ctx, x + 1, y + 1, w - 2, h - 2, P.T3, 1);
-  rr(ctx, x + 1, y + 1, w - 2, h - 3, P.T1, 1);
-  const mid = x + Math.floor(w / 2);
-  rr(ctx, x + 4, y + 3, mid - x - 4, h - 7, P.P0, 1);
-  rr(ctx, mid, y + 3, x + w - 4 - mid, h - 7, P.P0, 1);
-  ctx.fillStyle = hex(P.P1);
-  ctx.fillRect(x + 4, y + h - 5, w - 8, 1);
-  ctx.fillRect(mid - 2, y + 3, 2, h - 8);
-  ctx.fillStyle = hex(P.P2);
-  ctx.fillRect(mid, y + 3, 1, h - 8);
-  ctx.fillStyle = hex(P.OL_PINK);
-  ctx.fillRect(mid + 3, y + 1, 2, h - 2);
-  ctx.fillStyle = hex(P.OL_DARK);
-  ctx.fillRect(mid + 3, y + h - 1, 1, 2);
-  ctx.fillRect(mid + 4, y + h - 1, 1, 1);
-}
-
 /** The camera flash, t seconds after it: a white flash, then sparkles fading at the corners. */
 export function flash(ctx, x, y, w, h, t = 0) {
   if (t < 0.06) {

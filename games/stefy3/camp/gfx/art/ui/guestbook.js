@@ -1,0 +1,204 @@
+/** guestbook.js - the dusk guest book: an open book (cover, two pages, gutter, ribbon) and the day's entry written in it */
+// The left page is the entry as a guest writes it: the date heading, the caption in ink on faint rules, the stars
+// (earned gold, not earned an outline) each with a tiny drawn icon for what it is for. The right page holds the day's
+// pressed flower taped down (drawn per id, a generic one otherwise) and a small sketch of the sign with its letter back.
+// Nothing is drawn across the gutter; the ribbon hangs from the top edge over the spine.
+import { PALETTE } from '../../palette.js';
+import { drawText, wrap, LINE_HEIGHT } from '../../../core/font.js';
+import { rr, hex } from './frames.js';
+
+const P = PALETTE;
+const INK = P.CHAR_B_LC;
+const RULE = P.P1;
+const GUTTER = 6;
+const MARGIN = 9;
+const RULE_GAP = 11;
+const MAX_CAPTION_LINES = 4;
+
+function px(ctx, x, y, col, w = 1, h = 1) {
+  ctx.fillStyle = hex(col);
+  ctx.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+/** Paints a grid of keys at (x, y); '.' is empty. */
+function grid(ctx, rows, x, y, keys) {
+  rows.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) if (keys[row[c]] !== undefined) px(ctx, x + c, y + r, keys[row[c]]);
+  });
+}
+
+/** A filled disc of radius r (pixel centres inside r + 0.3). */
+function disc(ctx, cx, cy, r, col) {
+  for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
+    for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx++) if (dx * dx + dy * dy <= (r + 0.3) * (r + 0.3)) px(ctx, cx + dx, cy + dy, col);
+  }
+}
+
+/** The page rects of a book drawn at (x, y, w, h): [left, right], each { x, y, w, h }, the gutter left out. */
+export function pagesOf(x, y, w, h) {
+  const mid = x + Math.floor(w / 2);
+  const top = y + 3;
+  const ph = h - 8;
+  return [{ x: x + 4, y: top, w: mid - GUTTER - x - 4, h: ph }, { x: mid + GUTTER, y: top, w: x + w - 4 - mid - GUTTER, h: ph }];
+}
+
+/** The open book: leather cover, two pages curving into the gutter, the spine and the ribbon from the top edge. */
+export function book(ctx, x, y, w, h) {
+  rr(ctx, x, y, w, h, P.OUTLINE, 2);
+  rr(ctx, x + 1, y + 1, w - 2, h - 2, P.T3, 1);
+  rr(ctx, x + 1, y + 1, w - 2, h - 3, P.T1, 1);
+  const mid = x + Math.floor(w / 2);
+  // the page block: paper edges under each page, then the pages
+  rr(ctx, x + 3, y + 3, w - 6, h - 6, P.P2, 1);
+  rr(ctx, x + 4, y + 3, mid - x - 4, h - 8, P.P0, 1);
+  rr(ctx, mid, y + 3, x + w - 4 - mid, h - 8, P.P0, 1);
+  // the gutter: the paper darkens as it curves into the spine
+  px(ctx, mid - GUTTER, y + 3, P.P1, GUTTER - 2, h - 8);
+  px(ctx, mid - 2, y + 3, P.P2, 2, h - 8);
+  px(ctx, mid, y + 3, P.ST1, 1, h - 8);
+  px(ctx, mid + 1, y + 3, P.P2, 2, h - 8);
+  px(ctx, mid + 3, y + 3, P.P1, GUTTER - 3, h - 8);
+  // the ribbon: from the top edge down over the spine, a forked end in the gutter
+  const rl = 22;
+  px(ctx, mid - 1, y, P.OL_DARK, 3, 1);
+  px(ctx, mid - 1, y + 1, P.OL_PINK, 3, rl);
+  px(ctx, mid + 1, y + 1, P.OL_DARK, 1, rl);
+  px(ctx, mid - 1, y + 1 + rl, P.OL_PINK, 1, 1);
+  px(ctx, mid + 1, y + 1 + rl, P.OL_DARK, 1, 1);
+}
+
+const STAR = [
+  '....O....',
+  '...OFO...',
+  'OOOFFFOOO',
+  'OFFFFFFFO',
+  '.OFFFFFO.',
+  '..OFFFO..',
+  '.OFFOFFO.',
+  '.OFO.OFO.',
+  '.OO...OO.',
+];
+
+/** What each star is for, as a tiny drawn icon: the guests (a heart), the hidden flower, the two together. */
+const MEANINGS = [
+  ['.U.U.', 'UUUUU', 'UUUUQ', '.UUQ.', '..Q..'],
+  ['.U.U.', 'UUFUU', '.UQU.', '..2..', '.22..'],
+  ['.k...k.', 'kkk.kkk', '.kkkkk.', '.k...k.', 'k.k.k.k'],
+];
+const MEANING_KEYS = { U: P.OL_PINK, Q: P.OL_DARK, F: P.GOLD, '2': P.G3, k: INK };
+
+function star(ctx, x, y, earned) {
+  if (earned) {
+    grid(ctx, STAR, x, y, { O: P.GOLD_D, F: P.GOLD });
+    px(ctx, x + 4, y + 2, P.BULB);
+  } else grid(ctx, STAR, x, y, { O: P.P2 });
+}
+
+/** A long narrow leaf from (x, y) in direction (dx, dy), len pixels, with its midrib. */
+function leaf(ctx, x, y, dx, dy, len) {
+  const l = Math.hypot(dx, dy);
+  const ux = dx / l;
+  const uy = dy / l;
+  for (let i = 0; i <= len; i++) {
+    const half = Math.sin(Math.PI * i / len) * 1.6;
+    for (let s = -2; s <= 2; s++) {
+      if (Math.abs(s) > half + 0.2) continue;
+      px(ctx, x + ux * i - uy * s, y + uy * i + ux * s, s === 0 ? P.G3 : P.G2);
+    }
+  }
+}
+
+/** One five-petal bloom at (cx, cy): petals, their shade, the centre. */
+function bloom(ctx, cx, cy, r, petal, shade, centre, turn = 0) {
+  for (let i = 0; i < 5; i++) {
+    const a = turn + i * Math.PI * 2 / 5;
+    disc(ctx, Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), r * 0.62, petal);
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = turn + i * Math.PI * 2 / 5 + 0.5;
+    px(ctx, Math.round(cx + Math.cos(a) * r * 0.9), Math.round(cy + Math.sin(a) * r * 0.9), shade);
+  }
+  disc(ctx, cx, cy, Math.max(0.6, r * 0.3), centre);
+}
+
+/** A strip of tape across (x, y), w wide, tilted by `lean` px over its width. */
+function tape(ctx, x, y, w, lean) {
+  for (let i = 0; i < w; i++) {
+    const yy = y + Math.round(lean * i / w);
+    px(ctx, x + i, yy, P.ST0, 1, 4);
+    px(ctx, x + i, yy + 4, P.ST1);
+  }
+  px(ctx, x, y, P.ST1, 1, 4);
+}
+
+/** Pressed flowers by the day's flower id, drawn flat around (cx, cy) in about 40 x 48. */
+const PRESSED = {
+  oleander(ctx, cx, cy) {
+    px(ctx, cx, cy - 6, P.G3, 1, 26);
+    px(ctx, cx + 1, cy + 4, P.G3, 1, 16);
+    leaf(ctx, cx, cy + 6, -1, 0.9, 17);
+    leaf(ctx, cx + 1, cy + 9, 1, 0.75, 17);
+    leaf(ctx, cx, cy + 15, -1, 0.35, 14);
+    bloom(ctx, cx - 6, cy - 10, 5, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.3);
+    bloom(ctx, cx + 7, cy - 8, 4, P.OL_LIGHT, P.OL_PINK, P.OL_DARK, 1.1);
+    bloom(ctx, cx, cy - 18, 3, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.7);
+  },
+  generic(ctx, cx, cy) {
+    px(ctx, cx, cy - 4, P.G3, 1, 24);
+    leaf(ctx, cx, cy + 8, -1, 0.6, 11);
+    leaf(ctx, cx + 1, cy + 12, 1, 0.6, 11);
+    bloom(ctx, cx, cy - 10, 5, P.CHAR_L, P.CHAR_L_LC, P.GOLD, 0.2);
+  },
+};
+
+/** The sign sketch: the camp sign on its post, its letter painted back on, at (x, y) about 34 x 30. */
+function signSketch(ctx, x, y, letter) {
+  px(ctx, x + 15, y + 17, P.W2, 4, 13);
+  px(ctx, x + 15, y + 17, P.W1, 2, 13);
+  rr(ctx, x, y, 34, 19, P.W2, 1);
+  rr(ctx, x + 1, y + 1, 32, 17, P.W0, 0);
+  px(ctx, x + 1, y + 16, P.W1, 32, 1);
+  px(ctx, x + 2, y + 2, P.W2);
+  px(ctx, x + 31, y + 2, P.W2);
+  drawText(ctx, letter, x + 14, y + 3, hex(P.T1), hex(P.T3));
+  // a little shine where the letter is new
+  px(ctx, x + 26, y + 5, P.BULB);
+  px(ctx, x + 25, y + 6, P.BULB, 3, 1);
+  px(ctx, x + 26, y + 7, P.BULB);
+  px(ctx, x + 8, y + 29, P.P2, 18, 1);
+}
+
+/**
+ * The day's entry on a book drawn at (x, y, w, h). e: { day, caption, stars: [guests, flower, together] (booleans),
+ * flower: the pressed flower's id or null, sign: the sign's letter or null }.
+ */
+export function entry(ctx, x, y, w, h, e) {
+  const [L, R] = pagesOf(x, y, w, h);
+  const lx = L.x + MARGIN;
+  const tw = L.w - 2 * MARGIN;
+  const ink = hex(INK);
+  drawText(ctx, 'Day ' + e.day, lx, L.y + 5, ink);
+  px(ctx, lx, L.y + 16, INK, Math.min(tw, 28), 1);
+  // the caption on ruled lines (the rules run on below it, as on a real page)
+  const lines = wrap(e.caption || '', tw).slice(0, MAX_CAPTION_LINES);
+  const first = L.y + 22;
+  for (let i = 0; i < MAX_CAPTION_LINES + 1; i++) px(ctx, L.x + 4, first + i * RULE_GAP + LINE_HEIGHT - 1, RULE, L.w - 8, 1);
+  lines.forEach((line, i) => drawText(ctx, line, lx, first + i * RULE_GAP, ink));
+  // the stars, each with its tiny meaning beside it
+  const sy = L.y + L.h - 18;
+  e.stars.forEach((on, i) => {
+    const sx = lx + i * Math.floor(tw / 3);
+    star(ctx, sx, sy, on);
+    grid(ctx, MEANINGS[i], sx + 11, sy + 4, on ? MEANING_KEYS : { ...MEANING_KEYS, U: P.P2, Q: P.P2, F: P.P2, '2': P.P2, k: P.P2 });
+  });
+  // the right page: the pressed flower taped at the top, the sign sketch below; blank paper when there is none
+  const rc = R.x + Math.floor(R.w / 2);
+  if (e.flower) {
+    const fy = R.y + 30;
+    (PRESSED[e.flower] || PRESSED.generic)(ctx, rc, fy);
+    tape(ctx, rc - 6, fy + 18, 13, -1);
+    tape(ctx, rc - 19, fy + 12, 8, 2);
+    tape(ctx, rc + 6, fy - 15, 8, -1);
+  }
+  if (e.sign) signSketch(ctx, rc - 17, R.y + R.h - 36, e.sign);
+}
