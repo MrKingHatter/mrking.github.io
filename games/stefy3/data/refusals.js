@@ -15,12 +15,12 @@ export const WORK_LINES = [
   line('w_right_S', 'M', 'That one is yours, boss.', W),
   line('w_right_M', 'M', 'Let me do that one.', W),
   line('w_heavy', 'S', 'Too heavy. Mikkel?', W),
-  line('w_his', 'S', 'Mikkel\'s job. E.', W),
-  line('w_his_none', 'S', 'Not for me. I need tall staff. Rude.', W),
+  line('w_his', 'S', 'That\'s Mikkel\'s job.', W),
+  line('w_his_none', 'S', 'I can\'t lift that. I need tall staff.', W),
   line('w_his_here', 'M', 'Here. I hold it, you point, boss.', W),
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),
-  line('w_blocked', 'M', 'Q first, boss? It\'s a mess.', W),
+  line('w_blocked', 'M', 'Let\'s clean up this mess first, boss.', W),
 ];
 
 export const REFUSALS = [
@@ -31,7 +31,7 @@ export const REFUSALS = [
   'Even I have limits. Small ones.',
   'Is this a test?',
   'I\'m tall, not magic.',
-  'Hmm. No outcome detected.',
+  'Hmm. I don\'t think that does anything.',
   'My manual says no.',
   'Bold plan. No.',
 ].map((t, i) => line('rf_' + (i + 1), 'M', t, W));
