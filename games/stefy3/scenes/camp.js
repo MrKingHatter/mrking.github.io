@@ -210,15 +210,26 @@ export class CampScene extends Scene {
     }
   }
 
+  /**
+   * The camera in whole layer pixels, rounded from her side: her screen spot is round(her - cam), so while the camera
+   * follows her (cam = her - a third of the view, a fraction apart) she holds still on screen and the world scrolls in
+   * whole pixels with her drawn position. Rounding the camera and her separately made her jump a pixel back and forth.
+   */
+  _camPx(g) {
+    const s = g.m.stefy;
+    return {
+      x: Math.round(s.x) - Math.round(s.x - g.cam.x),
+      y: Math.round(s.y) - Math.round(s.y - g.cam.y),
+    };
+  }
+
   render() {
     const g = this.game;
     const r = this.world.globals.renderer;
     if (!g || !r) return;
     const ctx = r.ctx;
     this._bake(g);
-    const cam = g.cam;
-    const cx = Math.round(cam.x);
-    const cy = Math.round(cam.y);
+    const { x: cx, y: cy } = this._camPx(g);
     ctx.drawImage(this._layer.canvas, cx, cy, 320, 180, 0, 0, 320, 180);
     const time = g.time;
     const L = this._lights;
@@ -444,7 +455,7 @@ export class CampScene extends Scene {
     const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp].filter(Boolean).map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
     const icons = this.iconBoxes || [];
-    const avoid = [...heads, ...icons, ...(tb ? [{ x: tb.x - g.cam.x, y: tb.y - g.cam.y, w: tb.w, h: tb.h, what: 'target' }] : [])];
+    const avoid = [...heads, ...icons, ...(tb ? [{ x: tx(tb.x), y: ty(tb.y), w: tb.w, h: tb.h, what: 'target' }] : [])];
     const ax = tx(anchor.x);
     const ay = ty(anchor.y);
     // pinned: the spot is chosen once per bubble as an offset from the speaker, and follows the speaker on a loose leash

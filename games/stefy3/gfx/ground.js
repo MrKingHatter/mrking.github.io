@@ -167,6 +167,50 @@ export const DARKER = new Map([
   [C.OL_LIGHT, C.OL_PINK], [C.OL_PINK, C.OL_DARK], [C.OL_DARK, C.OL_DARK],
 ]);
 
+/**
+ * Grass she cannot walk on reads as rough at a glance: one palette step darker, tall blades standing in it, and a jagged
+ * fringe of dark tufts along the edge of the open ground. The edge follows the walkable tiles exactly (map.WALK, the
+ * same rects as the walk mask), so the drawn border is where her feet stop.
+ */
+function roughBlocked(map, kb, col, out, W, H) {
+  const tw = map.MAP_W;
+  const th = map.MAP_H;
+  const walkT = new Uint8Array(tw * th);
+  for (const r of map.WALK || []) {
+    const [rx, ry, rw, rh] = r.rect;
+    for (let ty = Math.max(0, ry); ty < Math.min(th, ry + rh); ty++) {
+      for (let tx = Math.max(0, rx); tx < Math.min(tw, rx + rw); tx++) walkT[ty * tw + tx] = 1;
+    }
+  }
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && walkT[Math.floor(y / T) * tw + Math.floor(x / T)] === 1;
+  const R = 3;
+  const seed = (x, y) => y < H && walk(x, y) === false && GREEN.has(kb[y * W + x]) && hsh(x, y, 11) < 0.045;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (!GREEN.has(kb[i]) || walk(x, y)) continue;
+      // the distance (in px, square) to open ground: only pixels near a tile edge can be near it
+      let d = Infinity;
+      const ex = x % T;
+      const ey = y % T;
+      if (ex < R || ex >= T - R || ey < R || ey >= T - R) {
+        for (let dy = -R; dy <= R; dy++) {
+          for (let dx = -R; dx <= R; dx++) if (walk(x + dx, y + dy)) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
+        }
+      }
+      const jag = 1 + Math.floor(hsh(x >> 1, y >> 1, 17) * R);
+      if (d <= jag) {
+        out[i] = d === 1 ? C.G4 : C.G3;
+        continue;
+      }
+      if (seed(x, y)) out[i] = C.G4;
+      else if (seed(x, y + 1)) out[i] = C.G3;
+      else if (seed(x, y + 2)) out[i] = C.G2;
+      else out[i] = DARKER.get(out[i]) ?? DARKER.get(col[i]) ?? out[i];
+    }
+  }
+}
+
 /** The kind of every 16 px tile, from the map's scenery, its walkable ground and the pitches on grass (later rects win). */
 export function kindTiles(map, zones = []) {
   const tw = map.MAP_W;
@@ -187,7 +231,8 @@ export function kindTiles(map, zones = []) {
 /**
  * The whole map's ground as RGBA (MAP_W x MAP_H tiles): every pixel's kind from its tile, looked up at a point wobbled
  * by value noise (so no border runs along a tile edge), painted by its kind, then the sample's edges (sand S2 against
- * grass G2, foam on the shore, dark rims under hedges and woods), grass tufts, and the ground shadows: shadows
+ * grass G2, foam on the shore, dark rims under hedges and woods), grass tufts, the rough grass off the walkable ground,
+ * and the ground shadows: shadows
  * [{ cx, cy, rx, ry }] darken one palette step. Deterministic; every pixel a palette colour.
  */
 export function composeGround(map, zones = [], { shadows = [] } = {}) {
@@ -236,6 +281,7 @@ export function composeGround(map, zones = [], { shadows = [] } = {}) {
       }
     }
   }
+  roughBlocked(map, kb, col, out, W, H);
   for (const s of shadows) {
     for (let y = Math.floor(s.cy - s.ry); y <= s.cy + s.ry; y++) {
       for (let x = Math.floor(s.cx - s.rx); x <= s.cx + s.rx; x++) {
