@@ -30,8 +30,8 @@ const CYCLIST = [
   '....xxx..xxx....',
   '................',
 ];
-// a sweat drop on his cheek
-const CYCLIST_IDLE = paint(CYCLIST, [[10, 6, 'D']]);
+// no sweat drop: a blue pixel under the sunglasses read as a tear
+const CYCLIST_IDLE = CYCLIST;
 // "Ciao!": the right arm up, the hand waving out and back
 const ARM_UP = [...column(12, 12, 15, '.'), [13, 10, 'E'], [13, 11, 'E']];
 const WAVE_A = paint(CYCLIST_IDLE, [...ARM_UP, ...column(13, 5, 9, 's')]);
