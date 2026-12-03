@@ -10,7 +10,7 @@ import { pressSpace, updateStefy } from './actions.js';
 import { walkStefy, walkPerson } from './walk.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
-import { Beats, Dusk } from './daytime.js';
+import { Beats, Dusk, Nap } from './daytime.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { DISASTER_LINES } from '../data/disasters.js';
@@ -42,6 +42,7 @@ export class CampGame {
     this.keyHints = new KeyHints();
     this.beats = new Beats(this.day);
     this.dusk = new Dusk(this.day);
+    this.nap = new Nap();
     this.features = o.features || [];
     this.touched = new Set();
     this.time = 'noon';
@@ -367,6 +368,7 @@ export class CampGame {
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
     this.jobs.update(dt);
     this.beats.update(this);
+    this.nap.update(this, dt);
     this.dusk.update(this, dt);
     const limit = this.features.find(f => f.limit)?.limit;
     this.targeting.update(this.m, dt, limit ? (ref, b) => limit(this, ref, b) : null);
@@ -419,7 +421,8 @@ export class CampGame {
     this.rng.state = d.rng >>> 0;
     for (const b of d.beat) {
       const beat = this.day.beats.find(x => x.id === b);
-      if (!beat) continue;
+      // a nap the save did not see through replays
+      if (!beat || (beat.nap && !d.napped)) continue;
       this.beats.fired.add(b);
       this.beats.firedAt[b] = 0;
       for (const w of beat.spawn || []) this.spawn(w);
@@ -446,6 +449,7 @@ export class CampGame {
       if (!t.carry) o.carry = false;
       o.placed = t.placed;
     }
+    this.nap.done = !!d.napped;
     this.jobs.album = d.album || [];
     this.jobs.stars = { happy: false, flower: !!d.stars?.flower, combo: d.stars?.combo || 0 };
     this.jobs.socialDone = !!d.social;

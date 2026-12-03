@@ -42,6 +42,7 @@ export function snapshot(g, point) {
     tries: g.jobs.tries,
     pools: { ...g.lines.pos },
     dusk: g.dusk?.phase || null,
+    napped: !!g.nap?.done,
   };
 }
 
