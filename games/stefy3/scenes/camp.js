@@ -516,20 +516,32 @@ export class CampScene extends Scene {
     const anchor = about ? { x: about.x + about.w / 2, y: about.y } : cur.at
       || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
     const { w, h } = bubbleSize(cur.line.text);
-    const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp].filter(Boolean).map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
+    const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp && sp !== m.stefy && sp !== m.mikkel ? sp : null].filter(Boolean)
+      .map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
     const icons = this.iconBoxes || [];
     const avoid = [...heads, ...icons, ...(tb ? [{ x: tx(tb.x), y: ty(tb.y), w: tb.w, h: tb.h, what: 'target' }] : []),
       ...(about ? [{ x: tx(about.x), y: ty(about.y), w: about.w, h: about.h, what: 'about' }] : [])];
     const ax = tx(anchor.x);
     const ay = ty(anchor.y);
+    const overOf = (c, a) => Math.max(0, Math.min(c.x + w, a.x + a.w) - Math.max(c.x, a.x)) * Math.max(0, Math.min(c.y + h, a.y + a.h) - Math.max(c.y, a.y));
     // a needed line from a speaker out of view (flavour waits for them, bubbles.js): at the screen's edge nearest them,
-    // with a small arrow that points their way, never a tail to nowhere
+    // with a small arrow that points their way, never a tail to nowhere; slid along that edge off her and his heads, the
+    // icons and the target (it keeps its spot while that stays free)
     if (!cur.at && sp && (ax < 0 || ax > 320 || ay < 0 || ay > 180)) {
-      const c = { x: Math.max(2, Math.min(318 - w, Math.round(ax - w / 2))), y: Math.max(16, Math.min(150 - h, Math.round(ay - h - 4))) };
+      const clampE = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
+      const home = clampE({ x: ax - w / 2, y: ay - h - 4 });
+      const covers = (c) => avoid.reduce((n, a) => n + overOf(c, a), 0);
+      const side = ax < 0 || ax > 320;
+      const slide = [0, -24, 24, -48, 48, -72, 72, -96, 96, -130, 130, -170, 170];
+      const keep = this._edgeAt?.item === cur && !covers(this._edgeAt.c) ? this._edgeAt.c : null;
+      const cands = slide.map(d => clampE(side ? { x: home.x, y: home.y + d } : { x: home.x + d, y: home.y }));
+      const c = keep || cands.find(k => !covers(k)) || cands.reduce((b, k) => (covers(k) < covers(b) ? k : b));
+      this._edgeAt = { item: cur, c };
       this._bubPin = null;
       this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y);
       this.bubbleEdge = true;
+      this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
       const ang = Math.atan2(ay - (c.y + h / 2), ax - (c.x + w / 2));
       const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
       const px = Math.round(c.x + w / 2 + Math.cos(ang) * r);
