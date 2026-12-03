@@ -10,10 +10,10 @@ export function pad(rows) {
 
 // ---- 1 the gate
 
-const SIGN_TEXT = 'CAMPING STEFY';
-const SIGN_GONE = [1, 4, 10];
+const SIGN_TEXT = 'CAMPEGGIO GARA';
+const SIGN_GONE = [1, 12];
 
-/** The camp sign on two posts: "C_MP_NG ST_FY", the C back on it when withC. */
+/** The camp sign on two posts: "C_MPEGGIO GA_A", the C back on it when withC. */
 export function makeSign(withC) {
   const s = spr(70, 22);
   const bw = 66;

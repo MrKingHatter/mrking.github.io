@@ -80,7 +80,7 @@ export const DAY1 = {
   porch: ['po_m', 'po_s'],
 
   lines: [
-    line('b_arrive', 'S', 'Camping Stefy. My camp. My rules.', STORY),
+    line('b_arrive', 'S', 'Campeggio Gara. My camp. My rules.', STORY),
     line('b_whereC', 'S', '...Where is my C?', STORY),
     line('j1_pick', 'S', 'Got you, C.', JOB),
     line('j1_done', 'S', 'Better. Reception next.', JOB),

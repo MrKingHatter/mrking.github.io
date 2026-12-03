@@ -1,4 +1,4 @@
-/** sfx.js - Camping Stefy's sounds in the engine's v2 SFX format: day 1's actions, his blips, the disasters, ambience */
+/** sfx.js - Campeggio Gara's sounds in the engine's v2 SFX format: day 1's actions, his blips, the disasters, ambience */
 
 const V = (type, vol, a, d, s, r) => ({ type, vol, env: { a, d, s, r } });
 

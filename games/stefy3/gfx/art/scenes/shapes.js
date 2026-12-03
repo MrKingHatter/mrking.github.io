@@ -69,6 +69,8 @@ export const GLYPHS = {
   E: ['xxxx', 'x...', 'x...', 'xxx.', 'x...', 'x...', 'xxxx'],
   F: ['xxxx', 'x...', 'x...', 'xxx.', 'x...', 'x...', 'x...'],
   Y: ['x...x', 'x...x', '.x.x.', '..x..', '..x..', '..x..', '..x..'],
+  O: ['.xx.', 'x..x', 'x..x', 'x..x', 'x..x', 'x..x', '.xx.'],
+  R: ['xxx.', 'x..x', 'x..x', 'xxx.', 'x.x.', 'x..x', 'x..x'],
 };
 
 /** Paints a word in the sign's letters (cream, a dark-wood drop shadow); returns the x after it. */
@@ -86,8 +88,8 @@ function word(s, text, x, y) {
   return x;
 }
 
-/** The gate sign at 72 x 14: a wooden board with CAMPING STEFY; missing letters are left out ('_' in text). */
-export function signBoard(text = 'CAMPING STEFY') {
+/** The gate sign at 72 x 14: a wooden board with CAMPEGGIO GARA; missing letters are left out ('_' in text). */
+export function signBoard(text = 'CAMPEGGIO GARA') {
   const s = canvas(74, 16);
   rect(s, 1, 1, 72, 14, P.W1);
   rect(s, 1, 1, 72, 1, P.W0);

@@ -9,7 +9,7 @@ const pool = (obj, area, who, list) => list.map((t, i) => {
 const O = (obj, area, s, m) => [...pool(obj, area, 'S', s), ...pool(obj, area, 'M', m)];
 
 export const OBJECT_LINES = [
-  ...O('sign', 'gate', ['My name, in lights. One day.', 'Camping St_fy. Rude sign.'],
+  ...O('sign', 'gate', ['My name, in lights. One day.', 'Campeggio Ga_a. Rude sign.'],
     ['I could hold up the missing letters myself.', 'Want me to be the A?']),
   ...O('letterC', 'gate', ['A C. Lying in the dirt. Like a bølle.'], ['A C. Heavy?']),
   ...O('postbox', 'gate', ['Empty. Nobody writes to me. Yet.'], ['I can fit in there. Maybe.']),

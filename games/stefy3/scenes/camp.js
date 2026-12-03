@@ -317,7 +317,7 @@ export class CampScene extends Scene {
     const fill = shade(o.tag === 'thing' ? COLORS.thing : COLORS.place, g.time, this._lights, o.x + o.w / 2, o.y + o.h);
     drawBox(ctx, tx(o.x), ty(o.y), o.w, o.h, fill);
     if (o.id === 'sign') {
-      const text = g.m.built.has('signC') ? 'C_MP_NG ST_FY' : '__MP_NG ST_FY';
+      const text = g.m.built.has('signC') ? 'C_MPEGGIO GA_A' : '__MPEGGIO GA_A';
       drawText(ctx, text, tx(o.x) + 2, ty(o.y) + 2, COLORS.text);
       return;
     }

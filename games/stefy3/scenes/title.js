@@ -49,7 +49,7 @@ export class TitleScene extends Scene {
       ctx.fillStyle = '#f6ecd8';
       ctx.fillRect(296, 8, 12, 12);
     }
-    const title = 'Flowers for Stefy 3: Camping Stefy';
+    const title = 'Flowers for Stefy 3: Campeggio Gara';
     drawText(ctx, title, 160 - textWidth(title) / 2, 34, '#ffe9a8', '#120c18');
     if (this._done) {
       const d = 'Day 1 done. Day 2 comes later.';

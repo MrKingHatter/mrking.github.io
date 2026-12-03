@@ -1,4 +1,4 @@
-/** main.js - Camping Stefy entry: the page canvas, the browser's storage, the world and its loop */
+/** main.js - Campeggio Gara entry: the page canvas, the browser's storage, the world and its loop */
 import { bootCamp } from './core/boot.js';
 
 function storage() {

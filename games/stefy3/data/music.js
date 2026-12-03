@@ -1,4 +1,4 @@
-/** music.js - Camping Stefy's one summer theme (F major, by the sea) and its day 1 variants, in the engine's v2 format */
+/** music.js - Campeggio Gara's one summer theme (F major, by the sea) and its day 1 variants, in the engine's v2 format */
 // One tune, two halves: A (the hook) and B (the bridge), eight bars of eighth notes each (stepsPerBeat 2). Every
 // variant plays the same melody; only the tempo, the voices and the accompaniment change. Each loops whole (loopFrom 0).
 
