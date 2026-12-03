@@ -585,12 +585,6 @@ export class CampScene extends Scene {
         if (e.flower) drawText(ctx, e.flower, 68, 78, ink.text);
         if (e.sign) drawText(ctx, 'the ' + e.sign + ' is back', 68, 94, ink.text);
       }
-      // the key hint under the book, like the key bar
-      const hw = textWidth('Space') + textWidth(': close') + 8;
-      uiBox(ctx, 'keybar', 160 - Math.ceil(hw / 2), 149, hw, 13, COLORS.ui, COLORS.uiDark);
-      const kink = inkOf('keybar');
-      const kx = drawText(ctx, 'Space', 164 - Math.ceil(hw / 2), 150, kink.key) + 1;
-      drawText(ctx, ': close', kx, 150, kink.text);
       return;
     }
     if (d.phase === 'end') {

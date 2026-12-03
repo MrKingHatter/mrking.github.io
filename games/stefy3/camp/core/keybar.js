@@ -10,6 +10,8 @@ export function keybarModel(g, target) {
   const k = m.mikkel;
   // an open card or map owns the keys
   if (g.modal) return g.modal.keybar?.() || [];
+  // the open guest book takes Space only to close it
+  if (g.dusk?.phase === 'book') return [{ key: 'Space', text: 'close' }];
   for (const f of g.features) {
     const r = f.keybar?.(g, target);
     if (r) return r;
