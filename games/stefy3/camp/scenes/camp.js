@@ -2,7 +2,7 @@
 import { Scene } from '../engine.js';
 import { CampGame } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
-import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, COLORS } from '../gfx/greybox.js';
+import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
@@ -14,6 +14,7 @@ import { clearSave } from '../core/save.js';
 import { readTime } from '../data/pacing.js';
 
 const T = 16;
+const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk, try)', 'E/X: with Mikkel (move, put, do, carry)',
   'Q/Z: undo, forget, stop him', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
@@ -268,7 +269,7 @@ export class CampScene extends Scene {
       if (!at) continue;
       const w = textWidth(h.text) + 6;
       uiBox(ctx, 'key', tx(at.x - w / 2), ty(at.y), w, 12, COLORS.key, COLORS.uiDark);
-      drawText(ctx, h.text, tx(at.x - w / 2) + 3, ty(at.y) + 1, '#ffffff');
+      drawText(ctx, h.text, tx(at.x - w / 2) + 3, ty(at.y) + 1, getArt('ui:key') ? INK_LIGHT.text : '#ffffff');
     }
     this._bubbles(ctx, g, tx, ty, tgt);
     this._hud(ctx, g);
@@ -368,19 +369,20 @@ export class CampScene extends Scene {
     const x = tx(k.x - w / 2);
     const y = ty(k.y - k.h - 26);
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
+    const ink = inkOf('icon');
     uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
     if (ic) drawIcon(ctx, g.m.objects.get(thing).icon || thing, x + 3, y + Math.floor((12 - ic.h) / 2));
-    drawText(ctx, there + text, x + 3 + iw, y + 1, COLORS.text);
+    drawText(ctx, there + text, x + 3 + iw, y + 1, ink.text);
     this.iconBoxes.push({ x, y, w, h: 12, what: 'this' });
     // his work on the step: a bar under the icon fills while he does it
     if (o && o.phase === 'doing' && o.total) {
-      ctx.fillStyle = COLORS.key;
+      ctx.fillStyle = ink.key;
       ctx.fillRect(x + 1, y + 12, Math.round((w - 2) * Math.min(1, 1 - o.t / o.total)), 2);
     }
     if (!place) {
       // the empty slot waits for a place; it shakes once when the place she picked was refused
       const shake = refused ? Math.round(Math.sin(g.t * 40) * 2) : 0;
-      ctx.fillStyle = Math.sin(g.t * 8) > 0 ? COLORS.key : COLORS.uiDark;
+      ctx.fillStyle = Math.sin(g.t * 8) > 0 ? ink.key : ink === INK_LIGHT ? ink.text : COLORS.uiDark;
       ctx.fillRect(x + w - 10 + shake, y + 3, 7, 6);
     }
   }
@@ -397,7 +399,7 @@ export class CampScene extends Scene {
     const at = k.present ? k : g.m.stefy;
     uiBox(ctx, 'hint', tx(at.x - w / 2), ty(at.y - at.h - 40), w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: tx(at.x - w / 2), y: ty(at.y - at.h - 40), w, h: 12, what: 'hint' });
-    drawText(ctx, text, tx(at.x - w / 2) + 3, ty(at.y - at.h - 40) + 1, COLORS.text);
+    drawText(ctx, text, tx(at.x - w / 2) + 3, ty(at.y - at.h - 40) + 1, inkOf('hint').text);
   }
 
   /**
@@ -452,12 +454,34 @@ export class CampScene extends Scene {
     const faces = facesModel(g, g.cam);
     this.facesUi = faces;
     let x = 3;
+    const faceArt = getArt('ui:face');
+    const arrow = getArt('ui:arrow');
     for (const f of faces) {
       // with icon art for the need, the icon stands for the word
       const need = iconArt(f.need) ? '' : f.need;
-      const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + need + (f.clue ? (f.clue === 'up' || f.clue === 'weight' ? ' M' : ' S') : '');
-      const w = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui, f.need);
-      if (f.off) {
+      const clue = f.clue ? (f.clue === 'up' || f.clue === 'weight' ? 'M' : 'S') : '';
+      let w;
+      let cw;
+      let bottom;
+      if (faceArt?.draw && (!f.need || !need)) {
+        // the sample's 16 x 16 face chip; a job with no guest shows the clue's face (S: Stefy, M: Mikkel), a guest without
+        // a drawn face the initial; a clue not shown as a face gets a chip of its own
+        const byClue = !f.face && clue ? { S: 'stefy', M: 'mikkel' }[clue] : null;
+        const face = f.face || (byClue && getArt('icon:face-' + byClue) ? byClue : null);
+        faceArt.draw(ctx, x, 3, face, f.need, f.blocked);
+        if (f.face && !getArt('icon:face-' + f.face)) drawText(ctx, f.face.slice(0, 1).toUpperCase(), x + 4, 5, INK_LIGHT.text);
+        w = cw = 16;
+        bottom = 19;
+        if (clue && face === f.face) w += 1 + chip(ctx, x + 17, 5, clue);
+      } else {
+        const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + need + (clue ? ' ' + clue : '');
+        w = cw = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui, f.need);
+        bottom = 15;
+      }
+      if (f.off && arrow?.draw) {
+        // its 7 x 7 sprite just under the chip, nudged towards the guest
+        arrow.draw(ctx, Math.round(x + cw / 2 + Math.cos(f.ang) * 3), Math.round(bottom + 3 + Math.sin(f.ang) * 2), f.ang);
+      } else if (f.off) {
         const ax = x + w / 2 + Math.cos(f.ang) * 3;
         const ay = 18 + Math.sin(f.ang) * 2;
         ctx.fillStyle = COLORS.key;
@@ -470,7 +494,7 @@ export class CampScene extends Scene {
     const stars = g.jobs.starCount();
     const bag = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' ') : '';
     const right = `${bag ? bag + '  ' : ''}* ${stars}/3`;
-    chip(ctx, 317 - (textWidth(right) + 6), 3, right);
+    chip(ctx, 317 - (textWidth(right) + 6), 3, right, COLORS.ui, null, 'bag');
     // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows
     const items = keybarModel(g, g.targeting.target);
     const MAX_W = 316;
@@ -488,17 +512,20 @@ export class CampScene extends Scene {
       const w = Math.min(MAX_W, rowW(row));
       const y = 165 - (rows.length - 1 - r) * 13;
       uiBox(ctx, 'keybar', 318 - w, y, w, 13, COLORS.ui, COLORS.uiDark);
+      const ink = inkOf('keybar');
       let px = 322 - w;
       row.forEach((i, n) => {
-        if (n) px = drawText(ctx, ' · ', px, y + 1, COLORS.text) + 1;
-        px = drawText(ctx, i.key, px, y + 1, COLORS.key) + 1;
-        px = drawText(ctx, ': ' + i.text, px, y + 1, COLORS.text) + 1;
+        if (n) px = drawText(ctx, ' · ', px, y + 1, ink.text) + 1;
+        px = drawText(ctx, i.key, px, y + 1, ink.key) + 1;
+        px = drawText(ctx, ': ' + i.text, px, y + 1, ink.text) + 1;
       });
     });
     // the camera flash and the polaroid
     const fl = g.flashState;
     if (fl && g.t - fl.t < 2.5) {
-      if (g.t - fl.t < 0.12) {
+      const flash = getArt('ui:flash');
+      if (flash?.draw) flash.draw(ctx, 0, 0, 320, 180, g.t - fl.t);
+      else if (g.t - fl.t < 0.12) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 320, 180);
       }
@@ -509,21 +536,26 @@ export class CampScene extends Scene {
     }
   }
 
-  _panel(ctx, x, y, w, h) {
-    uiBox(ctx, 'panel', x, y, w, h, COLORS.ui, COLORS.uiDark);
+  /** A panel (or another frame kind); returns the ink for text in it. */
+  _panel(ctx, x, y, w, h, kind = 'panel') {
+    uiBox(ctx, kind, x, y, w, h, COLORS.ui, COLORS.uiDark);
+    return inkOf(kind);
   }
 
   _modal(ctx, g) {
     const d = g.dusk;
     if (d.phase === 'book') {
-      this._panel(ctx, 60, 24, 200, 120);
-      label(ctx, 'Guest book · Day ' + g.day.day, 160, 30);
+      // the guest book is paper: dark ink on its pages
+      const book = getArt('ui:guestbook');
+      if (book?.draw) book.draw(ctx, 60, 24, 200, 120);
+      const ink = book?.draw ? { text: COLORS.text, key: COLORS.key } : this._panel(ctx, 60, 24, 200, 120);
+      label(ctx, 'Guest book · Day ' + g.day.day, 160, 30, ink.text);
       const n = g.jobs.starCount();
-      label(ctx, `Stars: ${'*'.repeat(n)}${'.'.repeat(3 - n)}  (guests ${g.jobs.guestsHappy() ? 'happy' : '...'}, flower ${g.jobs.stars.flower ? 'found' : '...'}, together ${Math.min(g.jobs.stars.combo, g.day.combo)}/${g.day.combo})`, 160, 46);
-      label(ctx, 'Pressed: ' + g.day.flower, 160, 62);
-      label(ctx, 'Sign: the ' + g.day.signLetter + ' is back', 160, 76);
-      label(ctx, g.lines.get(g.day.guestbook).text, 160, 96);
-      label(ctx, 'Space: close', 160, 128, COLORS.key);
+      label(ctx, `Stars: ${'*'.repeat(n)}${'.'.repeat(3 - n)}  (guests ${g.jobs.guestsHappy() ? 'happy' : '...'}, flower ${g.jobs.stars.flower ? 'found' : '...'}, together ${Math.min(g.jobs.stars.combo, g.day.combo)}/${g.day.combo})`, 160, 46, ink.text);
+      label(ctx, 'Pressed: ' + g.day.flower, 160, 62, ink.text);
+      label(ctx, 'Sign: the ' + g.day.signLetter + ' is back', 160, 76, ink.text);
+      label(ctx, g.lines.get(g.day.guestbook).text, 160, 96, ink.text);
+      label(ctx, 'Space: close', 160, 128, ink.key);
       return;
     }
     if (d.phase === 'end') {
@@ -539,20 +571,21 @@ export class CampScene extends Scene {
       return;
     }
     if (md.kind === 'box') {
-      this._panel(ctx, 40, 128, 240, 34);
-      drawText(ctx, (md.line.who === 'M' ? 'Mikkel: ' : 'Stefy: ') + md.line.text, 46, 133, COLORS.text);
-      drawText(ctx, 'Space', 250, 149, COLORS.key);
+      const ink = this._panel(ctx, 40, 128, 240, 34);
+      drawText(ctx, (md.line.who === 'M' ? 'Mikkel: ' : 'Stefy: ') + md.line.text, 46, 133, ink.text);
+      drawText(ctx, 'Space', 250, 149, ink.key);
     } else if (md.kind === 'card') {
-      this._panel(ctx, 110, 60, 100, 50);
-      label(ctx, 'Nickname card', 160, 66);
-      label(ctx, md.card, 160, 82, COLORS.key);
-      label(ctx, 'Space', 160, 98, COLORS.key);
+      const ink = this._panel(ctx, 110, 60, 100, 50);
+      label(ctx, 'Nickname card', 160, 66, ink.text);
+      label(ctx, md.card, 160, 82, ink.key);
+      label(ctx, 'Space', 160, 98, ink.key);
     } else if (md.kind === 'social') {
       this._panel(ctx, 70, 120, 180, 30);
+      const ink = inkOf('choice');
       md.social.choices.forEach((c, i) => {
         const x = 90 + i * 80;
         uiBox(ctx, 'choice', x, 126, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
-        drawText(ctx, `${c.icon} ${c.word}`, x + 6, 129, COLORS.text);
+        drawText(ctx, `${c.icon} ${c.word}`, x + 6, 129, ink.text);
       });
     } else if (md.kind === 'pause') {
       this._pause(ctx, g, md);
@@ -562,20 +595,43 @@ export class CampScene extends Scene {
   _pause(ctx, g, md) {
     ctx.fillStyle = 'rgba(20,10,20,0.6)';
     ctx.fillRect(0, 0, 320, 180);
-    this._panel(ctx, 20, 14, 280, 152);
-    drawText(ctx, 'Paused', 28, 18, COLORS.key);
+    const ink = this._panel(ctx, 20, 14, 280, 152, getArt('ui:pause') ? 'pause' : 'panel');
+    drawText(ctx, 'Paused', 28, 18, ink.key);
     PAUSE_ITEMS.forEach((it, i) => {
       let text = it;
       if (it === 'Volume') text = `Volume  ${'#'.repeat(this.volume ? this.volume.level / 10 : 5)}${'.'.repeat(10 - (this.volume ? this.volume.level / 10 : 5))} ${this.volume?.level ?? 50}`;
       if (it === 'Mute') text = this.volume?.muted ? 'Mute: on (M)' : 'Mute: off (M)';
-      drawText(ctx, (i === md.ix ? '> ' : '  ') + text, 28, 32 + i * 11, i === md.ix ? COLORS.key : COLORS.text);
+      drawText(ctx, (i === md.ix ? '> ' : '  ') + text, 28, 32 + i * 11, i === md.ix ? ink.key : ink.text);
     });
     if (!md.sub) return;
-    this._panel(ctx, 130, 20, 164, 140);
+    const album = md.sub === 'Album' ? getArt('ui:album') : null;
+    if (album?.draw) {
+      this._albumPage(ctx, g, album);
+      return;
+    }
+    const subInk = this._panel(ctx, 130, 20, 164, 140);
     let rows = [];
     if (md.sub === 'Controls') rows = CONTROLS;
     if (md.sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
     if (md.sub === 'Line log') rows = g.bub.log.slice(-12).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
-    rows.slice(0, 12).forEach((t, i) => drawText(ctx, t.length > 34 ? t.slice(0, 33) + '…' : t, 134, 24 + i * 11, COLORS.text));
+    rows.slice(0, 12).forEach((t, i) => drawText(ctx, clip34(t), 134, 24 + i * 11, subInk.text));
+  }
+
+  /** The album page: each photo's caption on a polaroid strip held by photo corners, in dark ink (paper). */
+  _albumPage(ctx, g, album) {
+    // the page reaches a little further left than the panel, so its ring margin stays clear of the captions at x 134
+    album.draw(ctx, 124, 20, 170, 140);
+    if (!g.jobs.album.length) {
+      drawText(ctx, 'No photos yet.', 134, 24, COLORS.text);
+      return;
+    }
+    g.jobs.album.slice(0, 12).forEach((a, i) => {
+      const t = clip34(`${i + 1}. ${a.caption}`);
+      const y = 24 + i * 11;
+      const w = Math.min(160, textWidth(t) + 4);
+      uiBox(ctx, 'polaroid', 132, y, w, 10, '#ffffff', COLORS.uiDark);
+      album.corners?.(ctx, 132, y, w, 10);
+      drawText(ctx, t, 134, y, COLORS.text);
+    });
   }
 }

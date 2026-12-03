@@ -1,19 +1,21 @@
 /** frames.js - ui frames drawn by code in the sample's ui style: cut corners, 1 px outline, flat fill, one shade row */
 // Every frame is draw(ctx, x, y, w, h, fill) (the uiBox seam); the greybox fill picks the palette fill (highlight,
-// refused, white). The face chip and the need bubble port the sample's chip(); the moon its draw_moon.
+// refused, white). Like the sample's chips and key bar, the frames are dark with a cream edge and carry light text
+// (greybox inkOf); the polaroid, the album page and the guest book are paper and keep dark ink. The face chip and the
+// need bubble port the sample's chip(); the moon its draw_moon.
 import { PALETTE } from '../../palette.js';
 import { spriteCanvas } from '../../art.js';
 
 const P = PALETTE;
 export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
-/** Greybox fills to palette fills, each with its shade. */
+/** Greybox fills to palette fills: [fill, its shade row, edge]. */
 const FILLS = {
-  '#f6ecd8': [P.ICON_BG, P.P1],
-  '#ffe9a8': [P.UI_KEY, P.GOLD],
-  '#f0c0c0': [P.OL_LIGHT, P.OL_PINK],
-  '#ffffff': [P.CHAR_N_LC, P.CHAR_V],
-  '#c0406a': [P.OL_DARK, P.T4],
+  '#f6ecd8': [P.UI_PANEL, P.OUTLINE, P.CHIP_BORDER],
+  '#ffe9a8': [P.INTERIOR, P.UI_PANEL, P.GOLD],
+  '#f0c0c0': [P.T4, P.OUTLINE, P.OL_PINK],
+  '#ffffff': [P.CHAR_N_LC, P.CHAR_V, P.OUTLINE],
+  '#c0406a': [P.UI_PANEL, P.OUTLINE, P.UI_KEY],
 };
 
 function fillOf(fill) {
@@ -39,14 +41,14 @@ export function frame(ctx, x, y, w, h, fill, shade, { edge = P.OUTLINE, cut = 1 
 
 /** A chip, the "this?" icon box and the bag: the base frame. */
 export function chip(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
 }
 
 /** The speech bubble: a rounder frame (its tail is ui:tail). */
 export function bubble(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s, { cut: 2 });
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e, cut: 2 });
 }
 
 /** The bubble's tail at (tx, by) = the bubble's bottom edge, pointing down towards the speaker at tailY. */
@@ -57,41 +59,41 @@ export function tail(ctx, tx, by, tailY) {
     for (let i = 0; i < 5; i++) {
       const ch = TAIL[r][i];
       if (ch === '.') continue;
-      ctx.fillStyle = hex(ch === 'O' ? P.OUTLINE : P.ICON_BG);
+      ctx.fillStyle = hex(ch === 'O' ? P.CHIP_BORDER : P.UI_PANEL);
       ctx.fillRect(tx - 1 + i, by + r, 1, 1);
     }
   }
 }
 /** A panel (the modal box, the nickname card): rounder, with a light inner ring. */
 export function panel(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s, { cut: 2 });
-  ctx.fillStyle = hex(P.P0);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e, cut: 2 });
+  ctx.fillStyle = hex(P.INTERIOR);
   ctx.fillRect(x + 3, y + 2, w - 6, 1);
-  ctx.fillStyle = hex(P.P2);
+  ctx.fillStyle = hex(P.OUTLINE);
   ctx.fillRect(x + 3, y + h - 3, w - 6, 1);
 }
 
 /** The key bar: a chip with a key-coloured nick on its left. */
 export function keybar(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
   ctx.fillStyle = hex(P.UI_KEY);
   ctx.fillRect(x + 1, y + 2, 1, h - 5);
 }
 
 /** An in-world key: a keycap, its front face darker. */
 export function key(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h + 1, f, s);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h + 1, f, s, { edge: e });
   ctx.fillStyle = hex(s);
   ctx.fillRect(x + 1, y + h - 1, w - 2, 1);
 }
 
 /** The hint: a gold chip with a gold-dark inner edge. */
 export function hint(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
   ctx.fillStyle = hex(P.GOLD_D);
   ctx.fillRect(x + 1, y + 1, 1, h - 3);
   ctx.fillRect(x + w - 2, y + 1, 1, h - 3);
@@ -99,12 +101,12 @@ export function hint(ctx, x, y, w, h, fill) {
 
 /** The "this?" box over his head: a chip with a small point down to him. */
 export function icon(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
   const cx = x + Math.floor(w / 2) - 1;
-  ctx.fillStyle = hex(s);
+  ctx.fillStyle = hex(f);
   ctx.fillRect(cx, y + h - 1, 3, 1);
-  ctx.fillStyle = hex(P.OUTLINE);
+  ctx.fillStyle = hex(e);
   ctx.fillRect(cx - 1, y + h - 1, 1, 1);
   ctx.fillRect(cx + 3, y + h - 1, 1, 1);
   ctx.fillRect(cx, y + h, 3, 1);
@@ -113,9 +115,9 @@ export function icon(ctx, x, y, w, h, fill) {
 
 /** A social choice: a chip, ringed in gold when it is the chosen one. */
 export function choice(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
-  if (f !== P.UI_KEY) return;
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
+  if (f !== FILLS['#ffe9a8'][0]) return;
   ctx.fillStyle = hex(P.GOLD_D);
   ctx.fillRect(x + 1, y + 1, w - 2, 1);
   ctx.fillRect(x + 1, y + 1, 1, h - 3);
@@ -124,16 +126,16 @@ export function choice(ctx, x, y, w, h, fill) {
 
 /** The bag on the HUD: a chip with a stitched seam. */
 export function bag(ctx, x, y, w, h, fill) {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
-  ctx.fillStyle = hex(P.P2);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
+  ctx.fillStyle = hex(P.ST2);
   for (let i = x + 3; i < x + w - 3; i += 3) ctx.fillRect(i, y + 1, 1, 1);
 }
 
 /** The pause menu frame: a panel with a gold header band under "Paused". */
 export function pause(ctx, x, y, w, h, fill) {
   panel(ctx, x, y, w, h, fill);
-  ctx.fillStyle = hex(P.BULB);
+  ctx.fillStyle = hex(P.INTERIOR);
   ctx.fillRect(x + 3, y + 3, w - 6, 11);
   ctx.fillStyle = hex(P.GOLD);
   ctx.fillRect(x + 3, y + 14, w - 6, 1);
@@ -141,8 +143,8 @@ export function pause(ctx, x, y, w, h, fill) {
 
 /** A polaroid: white card; a short one is the caption strip, a tall one has its photo window and a thick bottom. */
 export function polaroid(ctx, x, y, w, h, fill = '#ffffff') {
-  const [f, s] = fillOf(fill);
-  frame(ctx, x, y, w, h, f, s);
+  const [f, s, e] = fillOf(fill);
+  frame(ctx, x, y, w, h, f, s, { edge: e });
   if (h < 24) return;
   const ph = h - 14;
   ctx.fillStyle = hex(P.INTERIOR);
