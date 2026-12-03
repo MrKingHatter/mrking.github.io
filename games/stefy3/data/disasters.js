@@ -20,7 +20,7 @@ export const DISASTER_LINES = [
   line('d_wrapped', 'S', 'Mmmh. Help.', D),
   line('d_chair', 'M', 'You\'ll even get a chair!', { ...D, tags: ['joke:chair'] }),
   line('d_stuck', 'S', 'Okay. Up is easy. Down is not.', D),
-  line('d_stuck_u', 'M', 'Got you. Ladders exist, boss.', { ...D, needed: true }),
+  line('d_stuck_u', 'M', 'Got you. Next time, I bring the ladder.', { ...D, needed: true }),
   line('d_sea', 'M', 'In the sea. As ordered.', D),
   line('d_sea_u', 'M', 'Soggy. Try again?', { ...D, needed: true }),
   line('d_ciao', 'M', 'Ciao bølle!', { ...D, tags: ['joke:bolle'] }),
