@@ -85,12 +85,13 @@ export function pressSpace(g, target) {
   }
   if (g.special?.(target)) return true;
   if (thing) {
+    const why = g.jobs.elsewhere('S', thing);
     if (target.type === 'zone') {
       placeThing(g, thing, target);
-      g.say('w_down', 'reply', 'S');
+      g.say(why || 'w_down', 'reply', 'S');
       return true;
     }
-    g.say('w_notthere', 'reply', 'S');
+    g.say(why || 'w_notthere', 'reply', 'S');
     return true;
   }
   const id = target.type === 'mikkel' ? 'mikkel' : target.id;

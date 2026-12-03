@@ -557,8 +557,14 @@ export class CampGame {
     this.rng.state = d.rng >>> 0;
     for (const b of d.beat) {
       const beat = this.day.beats.find(x => x.id === b);
+      // a beat since removed (emmaSea, 4 Dec) still counts as fired: a beat that waits `unless` it stays shut
+      if (!beat) {
+        this.beats.fired.add(b);
+        this.beats.firedAt[b] = 0;
+        continue;
+      }
       // a nap the save did not see through replays
-      if (!beat || (beat.nap && !d.napped)) continue;
+      if (beat.nap && !d.napped) continue;
       this.beats.fired.add(b);
       this.beats.firedAt[b] = 0;
       for (const w of beat.spawn || []) this.spawn(w);
@@ -573,16 +579,20 @@ export class CampGame {
       j.state = js.state;
       j.steps.forEach((s, i) => { s.done = !!js.steps[i]; });
     }
-    // a job the save does not know (added since, as Emma's chair): open when a fired beat opens it, done when a fired
-    // beat waits on it, so an old save never strands the day
+    // a job the save does not know (added since, as Emma's chair), or one it holds hidden that a fired beat now opens (the
+    // tent, opened with the chair since 4 Dec): open when a fired beat opens it; done when a fired beat waits on it, or
+    // when no beat can open it any more; so an old save never strands the day
     for (const j of this.jobs.list) {
-      if (d.jobs.some(x => x.id === j.id)) continue;
+      const known = d.jobs.some(x => x.id === j.id);
+      if (known && j.state !== 'hidden') continue;
       const fired = (b) => this.beats.fired.has(b.id);
-      if (this.day.beats.some(b => fired(b) && b.on.job === j.id)) {
+      const openers = this.day.beats.filter(b => b.open?.includes(j.id));
+      const shut = openers.length > 0 && openers.every(b => !fired(b) && b.on.unless && this.beats.fired.has(b.on.unless));
+      if (this.day.beats.some(b => fired(b) && (b.on.job === j.id || b.on.jobs?.includes(j.id))) || shut) {
         j.state = 'done';
         j.steps.forEach(s => { s.done = true; });
         m.done.add(j.id);
-      } else if (this.day.beats.some(b => fired(b) && b.open?.includes(j.id))) j.state = 'open';
+      } else if (openers.some(fired)) j.state = 'open';
     }
     for (const id of d.done) m.done.add(id);
     for (const id of d.built) m.built.add(id);

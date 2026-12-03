@@ -129,7 +129,7 @@ export function pressE(g, target) {
   const out = g.jobs.evaluate('M', thing, place);
   if (out.type === 'none') {
     faceStefy(g);
-    g.say(g.refusal(), 'reply', 'M');
+    g.say(g.jobs.elsewhere('M', thing) || g.refusal(), 'reply', 'M');
     // seen on his icon for a moment: this pair goes nowhere, the thing stays held
     g.refusedAt = g.t;
     g.ev('refusal', thing + '>' + place.id);
@@ -277,7 +277,7 @@ function finishOrder(g, o) {
   if (out.type === 'blocked') g.say('w_blocked', 'work', 'M');
   else {
     faceStefy(g);
-    g.say(g.refusal(), 'work', 'M');
+    g.say(g.jobs.elsewhere('M', o.thing) || g.refusal(), 'work', 'M');
   }
 }
 

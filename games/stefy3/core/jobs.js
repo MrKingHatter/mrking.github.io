@@ -89,6 +89,13 @@ export class Jobs {
     return { type: 'none' };
   }
 
+  /** The line `who` says when an open job's thing is put on another place than its own (the job's `elsewhere`), else null. */
+  elsewhere(who, thing) {
+    if (!thing) return null;
+    const job = this.openJobs().find(j => this.nextStep(j)?.thing === thing && j.elsewhere?.[who]);
+    return job ? job.elsewhere[who] : null;
+  }
+
   /** Marks a step done; finishes the job when it was the last one. */
   completeStep(job, step) {
     step.done = true;

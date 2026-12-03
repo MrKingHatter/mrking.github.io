@@ -26,10 +26,12 @@ export const DAY1 = {
     { id: 'j3', area: 'upper', guest: 'emma', need: 'Pine', clue: 'up', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'ladder', place: 'pine', dur: 1.6 }], wrong: { S: 'stuckPine' }, builds: [],
       hint: 'h_j3', done: 'j3_done', recall: 'r_j3', talk: ['t_j3_1', 't_j3_2', 't_j3_3'] },
-    // Emma's chair: required (Mikkel, 3 Dec), no change of mind; his to bring, though she may carry it over herself
+    // Emma's chair: required (Mikkel, 3 Dec), no change of mind; his to bring, though she may carry it over herself. It goes
+    // to Emma wherever she is (by the pine, or at the cove once her tent is up), before or after the tent (4 Dec);
+    // `elsewhere`: what each says when the chair is put somewhere else
     { id: 'jChair', area: 'upper', guest: 'emma', need: 'Chair', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'chair', place: 'emma', dur: 1.2 }], wrong: {}, builds: [],
-      hint: 'h_chair', recall: 'r_chair' },
+      hint: 'h_chair', recall: 'r_chair', elsewhere: { M: 'w_chair_m', S: 'w_chair_s' } },
     { id: 'j4', area: 'cove', guest: 'emma', need: 'Tent', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'tent', place: 'covePitch', dur: 1.6 }],
       wrong: { pairs: [{ thing: 'tent', place: 'sea', disaster: 'tentSea' }] }, builds: ['emmaTent'], hint: 'h_j4', done: 'j4_done', recall: 'r_j4', talk: ['t_j4_1', 't_j4_2', 't_j4_3'] },
@@ -58,11 +60,11 @@ export const DAY1 = {
     { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
     { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], open: ['j2'] },
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], open: ['j3'] },
-    // she asks for her chair; bringing it is a job of its own, and the tent job opens once she has it
-    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair'], open: ['jChair'] },
-    { id: 'emmaSea', on: { job: 'jChair' }, say: ['b_sea', 'b_seaYes'], open: ['j4'], keyHint: 'r' },
+    // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
+    // beat before 4 Dec) no longer exists; a save that fired it never fires this one
+    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
-    { id: 'nap', on: { job: 'j4', unless: 'free' }, nap: 'dream1' },
+    { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, nap: 'dream1' },
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
       glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
@@ -111,8 +113,7 @@ export const DAY1 = {
     line('b_emma', 'emma', 'Hi Stefy! My pole is stuck in the pine.', STORY),
     line('b_ladder', 'S', 'Ladder\'s by the shed, Mikkel. Tall staff job.', STORY),
     line('j3_done', 'emma', 'My pole! Thank you!', REACT),
-    line('b_chair', 'emma', 'Oh! And could someone bring my chair?', STORY),
-    line('b_sea', 'emma', 'Can my tent go by the sea?', STORY),
+    line('b_chair', 'emma', 'Could you bring me my chair? And my tent by the sea?', STORY),
     line('b_seaYes', 'S', 'Sure! Mikkel carries. I supervise.', STORY),
     line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
     line('b_cyclist', 'cyclist', 'Salve! Avete una piazzola libera?', { ...STORY, tags: ['lang:it'] }),
@@ -149,7 +150,7 @@ export const DAY1 = {
     line('r_j1', 'S', 'My sign lost its C. Where did it go?', { kind: 'work', day: 1 }),
     line('r_j2', 'S', 'The lights go up over reception. Mikkel\'s job.', { kind: 'work', day: 1 }),
     line('r_j3', 'S', 'Emma\'s tent pole is stuck in the pine.', { kind: 'work', day: 1 }),
-    line('r_chair', 'S', 'Emma wants her chair.', { kind: 'work', day: 1 }),
+    line('r_chair', 'S', 'Emma wants her chair, right next to her.', { kind: 'work', day: 1 }),
     line('r_j4', 'S', 'Emma wants her tent by the sea.', { kind: 'work', day: 1 }),
     line('r_j5', 'S', 'The cyclist needs a pitch. Pitch 2 is free.', { kind: 'work', day: 1 }),
     line('r_j6', 'S', 'The shower leaks. Still.', { kind: 'work', day: 1 }),
@@ -191,6 +192,9 @@ export const DAY1 = {
     line('w_carry_ladder', 'M', 'Ladder coming through! Mind your heads.', { kind: 'work', day: 1 }),
     line('w_carry_tent', 'M', 'Heavy. Fine. I\'m fine. Totally fine.', { kind: 'work', day: 1 }),
     line('w_carry_wrench', 'M', 'Plumber Mikkel, on his way.', { kind: 'work', day: 1 }),
+    // the chair put anywhere but by Emma
+    line('w_chair_m', 'M', 'The chair goes to Emma, boss. Wherever she is.', { kind: 'work', day: 1 }),
+    line('w_chair_s', 'S', 'No, the chair goes right next to Emma.', { kind: 'work', day: 1 }),
     line('amb_hum', 'M', 'Hm hm hmm... carbonara... no cream... hm hm.', { kind: 'ambient', day: 1, tags: ['joke:carbonara'] }),
     line('amb_duckie', 'M', 'Duckie is watching me work. I feel judged.', { kind: 'ambient', day: 1, area: 'reception' }),
     line('amb_gull', 'S', 'A seagull is staring at me. Not today, bird.', { kind: 'ambient', day: 1 }),
