@@ -1,5 +1,4 @@
-/** yard.js - the controls yard (G0): one of each later control on one small map: gather, lift, carry, the seagull fight,
- * the wind-blown tent, the torch circle, the cooking card and the check-in picture map */
+/** yard.js - the controls yard (G0): one of each later control on one small map, its objects and its lines */
 import { line } from './line.js';
 
 const Y = { kind: 'job', day: 0, area: 'yard' };

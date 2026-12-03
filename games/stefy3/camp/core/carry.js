@@ -1,5 +1,4 @@
-/** carry.js - together, no new key: the lift (she carries a thing to a place too high: E lifts her) and the carry
- * (Space on a big thing with him within 24 px: she steers, his end wobbles on a sine, it never drops) */
+/** carry.js - together, no new key: the lift (E lifts her to a high place) and the carry of a big thing (it never drops) */
 import { distToBox, boxOf } from './model.js';
 import { placeThing, dropAt, clearHeld } from './orders.js';
 import { walkMikkel } from './walk.js';

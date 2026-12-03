@@ -1,5 +1,4 @@
-/** fights.js - the seagull fight: the shadow grows 1 s before a dive; Q stamps within 1.5 s of the landing; E is his block
- * while the shadow grows; three stamps and his block win; after two knock-downs he offers to take over (album) */
+/** fights.js - the seagull fight: telegraphed dives, her Q stamps and his E block win; after two knock-downs he offers */
 
 const CIRCLE_S = 1.6;
 const TELEGRAPH_S = 1;

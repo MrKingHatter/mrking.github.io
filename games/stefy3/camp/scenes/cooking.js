@@ -1,5 +1,4 @@
-/** cooking.js - the cooking card, opened with Space at the stove: fixed slots that never move or cover each other; arrows
- * move a cursor, Space puts an item in the pan; the one rule: the pan comes off the heat before the eggs, else they scramble */
+/** cooking.js - the cooking card at the stove: fixed slots, the pan off the heat before the eggs or they scramble */
 import { drawBox, COLORS, label } from '../gfx/greybox.js';
 
 export const SLOTS = [

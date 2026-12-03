@@ -1,5 +1,4 @@
-/** checkin.js - the reception picture map: arrows move a marker over the pitch pictures, Space picks; any free pitch is
- * accepted, the guest's wish gets the best line (a map pick, not a text box) */
+/** checkin.js - the reception picture map: arrows and Space pick a pitch; any free one works, her wish gets the best line */
 import { drawBox, COLORS, label } from '../gfx/greybox.js';
 
 const PITCHES = [
