@@ -167,16 +167,21 @@ export function clearLine(mask, a, b, hw = 3) {
   return true;
 }
 
-/** Drops each waypoint while the line from the last kept point to the next one is clear, so the walk has no zigzag. */
+/**
+ * From each kept point, keeps only the furthest waypoint it has a clear line to, so the walk has no zigzag (a point
+ * that is blocked does not stop the search: a further one may still be in sight).
+ */
 export function stringPull(mask, from, pts, hw = 3) {
   if (pts.length < 2) return pts;
   const out = [];
   let last = from;
-  for (let i = 0; i < pts.length - 1; i++) {
-    if (clearLine(mask, last, pts[i + 1], hw)) continue;
-    out.push(pts[i]);
-    last = pts[i];
+  let i = 0;
+  while (i < pts.length) {
+    let j = pts.length - 1;
+    while (j > i && !clearLine(mask, last, pts[j], hw)) j--;
+    out.push(pts[j]);
+    last = pts[j];
+    i = j + 1;
   }
-  out.push(pts[pts.length - 1]);
   return out;
 }
