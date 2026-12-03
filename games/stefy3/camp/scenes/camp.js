@@ -3,7 +3,7 @@ import { Scene } from '../engine.js';
 import { CampGame } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
 import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, COLORS } from '../gfx/greybox.js';
-import { getArt, actorFrame, objectFrame, setCanvasFactory } from '../gfx/art.js';
+import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
 import { boxOf, refName } from '../core/model.js';
@@ -236,6 +236,8 @@ export class CampScene extends Scene {
     // carried things
     if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty);
     if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty);
+    // an open disaster's scene piece (its prop or effect) at the actor or the thing it moved
+    for (const d of g.jobs.disasters) this._disasterArt(ctx, g, d, tx, ty);
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
@@ -309,6 +311,21 @@ export class CampScene extends Scene {
       return;
     }
     drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);
+  }
+
+  /** A disaster's 'scene:<id>' piece, looped from its start, at its def's actor ('S', 'M') or moved thing / guest id. */
+  _disasterArt(ctx, g, d, tx, ty) {
+    const art = getArt('scene:' + d.id);
+    if (!art?.frames?.length) return;
+    const m = g.m;
+    const actor = art.on === 'S' ? m.stefy : art.on === 'M' ? (m.mikkel.present ? m.mikkel : null) : m.people.get(art.on);
+    const o = actor ? null : m.objects.get(art.on);
+    if (actor ? actor.visible === false : !o || !o.visible || o.heldBy) return;
+    const s = art.frames[Math.floor(Math.max(0, g.t - d.t) * (art.fps || 6)) % art.frames.length];
+    const [ax, ay] = anchorOf(art, s);
+    const x = actor ? Math.round(actor.x) - ax : Math.round(o.x + o.w / 2) - ax;
+    const y = actor ? Math.round(actor.y) - ay : Math.round(o.y + o.h) - 1 - ay;
+    this._sprite(ctx, s, x, y, tx, ty);
   }
 
   _glow(ctx, o, tx, ty, t) {
