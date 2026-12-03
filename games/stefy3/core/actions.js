@@ -1,13 +1,14 @@
 /** actions.js - Stefy's Space: pick up, put on, talk, use, sit, ring, and her wrong tries on his jobs (gate 2 §1) */
 import { refName, rebuildMask } from './model.js';
 import { placeThing, dropAt } from './orders.js';
+import { nearestWalkable } from './nav.js';
 
 /** Space on the current target; returns true when something happened. */
 export function pressSpace(g, target) {
   const m = g.m;
   const s = m.stefy;
   if (s.sit) {
-    s.sit = false;
+    standUp(m);
     g.onStand?.();
     return true;
   }
@@ -96,6 +97,34 @@ export function pressSpace(g, target) {
   }
   g.ev('look', refName(m, target));
   return false;
+}
+
+/**
+ * She sits on a bench: her feet on the bench's foot line in the middle, facing the screen, so the sit frame's seat
+ * (4 px above the feet) lands on the drawn seat. The bench's foot is blocked ground, so where she stood is kept for
+ * standing up.
+ */
+export function sitOn(m, o) {
+  const s = m.stefy;
+  s.sitFrom = { x: s.x, y: s.y };
+  s.sit = true;
+  s.x = o.x + o.w / 2;
+  s.y = o.y + o.h;
+  s.fx = 0;
+  s.fy = 1;
+}
+
+/** She stands up from a seat, back where she stood (or the nearest open ground if that was taken meanwhile). */
+export function standUp(m) {
+  const s = m.stefy;
+  s.sit = false;
+  const from = s.sitFrom;
+  s.sitFrom = null;
+  if (!from) return;
+  const at = m.mask.fits(from.x, from.y) ? from : nearestWalkable(m.mask, from.x, from.y, 6);
+  if (!at) return;
+  s.x = at.x;
+  s.y = at.y;
 }
 
 /** Her talk/use step runs for its duration, then completes. */

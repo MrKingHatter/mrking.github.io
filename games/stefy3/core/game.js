@@ -6,7 +6,7 @@ import { Lines } from './lines.js';
 import { Rng } from './rng.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
-import { pressSpace, updateStefy } from './actions.js';
+import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
 import { walkStefy, walkPerson } from './walk.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
@@ -267,9 +267,7 @@ export class CampGame {
   _sitAt(o) {
     const s = this.m.stefy;
     if (s.carrying) return;
-    s.sit = true;
-    s.x = o.x + o.w / 2;
-    s.y = Math.max(s.y, o.y + o.h + 10);
+    sitOn(this.m, o);
     this.hints.reset();
   }
 
@@ -353,7 +351,7 @@ export class CampGame {
     let moved = 0;
     if (!this.modal && !this.dusk.active) {
       if ((axes.dx || axes.dy) && s.sit) {
-        s.sit = false;
+        standUp(this.m);
       }
       moved = walkStefy(this.m, axes.dx, axes.dy, dt);
       if (moved > 0 && !this._wasMoving) this.keyHints.use('move');
