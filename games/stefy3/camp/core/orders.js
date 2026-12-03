@@ -36,6 +36,20 @@ export function dropAt(g, thingId, x, y) {
   rebuildMask(g.m);
 }
 
+/** Turns him towards a pixel point (his fx/fy). */
+function faceTo(k, x, y) {
+  const dx = x - k.x;
+  const dy = y - k.y;
+  const l = Math.hypot(dx, dy);
+  if (l < 0.5) return;
+  k.fx = dx / l;
+  k.fy = dy / l;
+}
+
+function faceStefy(g) {
+  faceTo(g.m.mikkel, g.m.stefy.x, g.m.stefy.y);
+}
+
 function takeLine(g, ref) {
   const id = ref.type === 'mikkel' ? 'mikkel' : ref.id;
   return g.pool(id, 'M');
@@ -112,6 +126,7 @@ export function pressE(g, target) {
   }
   const out = g.jobs.evaluate('M', thing, place);
   if (out.type === 'none') {
+    faceStefy(g);
     g.say(g.refusal(), 'reply', 'M');
     // seen on his icon for a moment: this pair goes nowhere, the thing stays held
     g.refusedAt = g.t;
@@ -206,6 +221,9 @@ export function updateMikkel(g, dt) {
       o.t = o.kind === 'bring' ? 0.3 : (stepDur(g, o) || DO_S);
       o.total = o.t;
       k.path = null;
+      const b = o.place.type === 'stefy' ? null : boxOf(m, o.place);
+      if (b) faceTo(k, b.x + b.w / 2, b.y + b.h / 2);
+      else faceStefy(g);
     }
     return;
   }
@@ -248,7 +266,10 @@ function finishOrder(g, o) {
   }
   if (o.thing && k.carrying) dropAt(g, o.thing, k.x, k.y);
   if (out.type === 'blocked') g.say('w_blocked', 'work', 'M');
-  else g.say(g.refusal(), 'work', 'M');
+  else {
+    faceStefy(g);
+    g.say(g.refusal(), 'work', 'M');
+  }
 }
 
 export { refOfPlace, sameRef };
