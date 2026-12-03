@@ -23,9 +23,22 @@ export function walkStefy(m, dx, dy, dt) {
   const free = !m.mask.fits(s.x, s.y);
   if (free || m.mask.fits(nx, s.y)) s.x = nx;
   if (free || m.mask.fits(s.x, ny)) s.y = ny;
+  if (Math.abs(dx) === Math.abs(dy) && s.x !== ox && s.y !== oy) alignDiagonal(m, s, Math.sign(dx) * Math.sign(dy));
   const moved = Math.hypot(s.x - ox, s.y - oy);
   s.moved += moved;
   return moved;
+}
+
+/**
+ * On a straight diagonal her y keeps the same fraction past its whole pixel as her x (mirrored going up-right), so both
+ * drawn coordinates step on the same frame: a clean 1-1 stair instead of x and y stepping on different frames (judder).
+ * The drawn pixel never changes here: the fraction is nudged only within the pixel she is drawn on.
+ */
+function alignDiagonal(m, s, sign) {
+  const ex = s.x - Math.round(s.x);
+  const ey = Math.min(0.499, ex * sign);
+  const y = Math.round(s.y) + ey;
+  if (Math.round(y) === Math.round(s.y) && m.mask.fits(s.x, y)) s.y = y;
 }
 
 /** Follows a planned path at `speed`; returns 'arrived' | 'moving' | 'nopath'. A goal that moved under 8 px keeps the path. */
