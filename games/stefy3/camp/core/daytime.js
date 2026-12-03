@@ -14,6 +14,7 @@ export class Beats {
 
   _ready(g, b) {
     const on = b.on;
+    if (on.unless && this.fired.has(on.unless)) return false;
     if (on.start) return true;
     if (on.job) return g.m.done.has(on.job);
     if (on.jobs) return on.jobs.every(j => g.m.done.has(j));
@@ -21,6 +22,8 @@ export class Beats {
       if (!this.fired.has(on.after)) return false;
       const since = g.t - this.firedAt[on.after];
       if (on.orAfter && since >= on.orAfter) return true;
+      if (on.held && g.m.mikkel.held !== on.held) return false;
+      if (on.free && g.m.mikkel.held === on.free) return false;
       if (on.area) {
         if (areaAt(g.m, g.m.stefy.x, g.m.stefy.y) !== on.area) return false;
         this.areaT = (this.areaT || 0);
@@ -49,9 +52,13 @@ export class Beats {
     this.firedAt[b.id] = g.t;
     if (b.sfx) g.sfx(b.sfx);
     for (const who of b.spawn || []) g.spawn(who);
+    for (const id of b.show || []) {
+      const o = g.m.objects.get(id);
+      if (o) o.visible = true;
+    }
     for (const id of b.say || []) g.say(id, 'needed', g.lineWho(id));
     for (const j of b.open || []) g.jobs.openJob(j);
-    if (b.keyHint) g.keyHints.show(b.keyHint);
+    if (b.keyHint && (!b.hintIfHeld || g.m.mikkel.held === b.hintIfHeld)) g.keyHints.show(b.keyHint);
     if (b.glow) g.glow = { id: b.glow, until: g.t + 6 };
     if (b.dusk) g.dusk.start(g);
     g.ev('beat', b.id);

@@ -182,7 +182,6 @@ export class CampGame {
       const tent = m.objects.get('tent');
       if (tent) tent.visible = true;
       this.keyHints.show('eThis');
-      this.keyHints.show('eThere');
     } else if (who === 'cyclist') {
       p.x = 30 * T;
       p.y = 2.5 * T;
@@ -307,7 +306,11 @@ export class CampGame {
       this.hints.reset();
       pressE(this, target);
     } else if (inp.q) {
-      if (pressQ(this)) this.keyHints.use('q');
+      const held = this.m.mikkel.held;
+      if (pressQ(this)) {
+        this.keyHints.use('q');
+        if (held === 'chair' && !this.m.mikkel.held) this.keyHints.use('qForget');
+      }
     }
   }
 
@@ -357,6 +360,9 @@ export class CampGame {
     updateStefy(this);
     for (const f of this.features) f.update?.(this, dt);
     updateMikkel(this, dt);
+    const held = this.m.mikkel.held;
+    if (held === 'ladder' && !this.m.done.has('j3')) this.keyHints.show('eThere');
+    if (held !== 'chair') this.keyHints.drop('qForget');
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
     this.jobs.update(dt);
     this.beats.update(this);
@@ -416,6 +422,10 @@ export class CampGame {
       this.beats.fired.add(b);
       this.beats.firedAt[b] = 0;
       for (const w of beat.spawn || []) this.spawn(w);
+      for (const id of beat.show || []) {
+        const o = m.objects.get(id);
+        if (o) o.visible = true;
+      }
     }
     for (const js of d.jobs) {
       const j = this.jobs.get(js.id);

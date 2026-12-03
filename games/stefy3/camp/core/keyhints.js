@@ -6,7 +6,9 @@ export const KEY_HINTS = {
   q: { text: 'Q: undo the mess', on: 'S', uses: 2 },
   e: { text: 'E: send Mikkel', on: 'lights', uses: 2 },
   eThis: { text: 'E: Mikkel, move this', on: 'ladder', uses: 1 },
+  // shown only once the ladder is held (G0c finding 8, step 3)
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
+  qForget: { text: 'Q: forget', on: 'chair', uses: 1 },
 };
 
 export class KeyHints {
@@ -30,6 +32,11 @@ export class KeyHints {
     if (!h) return;
     h.left--;
     if (h.left <= 0) this.active.delete(id);
+  }
+
+  /** The hint is gone without a use (its moment passed). */
+  drop(id) {
+    this.active.delete(id);
   }
 
   list() {
