@@ -55,7 +55,8 @@ export const SPOTS = {
   mikkelGate: [31, 1.5],
   emmaPine: [21, 15],
   cyclistDesk: [39, 9],
-  cyclistPitch: [23, 16],
-  covePitch: [39.5, 28.5],
+  // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)
+  cyclistPitch: [21.4, 16.8],
+  covePitch: [41.6, 29],
   porch: [44.5, 9.6],
 };
