@@ -242,8 +242,8 @@ export class CampScene extends Scene {
     // carried things
     if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
     if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty, 'mikkel');
+    // an open disaster's scene piece (its prop or effect) at the actor or the thing it moved
     for (const d of g.jobs.disasters) this._disasterArt(ctx, g, d, tx, ty);
->>>>>>> a1-4
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
