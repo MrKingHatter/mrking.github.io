@@ -24,6 +24,12 @@ export class Beats {
     this.fired = new Set();
     this.firedAt = {};
     this.areaT = 0;
+    this.movedAt = null;
+  }
+
+  /** A beat she brought on (a job, a held thing, a place, the nap) fired after t (bubble clock): a line from t is stale. */
+  passedSince(t) {
+    return this.movedAt !== null && this.movedAt > t;
   }
 
   _ready(g, b) {
@@ -65,6 +71,9 @@ export class Beats {
   fire(g, b) {
     this.fired.add(b.id);
     this.firedAt[b.id] = g.t;
+    const on = b.on;
+    // the dusk is no new job: what was said just before it still shows
+    if (!b.dusk && (on.job || on.jobs || on.held || on.free || on.area || on.napped)) this.movedAt = g.bub.t;
     if (b.time) stepTime(g, b.time);
     if (b.sfx) g.sfx(b.sfx);
     for (const who of b.spawn || []) g.spawn(who);

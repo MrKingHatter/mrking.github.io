@@ -5,6 +5,8 @@ import { wrap } from './font.js';
 const LOG_MAX = 30;
 const STAY_MOVE_PX = 48;
 const STAY_CAP_S = 1;
+// a line whose moment passed while it is up still gets this long on screen
+const STALE_MIN_S = 1;
 
 export class Bubbles {
   /** @param {Map<string, object>} lines - every line by id */
@@ -21,6 +23,7 @@ export class Bubbles {
     this.cutShort = 0;
     this.staleDropped = 0;
     this.obsoleteDropped = 0;
+    this.staleCut = 0;
     this.obsolete = null;
     this.rushedAt = null;
     this.maxOnScreen = 0;
@@ -38,7 +41,7 @@ export class Bubbles {
   say(idOrLine, kind, speaker, at = null) {
     const line = typeof idOrLine === 'string' ? this.line(idOrLine) : idOrLine;
     if (!line) return false;
-    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at };
+    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at, bornAt: this.t };
     if (kind === 'reply') {
       // her press while needed lines still wait (or cutting one short): she acts faster than she reads
       const cur = this.current;
@@ -167,6 +170,12 @@ export class Bubbles {
       cur.moved += movedPx;
       const age = this.t - cur.start;
       let done = age >= cur.min;
+      // a line whose moment passed while it is up gives way (her own fresh reply stays)
+      if (!done && age >= STALE_MIN_S && (cur.kind !== 'reply' || cur.reshow) && this.obsolete?.(cur.line, cur, true)) {
+        cur.rec.stale = true;
+        this.staleCut++;
+        done = true;
+      }
       // a read needed line lingers only while nothing waits behind it
       if (done && cur.needed && cur.kind !== 'reply' && !this.queue.length) {
         done = cur.moved >= STAY_MOVE_PX || cur.acted || age >= cur.min + STAY_CAP_S;
@@ -175,7 +184,7 @@ export class Bubbles {
     }
     while (!this.current && this.queue.length) {
       // a waiting line that is no longer true (the job it named got done meanwhile) goes unshown
-      const gone = this.obsolete ? this.queue.filter(q => this.obsolete(q.line)) : [];
+      const gone = this.obsolete ? this.queue.filter(q => this.obsolete(q.line, q)) : [];
       if (gone.length) {
         this.obsoleteDropped += gone.length;
         this.queue = this.queue.filter(q => !gone.includes(q));
