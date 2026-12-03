@@ -64,5 +64,8 @@ export function keybarModel(g, target) {
   } else if (k.held) {
     items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
   } else if (k.present && k.order) items.push({ key: 'Q', text: 'stop Mikkel (!impissed)', short: 'stop Mikkel' });
+  // H, after a long while without progress: pulses once per job; the words only the first time (teach a mechanic once)
+  const nudge = g.hints?.nudge;
+  if (nudge) items.push({ key: 'H', text: nudge.teach ? 'stuck? a hint' : 'hint', short: 'hint', pulse: true });
   return items;
 }

@@ -60,6 +60,12 @@ export class Beats {
       if (!this.fired.has(on.after)) return false;
       const since = g.t - this.firedAt[on.after];
       if (on.orAfter && since >= on.orAfter) return true;
+      // `read`: once the earlier beat's lines are said (none of them up or waiting any more)
+      if (on.read) {
+        const ids = this.list.find(x => x.id === on.after)?.say || [];
+        const cur = g.bub.current;
+        if ((cur && ids.includes(cur.line.id)) || g.bub.queue.some(q => ids.includes(q.line.id))) return false;
+      }
       if (on.held && g.m.mikkel.held !== on.held) return false;
       if (on.free && g.m.mikkel.held === on.free) return false;
       if (on.area) {

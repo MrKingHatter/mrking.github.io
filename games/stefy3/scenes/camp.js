@@ -26,6 +26,8 @@ const BUBBLE_LEASH_PX = 3;
 // a bubble pushed further than this from its speaker's head goes back beside it once a near spot has stayed free this long
 const BUBBLE_NEAR_PX = 12;
 const BUBBLE_HOME_S = 0.8;
+// at most this many boxes float over the world at once: the speech bubble, the hint icons, the in-world key hints
+const MAX_FLOATS = 2;
 // the HUD's first-time captions (day 1, once each): how long they stay
 const HUD_TIP_S = 7;
 
@@ -338,18 +340,29 @@ export class CampScene extends Scene {
     const moonCanvas = moon && spriteCanvas(moon.frames[0]);
     if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
     for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
-    // in-world key hints (none once the day winds down: dusk, the porch and the end card)
-    for (const h of g.dusk.active || g.finished ? [] : g.keyHints.list()) {
+    // the speech bubble first, as before: it keeps to its speaker. Then the in-world key hints (none once the day winds
+    // down: dusk, the porch and the end card), newest first, each shifted off the bubble, the icons and one another or
+    // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
+    this._bubbles(ctx, g, tx, ty, tgt);
+    const bb = this.bubbleBox;
+    this.floatBoxes = [...(bb ? [{ ...bb, what: 'bubble' }] : []), ...this.iconBoxes.filter(b => b.what === 'hint')];
+    const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
+    const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
+    for (const h of (g.dusk.active || g.finished ? [] : g.keyHints.list()).reverse()) {
+      if (this.floatBoxes.length >= MAX_FLOATS) break;
       const at = h.on === 'S' ? { x: s.x, y: s.y - s.h - 16 } : h.on === 'M' ? (k.present ? { x: k.x, y: k.y - k.h - 16 } : null) : (() => {
         const o = m.objects.get(h.on);
         return o && o.visible && !o.heldBy ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
       })();
       if (!at) continue;
       const w = textWidth(h.text) + 6;
-      uiBox(ctx, 'key', tx(at.x - w / 2), ty(at.y), w, 12, COLORS.key, COLORS.uiDark);
-      drawText(ctx, h.text, tx(at.x - w / 2) + 3, ty(at.y) + 1, getArt('ui:key') ? INK_LIGHT.text : '#ffffff');
+      const box = [0, -14, 14, -28, 28].map(dy => ({ x: tx(at.x - w / 2), y: ty(at.y) + dy, w, h: 12, what: 'key' })).find(b => !clash(b));
+      if (!box) continue;
+      taken.push(box);
+      this.floatBoxes.push(box);
+      uiBox(ctx, 'key', box.x, box.y, w, 12, COLORS.key, COLORS.uiDark);
+      drawText(ctx, h.text, box.x + 3, box.y + 1, getArt('ui:key') ? INK_LIGHT.text : '#ffffff');
     }
-    this._bubbles(ctx, g, tx, ty, tgt);
     this._hud(ctx, g);
     this._modal(ctx, g);
   }
@@ -506,6 +519,27 @@ export class CampScene extends Scene {
       ...(about ? [{ x: tx(about.x), y: ty(about.y), w: about.w, h: about.h, what: 'about' }] : [])];
     const ax = tx(anchor.x);
     const ay = ty(anchor.y);
+    // a needed line from a speaker out of view (flavour waits for them, bubbles.js): at the screen's edge nearest them,
+    // with a small arrow that points their way, never a tail to nowhere
+    if (!cur.at && sp && (ax < 0 || ax > 320 || ay < 0 || ay > 180)) {
+      const c = { x: Math.max(2, Math.min(318 - w, Math.round(ax - w / 2))), y: Math.max(16, Math.min(150 - h, Math.round(ay - h - 4))) };
+      this._bubPin = null;
+      this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y);
+      this.bubbleEdge = true;
+      const ang = Math.atan2(ay - (c.y + h / 2), ax - (c.x + w / 2));
+      const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
+      const px = Math.round(c.x + w / 2 + Math.cos(ang) * r);
+      const py = Math.round(c.y + h / 2 + Math.sin(ang) * r);
+      const arrow = getArt('ui:arrow');
+      if (arrow?.draw) arrow.draw(ctx, px, py, ang);
+      else {
+        ctx.fillStyle = COLORS.key;
+        ctx.fillRect(px - 1, py - 1, 3, 3);
+        ctx.fillRect(Math.round(px + Math.cos(ang) * 2), Math.round(py + Math.sin(ang) * 2), 1, 1);
+      }
+      return;
+    }
+    this.bubbleEdge = false;
     // pinned: the spot is chosen once per bubble as an offset from the speaker, and follows the speaker on a loose leash
     // (it stays put through small wobbles); it is chosen again only when it would cover something or its size changed
     let pin = this._bubPin;
@@ -638,8 +672,8 @@ export class CampScene extends Scene {
     // each drawn piece advances its width + 2 (drawText's gap + 1); 4 px in on the left, 2 on the right
     const segW = (i, n) => (n ? textWidth(' · ') + 2 : 0) + textWidth(i.key) + 2 + textWidth(': ' + i.text) + 2;
     const rowW = (row) => row.reduce((a, i, n) => a + segW(i, n), 0) + 6;
-    let shown = items.map(i => ({ key: i.key, text: i.text }));
-    for (let n = 0; n < items.length && rowW(shown) > MAX_W; n++) if (items[n].short) shown[n] = { key: items[n].key, text: items[n].short };
+    let shown = items.map(i => ({ key: i.key, text: i.text, pulse: !!i.pulse }));
+    for (let n = 0; n < items.length && rowW(shown) > MAX_W; n++) if (items[n].short) shown[n] = { key: items[n].key, text: items[n].short, pulse: !!items[n].pulse };
     const rows = rowW(shown) <= MAX_W ? [shown] : [shown.slice(0, Math.ceil(shown.length / 2)), shown.slice(Math.ceil(shown.length / 2))];
     shown = rows.flat();
     this.keybarUi = shown;
@@ -653,8 +687,14 @@ export class CampScene extends Scene {
       let px = 322 - w;
       row.forEach((i, n) => {
         if (n) px = drawText(ctx, ' · ', px, y + 1, ink.text) + 1;
-        px = drawText(ctx, i.key, px, y + 1, ink.key) + 1;
-        px = drawText(ctx, ': ' + i.text, px, y + 1, ink.text) + 1;
+        // the H nudge: its key and words pulse on a warm highlight
+        const lit = i.pulse && Math.sin(g.t * 5) > -0.3;
+        if (lit) {
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillRect(px - 1, y + 1, textWidth(i.key) + textWidth(': ' + i.text) + 4, 11);
+        }
+        px = drawText(ctx, i.key, px, y + 1, lit ? inkOf('hint').text : ink.key) + 1;
+        px = drawText(ctx, ': ' + i.text, px, y + 1, lit ? inkOf('hint').text : ink.text) + 1;
       });
     });
     // the camera flash and the polaroid

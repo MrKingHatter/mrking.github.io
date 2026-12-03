@@ -1,4 +1,4 @@
-/** bubbles.js - one bubble at a time: priorities, the needed queue, reading time, R to repeat, the line log, the text measures */
+/** bubbles.js - one bubble at a time, its speaker in view: priorities, the needed queue, reading time, R to repeat, the line log, the text measures */
 import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
 import { wrap } from './font.js';
 
@@ -7,6 +7,10 @@ const STAY_MOVE_PX = 48;
 const STAY_CAP_S = 1;
 // a line whose moment passed while it is up still gets this long on screen
 const STALE_MIN_S = 1;
+// a flavour line whose speaker is off screen waits this long for them to come into view, then is let go; one up whose
+// speaker walks out of view closes after WALKED_S
+const OFFSCREEN_WAIT_S = 4;
+const WALKED_S = 0.5;
 
 export class Bubbles {
   /** @param {Map<string, object>} lines - every line by id */
@@ -25,6 +29,11 @@ export class Bubbles {
     this.obsoleteDropped = 0;
     this.staleCut = 0;
     this.obsolete = null;
+    // set by the game: (item) => its speaker is in view; (line) => its moment is over for good (its job got done)
+    this.inView = null;
+    this.over = null;
+    this.offscreenDropped = 0;
+    this.walkedAway = 0;
     this.rushedAt = null;
     this.maxOnScreen = 0;
     this._ambientTimes = [];
@@ -58,6 +67,14 @@ export class Bubbles {
     }
     const prio = PRIORITY[kind] ?? 0;
     const ambient = prio <= PRIORITY.walktalk;
+    // a flavour line from someone out of view waits a moment for them (never shown pinned to the screen's edge)
+    if (this.inView && !this.inView(item)) {
+      if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
+      item.staleAt = this.t + OFFSCREEN_WAIT_S;
+      item.offscreen = true;
+      this.queue.push({ ...item, queuedAt: this.t });
+      return true;
+    }
     if (this.current) {
       const cur = this.current;
       const curPrio = PRIORITY[cur.kind] ?? 0;
@@ -170,6 +187,22 @@ export class Bubbles {
       cur.moved += movedPx;
       const age = this.t - cur.start;
       let done = age >= cur.min;
+      // a flavour line whose speaker walked out of view goes with them
+      const flavour = !cur.needed && cur.kind !== 'reply';
+      if (flavour && this.inView && !this.inView(cur)) {
+        cur.outFor = (cur.outFor || 0) + dt;
+        if (cur.outFor >= WALKED_S) {
+          cur.rec.walked = true;
+          this.walkedAway++;
+          done = true;
+        }
+      } else cur.outFor = 0;
+      // its job got done while it is up (a hint, a talk or recall line): its moment is over, whoever asked
+      if (!done && age >= STALE_MIN_S && this.over?.(cur.line)) {
+        cur.rec.stale = true;
+        this.staleCut++;
+        done = true;
+      }
       // a line whose moment passed while it is up gives way (her own fresh reply stays)
       if (!done && age >= STALE_MIN_S && (cur.kind !== 'reply' || cur.reshow) && this.obsolete?.(cur.line, cur, true)) {
         cur.rec.stale = true;
@@ -190,6 +223,17 @@ export class Bubbles {
         this.queue = this.queue.filter(q => !gone.includes(q));
         continue;
       }
+      // flavour that waited in vain for its speaker to come into view is let go; while it waits, others go first
+      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView && !this.inView(q);
+      const lapsed = this.queue.filter(q => flavourOut(q) && this.t > q.staleAt);
+      if (lapsed.length) {
+        this.offscreenDropped += lapsed.length;
+        this.queue = this.queue.filter(q => !lapsed.includes(q));
+        continue;
+      }
+      const ready = this.queue.findIndex(q => !flavourOut(q));
+      if (ready < 0) break;
+      if (ready > 0) this.queue.unshift(this.queue.splice(ready, 1)[0]);
       // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked
       // a backlog: a needed line waits that she pressed past (rushedAt after it was queued)
       const backlog = this.rushedAt !== null && this.queue.some(q => q.needed && q.queuedAt <= this.rushedAt);
@@ -244,6 +288,8 @@ export class Bubbles {
       cutShort: this.cutShort,
       staleDropped: this.staleDropped,
       lost: this.lost + this.queue.filter(q => q.needed && q.lostCheck).length,
+      offscreenDropped: this.offscreenDropped,
+      walkedAway: this.walkedAway,
       maxOnScreen: this.maxOnScreen,
     };
   }

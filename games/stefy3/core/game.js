@@ -18,8 +18,8 @@ import { DISASTER_LINES } from '../data/disasters.js';
 const T = 16;
 const VIEW_W = 320;
 const VIEW_H = 180;
-// seconds without a bubble before the camp's own small moment (an ambient line)
-const AMBIENT_QUIET_S = 14;
+// an ambient line is said at the first quiet bubble this long after the moment it fits, else it waits for the next
+const AMBIENT_WINDOW_S = 12;
 // a job's lines (her step, its reply, the done line) come up to a step's length before the beat the job brings on, and
 // belong to that beat's moment
 const MOMENT_GRACE_S = 4;
@@ -49,6 +49,19 @@ export class CampGame {
       // or, still waiting, its beat's jobs are already under way (a rushed opening)
       (!!item && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
       (!!item && !up && this._beatJobsUnderWay(l.id));
+    // her own line, a line at a point, and anyone's line while they are in view can show; Mikkel's and the guests' wait
+    this.bub.inView = (item) => {
+      if (item.at || item.speaker === 'S') return true;
+      if (item.speaker === 'M') return this.m.mikkel.present && this._inView(this.m.mikkel);
+      const p = this.m.people.get(item.speaker);
+      return !p || (p.visible !== false && this._inView(p));
+    };
+    // a job's hint, talk and recall lines are over once that job is done
+    const jobOfLine = new Map();
+    for (const j of this.day.jobs || []) {
+      for (const id of [j.hint, j.recall, j.recallLast, ...(j.talk || [])]) if (id) jobOfLine.set(id, j.id);
+    }
+    this.bub.over = (l) => jobOfLine.has(l.id) && this.m.done.has(jobOfLine.get(l.id));
     this.jobs = new Jobs(this, this.day);
     this.targeting = new Targeting();
     this.hints = new Hints();
@@ -75,7 +88,6 @@ export class CampGame {
     this.timeChanges = 0;
     this._carried = new Set();
     this._ambientUsed = new Set();
-    this._quiet = 0;
     const s = this.m.stefy;
     const start = this.data.map.SPOTS.start;
     s.x = start[0] * T;
@@ -147,23 +159,30 @@ export class CampGame {
   }
 
   /**
-   * A quiet camp gets a small moment now and then (the day's `ambient`: his humming, the sea, a guest overheard): after
-   * AMBIENT_QUIET_S without a bubble, the first unused one that fits where she is and how far the day is. Each once.
+   * The camp's small moments (the day's `ambient`: his humming, the sea, a guest overheard) are tied to what happens, not
+   * to a quiet timer: one is armed the moment it starts to fit (its beat fires, its job gets done, she walks into its
+   * area) and said at the first quiet bubble within AMBIENT_WINDOW_S, else it waits for the next time it fits. Each once.
    */
   _ambient(dt, paused) {
     const list = this.day.ambient;
-    if (!list || paused || this.bub.busy || this.dusk.phase) {
-      this._quiet = 0;
-      return;
-    }
-    this._quiet += dt;
-    if (this._quiet < AMBIENT_QUIET_S) return;
+    if (!list) return;
     const m = this.m;
     const area = areaAt(m, m.stefy.x, m.stefy.y);
-    const a = list.find(x => !this._ambientUsed.has(x.id) && (!x.area || x.area === area) && (!x.since || m.done.has(x.since)) &&
-      (!x.until || !m.done.has(x.until)) && (!x.after || this.beats.fired.has(x.after)) && this._canSpeak(this.lineWho(x.id)));
+    this._ambientArmed ||= {};
+    this._ambientFit ||= {};
+    for (const x of list) {
+      if (this._ambientUsed.has(x.id)) continue;
+      const fits = (!x.area || x.area === area) && (!x.since || m.done.has(x.since)) && (!x.until || !m.done.has(x.until)) &&
+        (!x.after || this.beats.fired.has(x.after));
+      if (fits && !this._ambientFit[x.id]) this._ambientArmed[x.id] = this.t;
+      if (!fits) delete this._ambientArmed[x.id];
+      this._ambientFit[x.id] = fits;
+    }
+    if (paused || this.bub.busy || this.dusk.phase) return;
+    const a = list.find(x => !this._ambientUsed.has(x.id) && this._ambientArmed[x.id] !== undefined &&
+      this.t - this._ambientArmed[x.id] <= AMBIENT_WINDOW_S && this._canSpeak(this.lineWho(x.id)));
     if (!a) return;
-    this._quiet = 0;
+    delete this._ambientArmed[a.id];
     if (!this.say(a.id, 'overheard', this.lineWho(a.id))) return;
     this._ambientUsed.add(a.id);
     if (a.reply) this.say(a.reply, 'needed', this.lineWho(a.reply));
@@ -193,6 +212,12 @@ export class CampGame {
   onScreen(p) {
     const c = this.cam;
     return p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h;
+  }
+
+  /** An actor's head and feet both in the view (a bubble over the head fits on screen). */
+  _inView(a) {
+    const c = this.cam;
+    return a.x >= c.x + 4 && a.x <= c.x + c.w - 4 && a.y - (a.h || 20) >= c.y && a.y <= c.y + c.h;
   }
 
   placeMikkel(x, y) {
@@ -387,11 +412,7 @@ export class CampGame {
       this.hints.reset();
       pressE(this, target);
     } else if (inp.q) {
-      const held = this.m.mikkel.held;
-      if (pressQ(this)) {
-        this.keyHints.use('q');
-        if (held === 'chair' && !this.m.mikkel.held) this.keyHints.use('qForget');
-      }
+      if (pressQ(this)) this.keyHints.use('q');
     }
   }
 
@@ -443,7 +464,6 @@ export class CampGame {
     updateMikkel(this, dt);
     const held = this.m.mikkel.held;
     if (held === 'ladder' && !this.m.done.has('j3')) this.keyHints.show('eThere');
-    if (held !== 'chair') this.keyHints.drop('qForget');
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
     this.jobs.update(dt);
     this.beats.update(this);
@@ -527,6 +547,17 @@ export class CampGame {
       if (!j) continue;
       j.state = js.state;
       j.steps.forEach((s, i) => { s.done = !!js.steps[i]; });
+    }
+    // a job the save does not know (added since, as Emma's chair): open when a fired beat opens it, done when a fired
+    // beat waits on it, so an old save never strands the day
+    for (const j of this.jobs.list) {
+      if (d.jobs.some(x => x.id === j.id)) continue;
+      const fired = (b) => this.beats.fired.has(b.id);
+      if (this.day.beats.some(b => fired(b) && b.on.job === j.id)) {
+        j.state = 'done';
+        j.steps.forEach(s => { s.done = true; });
+        m.done.add(j.id);
+      } else if (this.day.beats.some(b => fired(b) && b.open?.includes(j.id))) j.state = 'open';
     }
     for (const id of d.done) m.done.add(id);
     for (const id of d.built) m.built.add(id);

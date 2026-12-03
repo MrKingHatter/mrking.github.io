@@ -9,9 +9,8 @@ export const KEY_HINTS = {
   // shown only once the ladder is held (G0c finding 8, step 3)
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
   eCarry: { text: 'E: carry it with Mikkel', on: 'crate', uses: 1 },
-  qForget: { text: 'Q: forget', on: 'chair', uses: 1 },
-  // taught once, when they first matter: R after Emma's changes of mind (gone with no job open, or after `ttl` s),
-  // talking to him at the first idle hint
+  // taught once, when they first matter: R once the tent job opens (gone with no job open, or after `ttl` s),
+  // talking to him the first time she asks for a hint (H)
   r: { text: 'R: what was the job?', on: 'S', uses: 1, ttl: 25 },
   talk: { text: 'Space: talk to Mikkel', on: 'M', uses: 1 },
 };
