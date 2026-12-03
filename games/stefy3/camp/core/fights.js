@@ -1,4 +1,6 @@
 /** fights.js - the seagull fight: telegraphed dives, her Q stamps and his E block win; after two knock-downs he offers */
+import { drawText, textWidth } from './font.js';
+import { drawBox, COLORS } from '../gfx/greybox.js';
 
 const CIRCLE_S = 1.6;
 const TELEGRAPH_S = 1;
@@ -18,6 +20,8 @@ export function fightFeature() {
     spot: null,
     diveBlocked: false,
     won: false,
+    dives: 0,
+    landings: 0,
     get active() {
       return this.state !== 'idle' && this.state !== 'won' && this.state !== 'given';
     },
@@ -79,11 +83,13 @@ export function fightFeature() {
       if (s.pose === 'down' && this.t >= 1) s.pose = null;
       if (this.state === 'circling' && this.t >= CIRCLE_S) {
         this.state = 'telegraph';
+        this.dives++;
         this.t = 0;
         this.diveBlocked = false;
         this.spot = { x: s.x, y: s.y };
       } else if (this.state === 'telegraph' && this.t >= TELEGRAPH_S) {
         this.state = 'landed';
+        if (!this.diveBlocked) this.landings++;
         this.t = 0;
         if (!this.diveBlocked && Math.hypot(s.x - this.spot.x, s.y - this.spot.y) < HIT_PX) {
           s.pose = 'down';
@@ -103,14 +109,38 @@ export function fightFeature() {
         this.t = 0;
       }
     },
+    // What to press, in plain words, for the beat the fight is in (plan 2.3: shadow 1 s before a dive, Q within 1.5 s
+    // of the landing, E blocks while the shadow grows; three stamps and his block win).
     keybar() {
       if (!this.active) return null;
-      if (this.offered) return [{ key: 'Space', text: 'let him (album)' }, { key: 'Q', text: 'stamp' }];
-      if (this.state === 'telegraph') return [{ key: 'E', text: 'Mikkel, block!' }, { key: 'Q', text: 'stamp (wait)' }];
-      if (this.state === 'landed') return [{ key: 'Q', text: 'stamp!' }];
-      return [{ key: 'Q', text: `stamp (${this.stamps}/3${this.blocked ? ', blocked' : ''})` }];
+      if (this.offered) return [{ key: 'Space', text: 'let Mikkel finish it (photo)' }, { key: 'Q', text: 'stamp it yourself' }];
+      if (this.state === 'telegraph') {
+        return this.diveBlocked ? [{ key: 'Q', text: 'wait: Mikkel blocks this one' }] :
+          [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: 'step out of the shadow' }];
+      }
+      if (this.state === 'landed') return [{ key: 'Q', text: `stamp on it now! (${this.stamps}/3)` }];
+      if (this.stamps >= 3) return [{ key: 'E', text: 'when the shadow grows: Mikkel, block!' }];
+      return [{ key: 'Q', text: `when it lands: stamp (${this.stamps}/3)` }];
     },
-    renderWorld(ctx, g, tx, ty) {
+    /** The fight's goal while it is new (until the first stamp), then a quiet count; the beat cues only the first time. */
+    renderOver(ctx, g, tx, ty) {
+      if (!this.active) return;
+      const goal = this.stamps === 0 ? `Seagull: stamp it 3 times (${this.stamps}/3) and let Mikkel block once (${this.blocked ? 'done' : 'not yet'})` :
+        `Seagull ${this.stamps}/3 · block ${this.blocked ? 'done' : 'not yet'}`;
+      const w = textWidth(goal) + 6;
+      drawBox(ctx, 160 - w / 2, 18, w, 12, COLORS.ui, COLORS.uiDark);
+      drawText(ctx, goal, 163 - w / 2, 19, COLORS.text);
+      if (!this.spot) return;
+      let cue = null;
+      if (this.state === 'telegraph' && this.dives === 1) cue = this.diveBlocked ? 'blocked!' : 'DIVE! E or step away';
+      if (this.state === 'landed' && this.landings === 1) cue = 'Q: stamp! ' + Math.max(0, WINDOW_S - this.t).toFixed(1) + ' s';
+      if (!cue) return;
+      const cw = textWidth(cue) + 6;
+      const x = tx(this.spot.x - cw / 2);
+      const y = ty(this.spot.y - 34);
+      drawBox(ctx, x, y, cw, 12, '#ffe9a8', COLORS.uiDark);
+      drawText(ctx, cue, x + 3, y + 1, COLORS.key);
+    },    renderWorld(ctx, g, tx, ty) {
       if (!this.active || !this.spot) return;
       const p = g.m.objects.get('gullPerch');
       let gx = p.x + 8 + Math.cos(g.t * 2) * 30;

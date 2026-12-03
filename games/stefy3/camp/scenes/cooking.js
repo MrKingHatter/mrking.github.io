@@ -11,6 +11,41 @@ export const SLOTS = [
 ];
 export const SLOT_W = 48;
 export const SLOT_H = 30;
+const COOK_ORDER = ['pasta', 'guanciale', 'pecorino', 'pepper'];
+
+/**
+ * The slot the cursor moves to from slot `ix` in direction (dx, dy): the nearest slot whose centre lies that way, the
+ * sideways offset counting double; none that way = it stays (no wrap, no skip).
+ */
+export function moveSlot(ix, dx, dy) {
+  const c = (s) => ({ x: s.x + SLOT_W / 2, y: s.y + SLOT_H / 2 });
+  const a = c(SLOTS[ix]);
+  let best = ix;
+  let bestD = Infinity;
+  SLOTS.forEach((s, i) => {
+    if (i === ix) return;
+    const b = c(s);
+    const along = (b.x - a.x) * dx + (b.y - a.y) * dy;
+    if (along <= 0) return;
+    const side = Math.abs((b.x - a.x) * dy - (b.y - a.y) * dx);
+    const d = along + 2 * side;
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  return best;
+}
+
+/** The card's next step, in plain words (the goal line stays above it). */
+function nextStep(self, g) {
+  const fetched = g.m.done.has('y_guanciale');
+  const todo = COOK_ORDER.filter(id => !self.inPan.has(id) && (id !== 'guanciale' || fetched));
+  if (todo.length) return `Next: ${todo[0]}. Choose it, Space: into the pan`;
+  if (!fetched) return 'Next: no guanciale yet. Esc, E: Mikkel gets it';
+  if (!self.panOff) return 'Next: heat. Choose it, Space: heat off';
+  return 'Next: eggs. Choose them, Space: into the pan';
+}
 
 export function cookingFeature() {
   return {
@@ -18,6 +53,8 @@ export function cookingFeature() {
     inPan: new Set(),
     panOff: false,
     plated: false,
+    // the card explains itself the first time it is open; after that only its goal line stays
+    taught: false,
     onUndo(g, d) {
       if (d.id === 'scrambled') this.inPan.delete('eggs');
     },
@@ -32,10 +69,12 @@ export function cookingFeature() {
       g.modal = {
         kind: 'cooking', ix: 0,
         input(inp) {
-          if (inp.left) this.ix = (this.ix + SLOTS.length - 1) % SLOTS.length;
-          if (inp.right) this.ix = (this.ix + 1) % SLOTS.length;
-          if (inp.up || inp.down) this.ix = (this.ix + 3) % SLOTS.length;
+          if (inp.left) this.ix = moveSlot(this.ix, -1, 0);
+          else if (inp.right) this.ix = moveSlot(this.ix, 1, 0);
+          else if (inp.up) this.ix = moveSlot(this.ix, 0, -1);
+          else if (inp.down) this.ix = moveSlot(this.ix, 0, 1);
           if (inp.esc) {
+            self.taught = true;
             g.modal = null;
             return;
           }
@@ -68,7 +107,7 @@ export function cookingFeature() {
         },
         render(ctx) {
           drawBox(ctx, 40, 20, 240, 130, '#f6ecd8', COLORS.uiDark);
-          label(ctx, 'Carbonara (pan off the heat before the eggs)', 160, 24);
+          label(ctx, 'Goal: carbonara. 5 in the pan, heat off before eggs', 160, 24);
           drawBox(ctx, 200, 44, 60, 40, self.panOff ? '#b0b0b0' : '#e06040', COLORS.uiDark);
           label(ctx, `pan: ${self.inPan.size}/5`, 230, 58);
           SLOTS.forEach((s, i) => {
@@ -78,17 +117,27 @@ export function cookingFeature() {
             const text = s.id === 'lever' ? (self.panOff ? 'heat: off' : 'heat: on') : empty ? '(empty)' : used ? 'in pan' : s.name;
             label(ctx, text, s.x + SLOT_W / 2, s.y + 10);
           });
-          label(ctx, 'Arrows · Space: put in · Esc: close', 160, 136, COLORS.key);
+          if (!self.taught) {
+            label(ctx, nextStep(self, g), 160, 128);
+            label(ctx, 'Arrows: choose · Space: use it · Esc: close', 160, 138, COLORS.key);
+          }
         },
-        keybar: () => [{ key: 'Space', text: 'use this slot' }],
+        keybar() {
+          const slot = SLOTS[this.ix];
+          let text = `put ${slot.name} in the pan`;
+          if (slot.id === 'lever') text = self.panOff ? 'turn the heat back on' : 'turn the heat off';
+          else if (slot.id === 'guanciale' && !g.m.done.has('y_guanciale')) text = 'empty (Mikkel brings it)';
+          else if (self.inPan.has(slot.id)) text = 'already in the pan';
+          return [{ key: 'Space', text }, { key: 'Esc', text: 'close the card' }];
+        },
       };
       return true;
     },
     keybar(g, t) {
       if (!t || t.id !== 'stove' || this.plated || g.modal) return null;
       const k = g.m.mikkel;
-      if (k.held === 'guanciale') return [{ key: 'Space', text: 'open the card' }, { key: 'E', text: 'there, stove (guanciale)' }];
-      return [{ key: 'Space', text: 'open the cooking card' }, { key: 'E', text: 'Mikkel, you do it: stove' }];
+      if (k.held === 'guanciale') return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'Mikkel, put guanciale on stove' }];
+      return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'send Mikkel to cook' }];
     },
   };
 }
