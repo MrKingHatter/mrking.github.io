@@ -2,7 +2,7 @@
 import { Scene } from '../engine.js';
 import { drawText, textWidth } from '../core/font.js';
 import { readSave, clearSave } from '../core/save.js';
-import { drawBox, uiBox, COLORS } from '../gfx/greybox.js';
+import { drawBox, uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
 
 export class TitleScene extends Scene {
@@ -61,7 +61,7 @@ export class TitleScene extends Scene {
       const fill = i === this._ix ? '#ffe9a8' : COLORS.ui;
       if (art) uiBox(ctx, 'choice', 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
       else drawBox(ctx, 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
-      drawText(ctx, it.text, 166 - w / 2, 86 + i * 18, COLORS.text);
+      drawText(ctx, it.text, 166 - w / 2, 86 + i * 18, art ? inkOf('choice').text : COLORS.text);
     });
     const keys = 'Arrows: choose · Space or Enter: start · M: mute';
     drawText(ctx, keys, 160 - textWidth(keys) / 2, 160, '#c8c0d8');

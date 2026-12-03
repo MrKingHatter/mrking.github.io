@@ -2,6 +2,7 @@
 import { drawText, textWidth, wrap, LINE_HEIGHT, BUBBLE_MAX_W, BUBBLE_PAD } from '../core/font.js';
 import { gradeColor, sumsAt } from './grade.js';
 import { getArt, spriteCanvas } from './art.js';
+import { PALETTE } from './palette.js';
 
 const T = 16;
 export const COLORS = {
@@ -80,6 +81,16 @@ export function uiBox(ctx, kind, x, y, w, h, fill, edge = COLORS.shadow) {
   nineSlice(ctx, c, s.w, s.h, a.border || 3, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
+const hexOf = (n) => '#' + n.toString(16).padStart(6, '0');
+/** The sample's light ui ink (UI_TEXT, UI_KEY), for text on the drawn frames, which are dark like the sample's chips. */
+export const INK_LIGHT = Object.freeze({ text: hexOf(PALETTE.UI_TEXT), key: hexOf(PALETTE.UI_KEY) });
+const INK_DARK = Object.freeze({ text: COLORS.text, key: COLORS.key });
+
+/** The text and key colours for text inside a frame of a kind: light on its art, the greybox's dark ink on its box. */
+export function inkOf(kind) {
+  return getArt('ui:' + kind) ? INK_LIGHT : INK_DARK;
+}
+
 /** A frame sprite stretched to w x h by its nine parts (corners kept, edges and middle stretched). */
 function nineSlice(ctx, c, sw, sh, b, x, y, w, h) {
   const xs = [[0, b, x, b], [b, sw - 2 * b, x + b, w - 2 * b], [sw - b, b, x + w - b, b]];
@@ -153,7 +164,8 @@ export function bubble(ctx, text, x, y, tailX, tailY) {
     if (tailY > y + h && tail?.draw) tail.draw(ctx, tx, y + h - 1, tailY);
     else if (tailY > y + h) ctx.fillRect(tx, y + h, 2, Math.min(4, tailY - (y + h)));
   }
-  lines.forEach((l, i) => drawText(ctx, l, x + BUBBLE_PAD, y + 1 + i * LINE_HEIGHT, COLORS.text));
+  const ink = inkOf('bubble').text;
+  lines.forEach((l, i) => drawText(ctx, l, x + BUBBLE_PAD, y + 1 + i * LINE_HEIGHT, ink));
   return { x, y, w, h };
 }
 
@@ -162,13 +174,16 @@ export function bubbleSize(text) {
   return { w: Math.min(BUBBLE_MAX_W, Math.max(...lines.map(textWidth)) + BUBBLE_PAD * 2), h: lines.length * LINE_HEIGHT + 4, lines };
 }
 
-/** A small icon chip (need or thing) with a word; with icon art for `icon` the icon goes before the word. */
-export function chip(ctx, x, y, text, fill = COLORS.ui, icon = null) {
+/**
+ * A small icon chip (need or thing) with a word; with icon art for `icon` the icon goes before the word. kind: the frame
+ * ('chip', or 'bag' for the bag and stars).
+ */
+export function chip(ctx, x, y, text, fill = COLORS.ui, icon = null, kind = 'chip') {
   const ic = iconArt(icon);
   const iw = ic ? ic.w + 2 : 0;
   const w = Math.max(12, textWidth(text) + 6 + iw);
-  uiBox(ctx, 'chip', x, y, w, 12, fill, COLORS.uiDark);
+  uiBox(ctx, kind, x, y, w, 12, fill, COLORS.uiDark);
   if (ic) drawIcon(ctx, icon, x + 3, y + Math.floor((12 - ic.h) / 2));
-  drawText(ctx, text, x + 3 + iw, y + 1, COLORS.text);
+  drawText(ctx, text, x + 3 + iw, y + 1, inkOf(kind).text);
   return w;
 }
