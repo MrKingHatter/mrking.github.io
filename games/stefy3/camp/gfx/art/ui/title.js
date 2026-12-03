@@ -8,7 +8,7 @@ const P = PALETTE;
 const W = 320;
 const H = 180;
 
-/** Sky bands top to bottom: [first row, colour]; a 2-row checker dithers each boundary. */
+/** Sky bands top to bottom: [first row, colour]; flat, no dither between them (the signed sample never dithers). */
 const SKY = [[0, P.UI_PANEL], [56, P.CHAR_X_LC], [104, P.CHAR_X]];
 
 function hsh(x, y, seed = 0) {
@@ -54,9 +54,6 @@ function sky(ctx) {
     const y1 = b + 1 < SKY.length ? SKY[b + 1][0] : H;
     ctx.fillStyle = hex(col);
     ctx.fillRect(0, y0, W, y1 - y0);
-    if (!b) continue;
-    ctx.fillStyle = hex(SKY[b - 1][1]);
-    for (let y = y0; y < y0 + 2; y++) for (let x = (y & 1); x < W; x += 2) ctx.fillRect(x, y, 1, 1);
   }
 }
 
