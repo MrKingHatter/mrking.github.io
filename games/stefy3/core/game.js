@@ -399,15 +399,20 @@ export class CampGame {
       c.y += (ty - c.y) * Math.min(1, dt * 3);
       return;
     }
-    // dead zone: she stays in the middle third
+    // dead zone: she stays in the middle third; its edges are whole pixels, so a camera pushed by her keeps a whole-pixel
+    // offset from her and its drawn pixel steps with hers (see CampScene._camPx)
     const sx = s.x - c.x;
     const sy = s.y - c.y;
+    const x0 = Math.round(c.w / 3);
+    const x1 = Math.round((c.w * 2) / 3);
+    const y0 = Math.round(c.h / 3);
+    const y1 = Math.round((c.h * 2) / 3);
     let nx = c.x;
     let ny = c.y;
-    if (sx < c.w / 3) nx = s.x - c.w / 3;
-    if (sx > (c.w * 2) / 3) nx = s.x - (c.w * 2) / 3;
-    if (sy < c.h / 3) ny = s.y - c.h / 3;
-    if (sy > (c.h * 2) / 3) ny = s.y - (c.h * 2) / 3;
+    if (sx < x0) nx = s.x - x0;
+    if (sx > x1) nx = s.x - x1;
+    if (sy < y0) ny = s.y - y0;
+    if (sy > y1) ny = s.y - y1;
     const ease = s.sit ? Math.min(1, dt * 2) : 1;
     c.x += (Math.max(0, Math.min(this.m.w - c.w, nx)) - c.x) * ease;
     c.y += (Math.max(0, Math.min(this.m.h - c.h, ny)) - c.y) * ease;

@@ -4,6 +4,7 @@ import { STEFY_SPEED, MIKKEL_SPEED } from './model.js';
 
 const FOLLOW_BACK = 32;
 const FOLLOW_SIDE = 16;
+const FOLLOW_EASE = 5;
 const REPLAN_PX = 8;
 const STUCK_S = 2;
 
@@ -109,7 +110,9 @@ export function followStefy(g, dt) {
   const side = k.followSide || 1;
   const tx = s.x - s.fx * FOLLOW_BACK - s.fy * FOLLOW_SIDE * side;
   const ty = s.y - s.fy * FOLLOW_BACK + s.fx * FOLLOW_SIDE * side;
-  const spot = nearestWalkable(g.m.mask, tx, ty, 6) || { x: s.x, y: s.y };
+  // the exact spot where his feet fit: a spot snapped to 8 px cell centres jumped a cell at a time while she walked a
+  // diagonal, so he zigzagged (his facing flipping side to front) and stopped and started at every jump
+  const spot = g.m.mask.fits(tx, ty) ? { x: tx, y: ty } : nearestWalkable(g.m.mask, tx, ty, 6) || { x: s.x, y: s.y };
   const d = Math.hypot(spot.x - k.x, spot.y - k.y);
   // hysteresis: at rest he stays put until the spot is 14 px away (her small turns and steps), and once walking he
   // stops within 4 px, so he does not start and stop every frame
@@ -119,7 +122,9 @@ export function followStefy(g, dt) {
     return;
   }
   k.following = true;
-  followPath(k, g.m, spot, MIKKEL_SPEED * (d > 64 ? 1 : 0.85), dt);
+  // near the spot he eases to her pace (speed grows with the gap) instead of catching up, stopping and falling behind
+  // again, which drew him lurching back and forth beside her
+  followPath(k, g.m, spot, d > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d * FOLLOW_EASE), dt);
 }
 
 /** A guest walks towards a pixel goal (routine moves, a disaster sending them off). */
