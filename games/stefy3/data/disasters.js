@@ -8,7 +8,9 @@ export const DISASTERS = {
   wrapped: { job: 'j2', who: 'S', caption: 'Wrapped in lights', pose: { S: 'wrapped' }, react: 'd_wrapped', undo: 'j2_undo', joke: 'chair' },
   stuckPine: { job: 'j3', who: 'S', caption: 'Stuck in the pine', pose: { S: 'stuck' }, react: 'd_stuck', undo: 'd_stuck_u' },
   tentSea: { job: 'j4', who: 'M', sfx: 'splash', caption: 'A tent IN the sea', pose: { M: 'soggy' }, moves: { tent: 'sea' }, react: 'd_sea', undo: 'd_sea_u' },
-  ciaoBolle: { job: 'j5', who: 'M', caption: 'Ciao bølle', moves: { cyclist: 'gate' }, react: 'd_ciao', undo: 'd_ciao_u' },
+  ciaoBolle: { job: 'j5', who: 'M', caption: 'Ciao bølle', moves: { cyclist: 'gate' }, react: 'd_ciao', undo: 'd_ciao_u',
+    // why it went wrong, said right after: the guest's answer, then hers (the guests are hers to talk to)
+    why: ['d_ciao_c', 'd_ciao_s'] },
   soaked: { job: 'j6', who: 'S', sfx: 'splash', caption: 'Soaked, curls everywhere', pose: { S: 'soaked' }, react: 'd_soak', undo: 'd_soak_u' },
   // controls yard
   scrambled: { job: 'y_cook', who: 'S', caption: 'Scrambled carbonara', react: 'd_scr', undo: 'd_scr_u' },
@@ -24,6 +26,8 @@ export const DISASTER_LINES = [
   line('d_sea', 'M', 'In the sea. As ordered.', D),
   line('d_sea_u', 'M', 'Soggy. Try again?', { ...D, needed: true }),
   line('d_ciao', 'M', 'Ciao bølle!', { ...D, tags: ['joke:bolle'] }),
+  line('d_ciao_c', 'cyclist', 'Bølle?! Maleducato!', { ...D, needed: true, tags: ['lang:it'] }),
+  line('d_ciao_s', 'S', 'You called him bølle?! I talk to the guests.', { ...D, needed: true }),
   line('d_ciao_u', 'S', 'Wait! Come back! He\'s new!', { ...D, needed: true }),
   line('d_soak', 'S', 'My hair. My HAIR.', { ...D, tags: ['joke:hair'] }),
   line('d_soak_u', 'M', 'Pretty curls, though.', { ...D, needed: true, tags: ['joke:hair'] }),

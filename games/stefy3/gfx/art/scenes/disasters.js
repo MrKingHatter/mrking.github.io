@@ -80,16 +80,30 @@ function splash(k) {
   return s;
 }
 
-/** ciaoBolle (j5): the gate road's dust puffing up behind his wheels. */
+/**
+ * ciaoBolle (j5): the gate road's dust puffing up behind his wheels, and over his head the cross-shaped anger mark
+ * (pulsing), so the cause reads at a glance: Mikkel's greeting offended him.
+ */
 function dust(k) {
-  const s = canvas(40, 16);
+  const s = canvas(40, 48);
   for (let i = 0; i < 6; i++) {
     const a = (k / 4 + i / 6) % 1;
     const side = i % 2 ? 1 : -1;
     const x = 20 + side * (2 + a * 14);
-    const y = 13 - a * 6;
+    const y = 45 - a * 6;
     const r = 0.9 + 2.6 * Math.sin(Math.PI * a);
     ellipse(s, x, y, r, r * 0.8, (nx, ny) => (ny > 0.35 ? P.S2 : nx < -0.2 && ny < -0.2 ? P.S0 : P.S1));
+  }
+  // the anger mark: four bent strokes round an empty middle, a pixel further out on every other frame
+  const o = k % 2;
+  const cx = 30;
+  const cy = 20;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const x = cx + sx * (2 + o);
+    const y = cy + sy * (2 + o);
+    px(s, x, y, P.T3);
+    px(s, x + sx, y, P.T1);
+    px(s, x, y + sy, P.T1);
   }
   return s;
 }
@@ -123,7 +137,7 @@ export function registerDisasters(registerArt) {
     anchor: [10, 24] });
   registerArt('scene:stuckPine', { on: 'S', fps: 6, frames: range(4, needles), anchor: [12, 39] });
   registerArt('scene:tentSea', { on: 'tent', fps: 5, frames: range(3, splash), anchor: [20, 13] });
-  registerArt('scene:ciaoBolle', { on: 'cyclist', fps: 8, frames: range(4, dust), anchor: [20, 15] });
+  registerArt('scene:ciaoBolle', { on: 'cyclist', fps: 8, frames: range(4, dust), anchor: [20, 47] });
   registerArt('scene:soaked', { on: 'S', fps: 10, frames: range(4, spray), anchor: [13, 35] });
 }
 
