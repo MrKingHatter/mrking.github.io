@@ -44,6 +44,7 @@ export const DAY1 = {
   // Beats: `on` is when it fires; `say` lines in order (a job's done line is said by the job); `open` jobs; `spawn` people;
   // `keyHint` in-world key hints (with `hintIfHeld`: only while he holds that thing); `show` things.
   // `on.held` / `on.free`: the beat waits until he holds / no longer holds that thing; `on.unless`: never after that beat.
+  // `nap`: the noon nap and its dream scene; `on.napped`: the beat waits until they woke from it.
   beats: [
     { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], open: ['j1'], keyHint: 'move' },
     { id: 'reception', on: { job: 'j1' } },
@@ -54,7 +55,10 @@ export const DAY1 = {
     { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair'] },
     { id: 'mind', on: { after: 'chair', held: 'chair', wait: 0.8, orAfter: 15 }, say: ['b_mind'], keyHint: 'qForget', hintIfHeld: 'chair' },
     { id: 'emmaSea', on: { after: 'mind', free: 'chair' }, say: ['b_sea'], open: ['j4'] },
-    { id: 'free', on: { job: 'j4' }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'], glow: 'bench' },
+    // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
+    { id: 'nap', on: { job: 'j4', unless: 'free' }, nap: 'dream1' },
+    { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
+      glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
   ],
 

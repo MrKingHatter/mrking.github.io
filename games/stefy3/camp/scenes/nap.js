@@ -1,0 +1,66 @@
+/** nap.js - the noon nap's dream off the map (M3): the day's dream piece, the dream music, Space / Esc wakes them */
+import { Scene } from '../engine.js';
+import { drawText, textWidth } from '../core/font.js';
+import { NAP_KEYS } from '../core/daytime.js';
+import { uiBox, inkOf, COLORS } from '../gfx/greybox.js';
+import { getArt } from '../gfx/art.js';
+
+export class NapScene extends Scene {
+  constructor() {
+    super('nap');
+    this.game = null;
+  }
+
+  /** @param {{ game: object, back: string }} params - the camp's live game (it keeps running) and the scene to go back to */
+  enter(params = {}) {
+    this.game = params.game || null;
+    this._back = params.back || 'camp';
+    this._leaving = false;
+    this._t = 0;
+    this.world.globals.audio?.play?.('dream');
+  }
+
+  exit() {
+    this.game = null;
+  }
+
+  update(dt) {
+    const g = this.game;
+    if (!g) return;
+    this._t += dt;
+    if (!this._leaving) {
+      const inp = this.world.globals.input;
+      const p = (a) => inp.actionPressed(a);
+      g.input({ space: p('space'), esc: p('esc'), m: p('m') });
+    }
+    g.update(dt, { dx: 0, dy: 0 });
+    if (g.nap.phase !== 'dream' && !this._leaving) {
+      this._leaving = true;
+      this.manager.transitionTo(this._back, { resume: true });
+    }
+  }
+
+  render() {
+    const ctx = this.world.globals.renderer?.ctx;
+    const g = this.game;
+    if (!ctx || !g) return;
+    const art = getArt(`scene:${g.nap.dream}`);
+    if (art?.draw) art.draw(ctx, this._t);
+    else {
+      ctx.fillStyle = '#2a2440';
+      ctx.fillRect(0, 0, 320, 180);
+      drawText(ctx, 'Zzz', 160 - textWidth('Zzz') / 2, 80, '#f6ecd8');
+    }
+    // the key hint, drawn like the camp's key bar (bottom right)
+    const ink = inkOf('keybar');
+    const text = NAP_KEYS.map(k => `${k.key}: ${k.text}`).join(' · ');
+    const w = textWidth(text) + 8;
+    uiBox(ctx, 'keybar', 318 - w, 165, w, 13, COLORS.ui, COLORS.uiDark);
+    let x = 322 - w;
+    NAP_KEYS.forEach((k, n) => {
+      if (n) x = drawText(ctx, ' · ', x, 166, ink.text) + 1;
+      x = drawText(ctx, k.key, x, 166, ink.key) + 1;
+      x = drawText(ctx, ': ' + k.text, x, 166, ink.text) + 1;
+    });
+  }
+}

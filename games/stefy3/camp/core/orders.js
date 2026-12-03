@@ -194,7 +194,7 @@ export function updateMikkel(g, dt) {
       startOrder(g, p);
       return;
     }
-    if (k.pose === 'soggy' || k.pose === 'busy') return;
+    if (k.pose === 'soggy' || k.pose === 'busy' || k.pose === 'nap') return;
     followStefy(g, dt);
     return;
   }

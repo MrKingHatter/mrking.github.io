@@ -51,6 +51,12 @@ export class CampScene extends Scene {
   enter(params = {}) {
     const o = this._o;
     const audio = this.world.globals.audio;
+    if (params.resume && this.game) {
+      // back from the nap dream: the same game at the same place, the day's music crossfades back in
+      this._napping = false;
+      this._sound = new CampSound({ audio, sfx: o.sfx, map: o.data.map, zones: o.data.zones });
+      return;
+    }
     this.volume = this.world.globals.volume;
     this.game = new CampGame({
       data: o.data, storage: o.storage, seed: params.seed ?? 1, save: params.save || null,
@@ -73,7 +79,7 @@ export class CampScene extends Scene {
   exit() {
     this._sound?.stop();
     this._sound = null;
-    this.game = null;
+    if (!this._napping) this.game = null;
   }
 
   _axes() {
@@ -92,6 +98,10 @@ export class CampScene extends Scene {
       up: p('up'), down: p('down'), left: p('left'), right: p('right') });
     g.update(dt, g.modal ? { dx: 0, dy: 0 } : this._axes());
     this._sound?.update(g);
+    if (g.nap.phase === 'dream' && !this._napping) {
+      this._napping = true;
+      this.manager.transitionTo('nap', { game: g, back: this.name });
+    }
     if (g.finished && !this._leaving) {
       this._leaving = true;
       this.manager.transitionTo('title', { done: g.day.day });
