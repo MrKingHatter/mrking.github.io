@@ -7,6 +7,7 @@ export const KEY_HINTS = {
   e: { text: 'E: send Mikkel', on: 'lights', uses: 2 },
   eThis: { text: 'E: Mikkel, move this', on: 'ladder', uses: 1 },
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
+  eCarry: { text: 'E: carry it with Mikkel', on: 'crate', uses: 1 },
 };
 
 export class KeyHints {

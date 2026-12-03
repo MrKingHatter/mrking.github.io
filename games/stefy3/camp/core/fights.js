@@ -1,4 +1,5 @@
-/** fights.js - the seagull fight: telegraphed dives, her Q stamps and his E block win; after two knock-downs he offers */
+/** fights.js - the seagull fight: telegraphed dives, her Q stamps and his E block win; after two knock-downs he offers
+ * once to take over, and the fight pauses until she answers (E: yes; Q or Space: no) */
 import { drawText, textWidth } from './font.js';
 import { drawBox, COLORS } from '../gfx/greybox.js';
 
@@ -17,6 +18,7 @@ export function fightFeature() {
     blocked: false,
     knocks: 0,
     offered: false,
+    declined: false,
     spot: null,
     diveBlocked: false,
     won: false,
@@ -25,14 +27,15 @@ export function fightFeature() {
     get active() {
       return this.state !== 'idle' && this.state !== 'won' && this.state !== 'given';
     },
+    _decline(g) {
+      this.offered = false;
+      this.declined = true;
+      g.say('y_mine', 'reply', 'S');
+      g.ev('fight-declined');
+      return true;
+    },
     onSpace(g, t) {
-      if (this.offered && this.active) {
-        this.state = 'given';
-        this.offered = false;
-        g.jobs.trigger('gullBad');
-        g.ev('yard', 'fight-given');
-        return true;
-      }
+      if (this.offered && this.active) return this._decline(g);
       if (this.state === 'idle' && t && t.type === 'obj' && t.id === 'gullPerch') {
         g.m.mikkel.held = null;
         this.state = 'circling';
@@ -45,6 +48,13 @@ export function fightFeature() {
     },
     onE(g) {
       if (!this.active) return false;
+      if (this.offered) {
+        this.state = 'given';
+        this.offered = false;
+        g.jobs.trigger('gullBad');
+        g.ev('yard', 'fight-given');
+        return true;
+      }
       if (this.state === 'telegraph' && !this.diveBlocked) {
         this.diveBlocked = true;
         this.blocked = true;
@@ -56,6 +66,7 @@ export function fightFeature() {
     },
     onQ(g) {
       if (!this.active) return false;
+      if (this.offered) return this._decline(g);
       const s = g.m.stefy;
       if (this.state === 'landed' && Math.hypot(s.x - this.spot.x, s.y - this.spot.y) <= STAMP_PX) {
         this.stamps++;
@@ -77,7 +88,8 @@ export function fightFeature() {
       }
     },
     update(g, dt) {
-      if (!this.active) return;
+      // paused while he offers: no dives until she answers
+      if (!this.active || this.offered) return;
       const s = g.m.stefy;
       this.t += dt;
       if (s.pose === 'down' && this.t >= 1) s.pose = null;
@@ -95,7 +107,7 @@ export function fightFeature() {
           s.pose = 'down';
           this.knocks++;
           g.say('y_hit', 'chatter', 'S');
-          if (this.knocks >= 2 && !this.offered) {
+          if (this.knocks >= 2 && !this.offered && !this.declined) {
             this.offered = true;
             g.say('y_letme', 'hint', 'M');
           }
@@ -113,7 +125,7 @@ export function fightFeature() {
     // of the landing, E blocks while the shadow grows; three stamps and his block win).
     keybar() {
       if (!this.active) return null;
-      if (this.offered) return [{ key: 'Space', text: 'let Mikkel finish it (photo)' }, { key: 'Q', text: 'stamp it yourself' }];
+      if (this.offered) return [{ key: 'E', text: 'yes, you do it (photo)' }, { key: 'Q/Space', text: 'no, I\'ll stamp it' }];
       if (this.state === 'telegraph') {
         return this.diveBlocked ? [{ key: 'Q', text: 'wait: Mikkel blocks this one' }] :
           [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: 'step out of the shadow' }];

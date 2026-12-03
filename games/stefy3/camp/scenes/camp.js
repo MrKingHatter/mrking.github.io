@@ -13,7 +13,7 @@ import { readTime } from '../data/pacing.js';
 
 const T = 16;
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
-const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
+const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk, try)', 'E/X: with Mikkel (move, put, do, carry)',
   'Q/Z: undo, forget, stop him', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
 
