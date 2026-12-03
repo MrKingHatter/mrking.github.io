@@ -8,8 +8,8 @@ export const OUTLINE = PALETTE.OUTLINE;
 export const TRANSPARENT = '.';
 export const FACINGS = ['front', 'back', 'left', 'right'];
 /** The frame counts each action is drawn with (a shorter list is allowed while art is in progress). */
-export const CYCLE_FRAMES = Object.freeze({ walk: 4, idle: 2 });
-export const CYCLE_FPS = Object.freeze({ walk: 8, idle: 2 });
+export const CYCLE_FRAMES = Object.freeze({ walk: 4, idle: 2, carry: 4 });
+export const CYCLE_FPS = Object.freeze({ walk: 8, idle: 2, carry: 8 });
 
 const LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 

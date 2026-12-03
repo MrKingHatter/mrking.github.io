@@ -164,7 +164,8 @@ export class CampScene extends Scene {
     const movedAt = prev && (Math.abs(prev.x - a.x) > 0.01 || Math.abs(prev.y - a.y) > 0.01) ? g.t : prev ? prev.movedAt : -1;
     this._prev.set(id, { x: a.x, y: a.y, movedAt });
     const moving = movedAt >= 0 && g.t - movedAt < 0.15;
-    const action = a.pose || (sit ? 'sit' : moving ? 'walk' : 'idle');
+    // carrying: the walk with the arms up holding it ('carry'), standing still 'hold'
+    const action = a.pose || (sit ? 'sit' : a.carrying ? (moving ? 'carry' : 'hold') : moving ? 'walk' : 'idle');
     const f = actorFrame(id, action, facingOf(a.fx, a.fy), g.t);
     if (!f) {
       this._drawActor(ctx, a.x, a.y, a.w, a.h, shade(color, g.time, this._lights, a.x, a.y), name, tx, ty, a.pose, sit, facing);
@@ -234,8 +235,8 @@ export class CampScene extends Scene {
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw();
     // carried things
-    if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty);
-    if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty);
+    if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
+    if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty, 'mikkel');
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
@@ -301,11 +302,14 @@ export class CampScene extends Scene {
     label(ctx, name, tx(x), ty(y - hh - 11), COLORS.uiDark);
   }
 
-  _carried(ctx, o, a, tx, ty) {
+  _carried(ctx, o, a, tx, ty, id) {
     if (!o) return;
     const art = objectFrame(o, this.game);
     if (art) {
-      this._sprite(ctx, art.sprite, Math.round(a.x) - art.ax, Math.round(a.y - a.h + 4) - 1 - art.ay, tx, ty);
+      // held up in the drawn hands (2 px below the top of the actor's hold frame), else on the greybox box's head
+      const hold = actorFrame(id, 'hold', facingOf(a.fx, a.fy), 0);
+      const bottom = hold ? Math.round(a.y) - hold.ay + 2 : Math.round(a.y - a.h + 4) - 1;
+      this._sprite(ctx, art.sprite, Math.round(a.x) - art.ax, bottom - art.ay, tx, ty);
       return;
     }
     drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);
