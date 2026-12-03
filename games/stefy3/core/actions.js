@@ -1,4 +1,4 @@
-/** actions.js - Stefy's Space: pick up, put on, talk, use, sit, ring, and her wrong tries on his jobs (gate 2 §1) */
+/** actions.js - Stefy's Space: pick up, put on, talk, use, sit, ring, and her wrong tries on his jobs and things (gate 2 §1) */
 import { refName, rebuildMask } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
@@ -25,6 +25,12 @@ export function pressSpace(g, target) {
   if (target.type === 'obj') {
     const o = m.objects.get(target.id);
     if (o.tag === 'thing' && o.carry !== false) {
+      // his things (the ladder, the tent): she never lifts them; her line points to Mikkel and E
+      if (o.his) {
+        g.say(m.mikkel.present ? g.pool(o.id, 'S') || 'w_his' : 'w_his_none', 'reply', 'S');
+        g.ev('his', o.id);
+        return true;
+      }
       if (o.heavy) {
         g.say('w_heavy', 'reply', 'S');
         return true;

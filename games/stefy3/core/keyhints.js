@@ -1,4 +1,4 @@
-/** keyhints.js - a new thing's key hint shows in the world the first time and is gone after two uses (gate 2 §3) */
+/** keyhints.js - a new thing's key hint shows in the world the first time and is gone after two uses or when its moment passes (gate 2 §3) */
 
 export const KEY_HINTS = {
   move: { text: 'WASD / arrows', on: 'S', uses: 2 },
@@ -10,8 +10,9 @@ export const KEY_HINTS = {
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
   eCarry: { text: 'E: carry it with Mikkel', on: 'crate', uses: 1 },
   qForget: { text: 'Q: forget', on: 'chair', uses: 1 },
-  // taught once, when they first matter: R after Emma's changes of mind, talking to him at the first idle hint
-  r: { text: 'R: what was the job?', on: 'S', uses: 1 },
+  // taught once, when they first matter: R after Emma's changes of mind (gone with no job open, or after `ttl` s),
+  // talking to him at the first idle hint
+  r: { text: 'R: what was the job?', on: 'S', uses: 1, ttl: 25 },
   talk: { text: 'Space: talk to Mikkel', on: 'M', uses: 1 },
 };
 
@@ -41,6 +42,15 @@ export class KeyHints {
   /** The hint is gone without a use (its moment passed). */
   drop(id) {
     this.active.delete(id);
+  }
+
+  /** Time passes: a hint with a `ttl` goes when its moment is over, used or not. */
+  tick(dt) {
+    for (const [id, h] of this.active) {
+      if (h.ttl === undefined) continue;
+      h.ttl -= dt;
+      if (h.ttl <= 0) this.active.delete(id);
+    }
   }
 
   list() {

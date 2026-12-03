@@ -23,7 +23,8 @@ export function keybarModel(g, target) {
   if (s.pose) items.push({ key: 'Q', text: 'undo the mess' });
   else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
-    if (o && o.tag === 'thing' && o.carry !== false) items.push(o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
+    if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
+    else if (o && o.tag === 'thing' && o.carry !== false) items.push(o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
     else if (s.carrying) {
       const out = g.jobs.evaluate('S', s.carrying, target);
       const t = short(refName(m, { type: 'obj', id: s.carrying }));
