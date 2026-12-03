@@ -10,6 +10,9 @@ export const KEY_HINTS = {
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
   eCarry: { text: 'E: carry it with Mikkel', on: 'crate', uses: 1 },
   qForget: { text: 'Q: forget', on: 'chair', uses: 1 },
+  // taught once, when they first matter: R after Emma's changes of mind, talking to him at the first idle hint
+  r: { text: 'R: what was the job?', on: 'S', uses: 1 },
+  talk: { text: 'Space: talk to Mikkel', on: 'M', uses: 1 },
 };
 
 export class KeyHints {

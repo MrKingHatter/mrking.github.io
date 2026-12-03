@@ -18,7 +18,7 @@ const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk, try)', 'E/X: with Mikkel (move, put, do, carry)',
-  'Q/Z: undo, forget, stop him', 'H: hint   R: repeat line', 'M: mute   Esc: pause'];
+  'Q/Z: undo, forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
 
 /** String-light bulbs from the reception roof to the pole to the pine (static lights once the lights are up). */
@@ -282,7 +282,7 @@ export class CampScene extends Scene {
     for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
     // in-world key hints
     for (const h of g.keyHints.list()) {
-      const at = h.on === 'S' ? { x: s.x, y: s.y - s.h - 16 } : (() => {
+      const at = h.on === 'S' ? { x: s.x, y: s.y - s.h - 16 } : h.on === 'M' ? (k.present ? { x: k.x, y: k.y - k.h - 16 } : null) : (() => {
         const o = m.objects.get(h.on);
         return o && o.visible && !o.heldBy ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
       })();
@@ -590,8 +590,9 @@ export class CampScene extends Scene {
     if (d.phase === 'end') {
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       ctx.fillRect(0, 0, 320, 180);
-      label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 80, '#ffffff');
-      label(ctx, 'Space: back to the title', 160, 96, '#ffe9a8');
+      label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 72, '#ffffff');
+      label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
+      label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
       return;
     }
     const md = g.modal;

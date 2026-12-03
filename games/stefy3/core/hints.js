@@ -1,4 +1,7 @@
-/** hints.js - after 45 s without progress or a Space/E press, Mikkel names the nearest open problem and takes three steps */
+/**
+ * hints.js - after 45 s without progress or a Space/E press, Mikkel names the nearest open problem and takes three steps;
+ * Space on Mikkel gets the same hint in a line of his own (talk), and R says what the open job was (recall)
+ */
 import { boxOf, areaAt } from './model.js';
 import { refOfPlace } from './jobs.js';
 
@@ -12,6 +15,47 @@ export class Hints {
     this.count = {};
     this.icons = null;
     this.fired = [];
+    this.talks = {};
+    this.recallIx = -1;
+  }
+
+  /** The day has talk lines for Mikkel (the controls yard has none: Space on him stays a look). */
+  canTalk(g) {
+    return (g.day.jobs || []).some(j => j.talk);
+  }
+
+  /** Space on Mikkel: a hint for the job nearest to her, in one of his lines for it (they take turns). */
+  talk(g) {
+    if (!this.canTalk(g) || !g.m.mikkel.present) return false;
+    g.keyHints.use('talk');
+    const n = this.nearest(g);
+    if (!n || !n.job.talk) {
+      this.idle = 0;
+      g.say(g.dusk?.hintLine() || 'h_none', 'reply', 'M');
+      return true;
+    }
+    const id = n.job.id;
+    this.talks[id] = (this.talks[id] ?? -1) + 1;
+    this.fire(g, 'talk', n.job.talk[this.talks[id] % n.job.talk.length]);
+    return true;
+  }
+
+  /** R: what the open job is, in her words (two open: they take turns; the last of the day says so), else the last line. */
+  recall(g) {
+    const open = g.jobs.openJobs().filter(j => j.recall);
+    if (!open.length) {
+      if (g.dusk?.phase === 'toPorch' && g.lines.get('r_porch')) {
+        g.keyHints.use('r');
+        return g.say('r_porch', 'reply', 'S');
+      }
+      return g.bub.repeat();
+    }
+    g.keyHints.use('r');
+    this.recallIx = (this.recallIx + 1) % open.length;
+    const j = open[this.recallIx];
+    const last = j.recallLast && g.jobs.list.every(x => x === j || x.state === 'done');
+    g.ev('recall', j.id);
+    return g.say(last ? j.recallLast : j.recall, 'reply', 'S');
   }
 
   /** Space or E pressed, or job progress: the timer starts again. */
@@ -42,18 +86,19 @@ export class Hints {
     if (this.idle >= HINT_AFTER_S) this.fire(g, 'idle');
   }
 
-  /** Gives the hint now (H, or the idle timer). */
-  fire(g, why) {
+  /** Gives the hint now (H, the idle timer, or talk with its own line); the first idle hint teaches talking to him. */
+  fire(g, why, lineId = null) {
     this.idle = 0;
     const k = g.m.mikkel;
     const n = this.nearest(g);
     if (!n) {
-      g.say(g.dusk?.hintLine() || 'h_none', 'hint', k.present ? 'M' : 'S');
+      g.say(g.dusk?.hintLine() || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s'), 'hint', k.present ? 'M' : 'S');
       return null;
     }
     const id = n.job.id;
     this.count[id] = (this.count[id] || 0) + 1;
-    g.say(n.job.hint, why === 'key' ? 'reply' : 'hint', k.present ? 'M' : 'S');
+    g.say(lineId || n.job.hint, why === 'idle' ? 'hint' : 'reply', k.present ? 'M' : 'S');
+    if (why === 'idle' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
     if (this.count[id] >= 2) {
       this.icons = { thing: st.thing || null, place: st.place, who: st.who, job: id, until: g.t + ICONS_S };
