@@ -51,7 +51,7 @@ export const OBJECT_LINES = [
   ...O('pitch1', 'upper', ['Pitch 1. Empty. For now.'], ['Free pitch.']),
   ...O('pitch2', 'upper', [['Pitch 2. Nice shade.', { until: 'j5' }], ['Pitch 2. The cyclist has it.', { since: 'j5' }]],
     [['Free pitch.', { until: 'j5' }], ['Taken. The cyclist.', { since: 'j5' }]]),
-  ...O('mikkel', 'gate', ['Your tag says Mikkael. Rude.', 'My staff. Very tall staff.'], ['Me? Reporting for duty.', 'Yes boss?']),
+  ...O('mikkel', 'gate', ['Mikkael! ...Yes, I say it wrong on purpose.', 'My staff. Very tall staff.'], ['Me? Reporting for duty.', 'Yes boss?']),
   ...O('emma', 'upper', ['Emma! Welcome to my camp!'], ['Hi Emma.']),
   ...O('cyclist', 'reception', ['A cyclist. Sweaty. Welcome.'], ['Ciao!']),
 ];
