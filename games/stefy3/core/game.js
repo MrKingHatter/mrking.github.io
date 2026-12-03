@@ -468,7 +468,7 @@ export class CampGame {
     }
     for (const p of m.people.values()) {
       if (!p.visible) continue;
-      const spot = p.id === 'cyclist' ? (m.done.has('j5') ? 'cyclistPitch' : 'cyclistDesk') : p.id === 'emma' ? 'emmaPine' : null;
+      const spot = p.id === 'cyclist' ? (m.done.has('j5') ? 'cyclistPitch' : 'cyclistDesk') : p.id === 'emma' ? (m.done.has('j4') ? 'covePitch' : 'emmaPine') : null;
       if (spot) {
         p.x = this.data.map.SPOTS[spot][0] * T;
         p.y = this.data.map.SPOTS[spot][1] * T;
