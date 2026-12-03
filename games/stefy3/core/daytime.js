@@ -230,7 +230,8 @@ export class Dusk {
     }
     const s = this.day.pan[this.stop];
     this.cam = this._stopTarget(g, s);
-    g.say(s.say, 'needed', 'S', this.cam);
+    // the caption is about the stop's thing: its bubble keeps off it
+    g.say(s.say, 'needed', 'S', { ...this.cam, about: s.obj ? { type: 'obj', id: s.obj } : { type: 'zone', id: s.zone } });
   }
 
   _endPan(g) {
