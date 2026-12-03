@@ -648,6 +648,7 @@ export class CampScene extends Scene {
         day: g.day.day, caption: g.lines.get(g.day.guestbook).text,
         stars: [g.jobs.guestsHappy(), !!g.jobs.stars.flower, together],
         flower: g.day.flower && g.day.flower !== '-' ? g.day.flower : null,
+        flowerTitle: g.day.guestbookFlowers ? g.lines.get(g.day.guestbookFlowers)?.text || null : null,
         sign: g.day.signLetter && g.day.signLetter !== '-' ? g.day.signLetter : null,
       };
       if (book?.entry) {
@@ -658,7 +659,7 @@ export class CampScene extends Scene {
         drawText(ctx, 'Day ' + e.day, 68, 30, ink.text);
         drawText(ctx, e.caption, 68, 46, ink.text);
         drawText(ctx, e.stars.map(s => (s ? '*' : '.')).join(' '), 68, 62, ink.text);
-        if (e.flower) drawText(ctx, e.flower, 68, 78, ink.text);
+        if (e.flower) drawText(ctx, (e.flowerTitle ? e.flowerTitle + ': ' : '') + e.flower, 68, 78, ink.text);
         if (e.sign) drawText(ctx, 'the ' + e.sign + ' is back', 68, 94, ink.text);
       }
       return;

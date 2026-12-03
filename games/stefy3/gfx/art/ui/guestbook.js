@@ -1,10 +1,11 @@
 /** guestbook.js - the dusk guest book: an open book (cover, two pages, gutter, ribbon) and the day's entry written in it */
 // The left page is the entry as a guest writes it: the date heading, the caption in ink on faint rules, the stars
 // (earned gold, not earned an outline) each with a tiny drawn icon for what it is for. The right page holds the day's
-// pressed flower taped down (drawn per id, a generic one otherwise) and a small sketch of the sign with its letter back.
+// pressed flower under its heading ("Flowers for Stefy", underlined by hand) and a small sketch of the sign with its
+// letter back.
 // Nothing is drawn across the gutter; the ribbon hangs from the top edge over the spine.
 import { PALETTE } from '../../palette.js';
-import { drawText, wrap, LINE_HEIGHT } from '../../../core/font.js';
+import { drawText, wrap, textWidth, LINE_HEIGHT } from '../../../core/font.js';
 import { rr, hex } from './frames.js';
 
 const P = PALETTE;
@@ -170,7 +171,7 @@ function signSketch(ctx, x, y, letter) {
 
 /**
  * The day's entry on a book drawn at (x, y, w, h). e: { day, caption, stars: [guests, flower, together] (booleans),
- * flower: the pressed flower's id or null, sign: the sign's letter or null }.
+ * flower: the pressed flower's id or null, flowerTitle: the flower page's heading or null, sign: the sign's letter or null }.
  */
 export function entry(ctx, x, y, w, h, e) {
   const [L, R] = pagesOf(x, y, w, h);
@@ -191,10 +192,19 @@ export function entry(ctx, x, y, w, h, e) {
     star(ctx, sx, sy, on);
     grid(ctx, MEANINGS[i], sx + 11, sy + 4, on ? MEANING_KEYS : { ...MEANING_KEYS, U: P.P2, Q: P.P2, F: P.P2, '2': P.P2, k: P.P2 });
   });
-  // the right page: the pressed flower taped at the top, the sign sketch below; blank paper when there is none
+  // the right page: the heading over the pressed flower taped below it, the sign sketch at the foot; blank paper when
+  // there is none
   const rc = R.x + Math.floor(R.w / 2);
   if (e.flower) {
-    const fy = R.y + 30;
+    if (e.flowerTitle) {
+      const tw2 = textWidth(e.flowerTitle);
+      const hx = rc - Math.floor(tw2 / 2);
+      drawText(ctx, e.flowerTitle, hx, R.y + 5, ink);
+      // underlined by hand: a little wobble, and a tiny heart at its end
+      for (let i = 0; i < tw2; i++) px(ctx, hx + i, R.y + 16 + Math.round(Math.sin(i / 7) * 0.7), INK);
+      grid(ctx, ['U.U', 'UUU', '.U.'], hx + tw2 + 2, R.y + 13, { U: P.OL_PINK });
+    }
+    const fy = R.y + (e.flowerTitle ? 40 : 30);
     (PRESSED[e.flower] || PRESSED.generic)(ctx, rc, fy);
     tape(ctx, rc - 6, fy + 18, 13, -1);
     tape(ctx, rc - 19, fy + 12, 8, 2);
