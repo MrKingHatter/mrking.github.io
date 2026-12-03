@@ -51,8 +51,6 @@ export class TitleScene extends Scene {
     }
     const title = 'Flowers for Stefy 3: Camping Stefy';
     drawText(ctx, title, 160 - textWidth(title) / 2, 34, '#ffe9a8', '#120c18');
-    const sub = 'greybox (G0): boxes, controls, day 1';
-    drawText(ctx, sub, 160 - textWidth(sub) / 2, 48, '#c8c0d8');
     if (this._done) {
       const d = 'Day 1 done. Day 2 comes later.';
       drawText(ctx, d, 160 - textWidth(d) / 2, 62, '#ffd36a');
