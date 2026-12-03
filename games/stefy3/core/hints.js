@@ -94,15 +94,18 @@ export class Hints {
   update(g, dt, paused) {
     if (this.icons && g.t > this.icons.until) this.icons = null;
     if (paused) return;
-    if (this.nudge && g.jobs.get(this.nudge.job)?.state !== 'open') this.nudge = null;
+    const nj = this.nudge && g.jobs.get(this.nudge.job);
+    if (this.nudge && (nj ? nj.state !== 'open' : g.jobs.openJobs().length > 0)) this.nudge = null;
     this.idle += dt;
     if (this.idle < NUDGE_AFTER_S || this.nudge) return;
     const n = this.nearest(g);
-    if (!n || this.nudged.has(n.job.id)) return;
-    this.nudged.add(n.job.id);
-    this.nudge = { job: n.job.id, teach: !this.taught, t: g.t };
+    // with no job open (she has not found reception yet) H still helps: its line says where to go
+    const key = n ? n.job.id : 'none:' + g.beats.fired.size;
+    if (this.nudged.has(key) || (!n && g.dusk?.active)) return;
+    this.nudged.add(key);
+    this.nudge = { job: key, teach: !this.taught, t: g.t };
     this.taught = true;
-    g.ev('nudge', n.job.id);
+    g.ev('nudge', key);
   }
 
   /** Gives the hint now (H, or talk with its own line); the first H with him there teaches talking to him. */

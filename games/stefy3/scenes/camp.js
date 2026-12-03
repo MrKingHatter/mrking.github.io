@@ -325,9 +325,12 @@ export class CampScene extends Scene {
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
     if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get('porch'), tx, ty, g.t);
-    // the held "this?": its icon over his head with an empty, pulsing slot
+    // the held "this?": its icon over his head with an empty, pulsing slot; while he talks it rides on top of his bubble,
+    // so the bubble can keep to his head (drawn after the bubble then)
     this.iconBoxes = [];
-    if (k.present && (k.held || k.order)) this._thisIcon(ctx, g, tx, ty);
+    const curB = g.bub.current;
+    const iconOnBubble = k.present && (k.held || k.order) && curB?.speaker === 'M' && !curB.at;
+    if (k.present && (k.held || k.order) && !iconOnBubble) this._thisIcon(ctx, g, tx, ty);
     if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
     // the target's outline, on top of everything
     const tgt = g.targeting.target;
@@ -345,6 +348,7 @@ export class CampScene extends Scene {
     // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
     this._bubbles(ctx, g, tx, ty, tgt);
     const bb = this.bubbleBox;
+    if (iconOnBubble) this._thisIcon(ctx, g, tx, ty, bb && !this.bubbleEdge ? bb : null);
     this.floatBoxes = [...(bb ? [{ ...bb, what: 'bubble' }] : []), ...this.iconBoxes.filter(b => b.what === 'hint')];
     const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
@@ -446,7 +450,7 @@ export class CampScene extends Scene {
     ctx.fillRect(b.x + b.w - 1, b.y, 1, b.h);
   }
 
-  _thisIcon(ctx, g, tx, ty) {
+  _thisIcon(ctx, g, tx, ty, above = null) {
     const k = g.m.mikkel;
     const o = k.order;
     const thing = k.held || o?.thing;
@@ -460,7 +464,7 @@ export class CampScene extends Scene {
     const iw = ic ? ic.w + 2 : 0;
     const w = textWidth(there + text) + (place ? 6 : 16) + iw;
     const x = tx(k.x - w / 2);
-    const y = ty(k.y - k.h - 26);
+    const y = above ? Math.max(2, above.y - 14) : ty(k.y - k.h - 26);
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
     const ink = inkOf('icon');
     uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);

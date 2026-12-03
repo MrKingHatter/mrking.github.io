@@ -54,7 +54,7 @@ export class Beats {
     if (on.unless && this.fired.has(on.unless)) return false;
     if (on.napped && !g.nap?.done) return false;
     if (on.start) return true;
-    if (on.job) return g.m.done.has(on.job);
+    if (on.job) return g.m.done.has(on.job) && !(on.notUnderWay && g.jobUnderWay?.(on.notUnderWay));
     if (on.jobs) return on.jobs.every(j => g.m.done.has(j));
     if (on.after) {
       if (!this.fired.has(on.after)) return false;

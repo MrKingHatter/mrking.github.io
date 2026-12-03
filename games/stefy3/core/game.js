@@ -1,5 +1,5 @@
 /** game.js - one camp (day 1 or the controls yard): the state, the order of updates and the hooks every module calls */
-import { createModel, rebuildMask, areaAt, standPoint, sameRef } from './model.js';
+import { createModel, rebuildMask, areaAt, standPoint, sameRef, boxOf } from './model.js';
 import { Bubbles } from './bubbles.js';
 import { Jobs } from './jobs.js';
 import { Lines } from './lines.js';
@@ -49,12 +49,14 @@ export class CampGame {
       // or, still waiting, its beat's jobs are already under way (a rushed opening)
       (!!item && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
       (!!item && !up && this._beatJobsUnderWay(l.id));
-    // her own line, a line at a point, and anyone's line while they are in view can show; Mikkel's and the guests' wait
-    this.bub.inView = (item) => {
+    // her own line, a line at a point, and anyone's line while they are in view can show; Mikkel's and the guests' wait.
+    // `start`: a flavour line starts only once its speaker is well inside the view, room above the head for the bubble
+    // (not at the edge they walk in from, where it would sit below them and jump as they come in)
+    this.bub.inView = (item, start = false) => {
       if (item.at || item.speaker === 'S') return true;
-      if (item.speaker === 'M') return this.m.mikkel.present && this._inView(this.m.mikkel);
-      const p = this.m.people.get(item.speaker);
-      return !p || (p.visible !== false && this._inView(p));
+      const a = item.speaker === 'M' ? (this.m.mikkel.present ? this.m.mikkel : null) : this.m.people.get(item.speaker);
+      if (!a) return item.speaker !== 'M';
+      return a.visible !== false && this._inView(a, start ? 24 : 4, start ? 34 : 0);
     };
     // a job's hint, talk and recall lines are over once that job is done
     const jobOfLine = new Map();
@@ -103,15 +105,19 @@ export class CampGame {
   _beatJobsUnderWay(lineId) {
     const b = (this.day.beats || []).find(x => x.open && x.say?.includes(lineId));
     if (!b) return false;
+    return b.open.every(id => this.jobUnderWay(id, true));
+  }
+
+  /** A job is under way: a thing of its held or carried, his order on it, her own step on it; `orDone` counts done too. */
+  jobUnderWay(id, orDone = false) {
     const k = this.m.mikkel;
     const s = this.m.stefy;
-    return b.open.every(id => {
-      const j = this.jobs.get(id);
-      if (!j) return false;
-      if (j.state === 'done') return true;
-      return j.steps.some(st => (st.thing && [k.held, k.carrying, s.carrying].includes(st.thing)) ||
-        (k.order && ((st.thing && k.order.thing === st.thing) || k.order.place?.id === st.place)));
-    });
+    const j = this.jobs.get(id);
+    if (!j) return false;
+    if (j.state === 'done') return orDone;
+    return j.steps.some(st => (st.thing && [k.held, k.carrying, s.carrying].includes(st.thing)) ||
+      (k.order && ((st.thing && k.order.thing === st.thing) || k.order.place?.id === st.place)) ||
+      (s.busy?.job === id));
   }
 
   ev(kind, a) {
@@ -214,10 +220,10 @@ export class CampGame {
     return p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h;
   }
 
-  /** An actor's head and feet both in the view (a bubble over the head fits on screen). */
-  _inView(a) {
+  /** An actor's head and feet in the view, `mx` px in from the sides and `above` px of room over the head. */
+  _inView(a, mx = 4, above = 0) {
     const c = this.cam;
-    return a.x >= c.x + 4 && a.x <= c.x + c.w - 4 && a.y - (a.h || 20) >= c.y && a.y <= c.y + c.h;
+    return a.x >= c.x + mx && a.x <= c.x + c.w - mx && a.y - (a.h || 20) - above >= c.y && a.y <= c.y + c.h;
   }
 
   placeMikkel(x, y) {
@@ -465,6 +471,7 @@ export class CampGame {
     const held = this.m.mikkel.held;
     if (held === 'ladder' && !this.m.done.has('j3')) this.keyHints.show('eThere');
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
+    this._followOwners();
     this.jobs.update(dt);
     this.beats.update(this);
     // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
@@ -484,6 +491,24 @@ export class CampGame {
     if (this.jobs.progressT === this.t) this.hints.reset();
     this.bub.update(dt, moved);
     this._camera(dt);
+  }
+
+  /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */
+  _followOwners() {
+    const m = this.m;
+    let moved = false;
+    for (const o of m.objects.values()) {
+      if (!o.visible || o.heldBy || !o.placed || !m.people.has(o.placed)) continue;
+      const b = boxOf(m, { type: 'person', id: o.placed });
+      if (!b) continue;
+      const x = Math.round(b.x + b.w / 2 - o.w / 2 + 10);
+      const y = Math.round(b.y + b.h - o.h + 2);
+      if (x === o.x && y === o.y) continue;
+      o.x = x;
+      o.y = y;
+      if (o.foot) moved = true;
+    }
+    if (moved) rebuildMask(m);
   }
 
   _camTo(x, y, snap) {

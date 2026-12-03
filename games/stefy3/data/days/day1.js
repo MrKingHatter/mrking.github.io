@@ -66,9 +66,10 @@ export const DAY1 = {
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
       glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
-    // one of the two afternoon jobs done: she says the other is the last (listed after the dusk, so never once it ran)
-    { id: 'lastShower', on: { job: 'j5', unless: 'dusk' }, say: ['b_lastShower'] },
-    { id: 'lastCyclist', on: { job: 'j6', unless: 'dusk' }, say: ['b_lastCyclist'] },
+    // one of the two afternoon jobs done: she says the other is the last (listed after the dusk, so never once it ran),
+    // not while the other is under way, so it never comes just before that one's own done line
+    { id: 'lastShower', on: { job: 'j5', unless: 'dusk', notUnderWay: 'j6' }, say: ['b_lastShower'] },
+    { id: 'lastCyclist', on: { job: 'j6', unless: 'dusk', notUnderWay: 'j5' }, say: ['b_lastCyclist'] },
   ],
 
   // The dusk pan: one stop per map addition, each with her caption (M1).

@@ -90,9 +90,12 @@ export class AudioSystem extends System {
     this._tracks = tracks;
   }
 
-  /** Switch to a named track; crossfades when music is already playing. */
-  play(name) {
-    if (this._tracks[name]?.version === 2) return this._playV2(name);
+  /**
+   * Switch to a named track; crossfades when music is already playing. opts.fade (seconds, v2 tracks only): the
+   * crossfade's length, out and in; without it the short default (FADE_OUT / FADE_IN).
+   */
+  play(name, opts = {}) {
+    if (this._tracks[name]?.version === 2) return this._playV2(name, opts.fade);
     const t = this._tracks[name];
     if (!t || t === this._track) return;
     if (this._musicPlaying && this._ctx && this._musicGain) {
@@ -305,24 +308,26 @@ export class AudioSystem extends System {
     else this._ensureV2();
   }
 
-  _playV2(name) {
+  _playV2(name, fade) {
     this._v2Want = name;
     if (!this._ensureV2()) return;
     const track = this._tracks[name];
     const v2 = this._v2;
     if (v2.current?.track === track) return;
+    const out = fade > 0 ? fade : FADE_OUT;
+    const fadeIn = fade > 0 ? fade : FADE_IN;
     const now = this._ctx.currentTime;
     const old = v2.current;
     if (old) {
       const g = old.gain.gain;
       g.cancelScheduledValues(now);
       g.setValueAtTime(g.value, now);
-      g.linearRampToValueAtTime(0, now + FADE_OUT);
-      old.endAt = now + FADE_OUT;
+      g.linearRampToValueAtTime(0, now + out);
+      old.endAt = now + out;
     }
     const gain = this._ctx.createGain();
     gain.gain.setValueAtTime(old ? 0 : 1, now);
-    if (old) gain.gain.linearRampToValueAtTime(1, now + FADE_IN);
+    if (old) gain.gain.linearRampToValueAtTime(1, now + fadeIn);
     gain.connect(v2.buses.music);
     v2.current = { track, gain, start: now + V2_LEAD, nextBeat: 0, endAt: Infinity };
     v2.players.push(v2.current);

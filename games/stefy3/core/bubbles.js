@@ -29,7 +29,7 @@ export class Bubbles {
     this.obsoleteDropped = 0;
     this.staleCut = 0;
     this.obsolete = null;
-    // set by the game: (item) => its speaker is in view; (line) => its moment is over for good (its job got done)
+    // set by the game: (item, start) => its speaker is in view (start: well inside, room over the head); (line) => its moment is over for good (its job got done)
     this.inView = null;
     this.over = null;
     this.offscreenDropped = 0;
@@ -68,7 +68,7 @@ export class Bubbles {
     const prio = PRIORITY[kind] ?? 0;
     const ambient = prio <= PRIORITY.walktalk;
     // a flavour line from someone out of view waits a moment for them (never shown pinned to the screen's edge)
-    if (this.inView && !this.inView(item)) {
+    if (this.inView && !this.inView(item, true)) {
       if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
       item.staleAt = this.t + OFFSCREEN_WAIT_S;
       item.offscreen = true;
@@ -224,7 +224,7 @@ export class Bubbles {
         continue;
       }
       // flavour that waited in vain for its speaker to come into view is let go; while it waits, others go first
-      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView && !this.inView(q);
+      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView && !this.inView(q, true);
       const lapsed = this.queue.filter(q => flavourOut(q) && this.t > q.staleAt);
       if (lapsed.length) {
         this.offscreenDropped += lapsed.length;
