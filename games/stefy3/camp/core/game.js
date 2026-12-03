@@ -96,7 +96,7 @@ export class CampGame {
   }
 
   pool(obj, who) {
-    return this.lines.next(obj, who, this.time === 'noon' ? 'day' : 'eve');
+    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day');
   }
 
   pickLine(obj) {

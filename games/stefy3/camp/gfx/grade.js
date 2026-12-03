@@ -1,8 +1,26 @@
-/** grade.js - the port of the signed sample's finish(): time grades (dusk, night) and the relight by lights (plan 2.3) */
+/** grade.js - the port of the signed sample's finish(): time grades (dusk, night; morning, storm from art/grades.js) and the relight by lights (plan 2.3) */
 // finish() is a per-pixel function of the colour and the light sums at that pixel, so the static and the dynamic lights
 // add into the same sums (exp(-S_static) x exp(-S_dyn) = exp(-(S_static + S_dyn))) and can be split without changing a pixel.
+import { getArt } from './art.js';
 
 const NIGHT_BLUE = [26 / 255 * 0.55 * 0.8, 38 / 255 * 0.55 * 0.8, 100 / 255 * 0.55 * 0.8];
+
+/** The times with a grade built into the port (the signed three); any other time is a registered 'grade:<name>' set. */
+export const PORT_TIMES = ['noon', 'dusk', 'night'];
+
+/**
+ * A registered grade set by time name, or null (graded as noon then). A set is finish()'s tint on the same formula, per
+ * channel: t = c * mul + luma * luma + luma^2 * luma2 + (1 - luma) * dark + add, luma = 0.3 r + 0.55 g + 0.15 b (dusk is
+ * mul [0.882, 0.792, 0.828], luma2 [0.17, 0.04, 0.09], dark [0, 0, 0.035]; night is mul 0.21, luma 0.21, add NIGHT_BLUE).
+ */
+export function gradeParams(time) {
+  return getArt('grade:' + time)?.params || null;
+}
+
+/** True when a time can be stepped to: one of the signed three or a registered grade set. */
+export function isGradeTime(time) {
+  return PORT_TIMES.includes(time) || !!gradeParams(time);
+}
 
 /** Adds one light's falloff into the sums over the pixel box [x0, x1) x [y0, y1) of a w-wide buffer. */
 export function addLight(light, w, x0, y0, x1, y1, sr, sadd, ox = 0, oy = 0) {
@@ -40,8 +58,8 @@ export function lightBox(light) {
 }
 
 /**
- * Grades one pixel (0..255 in) for time 'noon' | 'dusk' | 'night' with light sums sr (relight) and a0..a2 (add);
- * writes 0..255 ints into out[o..o+2] (numpy's astype(uint8): truncation after the clip).
+ * Grades one pixel (0..255 in) for time 'noon' | 'dusk' | 'night' | a registered grade (gradeParams) with light sums
+ * sr (relight) and a0..a2 (add); writes 0..255 ints into out[o..o+2] (numpy's astype(uint8): truncation after the clip).
  */
 export function gradePixel(r8, g8, b8, time, sr, a0, a1, a2, out, o) {
   const r = r8 / 255;
@@ -61,6 +79,17 @@ export function gradePixel(r8, g8, b8, time, sr, a0, a1, a2, out, o) {
     tr = (r * 0.5 + l * 0.5) * 0.42 + NIGHT_BLUE[0];
     tg = (g * 0.5 + l * 0.5) * 0.42 + NIGHT_BLUE[1];
     tb = (b * 0.5 + l * 0.5) * 0.42 + NIGHT_BLUE[2];
+  } else if (time !== 'noon') {
+    const p = gradeParams(time);
+    if (p) {
+      const l = r * 0.3 + g * 0.55 + b * 0.15;
+      const l2 = l * l;
+      const il = 1 - l;
+      const { mul, luma, luma2, dark, add } = p;
+      tr = r * mul[0] + l * luma[0] + l2 * luma2[0] + il * dark[0] + add[0];
+      tg = g * mul[1] + l * luma[1] + l2 * luma2[1] + il * dark[1] + add[1];
+      tb = b * mul[2] + l * luma[2] + l2 * luma2[2] + il * dark[2] + add[2];
+    }
   }
   if (sr > 0 || a0 > 0 || a1 > 0 || a2 > 0) {
     const rl = (1 - Math.exp(-sr)) * 0.9;

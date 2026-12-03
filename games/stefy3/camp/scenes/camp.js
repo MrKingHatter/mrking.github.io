@@ -22,7 +22,7 @@ const LIGHT_BULB = [255, 214, 140];
 /** String-light bulbs from the reception roof to the pole to the pine (static lights once the lights are up). */
 function campLights(g) {
   const out = [];
-  if (g.time === 'noon') return out;
+  if (g.time === 'noon' || g.time === 'morning') return out;
   const k = g.time === 'dusk' ? 0.42 : 0.3;
   const r = g.time === 'dusk' ? 12 : 15;
   if (g.m.built.has('lightsUp')) {

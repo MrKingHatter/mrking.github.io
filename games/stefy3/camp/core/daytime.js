@@ -1,8 +1,18 @@
 /** daytime.js - the day's beats (gate 2 §3) and the dusk: lights on, the pan at her pace, the guest book, the porch */
 import { readTime } from '../data/pacing.js';
 import { boxOf, areaAt } from './model.js';
+import { isGradeTime } from '../gfx/grade.js';
 
 const T = 16;
+
+/**
+ * Steps the time of day (a beat's `time`: 'morning' | 'noon' | 'dusk' | 'night' | 'storm', or any registered grade set);
+ * an unknown time throws, so a typo in a day's data fails at once instead of grading as noon.
+ */
+export function stepTime(g, time) {
+  if (!isGradeTime(time)) throw new Error(`unknown time of day ${time}`);
+  if (g.time !== time) g.setTime(time);
+}
 
 export class Beats {
   constructor(day) {
@@ -50,6 +60,7 @@ export class Beats {
   fire(g, b) {
     this.fired.add(b.id);
     this.firedAt[b.id] = g.t;
+    if (b.time) stepTime(g, b.time);
     if (b.sfx) g.sfx(b.sfx);
     for (const who of b.spawn || []) g.spawn(who);
     for (const id of b.show || []) {
