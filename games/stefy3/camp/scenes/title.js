@@ -20,6 +20,7 @@ export class TitleScene extends Scene {
     this._ix = 0;
     this._done = params.done || null;
     this._t = 0;
+    this.world.globals.audio?.play?.('title');
   }
 
   update(dt) {

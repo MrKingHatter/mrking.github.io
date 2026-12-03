@@ -7,9 +7,9 @@ const D = { kind: 'disaster' };
 export const DISASTERS = {
   wrapped: { job: 'j2', who: 'S', caption: 'Wrapped in lights', pose: { S: 'wrapped' }, react: 'd_wrapped', undo: 'j2_undo', joke: 'chair' },
   stuckPine: { job: 'j3', who: 'S', caption: 'Stuck in the pine', pose: { S: 'stuck' }, react: 'd_stuck', undo: 'd_stuck_u' },
-  tentSea: { job: 'j4', who: 'M', caption: 'A tent IN the sea', pose: { M: 'soggy' }, moves: { tent: 'sea' }, react: 'd_sea', undo: 'd_sea_u' },
+  tentSea: { job: 'j4', who: 'M', sfx: 'splash', caption: 'A tent IN the sea', pose: { M: 'soggy' }, moves: { tent: 'sea' }, react: 'd_sea', undo: 'd_sea_u' },
   ciaoBolle: { job: 'j5', who: 'M', caption: 'Ciao bølle', moves: { cyclist: 'gate' }, react: 'd_ciao', undo: 'd_ciao_u' },
-  soaked: { job: 'j6', who: 'S', caption: 'Soaked, curls everywhere', pose: { S: 'soaked' }, react: 'd_soak', undo: 'd_soak_u' },
+  soaked: { job: 'j6', who: 'S', sfx: 'splash', caption: 'Soaked, curls everywhere', pose: { S: 'soaked' }, react: 'd_soak', undo: 'd_soak_u' },
   // controls yard
   scrambled: { job: 'y_cook', who: 'S', caption: 'Scrambled carbonara', react: 'd_scr', undo: 'd_scr_u' },
   cream: { job: 'y_cook', who: 'M', caption: 'Cream. In carbonara.', react: 'd_cream', undo: 'd_cream_u' },

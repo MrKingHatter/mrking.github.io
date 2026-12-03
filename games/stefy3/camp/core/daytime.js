@@ -153,6 +153,7 @@ export class Dusk {
     this.phase = 'book';
     this.cam = null;
     this.t = 0;
+    g.sfx?.('stamp');
     g.ev('pan-done');
   }
 

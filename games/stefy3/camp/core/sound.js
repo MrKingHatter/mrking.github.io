@@ -1,0 +1,88 @@
+/** sound.js - the camp's sound beside the game: the music variant by the time of day, her steps by the ground, ambience */
+import { kindTiles, KINDS } from '../gfx/ground.js';
+import { MUSIC_BY_TIME } from '../data/music.js';
+
+const T = 16;
+const STEP_PX = 14;
+const JUMP_PX = 8;
+const STEP_BY_KIND = { grass: 'stepGrass', pitch: 'stepGrass', path: 'stepSand', sand: 'stepSand', wood: 'stepWood',
+  road: 'stepWood', rock: 'stepWood', cliff: 'stepWood' };
+// Waves by her distance (tiles) to the sea zone: [up to, the loop]; beyond the last, none. HYST tiles stop flicker.
+const WAVE_BANDS = [[4, 'wavesNear'], [10, 'wavesMid'], [18, 'wavesFar']];
+const HYST = 1;
+const CRICKET_TIMES = new Set(['dusk', 'night']);
+
+export class CampSound {
+  /** @param {{ audio: object, sfx: object, map: object, zones: object[] }} o */
+  constructor(o) {
+    this.audio = o.audio;
+    this.sfx = o.sfx || {};
+    this.map = o.map;
+    this.kinds = o.map ? kindTiles(o.map, o.zones || []) : null;
+    this.sea = (o.zones || []).find(z => z.kind === 'sea') || null;
+    this.music = null;
+    this.walked = 0;
+    this.last = null;
+    this.loops = {};
+  }
+
+  _play(name) {
+    const def = this.sfx[name];
+    return def ? this.audio?.playSfx?.(def) : null;
+  }
+
+  /** The loop `name` in `slot`, started once the engine runs (a v2 track is playing); null stops the slot. */
+  _loop(slot, name) {
+    const cur = this.loops[slot];
+    if (cur?.name === name) return;
+    if (name && !this.audio?.beatClock?.()) return;
+    cur?.handle?.stop();
+    this.loops[slot] = name ? { name, handle: this._play(name) } : null;
+  }
+
+  groundAt(x, y) {
+    if (!this.kinds) return 'grass';
+    const tx = Math.floor(x / T);
+    const ty = Math.floor(y / T);
+    if (tx < 0 || ty < 0 || tx >= this.map.MAP_W || ty >= this.map.MAP_H) return 'grass';
+    return KINDS[this.kinds[ty * this.map.MAP_W + tx]] || 'grass';
+  }
+
+  update(g) {
+    const music = MUSIC_BY_TIME[g.time] || 'day';
+    if (music !== this.music) {
+      this.music = music;
+      this.audio?.play?.(music);
+    }
+    const s = g.m.stefy;
+    if (this.last) {
+      const d = Math.hypot(s.x - this.last.x, s.y - this.last.y);
+      if (d < JUMP_PX) this.walked += d;
+      if (this.walked >= STEP_PX) {
+        this.walked = 0;
+        this._play(STEP_BY_KIND[this.groundAt(s.x, s.y)] || 'stepGrass');
+      }
+    }
+    this.last = { x: s.x, y: s.y };
+    this._loop('crickets', CRICKET_TIMES.has(g.time) ? 'crickets' : null);
+    this._loop('waves', this._waves(s));
+  }
+
+  _waves(s) {
+    if (!this.sea) return null;
+    const [zx, zy, zw, zh] = this.sea.rect;
+    const dx = Math.max(zx * T - s.x, 0, s.x - (zx + zw) * T);
+    const dy = Math.max(zy * T - s.y, 0, s.y - (zy + zh) * T);
+    const d = Math.hypot(dx, dy) / T;
+    const cur = this.loops.waves?.name;
+    for (const [upTo, name] of WAVE_BANDS) {
+      if (d <= upTo + (name === cur ? HYST : 0)) return name;
+    }
+    return null;
+  }
+
+  stop() {
+    for (const slot of Object.keys(this.loops)) this.loops[slot]?.handle?.stop();
+    this.loops = {};
+  }
+}

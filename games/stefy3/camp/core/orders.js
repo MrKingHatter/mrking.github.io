@@ -85,6 +85,7 @@ export function pressE(g, target) {
       }
       k.held = target.id;
       g.say(takeLine(g, target), 'reply', 'M');
+      g.sfx?.('this');
       g.ev('this', target.id);
       return true;
     }
@@ -113,6 +114,7 @@ export function pressE(g, target) {
   if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') {
     k.held = target.id;
     g.say(takeLine(g, target), 'reply', 'M');
+    g.sfx?.('this');
     g.ev('this', target.id);
     return true;
   }
@@ -220,6 +222,7 @@ export function updateMikkel(g, dt) {
       o.phase = 'doing';
       o.t = o.kind === 'bring' ? 0.3 : (stepDur(g, o) || DO_S);
       o.total = o.t;
+      if (o.kind !== 'bring') g.sfx?.('hammer');
       k.path = null;
       const b = o.place.type === 'stefy' ? null : boxOf(m, o.place);
       if (b) faceTo(k, b.x + b.w / 2, b.y + b.h / 2);

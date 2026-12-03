@@ -147,6 +147,7 @@ export class Jobs {
     if (def.pose?.M || def.who === 'M') d.inverse.push({ kind: 'mikkel', x: m.mikkel.x, y: m.mikkel.y, orderSeq: m.mikkel.orderSeq });
     this.disasters.push(d);
     this.progressT = g.t;
+    if (def.sfx) g.sfx?.(def.sfx);
     if (!repeat) {
       this.album.push({ id: disasterId, caption: def.caption, day: this.day.day });
       g.flash?.(def.caption, this.album.length);
