@@ -5,7 +5,7 @@
 import { registerDisasters } from './scenes/disasters.js';
 import { drawGlow } from './scenes/glow.js';
 import { PAGE, RIDERS, RIDER_Y, composite, riderAt } from './scenes/dream1.js';
-import { sheet, pieces, SHEET_LAYOUT, PIECE_X } from './scenes/shapes.js';
+import { sheet, pieces, SHEET_LAYOUT, PIECE_X, moon } from './scenes/shapes.js';
 import { drawSprite } from './scenes/paint.js';
 import { getArt, spriteCanvas } from '../art.js';
 import { drawText } from '../../core/font.js';
@@ -53,6 +53,9 @@ export function register(registerArt) {
     },
   });
   registerArt('scene:dream1Rider', { frames: RIDERS, fps: 6 });
+  // The night moon (plan 2.3): the sample's disc, screen-anchored with its centre at the sample's (300, 13). `at` is the
+  // sea pixel it hangs over in the cove's view (camera at its bottom clamp, 300 px right of the view's left edge).
+  registerArt('scene:moon', { frames: [moon()], anchor: [6, 6], screen: [300, 13], at: [796, 520] });
   sheetSprite = sheet();
   registerArt('scene:shapes', { frames: [sheetSprite], anchor: [0, 0], draw: drawShapes });
 }

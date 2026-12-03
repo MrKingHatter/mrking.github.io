@@ -2,8 +2,8 @@
 import { Scene } from '../engine.js';
 import { CampGame } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
-import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
-import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf } from '../gfx/art.js';
+import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, INK_PAPER, COLORS } from '../gfx/greybox.js';
+import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
 import { boxOf, refName } from '../core/model.js';
@@ -259,6 +259,10 @@ export class CampScene extends Scene {
       const b = boxOf(m, tgt);
       if (b) outline(ctx, { x: b.x - cx, y: b.y - cy, w: b.w, h: b.h }, g.t, tgt.type === 'zone');
     }
+    // the moon's disc at night, screen-anchored (plan 2.3)
+    const moon = time === 'night' ? getArt('scene:moon') : null;
+    const moonCanvas = moon && spriteCanvas(moon.frames[0]);
+    if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
     for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
     // in-world key hints
     for (const h of g.keyHints.list()) {
@@ -548,7 +552,7 @@ export class CampScene extends Scene {
       // the guest book is paper: dark ink on its pages
       const book = getArt('ui:guestbook');
       if (book?.draw) book.draw(ctx, 60, 24, 200, 120);
-      const ink = book?.draw ? { text: COLORS.text, key: COLORS.key } : this._panel(ctx, 60, 24, 200, 120);
+      const ink = book?.draw ? INK_PAPER : this._panel(ctx, 60, 24, 200, 120);
       label(ctx, 'Guest book · Day ' + g.day.day, 160, 30, ink.text);
       const n = g.jobs.starCount();
       label(ctx, `Stars: ${'*'.repeat(n)}${'.'.repeat(3 - n)}  (guests ${g.jobs.guestsHappy() ? 'happy' : '...'}, flower ${g.jobs.stars.flower ? 'found' : '...'}, together ${Math.min(g.jobs.stars.combo, g.day.combo)}/${g.day.combo})`, 160, 46, ink.text);

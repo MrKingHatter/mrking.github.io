@@ -85,6 +85,8 @@ const hexOf = (n) => '#' + n.toString(16).padStart(6, '0');
 /** The sample's light ui ink (UI_TEXT, UI_KEY), for text on the drawn frames, which are dark like the sample's chips. */
 export const INK_LIGHT = Object.freeze({ text: hexOf(PALETTE.UI_TEXT), key: hexOf(PALETTE.UI_KEY) });
 const INK_DARK = Object.freeze({ text: COLORS.text, key: COLORS.key });
+/** Dark ink for the paper frames (guest book, polaroid, album): the key in brick red T3, 4.85:1 on the paper P0. */
+export const INK_PAPER = Object.freeze({ text: COLORS.text, key: hexOf(PALETTE.T3) });
 
 /** The text and key colours for text inside a frame of a kind: light on its art, the greybox's dark ink on its box. */
 export function inkOf(kind) {
