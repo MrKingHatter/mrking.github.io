@@ -1,5 +1,124 @@
-/** places.js - art group "places": map objects by object id ('obj:<id>') and the ground ('ground:<kind>', see gfx/ground.js) */
+/** places.js - art group "places": map objects by object id ('obj:<id>'), the day 1 layer's pitches and the ground ('ground:<kind>') */
+// Static places are baked into the static layer (bake: true); things that are carried or move are drawn as sprites.
+// The ground is composed for the whole map by gfx/ground.js; the reception building stands in it (nothing walks behind
+// it) with its ground shadow and the shadows of the static places under their feet.
+import { blitInto } from '../sprites.js';
+import { composeGround, groundArt, GROUND_PAINT } from '../ground.js';
+import { OBJECTS } from '../../data/objects.js';
+import { makePine, makeHedge, makeTap, makeReception, RECEPTION, TENT_COLOURS } from './places/ports.js';
+import {
+  makeSign, LETTER_C, makePostbox, makeArch, BELL, makePeach, GUESTBOOK, makeBench, makeLights, makeShed, makeLadder,
+  WRENCH, WRENCH_KEYS, makeShower, makeDemure, CHAIR, makeTentFrames, makeBar, makeUmbrella, makeBoat, TULIP, makePitch,
+} from './places/props.js';
+import { P } from './places/kit.js';
 
-/** Registers the places' art (called once by the registry; empty until the group draws). */
+const T = 16;
+/** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
+export const LIGHT_POINTS = [[37 * T, 4.4 * T], [33.5 * T, 7.4 * T], [19 * T, 11.2 * T]];
+const LIT_TIMES = new Set(['dusk', 'night']);
+
+/** The ground shadow under a static place's feet: [rx, ry] by its look, else by its box. */
+const SHADOW = { pine: [22, 5], lights: [3, 1.5], sign: [30, 2], arch: [16, 1.5], shed: [28, 3], bar: [48, 3], boat: [15, 3],
+  shower: [18, 2.5], hedge: [28, 3], umbrella: [4, 1.5] };
+
+function shadowsOf(objects) {
+  const out = [{ cx: RECEPTION.x + RECEPTION.w / 2, cy: RECEPTION.y + RECEPTION.h - 3, rx: RECEPTION.w / 2, ry: 3 }];
+  for (const o of objects) {
+    if (o.tag !== 'place' || o.from || o.hidden || o.foot === 0) continue;
+    const [rx, ry] = SHADOW[o.id] || [Math.max(3, o.w * 0.45), Math.max(1.5, Math.min(3, o.w * 0.1))];
+    out.push({ cx: o.x + o.w / 2, cy: o.y + o.h - 1, rx, ry });
+  }
+  return out;
+}
+
+/** The whole static ground of a map (paintStatic's compose hook): the composed ground, the reception standing in it. */
+function composeMap(map, m) {
+  const camp = !!map.AREAS?.some((a) => a.id === 'reception');
+  const buf = composeGround(map, [...m.zones.values()], { shadows: camp ? shadowsOf([...m.objects.values()]) : [] });
+  if (camp) blitInto(buf, m.w, m.h, makeReception(), RECEPTION.x, RECEPTION.y);
+  return buf;
+}
+
+/** The washing-line pine; Emma's tent pole stuck in its crown until the ladder job is done. */
+function pineFrame(stuck) {
+  const s = makePine((t) => {
+    for (let x = 33; x <= 58; x++) t.set(x, 36 + Math.round(3 * Math.sin(((x - 33) / 25) * Math.PI)), P.WIRE);
+    t.rect(58, 36, 1, 34, P.W2);
+    t.rect(42, 39, 4, 5, P.P0);
+    t.rect(42, 43, 4, 1, P.P2);
+    t.rect(49, 39, 4, 4, P.CHAR_D);
+    t.rect(48, 39, 6, 1, P.CHAR_D_LC);
+  });
+  if (stuck) {
+    for (let i = 0; i < 12; i++) {
+      s.set(38 + Math.round(i * 0.7), 3 + i, P.CHAR_V);
+      s.set(39 + Math.round(i * 0.7), 3 + i, P.ST2);
+    }
+    s.set(38, 2, P.TENT2_3);
+  }
+  return s;
+}
+
+/** Emma's tent: 0 packed (on the grass or carried), 1 pitched where it was put, 2 in the sea. */
+function tentFrame(g, o) {
+  const sea = g.m.zones.get('sea');
+  const cx = o.x + o.w / 2;
+  const cy = o.y + o.h;
+  if (sea && !o.heldBy && cx >= sea.x && cx < sea.x + sea.w && cy >= sea.y && cy < sea.y + sea.h + 8) return 2;
+  return o.placed && !o.heldBy ? 1 : 0;
+}
+
+function lightsDef() {
+  const o = OBJECTS.find((x) => x.id === 'lights');
+  const box = { x: o.at[0] * T, y: o.at[1] * T, w: o.size[0], h: o.size[1] };
+  const x0 = Math.floor(Math.min(...LIGHT_POINTS.map((p) => p[0]))) - 4;
+  const y0 = Math.floor(Math.min(...LIGHT_POINTS.map((p) => p[1]))) - 4;
+  return {
+    frames: [0, 1, 2].map((st) => makeLights(st, box, LIGHT_POINTS)), bake: true, outline: null,
+    anchor: [Math.round(box.x + box.w / 2) - x0, Math.round(box.y + box.h) - 1 - y0],
+    frame: (g) => (!g.m.built.has('lightsUp') ? 0 : LIT_TIMES.has(g.time) ? 2 : 1),
+  };
+}
+
+/** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
+  for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
+    const def = groundArt(paint);
+    if (kind === 'void') def.compose = composeMap;
+    registerArt('ground:' + kind, def);
+  }
+  // 1 the gate
+  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true)], bake: true, frame: (g) => (g.m.built.has('signC') ? 1 : 0) });
+  registerArt('obj:letterC', { frames: [LETTER_C] });
+  registerArt('obj:postbox', { frames: [makePostbox()], bake: true });
+  registerArt('obj:arch', { frames: [makeArch()], bake: true });
+  // 2 reception (the building is in the ground; Duckie is the cast's)
+  registerArt('obj:bell', { frames: [BELL], bake: true });
+  registerArt('obj:peach', { frames: [makePeach()], bake: true });
+  registerArt('obj:guestbook', { frames: [GUESTBOOK], bake: true });
+  registerArt('obj:porch', { frames: [makeBench(30)], bake: true });
+  registerArt('obj:lights', lightsDef());
+  // 4 showers and the shed
+  registerArt('obj:shed', { frames: [makeShed()], bake: true });
+  registerArt('obj:ladder', { frames: [makeLadder()] });
+  registerArt('obj:wrench', { frames: [WRENCH], keys: WRENCH_KEYS });
+  registerArt('obj:shower', { frames: [makeShower(true), makeShower(false)], bake: true, frame: (g) => (g.m.built.has('showerFixed') ? 1 : 0) });
+  registerArt('obj:demure', { frames: [makeDemure()], bake: true });
+  // 3 the upper pitches
+  registerArt('obj:pine', { frames: [pineFrame(true), pineFrame(false)], bake: true, frame: (g) => (g.m.done.has('j3') ? 1 : 0) });
+  registerArt('obj:tent', { frames: makeTentFrames(TENT_COLOURS.terracotta), frame: tentFrame });
+  registerArt('obj:chair', { frames: [CHAIR] });
+  registerArt('obj:tap', { frames: [makeTap()], bake: true });
+  // 6 the oleander path, 5 the bar, the cove
+  registerArt('obj:bench', { frames: [makeBench(28)], bake: true });
+  registerArt('obj:hedge', { frames: [makeHedge(60, 4)], bake: true });
+  registerArt('obj:bar', { frames: [makeBar()], bake: true });
+  registerArt('obj:umbrella', { frames: [makeUmbrella()], bake: true });
+  registerArt('obj:boat', { frames: [makeBoat()], bake: true });
+  registerArt('obj:flower', { frames: [TULIP] });
+  // the day 1 layer: the pitches' markers (zones, baked by the scene like static places), the cyclist's tent on pitch 2
+  registerArt('obj:pitch1', { frames: [makePitch(48, 32, 1, false)], bake: true });
+  registerArt('obj:pitch2', { frames: [makePitch(48, 32, 2, false), makePitch(48, 32, 2, true)], bake: true,
+    frame: (g) => (g.m.built.has('cyclistPitch') ? 1 : 0) });
+  registerArt('obj:covePitch', { frames: [makePitch(48, 32, 0, false)], bake: true });
 }

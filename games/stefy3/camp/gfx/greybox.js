@@ -18,6 +18,9 @@ export const COLORS = {
 export function paintStatic(map, m, extra = [], ground = null) {
   const W = m.w;
   const H = m.h;
+  // a ground art that composes the whole map (gfx/ground.js) paints it at once: its kinds' borders wobble across tiles
+  const whole = ground ? ground('void') : null;
+  if (whole?.compose && !extra.length) return whole.compose(map, m);
   const buf = new Uint8ClampedArray(W * H * 4);
   const rect = (x, y, w, h, hex, kind = null) => {
     const n = parseInt(hex.slice(1), 16);

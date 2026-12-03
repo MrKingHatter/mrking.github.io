@@ -126,6 +126,11 @@ export class CampScene extends Scene {
       const f = objectFrame(o, g);
       if (f && f.bake) out.push({ o, f });
     }
+    // the day layer: a zone (a pitch) may have static art of its own under 'obj:<zone id>'
+    for (const z of g.m.zones.values()) {
+      const f = objectFrame(z, g);
+      if (f && f.bake) out.push({ o: z, f });
+    }
     return out.sort((a, b) => a.o.y + a.o.h - (b.o.y + b.o.h));
   }
 
