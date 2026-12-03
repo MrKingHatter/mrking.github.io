@@ -163,7 +163,7 @@ export class CampScene extends Scene {
     const s = m.stefy;
     drawables.push({ y: s.y, draw: () => this._drawActor(ctx, s.x, s.y, s.w, s.h, shade(COLORS.stefy, time, L, s.x, s.y), 'Stefy', tx, ty, s.pose, s.sit) });
     const k = m.mikkel;
-    if (k.present) drawables.push({ y: k.y, draw: () => this._drawActor(ctx, k.x, k.y, k.w, k.h, shade(COLORS.mikkel, time, L, k.x, k.y), 'Mikkel', tx, ty, k.pose) });
+    if (k.present) drawables.push({ y: k.y, draw: () => this._drawActor(ctx, k.x, k.y, k.w, k.h, shade(COLORS.mikkel, time, L, k.x, k.y), 'Mikkel', tx, ty, k.pose, false, k) });
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw();
     // carried things
@@ -216,11 +216,16 @@ export class CampScene extends Scene {
     }
   }
 
-  _drawActor(ctx, x, y, w, h, fill, name, tx, ty, pose, sit) {
+  _drawActor(ctx, x, y, w, h, fill, name, tx, ty, pose, sit, facing) {
     const hh = sit ? h - 6 : h;
     drawBox(ctx, tx(x - w / 2), ty(y - hh), w, hh, fill);
     ctx.fillStyle = '#f2d2b0';
     ctx.fillRect(tx(x - 3), ty(y - hh + 2), 6, 5);
+    // greybox facing (his fx/fy): eyes shifted towards it; none when he faces away, up the screen
+    if (facing && facing.fy > -0.7) {
+      ctx.fillStyle = '#3a2a20';
+      ctx.fillRect(tx(x - 1 + Math.round(facing.fx * 2)), ty(y - hh + 3), 2, 1);
+    }
     if (pose) {
       const pc = { wrapped: '#ffd68c', stuck: '#3f7a4a', soaked: '#4a90c8', soggy: '#4a90c8', lifted: '#ffffff' }[pose] || '#ffffff';
       ctx.fillStyle = pc;
