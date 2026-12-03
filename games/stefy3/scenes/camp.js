@@ -297,8 +297,8 @@ export class CampScene extends Scene {
     const moonCanvas = moon && spriteCanvas(moon.frames[0]);
     if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
     for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
-    // in-world key hints
-    for (const h of g.keyHints.list()) {
+    // in-world key hints (none once the day winds down: dusk, the porch and the end card)
+    for (const h of g.dusk.active || g.finished ? [] : g.keyHints.list()) {
       const at = h.on === 'S' ? { x: s.x, y: s.y - s.h - 16 } : h.on === 'M' ? (k.present ? { x: k.x, y: k.y - k.h - 16 } : null) : (() => {
         const o = m.objects.get(h.on);
         return o && o.visible && !o.heldBy ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
