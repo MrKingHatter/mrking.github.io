@@ -16,6 +16,8 @@ const OFFSCREEN_WAIT_S = 4;
 const WALKED_S = 0.5;
 // a job's done line (`keeps`) waits this long, outside a nap or modal, for its speaker to come into view
 const KEEP_WAIT_S = 45;
+// a done line whose speaker is still out of view is said at the screen's edge after this (not held for the dusk to pass it)
+const OFF_KEEP_S = 4;
 // a needed or done line stays up at least this long: her own key reply waits for it instead of cutting it short
 const HOLD_S = 1.5;
 
@@ -250,7 +252,7 @@ export class Bubbles {
       const age = this.t - cur.start;
       let done = age >= cur.min;
       // a flavour line whose speaker walked out of view goes with them
-      const flavour = !cur.needed && cur.kind !== 'reply';
+      const flavour = !cur.needed && cur.kind !== 'reply' && !cur.keep;
       if (flavour && this.inView && !this.inView(cur)) {
         cur.outFor = (cur.outFor || 0) + dt;
         if (cur.outFor >= WALKED_S) {
@@ -290,7 +292,8 @@ export class Bubbles {
         continue;
       }
       // flavour that waited in vain for its speaker to come into view is let go; while it waits, others go first
-      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView && (!this.inView(q, true) || (q.keep && this.frozen?.()));
+      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView
+        && ((!this.inView(q, true) && !(q.keep && this.t - q.queuedAt > OFF_KEEP_S && !this.frozen?.())) || (q.keep && this.frozen?.()));
       const lapsed = this.queue.filter(q => flavourOut(q) && this.t > q.staleAt);
       if (lapsed.length) {
         this.offscreenDropped += lapsed.length;

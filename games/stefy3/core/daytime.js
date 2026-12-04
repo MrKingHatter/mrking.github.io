@@ -400,7 +400,7 @@ export class Dusk {
       return;
     }
     // the pan waits for the light to finish fading to dusk
-    if (this.phase === 'lightsOn' && this.t >= Math.max(2.5, TIME_FADE_S + 0.3) && !g.bub.current) {
+    if (this.phase === 'lightsOn' && this.t >= Math.max(2.5, TIME_FADE_S + 0.3) && !g.bub.current && !g.bub.queue.some(q => q.keep)) {
       this.phase = 'pan';
       this.stop = -1;
       this._nextStop(g);
