@@ -50,10 +50,10 @@ export function keybarModel(g, target) {
           else items.push({ key: 'E', text: `ask Mikkel about ${name}`, short: 'ask Mikkel' });
         }
       }
-    } else {
+    } else if (!(target && target.type === 'obj' && target.id === k.held)) {
+      // (on the thing he holds, forgetting it is Q's alone: one key for it)
       const held = short(refName(m, { type: 'obj', id: k.held }));
-      if (target && target.type === 'obj' && target.id === k.held) items.push({ key: 'E', text: `Mikkel, forget ${held}`, short: 'forget it' });
-      else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
+      if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
       else if (target) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
       else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }
