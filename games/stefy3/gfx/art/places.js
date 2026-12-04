@@ -1,5 +1,6 @@
 /** places.js - art group "places": map objects by object id ('obj:<id>'), the day 1 layer's pitches and the ground ('ground:<kind>') */
-// Static places are baked into the static layer (bake: true); things that are carried or move are drawn as sprites.
+// Static places are baked into the static layer (bake: true); things that are carried or move are drawn as sprites. The
+// scene draws a baked place again over whatever stands behind it (feet above its feet), so its height covers them.
 // The ground is composed for the whole map by gfx/ground.js; the reception building stands in it (nothing walks behind
 // it) with its ground shadow and the shadows of the static places under their feet.
 import { blitInto } from '../sprites.js';
@@ -74,7 +75,7 @@ function lightsDef() {
   const x0 = Math.floor(Math.min(...LIGHT_POINTS.map((p) => p[0]))) - 4;
   const y0 = Math.floor(Math.min(...LIGHT_POINTS.map((p) => p[1]))) - 4;
   return {
-    frames: [0, 1, 2].map((st) => makeLights(st, box, LIGHT_POINTS)), bake: true, outline: null,
+    frames: [0, 1, 2].map((st) => makeLights(st, box, LIGHT_POINTS)), bake: true, overhead: true, outline: null,
     anchor: [Math.round(box.x + box.w / 2) - x0, Math.round(box.y + box.h) - 1 - y0],
     frame: (g) => (!g.m.built.has('lightsUp') ? 0 : LIT_TIMES.has(g.time) ? 2 : 1),
   };

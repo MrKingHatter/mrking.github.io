@@ -30,6 +30,17 @@ const BUBBLE_HOME_S = 0.8;
 const MAX_FLOATS = 2;
 // the HUD's first-time captions (day 1, once each): how long they stay
 const HUD_TIP_S = 7;
+// an overhead place's part over the people under it sorts after everything on the ground
+const OVERHEAD_Y = 1e9;
+
+/** The part of rect a inside rect b, or null. */
+function clipTo(a, b) {
+  const x0 = Math.max(a.x, b.x);
+  const y0 = Math.max(a.y, b.y);
+  const x1 = Math.min(a.x + a.w, b.x + b.w);
+  const y1 = Math.min(a.y + a.h, b.y + b.h);
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
 
 /** String-light bulbs from the reception roof to the pole to the pine (static lights once the lights are up). */
 function campLights(g) {
@@ -173,8 +184,10 @@ export class CampScene extends Scene {
 
   _bake(g) {
     const baked = this._bakedArt(g);
+    this._baked = baked;
     const key = g.time + '|' + [...g.m.built].join(',') + '|' + baked.map(b => b.o.id + '@' + b.f.i).join(',');
     if (key === this._bakeKey) return;
+    this._overArt = new Map();
     // a new time of day: the layer graded for the old one is kept and fades out over the new one
     if (this._bakeKey && this._layer.time !== g.time && g.timeAt !== null) {
       [this._layer, this._oldLayer] = [this._oldLayer, this._layer];
@@ -244,6 +257,82 @@ export class CampScene extends Scene {
     return { x: Math.round(s.x) + Math.round(a.x - s.x), y: Math.round(s.y) + Math.round(a.y - s.y) };
   }
 
+  /** Where a carried thing's art is drawn: held up in the carrier's drawn hands; null without art. */
+  _carriedAt(g, id, a, o) {
+    const art = o && objectFrame(o, g);
+    if (!art) return null;
+    // 2 px below the top of the actor's hold frame, else on the greybox box's head
+    const hold = actorFrame(id, 'hold', facingOf(a.fx, a.fy), 0);
+    const at = this._feet(g, a, this._prev.get(id)?.along);
+    const bottom = hold ? at.y - hold.ay + 2 : Math.round(a.y - a.h + 4) - 1;
+    return { art, x: at.x - art.ax, y: bottom - art.ay };
+  }
+
+  /** An actor's drawn box in layer pixels (its frame, and what it carries) for the places drawn over it. */
+  _actorRect(g, id, a) {
+    const action = a.pose || (a.sit ? 'sit' : a.carrying ? 'hold' : 'idle');
+    const f = actorFrame(id, action, facingOf(a.fx, a.fy), 0);
+    const at = this._feet(g, a, this._prev.get(id)?.along);
+    const r = f ? { x: at.x - f.ax, y: at.y - f.ay, w: f.sprite.w, h: f.sprite.h } : { x: Math.round(a.x - a.w / 2), y: Math.round(a.y - a.h), w: a.w, h: a.h };
+    const c = a.carrying ? this._carriedAt(g, id, a, g.m.objects.get(a.carrying)) : null;
+    if (!c) return r;
+    const x0 = Math.min(r.x, c.x);
+    const y0 = Math.min(r.y, c.y);
+    return { x: x0, y: y0, w: Math.max(r.x + r.w, c.x + c.art.sprite.w) - x0, h: Math.max(r.y + r.h, c.y + c.art.sprite.h) - y0 };
+  }
+
+  /**
+   * The baked places drawn again, clipped to what stands behind them (feet above the place's feet): the static layer
+   * keeps them for speed, and this gives them their height over people and things. An overhead place (the lights' wire)
+   * also goes over whoever stands under it, its pole aside.
+   */
+  _overPlaces(g, ctx, drawables, tx, ty) {
+    const out = [];
+    for (const { o, f } of this._baked || []) {
+      // a pitch is a marking on the ground
+      if (g.m.zones.has(o.id)) continue;
+      const at = this._artAt(o, f);
+      const art = { x: at.x, y: at.y, w: f.sprite.w, h: f.sprite.h };
+      const feet = o.y + o.h;
+      const behind = [];
+      const under = [];
+      for (const d of drawables) {
+        const c = d.rect && clipTo(d.rect, art);
+        if (!c) continue;
+        if (d.y < feet) behind.push(c);
+        else if (f.overhead) {
+          const px0 = Math.floor(o.x) - 1;
+          const px1 = Math.ceil(o.x + o.w) + 1;
+          if (c.x < px0) under.push({ x: c.x, y: c.y, w: Math.min(c.x + c.w, px0) - c.x, h: c.h });
+          if (c.x + c.w > px1) under.push({ x: Math.max(c.x, px1), y: c.y, w: c.x + c.w - Math.max(c.x, px1), h: c.h });
+        }
+      }
+      if (behind.length) out.push({ y: feet, over: o.id, rects: behind, draw: () => this._placeOver(ctx, o, f, at, behind, tx, ty) });
+      if (under.length) out.push({ y: OVERHEAD_Y, over: o.id, rects: under, draw: () => this._placeOver(ctx, o, f, at, under, tx, ty) });
+    }
+    return out;
+  }
+
+  /** A baked place's art drawn graded inside the given layer rects (a canvas graded once per bake, reused). */
+  _placeOver(ctx, o, f, at, rects, tx, ty) {
+    ctx.save();
+    ctx.beginPath();
+    for (const r of rects) ctx.rect(tx(r.x), ty(r.y), r.w, r.h);
+    ctx.clip();
+    if (this._fadeA > 0) this._sprite(ctx, f.sprite, at.x, at.y, tx, ty);
+    else {
+      const key = o.id + '@' + f.i;
+      let c = this._overArt.get(key);
+      if (!c) {
+        c = this._o.makeCanvas(f.sprite.w, f.sprite.h);
+        c.getContext('2d').drawImage(this._layer.gradeSprite(f.sprite, at.x, at.y), 0, 0);
+        this._overArt.set(key, c);
+      }
+      ctx.drawImage(c, tx(at.x), ty(at.y));
+    }
+    ctx.restore();
+  }
+
   /**
    * The camera in whole layer pixels: its own rounding, a function of the camera alone, so a camera that stands still
    * never moves on screen. While it follows her it sits a whole number of pixels from her (the dead zone's edges are
@@ -301,19 +390,22 @@ export class CampScene extends Scene {
       if (art && art.bake) continue;
       if (art) {
         const at = this._artAt(o, art);
-        drawables.push({ y: o.y + o.h, draw: () => this._sprite(ctx, art.sprite, at.x, at.y, tx, ty) });
+        drawables.push({ y: o.y + o.h, rect: { x: at.x, y: at.y, w: art.sprite.w, h: art.sprite.h }, draw: () => this._sprite(ctx, art.sprite, at.x, at.y, tx, ty) });
         continue;
       }
-      drawables.push({ y: o.y + o.h, draw: () => this._drawObject(ctx, g, o, tx, ty) });
+      drawables.push({ y: o.y + o.h, rect: { x: Math.round(o.x), y: Math.round(o.y), w: o.w, h: o.h }, draw: () => this._drawObject(ctx, g, o, tx, ty) });
     }
     for (const p of m.people.values()) {
       if (!p.visible) continue;
-      drawables.push({ y: p.y, draw: () => this._actor(ctx, g, p.id, p, p.color, p.name.replace('the ', ''), tx, ty) });
+      drawables.push({ y: p.y, id: p.id, rect: this._actorRect(g, p.id, p), draw: () => this._actor(ctx, g, p.id, p, p.color, p.name.replace('the ', ''), tx, ty) });
     }
     const s = m.stefy;
-    drawables.push({ y: s.y, draw: () => this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit) });
+    drawables.push({ y: s.y, id: 'stefy', rect: this._actorRect(g, 'stefy', s), draw: () => this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit) });
     const k = m.mikkel;
-    if (k.present) drawables.push({ y: k.y, draw: () => this._actor(ctx, g, 'mikkel', k, COLORS.mikkel, 'Mikkel', tx, ty, false, k) });
+    if (k.present) drawables.push({ y: k.y, id: 'mikkel', rect: this._actorRect(g, 'mikkel', k), draw: () => this._actor(ctx, g, 'mikkel', k, COLORS.mikkel, 'Mikkel', tx, ty, false, k) });
+    const over = this._overPlaces(g, ctx, drawables, tx, ty);
+    this.overPlaces = over.map(d => ({ id: d.over, y: d.y, rects: d.rects }));
+    drawables.push(...over);
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw();
     // carried things
@@ -407,13 +499,9 @@ export class CampScene extends Scene {
 
   _carried(ctx, o, a, tx, ty, id) {
     if (!o) return;
-    const art = objectFrame(o, this.game);
-    if (art) {
-      // held up in the drawn hands (2 px below the top of the actor's hold frame), else on the greybox box's head
-      const hold = actorFrame(id, 'hold', facingOf(a.fx, a.fy), 0);
-      const at = this._feet(this.game, a, this._prev.get(id)?.along);
-      const bottom = hold ? at.y - hold.ay + 2 : Math.round(a.y - a.h + 4) - 1;
-      this._sprite(ctx, art.sprite, at.x - art.ax, bottom - art.ay, tx, ty);
+    const c = this._carriedAt(this.game, id, a, o);
+    if (c) {
+      this._sprite(ctx, c.art.sprite, c.x, c.y, tx, ty);
       return;
     }
     drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);

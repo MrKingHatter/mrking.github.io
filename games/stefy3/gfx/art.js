@@ -59,7 +59,8 @@ function compileActions(id, actions, def) {
  * frames: [grid | sprite] - objects, icons, ui frames, scene pieces; actions: { <action>: { <facing>: [grid | sprite] } }
  * for actors (a missing right or left is the other one mirrored); keys: a key map (default CHAR_PAL); outline: a packed
  * colour or null (default OUTLINE); anchor: [ax, ay], the sprite pixel set on the feet / the box's bottom centre (default
- * [floor(w / 2), h - 1]); bake: true for a map object drawn once into the static layer; frame(g, o): an object's frame
+ * [floor(w / 2), h - 1]); bake: true for a map object drawn once into the static layer (drawn again over whatever stands
+ * behind it); overhead: its art outside its own box's columns hangs over everyone (a wire); frame(g, o): an object's frame
  * index; draw(ctx, ...): a ui frame or scene piece drawn by code; pixels(x0, y0, w, h): ground; params: a grade set.
  * Grids are validated (key map and palette); a bad one throws.
  */
@@ -126,14 +127,14 @@ export function actorFrame(id, action, facing, t) {
   return null;
 }
 
-/** A map object's art frame: { sprite, ax, ay, i (frame index), bake } or null. */
+/** A map object's art frame: { sprite, ax, ay, i (frame index), bake, overhead } or null. */
 export function objectFrame(o, g) {
   const a = getArt('obj:' + o.id);
   if (!a || !a.frames || !a.frames.length) return null;
   const i = a.frame ? Math.max(0, Math.min(a.frames.length - 1, a.frame(g, o) | 0)) : 0;
   const s = a.frames[i];
   const [ax, ay] = anchorOf(a, s);
-  return { sprite: s, ax, ay, i, bake: !!a.bake };
+  return { sprite: s, ax, ay, i, bake: !!a.bake, overhead: !!a.overhead };
 }
 
 /** Where a canvas comes from for ui sprites (set once by the scene; the page and the tests make canvases differently). */
