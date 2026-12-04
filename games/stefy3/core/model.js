@@ -83,17 +83,19 @@ export function distToBox(x, y, b) {
 
 /**
  * A spot beside an actor (never on them): on a ring round their feet, the nearest to `from` where feet fit and nobody else
- * stands within 14 px. Null when the ring is all blocked.
+ * stands within 14 px (`wide`: nor so close that the two bodies would be drawn over each other). Null when the ring is
+ * all blocked.
  */
-export function besideActor(m, a, from, radii = [16, 22, 28]) {
+export function besideActor(m, a, from, radii = [16, 22, 28], wide = false) {
   const others = [m.stefy, ...m.people.values()].filter(p => p !== a && p.visible !== false);
+  const near = (p, x, y) => Math.hypot(x - p.x, y - p.y) < 14 || (wide && ((x - p.x) / 16) ** 2 + ((y - p.y) / 20) ** 2 < 1);
   let best = null;
   for (const r of radii) {
     for (let i = 0; i < 16; i++) {
       const ang = (i / 16) * Math.PI * 2;
       const x = a.x + Math.cos(ang) * r;
       const y = a.y + Math.sin(ang) * r * 0.6;
-      if (!m.mask.fits(x, y) || Math.hypot(x - a.x, y - a.y) < 14 || onActor(a, x, y) || others.some(p => Math.hypot(x - p.x, y - p.y) < 14)) continue;
+      if (!m.mask.fits(x, y) || Math.hypot(x - a.x, y - a.y) < 14 || onActor(a, x, y) || others.some(p => near(p, x, y))) continue;
       const d = Math.hypot(x - from.x, y - from.y);
       if (!best || d < best.d) best = { x, y, d };
     }
@@ -108,7 +110,9 @@ export function standPoint(m, ref, clear = true) {
   const free = clear ? p => clearOfActors(m, p) : p => p;
   if (!b) return null;
   if (ref.type === 'person') {
-    const spot = besideActor(m, m.people.get(ref.id), m.mikkel);
+    // handing a guest something he stands clear of Stefy beside them, not drawn over her (the chair to Emma)
+    const p = m.people.get(ref.id);
+    const spot = besideActor(m, p, m.mikkel, undefined, true) || besideActor(m, p, m.mikkel);
     if (spot) return spot;
   }
   if (ref.type === 'zone') {
