@@ -145,12 +145,11 @@ const SIT_FRONT = seat(STEFY_FRONT, 4, 17, ['....ssssssss....', '.....ss..ss....
 const SIT_BACK = seat(STEFY_BACK, 4, 17, ['....wwwwwwww....', ...blankRows(16, 3)]);
 const SIT_LEFT = seat(LEFT, 4, 16, ['..wwwwwwww......', '..ss............', '..ss............', '.zzz............', blank(16)]);
 
-// nap: asleep where she sits, eyes shut and the head tipped, a little z over her head
+// nap: asleep where she sits, eyes shut (a short dash each), the head tipped, a little z over her head
 const ZZ = [[12, 0, 'www'], [14, 1, 'w'], [13, 2, 'w'], [12, 3, 'www']];
-const asleep = (g, y0, y1) => paint(swap(g, { e: 's', m: 's' }, y0, y1), ZZ);
-const NAP_FRONT = asleep(shift(SIT_FRONT, 4, 12, 1), 4, 12);
+const NAP_FRONT = paint(shift(paint(SIT_FRONT, [[5, 9, 'ee'], [9, 9, 'ee'], [7, 11, 's']]), 4, 12, 1), ZZ);
 const NAP_BACK = paint(shift(SIT_BACK, 4, 12, 1), ZZ);
-const NAP_LEFT = asleep(shift(SIT_LEFT, 4, 13, -1), 4, 13);
+const NAP_LEFT = paint(shift(paint(SIT_LEFT, [[3, 10, 'ee']]), 4, 13, -1), ZZ);
 
 // lifted: arms out, feet off the ground
 const ARMS_OUT = [...column(3, 12, 15, '.'), ...column(12, 12, 15, '.'), [1, 11, 'ss'], [13, 11, 'ss'], [1, 10, 's'], [14, 10, 's']];
