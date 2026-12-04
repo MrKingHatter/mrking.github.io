@@ -97,7 +97,10 @@ export class Bubbles {
     }
     // needed lines (plan 2.4: required to progress) always wait their turn and show
     if (item.needed) {
-      if (!this.current && !this.blocked?.()) this._show(item);
+      // an exchange is one unit: a line whose conversation still has an earlier line waiting (his "Ciao bølle!" for
+      // him to come into view) waits behind it, so the reactions never come before the line they react to
+      const behind = !!item.conv && this.queue.some(q => q.conv === item.conv);
+      if (!this.current && !this.blocked?.() && !behind) this._show(item);
       else this.queue.push({ ...item, queuedAt: this.t });
       return true;
     }
@@ -301,7 +304,7 @@ export class Bubbles {
         for (const q of lapsed) this.cancel(q.conv);
         continue;
       }
-      const ready = this.queue.findIndex(q => !flavourOut(q));
+      const ready = this.queue.findIndex((q, i) => !flavourOut(q) && !(q.conv && this.queue.slice(0, i).some(o => o.conv === q.conv)));
       if (ready < 0) break;
       if (ready > 0) this.queue.unshift(this.queue.splice(ready, 1)[0]);
       // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked

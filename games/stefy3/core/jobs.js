@@ -233,7 +233,7 @@ export class Jobs {
       // a reaction that has been up under 1.5 s stays readable: the undo answers once it has had that long
       const cur = g.bub?.current;
       const wait = cur && cur.conv === d.conv ? Math.max(0, MIN_READ_S - (g.bub.t - cur.start)) : 0;
-      if (wait > 0) this.pendingUndo.push({ at: g.t + wait, id: def.undo });
+      if (wait > 0) this.pendingUndo.push({ at: g.t + wait, id: def.undo, job: d.job });
       else {
         g.bub?.cancel(d.conv);
         g.say(def.undo, 'reply', g.lineWho(def.undo));
@@ -241,6 +241,18 @@ export class Jobs {
     } else g.bub?.cancel(d.conv);
     this.log.push({ t: g.t, ev: 'undo', disaster: d.id });
     g.onUndo?.(d);
+  }
+
+  /**
+   * Her step on a job starts while that job's undo reply still waits out a reaction's reading time: the reply is said
+   * now, before the step's own lines ("Wait! Come back!" before the check-in). Returns true when one was said.
+   */
+  flushUndo(jobId) {
+    const p = this.pendingUndo.find(x => x.job === jobId);
+    if (!p) return false;
+    this.pendingUndo = this.pendingUndo.filter(x => x !== p);
+    this.g.say(p.id, 'reply', this.g.lineWho(p.id));
+    return true;
   }
 
   /** Short repeats undo themselves after 1 s. */

@@ -65,7 +65,11 @@ export function pressSpace(g, target) {
     if (step.kind === 'talk' || step.kind === 'use') {
       s.busy = { kind: step.kind, job: out.job.id, until: g.t + (step.dur || 1), key: 'step:' + out.job.id + ':' + g.t.toFixed(2),
         step, still: true };
-      for (const id of step.say || []) g.say(id, id === step.say[0] ? 'reply' : 'needed', g.lineWho(id), null, s.busy.key);
+      // an undo reply still waiting for this job goes first; her step's lines then queue behind it
+      const undo = g.jobs.flushUndo(out.job.id);
+      // the talk waits out that reply too, so its own exchange is said whole ("Grazie mille!" not cut by the done line)
+      if (undo) s.busy.until += g.bub.current?.min || 0;
+      for (const id of step.say || []) g.say(id, id === step.say[0] && !undo ? 'reply' : 'needed', g.lineWho(id), null, s.busy.key);
       g.ev('step', out.job.id);
       return true;
     }
