@@ -998,7 +998,7 @@ export class CampScene extends Scene {
     let rows = [];
     if (sub === 'Controls') rows = CONTROLS;
     if (sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
-    if (sub === 'Line log') rows = g.bub.log.slice(-12).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
+    if (sub === 'Line log') rows = g.bub.log.slice(-11).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
     rows.slice(0, 11).forEach((t, i) => drawText(ctx, clip34(t), 134, 36 + i * 11, subInk.text));
   }
 

@@ -65,7 +65,7 @@ export class Bubbles {
 
   /** A story line is said once: not again when it was read, is up, or waits (a cut one comes back only as its own re-show). */
   _saidStory(id) {
-    return this.current?.line.id === id || this.queue.some(q => q.line.id === id) || this.records.some(r => r.id === id && !r.interrupted && !r.reshow);
+    return this.current?.line.id === id || this.queue.some(q => q.line.id === id) || this.records.some(r => r.id === id && !r.interrupted);
   }
 
   _say(item) {
