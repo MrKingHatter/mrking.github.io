@@ -18,6 +18,17 @@ import { END_FADE_S } from '../core/daytime.js';
 const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
+// the items that lose something: each asks once (Space: yes; any other key: no) before it runs
+const PAUSE_CONFIRM = {
+  'New game': {
+    ask: ['Start over?', 'This day is lost.', '', 'Space: yes', 'Esc: no'],
+    run: (sc, g) => {
+      clearSave(sc._o.storage);
+      g.modal = null;
+      sc.manager.transitionTo('title', {});
+    },
+  },
+};
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
   'Q/Z: undo, forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
@@ -161,22 +172,33 @@ export class CampScene extends Scene {
       if (inp.esc || inp.space) md.sub = null;
       return;
     }
+    // a destructive item asked once: Space does it, any other key (Esc first) keeps the day
+    if (md.confirm) {
+      if (!Object.values(inp).some(Boolean)) return;
+      const item = md.confirm;
+      md.confirm = null;
+      if (inp.space) PAUSE_CONFIRM[item].run(this, g);
+      return;
+    }
     if (inp.esc) {
       g.modal = md.prev || null;
       return;
     }
-    if (inp.up) md.ix = (md.ix + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length;
-    if (inp.down) md.ix = (md.ix + 1) % PAUSE_ITEMS.length;
+    if (Object.values(inp).some(Boolean)) md.note = null;
+    // no wrap: Up from Resume never lands on New game (Esc, Up, Space wiped the day)
+    if (inp.up) md.ix = Math.max(0, md.ix - 1);
+    if (inp.down) md.ix = Math.min(PAUSE_ITEMS.length - 1, md.ix + 1);
     const item = PAUSE_ITEMS[md.ix];
-    if (item === 'Volume' && (inp.left || inp.right)) this.volume?.nudge(inp.left ? -1 : 1);
+    if (inp.left || inp.right) {
+      if (item === 'Volume') this.volume?.nudge(inp.left ? -1 : 1);
+      // elsewhere Left/Right change nothing, and say where they do
+      else md.note = 'Left / right: on Volume only';
+    }
     if (!inp.space) return;
-    if (item === 'Resume') g.modal = md.prev || null;
+    if (PAUSE_CONFIRM[item]) md.confirm = item;
+    else if (item === 'Resume') g.modal = md.prev || null;
     else if (item === 'Mute') this.volume?.toggleMute();
-    else if (item === 'New game') {
-      clearSave(this._o.storage);
-      g.modal = null;
-      this.manager.transitionTo('title', {});
-    } else if (item !== 'Volume') md.sub = item;
+    else if (item !== 'Volume') md.sub = item;
   }
 
   // --- drawing ---
@@ -1052,7 +1074,9 @@ export class CampScene extends Scene {
     if (sub === 'Controls') rows = !md.sub && PAUSE_ITEMS[md.ix] === 'Volume' ? ['Volume', '', 'Left / right: change it', 'M: mute'] : CONTROLS;
     if (sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
     if (sub === 'Line log') rows = g.bub.log.slice(-11).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
-    rows.slice(0, 11).forEach((t, i) => drawText(ctx, clip34(t), 134, 36 + i * 11, subInk.text));
+    if (md.confirm) rows = PAUSE_CONFIRM[md.confirm].ask;
+    else if (md.note) rows = [md.note, '', ...rows];
+    rows.slice(0, 11).forEach((t, i) => drawText(ctx, clip34(t), 134, 36 + i * 11, md.confirm && i === 0 ? subInk.key : subInk.text));
   }
 
   /** The album page: each photo's caption on a polaroid strip held by photo corners, in dark ink (paper). */

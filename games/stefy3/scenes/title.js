@@ -18,6 +18,7 @@ export class TitleScene extends Scene {
     this._items.push({ id: 'new', text: params.done ? 'Play day 1 again' : 'New game: day 1' });
     this._items.push({ id: 'yard', text: 'The controls yard' });
     this._ix = 0;
+    this._confirm = false;
     this._done = params.done || null;
     this._t = 0;
     this.world.globals.audio?.play?.('title');
@@ -27,13 +28,27 @@ export class TitleScene extends Scene {
     this._t += dt;
     const inp = this.world.globals.input;
     const n = this._items.length;
+    if (inp.actionPressed('m')) this.world.globals.volume?.toggleMute();
+    // New game over a day in progress asks once (Space: yes; any other key: no)
+    if (this._confirm) {
+      const any = ['up', 'down', 'left', 'right', 'space', 'e', 'q', 'h', 'r', 'm', 'esc'].some(a => inp.actionPressed(a));
+      if (!any) return;
+      this._confirm = false;
+      if (!inp.actionPressed('space')) return;
+      clearSave(this._storage);
+      this.manager.transitionTo('camp', {});
+      return;
+    }
     if (inp.actionPressed('up')) this._ix = (this._ix + n - 1) % n;
     if (inp.actionPressed('down')) this._ix = (this._ix + 1) % n;
-    if (inp.actionPressed('m')) this.world.globals.volume?.toggleMute();
     if (!inp.actionPressed('space')) return;
     const it = this._items[this._ix];
     if (it.id === 'continue') this.manager.transitionTo('camp', { save: this._save });
     else if (it.id === 'new') {
+      if (this._save && !this._done) {
+        this._confirm = true;
+        return;
+      }
       clearSave(this._storage);
       this.manager.transitionTo('camp', {});
     } else this.manager.transitionTo('yard', {});
@@ -62,7 +77,7 @@ export class TitleScene extends Scene {
       else drawBox(ctx, 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
       drawText(ctx, it.text, 166 - w / 2, 86 + i * 18, art ? inkOf('choice').text : COLORS.text);
     });
-    const keys = 'Arrows: choose · Space or Enter: start · M: mute';
-    drawText(ctx, keys, 160 - textWidth(keys) / 2, 160, '#c8c0d8');
+    const keys = this._confirm ? 'Start over? This day is lost. Space: yes · Esc: no' : 'Arrows: choose · Space or Enter: start · M: mute';
+    drawText(ctx, keys, 160 - textWidth(keys) / 2, 160, this._confirm ? '#ffd36a' : '#c8c0d8');
   }
 }
