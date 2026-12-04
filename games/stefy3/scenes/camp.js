@@ -500,6 +500,8 @@ export class CampScene extends Scene {
         return o && o.visible && !o.heldBy && Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) < HINT_NEAR_PX ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
       })();
       if (!at) continue;
+      // a chip for a thing out of view would be clamped to the edge over empty ground
+      if (h.on !== 'S' && h.on !== 'M' && (tx(at.x) < 0 || tx(at.x) > 320 || ty(at.y) < 0 || ty(at.y) > 180)) continue;
       const w = textWidth(h.text) + 6;
       const side = w / 2 + 14;
       const spots = [[0, 0], [0, -14], [0, 14], [0, -28], [0, 28], [-side, 0], [side, 0], [-side, -14], [side, -14], [0, 42], [-side * 1.6, 14],
@@ -1011,7 +1013,7 @@ export class CampScene extends Scene {
     }
     const subInk = this._panel(ctx, 130, 32, 164, 130);
     let rows = [];
-    if (sub === 'Controls') rows = CONTROLS;
+    if (sub === 'Controls') rows = !md.sub && PAUSE_ITEMS[md.ix] === 'Volume' ? ['Volume', '', 'Left / right: change it', 'M: mute'] : CONTROLS;
     if (sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
     if (sub === 'Line log') rows = g.bub.log.slice(-11).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
     rows.slice(0, 11).forEach((t, i) => drawText(ctx, clip34(t), 134, 36 + i * 11, subInk.text));
