@@ -381,6 +381,7 @@ export class CampGame {
 
   finishDay() {
     this.finished = true;
+    this.jobs.pendingUndo = [];
     this.ev('finished');
   }
 
@@ -400,6 +401,7 @@ export class CampGame {
         // ringing while a needed line is up (the phone call) only rings: her ding would cut the line and bring it back
         const cur = this.bub.current;
         if (!(cur?.needed && cur.kind !== 'reply')) this.say(this.pool(o.id, 'S'), 'reply', 'S');
+        else this.toyAt = { id: o.id, t: this.t };
         this.ev('toy', o.id);
         return true;
       }
@@ -545,7 +547,7 @@ export class CampGame {
     this.nap.update(this, dt);
     this.dusk.update(this, dt);
     const limit = this.features.find(f => f.limit)?.limit;
-    this.targeting.update(this.m, dt, limit ? (ref, b) => limit(this, ref, b) : null);
+    this.targeting.update(this.m, dt, limit ? (ref, b) => limit(this, ref, b) : null, this._wantedPlaces());
     if (this.targeting.target?.id === 'letterC') this.keyHints.show('space');
     const paused = s.sit || !!this.modal || this.dusk.active || !!s.busy;
     this.hints.update(this, dt, paused);
@@ -553,6 +555,15 @@ export class CampGame {
     if (this.jobs.progressT === this.t) this.hints.reset();
     this.bub.update(dt, moved);
     this._camera(dt);
+  }
+
+  /** The places an open step wants the thing in Mikkel's hand at: they win the outline over what lies beside them (the tent under the pine), whatever way she faces. */
+  _wantedPlaces() {
+    const held = this.m.mikkel.held;
+    if (!held) return null;
+    const ids = new Set();
+    for (const j of this.jobs.openJobs()) for (const st of j.steps) if (!st.done && st.thing === held && st.place) ids.add(st.place);
+    return ids.size ? ids : null;
   }
 
   /** A key hint on a thing or place goes once its step is under way: the thing in hand, his order on it. */

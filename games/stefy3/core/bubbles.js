@@ -56,10 +56,16 @@ export class Bubbles {
     const line = typeof idOrLine === 'string' ? this.line(idOrLine) : idOrLine;
     if (!line) return false;
     if (conv && this._deadConv.has(conv)) return false;
+    if (line.kind === 'story' && kind !== 'reply' && this._saidStory(line.id)) return false;
     const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at, bornAt: this.t, conv };
     const ok = this._say(item);
     if (!ok && conv) this.cancel(conv);
     return ok;
+  }
+
+  /** A story line is said once: not again when it was read, is up, or waits (a cut one comes back only as its own re-show). */
+  _saidStory(id) {
+    return this.current?.line.id === id || this.queue.some(q => q.line.id === id) || this.records.some(r => r.id === id && !r.interrupted && !r.reshow);
   }
 
   _say(item) {
@@ -148,8 +154,10 @@ export class Bubbles {
     if (!early) return;
     cur.rec.interrupted = true;
     // her own reply she pressed past is done with; a needed line cut early comes back only while its moment lasts
-    if (cur.needed && cur.kind !== 'reply' && !this._past(cur)) this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
-    else if (cur.conv) this.cancel(cur.conv);
+    const comes = cur.needed && cur.kind !== 'reply' && !this._past(cur);
+    // a line read for half its time is not shown a second time, and none comes back twice
+    if (comes && !cur.reshow && this.t - cur.start < cur.min / 2) this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
+    else if (cur.conv && !comes) this.cancel(cur.conv);
   }
 
   /**
