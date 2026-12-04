@@ -665,7 +665,7 @@ export class CampScene extends Scene {
   }
 
   /**
-   * The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over a lead's face, the
+   * The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over anyone's face, the
    * outlined target, the "this?" and hint icons, or the thing the line is about (the dusk pan's stop). If every place is
    * taken, the one that covers least of them.
    */
@@ -681,7 +681,7 @@ export class CampScene extends Scene {
     const anchor = about ? { x: about.x + about.w / 2, y: about.y } : cur.at
       || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
     const { w, h } = bubbleSize(cur.line.text);
-    const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, sp && sp !== m.stefy && sp !== m.mikkel ? sp : null].filter(Boolean)
+    const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, ...m.people.values()].filter(a => a && a.visible !== false)
       .map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
     const icons = this.iconBoxes || [];
