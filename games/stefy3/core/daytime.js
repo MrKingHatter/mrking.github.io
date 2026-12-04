@@ -104,7 +104,8 @@ export class Beats {
       const o = g.m.objects.get(id);
       if (o) o.visible = true;
     }
-    for (const id of b.say || []) g.say(id, 'needed', g.lineWho(id), null, 'beat:' + b.id);
+    // an exchange (opener and reply about one thing) goes as one conversation; other lines each end on their own moment
+    for (const id of b.say || []) g.say(id, 'needed', g.lineWho(id), null, b.exchange ? 'beat:' + b.id : null);
     for (const j of b.open || []) g.jobs.openJob(j);
     if (b.keyHint && (!b.hintIfHeld || g.m.mikkel.held === b.hintIfHeld)) g.keyHints.show(b.keyHint);
     if (b.glow) g.glow = { id: b.glow, until: g.t + 6 };

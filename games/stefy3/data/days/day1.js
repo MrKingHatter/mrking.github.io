@@ -52,17 +52,19 @@ export const DAY1 = {
   // Beats: `on` is when it fires; `say` lines in order (a job's done line is said by the job); `open` jobs; `spawn` people;
   // `keyHint` in-world key hints (with `hintIfHeld`: only while he holds that thing); `show` things.
   // `on.held` / `on.free`: the beat waits until he holds / no longer holds that thing; `on.unless`: never after that beat.
-  // `nap`: the noon nap and its dream scene; `on.napped`: the beat waits until they woke from it.
+  // `nap`: the noon nap and its dream scene; `on.napped`: the beat waits until they woke from it. `exchange`: its lines
+  // are one conversation (an opener and its reply about one thing), dropped together when its moment passes.
+  // `free` is no exchange: the cyclist and the leak are two jobs, each line ends with its own.
   beats: [
-    { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], open: ['j1'], keyHint: 'move' },
+    { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], exchange: true, open: ['j1'], keyHint: 'move' },
     { id: 'reception', on: { job: 'j1' } },
     // on events, not timers (Mikkel, 3 Dec): the phone rings as she walks into reception; he turns up once she said it
     { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
-    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], open: ['j2'] },
-    { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], open: ['j3'] },
+    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], exchange: true, open: ['j2'] },
+    { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
-    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
+    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], exchange: true, open: ['jChair', 'j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
     { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, nap: 'dream1' },
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
