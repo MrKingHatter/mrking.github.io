@@ -53,9 +53,10 @@ export function register(registerArt) {
     },
   });
   registerArt('scene:dream1Rider', { frames: RIDERS, fps: 6 });
-  // The night moon (plan 2.3): the sample's disc, screen-anchored with its centre at the sample's (300, 13). `at` is the
+  // The night moon (plan 2.3): the sample's disc, screen-anchored with its centre at (300, 30), just under the HUD's
+  // Stars chip (at the sample's (300, 13) the chip hid it). `at` is the
   // sea pixel it hangs over in the cove's view (camera at its bottom clamp, 300 px right of the view's left edge).
-  registerArt('scene:moon', { frames: [moon()], anchor: [6, 6], screen: [300, 13], at: [796, 520] });
+  registerArt('scene:moon', { frames: [moon()], anchor: [6, 6], screen: [300, 30], at: [796, 520] });
   sheetSprite = sheet();
   registerArt('scene:shapes', { frames: [sheetSprite], anchor: [0, 0], draw: drawShapes });
 }
