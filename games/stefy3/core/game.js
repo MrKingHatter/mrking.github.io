@@ -181,6 +181,14 @@ export class CampGame {
       (s.busy?.job === id));
   }
 
+  /** A fired beat that opens this job still has a line up or waiting: its opener is not read yet (Round 16). */
+  openerPending(jobId) {
+    const ids = (this.day.beats || []).filter(b => b.open?.includes(jobId) && this.beats.fired.has(b.id)).flatMap(b => b.say || []);
+    if (!ids.length) return false;
+    const cur = this.bub.current;
+    return (!!cur && cur.kind !== 'reply' && ids.includes(cur.line.id)) || this.bub.queue.some(q => ids.includes(q.line.id));
+  }
+
   ev(kind, a) {
     this.events.push({ t: +this.t.toFixed(2), kind, a: a ?? null });
   }
@@ -327,7 +335,7 @@ export class CampGame {
     // a key hint or the hint's icons on this job's things and places are over once it is done ("E: send Mikkel" on the
     // lights after they are hung)
     const spots = new Set(job.steps.flatMap(s => [s.thing, s.place]).filter(Boolean));
-    for (const h of this.keyHints.list()) if (spots.has(h.on)) this.keyHints.drop(h.id);
+    for (const h of this.keyHints.list(true)) if (spots.has(h.on)) this.keyHints.drop(h.id);
     if (this.hints.icons?.job === job.id) this.hints.icons = null;
     if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
     if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
@@ -575,7 +583,8 @@ export class CampGame {
       if (this._rJobs.every(id => this.m.done.has(id))) this.keyHints.drop('r');
     }
     this._keyHintsUnderWay();
-    this.keyHints.tick(dt);
+    // a hint waits while a story or needed line is up or waiting (Round 16), and shows once the bubbles are quiet
+    this.keyHints.tick(dt, !this.bub.talking);
     this.nap.update(this, dt);
     this.dusk.update(this, dt);
     const limit = this.features.find(f => f.limit)?.limit;
@@ -602,7 +611,7 @@ export class CampGame {
   _keyHintsUnderWay() {
     const k = this.m.mikkel;
     const s = this.m.stefy;
-    for (const h of this.keyHints.list()) {
+    for (const h of this.keyHints.list(true)) {
       if (h.on === 'S' || h.on === 'M') continue;
       const hand = [k.held, k.carrying, s.carrying].includes(h.on);
       const order = k.order && (k.order.thing === h.on || k.order.place?.id === h.on);

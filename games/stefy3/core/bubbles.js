@@ -76,6 +76,20 @@ export class Bubbles {
     return ok;
   }
 
+  /**
+   * Says a line once everything up or waiting now has been said, never cutting it (Round 16: her R or H while a job is
+   * still being asked for answers after the request). Returns true when it is (or will be) shown.
+   */
+  sayAfter(idOrLine, kind, speaker) {
+    const line = typeof idOrLine === 'string' ? this.line(idOrLine) : idOrLine;
+    if (!line) return false;
+    if (!this.current && !this.queue.length) return this.say(line, kind, speaker);
+    if (this.queue.some(q => q.line.id === line.id)) return true;
+    this.queue.push({ line, kind, speaker: speaker || line.who, needed: !!line.needed, at: null, bornAt: this.t, conv: null, keep: false,
+      queuedAt: this.t, staleAt: Infinity });
+    return true;
+  }
+
   /** A story line is said once: not again when it was read, is up, or waits (a cut one comes back only as its own re-show). */
   _saidStory(id) {
     return this.current?.line.id === id || this.queue.some(q => q.line.id === id) || this.records.some(r => r.id === id && !r.interrupted);
@@ -253,6 +267,12 @@ export class Bubbles {
 
   get busy() {
     return !!this.current || this.queue.length > 0;
+  }
+
+  /** A line that tells the story (needed, or a story line) is up or waiting: key hints, HUD tips and the H nudge wait for it. */
+  get talking() {
+    const tells = (q) => q.needed || q.kind === 'needed' || q.line.kind === 'story';
+    return (!!this.current && tells(this.current)) || this.queue.some(tells) || (!!this.held && tells(this.held));
   }
 
   update(dt, movedPx = 0) {

@@ -1,4 +1,8 @@
-/** keyhints.js - a new thing's key hint shows in the world the first time and is gone after its first use or when its moment passes (gate 2 §3) */
+/**
+ * keyhints.js - a new thing's key hint shows in the world the first time and is gone after its first use or when its moment
+ * passes (gate 2 §3). A hint asked for while a story or needed line is up or waiting waits until the bubbles are quiet
+ * (Round 16: "the R tip came while Emma was saying what she wanted"); its `ttl` runs only once it shows.
+ */
 
 export const KEY_HINTS = {
   // gone once the key is tried (4 Dec: the Q hint stayed after the first Q)
@@ -23,11 +27,11 @@ export class KeyHints {
     this.shown = new Set();
   }
 
-  /** Shows a hint the first time only. */
+  /** Shows a hint the first time only; it waits (not drawn, no ttl running) until the next quiet tick. */
   show(id) {
     if (this.shown.has(id) || !KEY_HINTS[id]) return;
     this.shown.add(id);
-    this.active.set(id, { ...KEY_HINTS[id], left: KEY_HINTS[id].uses });
+    this.active.set(id, { ...KEY_HINTS[id], left: KEY_HINTS[id].uses, wait: true });
   }
 
   /** A use of the hinted key; the hint goes after its uses. */
@@ -44,16 +48,24 @@ export class KeyHints {
     this.active.delete(id);
   }
 
-  /** Time passes: a hint with a `ttl` goes when its moment is over, used or not. */
-  tick(dt) {
+  /**
+   * Time passes: a waiting hint shows once `quiet` (no story or needed line up or waiting); a shown hint with a `ttl` goes
+   * when its moment is over, used or not.
+   */
+  tick(dt, quiet = true) {
     for (const [id, h] of this.active) {
+      if (h.wait) {
+        if (quiet) h.wait = false;
+        continue;
+      }
       if (h.ttl === undefined) continue;
       h.ttl -= dt;
       if (h.ttl <= 0) this.active.delete(id);
     }
   }
 
-  list() {
-    return [...this.active.entries()].map(([id, h]) => ({ id, text: h.text, on: h.on }));
+  /** The hints on screen (`all`: also those still waiting for the bubbles to go quiet). */
+  list(all = false) {
+    return [...this.active.entries()].filter(([, h]) => all || !h.wait).map(([id, h]) => ({ id, text: h.text, on: h.on }));
   }
 }

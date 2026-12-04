@@ -36,7 +36,7 @@ export class Hints {
   talk(g) {
     if (!this.canTalk(g) || !g.m.mikkel.present) return false;
     g.keyHints.use('talk');
-    const n = this.nearest(g);
+    const n = this.nearest(g) || this.nearest(g, true);
     if (!n) {
       this.idle = 0;
       g.say(g.dusk?.hintLine() || 'h_none', 'reply', 'M');
@@ -55,7 +55,11 @@ export class Hints {
 
   /** R: what the open job is, in her words (two open: they take turns; the last of the day says so), else the last line. */
   recall(g) {
-    const open = g.jobs.openJobs().filter(j => j.recall);
+    // a job whose opener is still being said is recalled only after it (Round 16: R cut Emma's request with "her tent by
+    // the sea"): the line waits behind what is up and waiting
+    const ready = g.jobs.openJobs().filter(j => j.recall && !g.openerPending?.(j.id));
+    const later = !ready.length;
+    const open = later ? g.jobs.openJobs().filter(j => j.recall) : ready;
     if (!open.length) {
       if (g.dusk?.phase === 'toPorch' && g.lines.get('r_porch')) {
         g.keyHints.use('r');
@@ -72,7 +76,8 @@ export class Hints {
     const k = g.m.mikkel;
     const inHand = st?.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(st.thing);
     g.ev('recall', j.id);
-    return g.say(inHand && (j.recallHeld || j.hintHeld) ? j.recallHeld || j.hintHeld : last ? j.recallLast : j.recall, 'reply', 'S');
+    const id = inHand && (j.recallHeld || j.hintHeld) ? j.recallHeld || j.hintHeld : last ? j.recallLast : j.recall;
+    return later ? g.bub.sayAfter(id, 'reply', 'S') : g.say(id, 'reply', 'S');
   }
 
   /** Space or E pressed, or job progress: the timer starts again. */
@@ -81,11 +86,12 @@ export class Hints {
     this.nudge = null;
   }
 
-  /** The open job nearest to her and where its next step is. */
-  nearest(g) {
+  /** The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`). */
+  nearest(g, pending = false) {
     const s = g.m.stefy;
     let best = null;
     for (const j of g.jobs.openJobs()) {
+      if (!pending && g.openerPending?.(j.id)) continue;
       const st = g.jobs.nextStep(j);
       if (!st) continue;
       const firstRef = st.thing && !(g.m.objects.get(st.thing)?.heldBy) ? { type: 'obj', id: st.thing } : refOfPlace(st.place, g.m);
@@ -103,7 +109,8 @@ export class Hints {
     const nj = this.nudge && g.jobs.get(this.nudge.job);
     if (this.nudge && (nj ? nj.state !== 'open' : g.jobs.openJobs().length > 0)) this.nudge = null;
     this.idle += dt;
-    if (this.idle < (this.taught ? NUDGE_AFTER_S : FIRST_NUDGE_AFTER_S) || this.nudge) return;
+    // the nudge waits while a story or needed line is up or waiting (Round 16), and comes once the bubbles are quiet
+    if (this.idle < (this.taught ? NUDGE_AFTER_S : FIRST_NUDGE_AFTER_S) || this.nudge || g.bub?.talking) return;
     const n = this.nearest(g);
     // with no job open (she has not found reception yet) H still helps: its line says where to go
     const key = n ? n.job.id : 'none:' + g.beats.fired.size;
@@ -119,7 +126,9 @@ export class Hints {
     this.idle = 0;
     this.nudge = null;
     const k = g.m.mikkel;
-    const n = this.nearest(g);
+    // a job still being asked for: its hint waits behind the request (Round 16)
+    const ready = this.nearest(g);
+    const n = ready || this.nearest(g, true);
     if (!n) {
       g.say(g.dusk?.hintLine() || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s'), 'hint', k.present ? 'M' : 'S');
       return null;
@@ -128,7 +137,9 @@ export class Hints {
     this.count[id] = (this.count[id] || 0) + 1;
     // the thing already in someone's hands: the hint names where it goes, not where it lies
     const inHand = n.step.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(n.step.thing);
-    g.say(lineId || (inHand && n.job.hintHeld) || n.job.hint, 'reply', k.present ? 'M' : 'S');
+    const hintId = lineId || (inHand && n.job.hintHeld) || n.job.hint;
+    if (ready) g.say(hintId, 'reply', k.present ? 'M' : 'S');
+    else g.bub.sayAfter(hintId, 'reply', k.present ? 'M' : 'S');
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
     if (this.count[id] >= 2) {

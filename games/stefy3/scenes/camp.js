@@ -947,29 +947,31 @@ export class CampScene extends Scene {
   }
 
   /**
-   * A HUD caption shown once (day 1 only) under the top row for HUD_TIP_S: it starts the first time `when` holds while no
-   * bubble is up, and is not drawn over a bubble, a card or a map (its time still runs then). x -1 sets it flush right.
+   * A HUD caption shown once (day 1 only) under the top row for HUD_TIP_S of time on screen: it starts the first time `when`
+   * holds while no bubble is up and no story or needed line waits (Round 16), and is not drawn over a bubble, a card or a
+   * map; its time runs only while it is drawn. x -1 sets it flush right.
    */
   _hudTip(ctx, g, id, when, x, text) {
     const tips = this._hudTips || (this._hudTips = {});
     if (!(id in tips)) {
-      if (!when || g.day.day !== 1 || g.bub.current) return;
-      tips[id] = g.t;
+      if (!when || g.day.day !== 1 || g.bub.current || g.bub.talking) return;
+      tips[id] = 0;
     }
-    if (g.t - tips[id] > HUD_TIP_S || g.modal || g.dusk?.active) return;
+    if (tips[id] > HUD_TIP_S || g.modal || g.dusk?.active) return;
     const w = textWidth(text) + 6;
     const bx = x < 0 ? 317 - w : x;
     const by = 26;
     const bb = this.bubbleBox;
     if (bb && bb.x < bx + w && bx < bb.x + bb.w && bb.y < by + 12 && by < bb.y + bb.h) return;
+    tips[id] += g.dt;
     uiBox(ctx, 'hint', bx, by, w, 12, '#ffe9a8', COLORS.uiDark);
     drawText(ctx, text, bx + 3, by + 1, inkOf('hint').text);
   }
 
   /** A first-time caption has been shown and its time is over. */
   _hudTipDone(g, id) {
-    const at = this._hudTips?.[id];
-    return at !== undefined && g.t - at > HUD_TIP_S;
+    const shown = this._hudTips?.[id];
+    return shown !== undefined && shown > HUD_TIP_S;
   }
 
   /** A panel (or another frame kind); returns the ink for text in it. */
