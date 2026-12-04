@@ -13,7 +13,7 @@ import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, Nap, timeFade } from './daytime.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
-import { DISASTER_LINES } from '../data/disasters.js';
+import { DISASTER_LINES, DISASTERS } from '../data/disasters.js';
 
 const T = 16;
 const VIEW_W = 320;
@@ -23,6 +23,9 @@ const AMBIENT_WINDOW_S = 12;
 // a job's lines (her step, its reply, the done line) come up to a step's length before the beat the job brings on, and
 // belong to that beat's moment
 const MOMENT_GRACE_S = 4;
+// a job's done line belongs to the moment it got done: not shown (or no longer up) this long after, nor once a later job
+// got done
+const DONE_FRESH_S = 6;
 
 export class CampGame {
   /**
@@ -60,10 +63,39 @@ export class CampGame {
     };
     // a job's hint, talk and recall lines are over once that job is done
     const jobOfLine = new Map();
+    const doneLine = new Map();
     for (const j of this.day.jobs || []) {
-      for (const id of [j.hint, j.recall, j.recallLast, ...(j.talk || [])]) if (id) jobOfLine.set(id, j.id);
+      for (const id of [j.hint, j.hintHeld, j.recall, j.recallLast, ...(j.talk || [])]) if (id) jobOfLine.set(id, j.id);
+      if (j.done) doneLine.set(j.done, j.id);
     }
-    this.bub.over = (l) => jobOfLine.has(l.id) && this.m.done.has(jobOfLine.get(l.id));
+    // a mess's reaction and why it went wrong end with its undo (jobs.js cancels them); its undo line lives until its
+    // job is done, and the mess's own `moment`
+    const messOf = new Map();
+    const undoOf = new Map();
+    for (const [id, d] of Object.entries(DISASTERS)) {
+      for (const l of [d.react, ...(d.why || []), ...(d.joke === 'chair' ? ['d_chair'] : [])]) messOf.set(l, id);
+      if (d.undo) undoOf.set(d.undo, id);
+    }
+    this._doneAt = {};
+    this.bub.over = (l) => {
+      const m = this.m;
+      if (jobOfLine.has(l.id) && m.done.has(jobOfLine.get(l.id))) return true;
+      if (this.momentOver(this.day.moments?.[l.id])) return true;
+      if (messOf.has(l.id)) {
+        const d = DISASTERS[messOf.get(l.id)];
+        return this.momentOver(d.moment);
+      }
+      if (undoOf.has(l.id)) {
+        const d = DISASTERS[undoOf.get(l.id)];
+        return m.done.has(d.job) || this.momentOver(d.moment);
+      }
+      if (doneLine.has(l.id)) {
+        const at = this._doneAt[doneLine.get(l.id)];
+        if (at === undefined) return false;
+        return this.t - at > DONE_FRESH_S || Object.values(this._doneAt).some(t => t > at);
+      }
+      return false;
+    };
     this.jobs = new Jobs(this, this.day);
     this.targeting = new Targeting();
     this.hints = new Hints();
@@ -101,6 +133,21 @@ export class CampGame {
   }
 
   // --- hooks used by the modules ---
+  /**
+   * A line's moment (the day's `moments`, a mess's `moment`) is over: `held` that thing is in someone's hands, `underWay`
+   * that job is under way or done, `done` those jobs are done, `area` she is no longer in that area.
+   */
+  momentOver(mo) {
+    if (!mo) return false;
+    const k = this.m.mikkel;
+    const s = this.m.stefy;
+    if (mo.held && [k.held, k.carrying, s.carrying].includes(mo.held)) return true;
+    if (mo.underWay && this.jobUnderWay(mo.underWay, true)) return true;
+    if (mo.done && [].concat(mo.done).every(id => this.m.done.has(id))) return true;
+    if (mo.area && areaAt(this.m, s.x, s.y) !== mo.area) return true;
+    return false;
+  }
+
   /** Every job the beat that says this line opens is under way (a thing of it held or carried, his order on it) or done. */
   _beatJobsUnderWay(lineId) {
     const b = (this.day.beats || []).find(x => x.open && x.say?.includes(lineId));
@@ -124,13 +171,13 @@ export class CampGame {
     this.events.push({ t: +this.t.toFixed(2), kind, a: a ?? null });
   }
 
-  say(id, kind, speaker, at = null) {
+  say(id, kind, speaker, at = null, conv = null) {
     // guest chatter and other ambient lines wait for no one: dropped while either of them works on a job
     const k = this.m.mikkel;
     const ambient = kind === 'chatter' || kind === 'overheard' || kind === 'walktalk';
     const lineKind = typeof id === 'string' ? this.lines.get(id)?.kind : id?.kind;
     if (ambient && (k.order || this.m.stefy.busy) && lineKind !== 'disaster') return false;
-    return this.bub.say(id, kind, speaker, at);
+    return this.bub.say(id, kind, speaker, at, conv);
   }
 
   /** His "There!": joins his take when it is still up, else it shows on the order icon over his head. */
@@ -189,9 +236,10 @@ export class CampGame {
       this.t - this._ambientArmed[x.id] <= AMBIENT_WINDOW_S && this._canSpeak(this.lineWho(x.id)));
     if (!a) return;
     delete this._ambientArmed[a.id];
-    if (!this.say(a.id, 'overheard', this.lineWho(a.id))) return;
+    const conv = 'amb:' + a.id;
+    if (!this.say(a.id, 'overheard', this.lineWho(a.id), null, conv)) return;
     this._ambientUsed.add(a.id);
-    if (a.reply) this.say(a.reply, 'needed', this.lineWho(a.reply));
+    if (a.reply) this.say(a.reply, 'needed', this.lineWho(a.reply), null, conv);
   }
 
   _canSpeak(who) {
@@ -259,6 +307,7 @@ export class CampGame {
   }
 
   onJobDone(job) {
+    this._doneAt[job.id] = this.t;
     this.hints.reset();
     if (this._rJobs?.every(id => this.m.done.has(id))) this.keyHints.drop('r');
     // a key hint or the hint's icons on this job's things and places are over once it is done ("E: send Mikkel" on the
@@ -355,8 +404,8 @@ export class CampGame {
       if (o.sit) {
         this._sitAt(o);
         if (this.sitMoments === 0) {
-          this.say('sit_1', 'reply', 'S');
-          if (m.mikkel.present) this.say('sit_2', 'needed', 'M');
+          this.say('sit_1', 'reply', 'S', null, 'sit');
+          if (m.mikkel.present) this.say('sit_2', 'needed', 'M', null, 'sit');
         }
         this.sitMoments++;
         this.ev('sit', o.id);
@@ -437,8 +486,8 @@ export class CampGame {
         const c = md.social.choices[md.ix];
         this.modal = null;
         this.jobs.socialDone = true;
-        this.say(c.reply, 'reply', 'S');
-        this.say('so_thanks', 'needed', md.social.guest);
+        this.say(c.reply, 'reply', 'S', null, 'social');
+        this.say('so_thanks', 'needed', md.social.guest, null, 'social');
         this.ev('social', c.word);
       } else if (inp.esc) this.modal = null;
       return;
@@ -484,6 +533,7 @@ export class CampGame {
       this._rJobs ||= this.jobs.openJobs().filter(j => j.recall).map(j => j.id);
       if (this._rJobs.every(id => this.m.done.has(id))) this.keyHints.drop('r');
     }
+    this._keyHintsUnderWay();
     this.keyHints.tick(dt);
     this.nap.update(this, dt);
     this.dusk.update(this, dt);
@@ -496,6 +546,18 @@ export class CampGame {
     if (this.jobs.progressT === this.t) this.hints.reset();
     this.bub.update(dt, moved);
     this._camera(dt);
+  }
+
+  /** A key hint on a thing or place goes once its step is under way: the thing in hand, his order on it. */
+  _keyHintsUnderWay() {
+    const k = this.m.mikkel;
+    const s = this.m.stefy;
+    for (const h of this.keyHints.list()) {
+      if (h.on === 'S' || h.on === 'M') continue;
+      const hand = [k.held, k.carrying, s.carrying].includes(h.on);
+      const order = k.order && (k.order.thing === h.on || k.order.place?.id === h.on);
+      if (hand || order) this.keyHints.drop(h.id);
+    }
   }
 
   /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */

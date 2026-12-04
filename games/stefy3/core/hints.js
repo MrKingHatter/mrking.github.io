@@ -120,7 +120,9 @@ export class Hints {
     }
     const id = n.job.id;
     this.count[id] = (this.count[id] || 0) + 1;
-    g.say(lineId || n.job.hint, 'reply', k.present ? 'M' : 'S');
+    // the thing already in someone's hands: the hint names where it goes, not where it lies
+    const inHand = n.step.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(n.step.thing);
+    g.say(lineId || (inHand && n.job.hintHeld) || n.job.hint, 'reply', k.present ? 'M' : 'S');
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
     if (this.count[id] >= 2) {

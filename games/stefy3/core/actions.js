@@ -3,6 +3,8 @@ import { refName, rebuildMask } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
 
+const TALK_MAX_S = 9;
+
 /** Space on the current target; returns true when something happened. */
 export function pressSpace(g, target) {
   const m = g.m;
@@ -63,7 +65,7 @@ export function pressSpace(g, target) {
     if (step.kind === 'talk' || step.kind === 'use') {
       s.busy = { kind: step.kind, job: out.job.id, until: g.t + (step.dur || 1), key: 'step:' + out.job.id + ':' + g.t.toFixed(2),
         step, still: true };
-      for (const id of step.say || []) g.say(id, id === step.say[0] ? 'reply' : 'needed', g.lineWho(id));
+      for (const id of step.say || []) g.say(id, id === step.say[0] ? 'reply' : 'needed', g.lineWho(id), null, s.busy.key);
       g.ev('step', out.job.id);
       return true;
     }
@@ -137,7 +139,10 @@ export function standUp(m) {
 /** Her talk/use step runs for its duration, then completes. */
 export function updateStefy(g) {
   const s = g.m.stefy;
-  if (s.busy && g.t >= s.busy.until) {
+  // a talk lasts its time, and on until its exchange is said (the done line never cuts in between), at most TALK_MAX_S
+  const talking = s.busy?.step?.say && g.t < s.busy.until - (s.busy.step.dur || 1) + TALK_MAX_S &&
+    (g.bub.current?.conv === s.busy.key || g.bub.queue.some(q => q.conv === s.busy.key));
+  if (s.busy && g.t >= s.busy.until && !talking) {
     const b = s.busy;
     s.busy = null;
     if (b.job) {

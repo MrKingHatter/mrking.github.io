@@ -1,12 +1,15 @@
-/** bubbles.js - one bubble at a time, its speaker in view: priorities, the needed queue, reading time, R to repeat, the line log, the text measures */
+/**
+ * bubbles.js - one bubble at a time, its speaker in view: priorities, the needed queue, reading time, R to repeat, the line
+ * log, the text measures. A line lives while its moment does (the game's `over` / `obsolete`): it closes the moment that
+ * ends, and a waiting one whose moment passed is dropped, never shown late. Lines said together (an opener and its reply)
+ * share a `conv`: they show in order, and when one is dropped or cut the rest go with it.
+ */
 import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
 import { wrap } from './font.js';
 
 const LOG_MAX = 30;
 const STAY_MOVE_PX = 48;
 const STAY_CAP_S = 1;
-// a line whose moment passed while it is up still gets this long on screen
-const STALE_MIN_S = 1;
 // a flavour line whose speaker is off screen waits this long for them to come into view, then is let go; one up whose
 // speaker walks out of view closes after WALKED_S
 const OFFSCREEN_WAIT_S = 4;
@@ -28,6 +31,8 @@ export class Bubbles {
     this.staleDropped = 0;
     this.obsoleteDropped = 0;
     this.staleCut = 0;
+    this.convDropped = 0;
+    this._deadConv = new Set();
     this.obsolete = null;
     // set by the game: (item, start) => its speaker is in view (start: well inside, room over the head); (line) => its moment is over for good (its job got done)
     this.inView = null;
@@ -47,10 +52,18 @@ export class Bubbles {
    * Shows or queues a line. kind: 'reply' (her own key press) | 'needed' | 'hint' | 'work' | 'walktalk' | 'overheard'
    * | 'chatter'. speaker: the actor id the bubble sits on. Returns true when it is (or will be) shown.
    */
-  say(idOrLine, kind, speaker, at = null) {
+  say(idOrLine, kind, speaker, at = null, conv = null) {
     const line = typeof idOrLine === 'string' ? this.line(idOrLine) : idOrLine;
     if (!line) return false;
-    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at, bornAt: this.t };
+    if (conv && this._deadConv.has(conv)) return false;
+    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at, bornAt: this.t, conv };
+    const ok = this._say(item);
+    if (!ok && conv) this.cancel(conv);
+    return ok;
+  }
+
+  _say(item) {
+    const { line, kind } = item;
     if (kind === 'reply') {
       // her press while needed lines still wait (or cutting one short): she acts faster than she reads
       const cur = this.current;
@@ -131,11 +144,12 @@ export class Bubbles {
     if (!cur) return;
     const early = this.t - cur.start < cur.min;
     cur.rec.end = this.t;
-    if (cur.needed && early) {
-      cur.rec.interrupted = true;
-      this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
-    }
     this.current = null;
+    if (!early) return;
+    cur.rec.interrupted = true;
+    // her own reply she pressed past is done with; a needed line cut early comes back only while its moment lasts
+    if (cur.needed && cur.kind !== 'reply' && !this._past(cur)) this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
+    else if (cur.conv) this.cancel(cur.conv);
   }
 
   /**
@@ -155,6 +169,24 @@ export class Bubbles {
     this.log.push({ id: add.id, who: add.who, text: add.text });
     if (this.log.length > LOG_MAX) this.log.shift();
     return true;
+  }
+
+  /** A line's moment is over: its job got done, or what it answered or named has moved on. */
+  _past(item) {
+    return !!(this.over?.(item.line, item) || this.obsolete?.(item.line, item, item === this.current));
+  }
+
+  /** Ends a conversation: its waiting lines are dropped, its line on screen closes, and later lines of it are refused. */
+  cancel(conv) {
+    if (!conv) return;
+    this._deadConv.add(conv);
+    const n = this.queue.length;
+    this.queue = this.queue.filter(q => q.conv !== conv);
+    this.convDropped += n - this.queue.length;
+    if (this.current?.conv === conv) {
+      this.current.rec.cancelled = true;
+      this._close(true);
+    }
   }
 
   /** Takes waiting (not yet shown) lines out of the queue by id. */
@@ -197,30 +229,28 @@ export class Bubbles {
           done = true;
         }
       } else cur.outFor = 0;
-      // its job got done while it is up (a hint, a talk or recall line): its moment is over, whoever asked
-      if (!done && age >= STALE_MIN_S && this.over?.(cur.line)) {
+      // its moment ended while it is up (its job got done, the thing it named is in hand, the mess it was about is
+      // undone): it closes now, reading time or not, and the rest of its conversation goes with it
+      if (this._past(cur)) {
         cur.rec.stale = true;
         this.staleCut++;
-        done = true;
-      }
-      // a line whose moment passed while it is up gives way (her own fresh reply stays)
-      if (!done && age >= STALE_MIN_S && (cur.kind !== 'reply' || cur.reshow) && this.obsolete?.(cur.line, cur, true)) {
-        cur.rec.stale = true;
-        this.staleCut++;
-        done = true;
+        this._close(true);
+        if (cur.conv) this.cancel(cur.conv);
+        done = false;
       }
       // a read needed line lingers only while nothing waits behind it
       if (done && cur.needed && cur.kind !== 'reply' && !this.queue.length) {
         done = cur.moved >= STAY_MOVE_PX || cur.acted || age >= cur.min + STAY_CAP_S;
       }
-      if (done) this._close(true);
+      if (done && this.current === cur) this._close(true);
     }
     while (!this.current && this.queue.length) {
       // a waiting line that is no longer true (the job it named got done meanwhile) goes unshown
-      const gone = this.queue.filter(q => this.obsolete?.(q.line, q) || this.over?.(q.line));
+      const gone = this.queue.filter(q => this._past(q));
       if (gone.length) {
         this.obsoleteDropped += gone.length;
         this.queue = this.queue.filter(q => !gone.includes(q));
+        for (const q of gone) this.cancel(q.conv);
         continue;
       }
       // flavour that waited in vain for its speaker to come into view is let go; while it waits, others go first
@@ -229,6 +259,7 @@ export class Bubbles {
       if (lapsed.length) {
         this.offscreenDropped += lapsed.length;
         this.queue = this.queue.filter(q => !lapsed.includes(q));
+        for (const q of lapsed) this.cancel(q.conv);
         continue;
       }
       const ready = this.queue.findIndex(q => !flavourOut(q));
@@ -237,7 +268,8 @@ export class Bubbles {
       // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked
       // a backlog: a needed line waits that she pressed past (rushedAt after it was queued)
       const backlog = this.rushedAt !== null && this.queue.some(q => q.needed && q.queuedAt <= this.rushedAt);
-      const ni = backlog ? this.queue.findIndex(q => q.needed) : -1;
+      // never a reply before its opener: a line whose conversation has an earlier line waiting keeps its place
+      const ni = backlog ? this.queue.findIndex((q, i) => q.needed && !(q.conv && this.queue.slice(0, i).some(o => o.conv === q.conv))) : -1;
       if (ni > 0) {
         for (let i = 0; i < ni; i++) this.queue[i].passed = true;
         this._show(this.queue.splice(ni, 1)[0]);
@@ -248,6 +280,7 @@ export class Bubbles {
       // at a reading pace nothing passes it, so nothing is dropped
       if (!next.needed && next.passed && this.t > next.staleAt) {
         this.staleDropped++;
+        this.cancel(next.conv);
         continue;
       }
       this._show(next);
