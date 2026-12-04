@@ -14,6 +14,7 @@ export const OBJECT_LINES = [
   ...O('letterC', 'gate', ['There you are, C. In the dirt, like a bølle.'], ['This C? Got it.']),
   ...O('postbox', 'gate', ['Empty. Nobody writes to me. Yet.'], ['Empty. Want me to wait for the postman?']),
   ...O('arch', 'gate', ['My gate. My arch. My camp.'], ['I can touch the top. Look.']),
+  // "firstt" is deliberate: her running-gag spelling, not a typo
   ...O('bell', 'reception', ['Ding! I\'m the firstt.', 'Ding. Still the firstt.'], ['Ding. Second.', 'Ding. I lost again.']),
   ...O('duckie', 'reception', ['Crooked crown. On purpose. ...Mostly.', 'Duckie sees everything.'],
     ['Duckie. Best employee here.', 'Employee of the week. Again.']),

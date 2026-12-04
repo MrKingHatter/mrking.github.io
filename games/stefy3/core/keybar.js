@@ -51,7 +51,7 @@ export function keybarModel(g, target) {
         else {
           const out = g.jobs.evaluate('M', null, target);
           if (out.type === 'step' || out.type === 'disaster') items.push({ key: 'E', text: `send Mikkel to do ${name}`, short: 'send Mikkel' });
-          else items.push({ key: 'E', text: `ask Mikkel about ${name}`, short: 'ask Mikkel' });
+          else items.push({ key: 'E', text: target.type === 'mikkel' ? 'ask Mikkel' : `ask Mikkel about ${name}`, short: 'ask Mikkel' });
         }
       }
     } else if (!(target && target.type === 'obj' && target.id === k.held)) {

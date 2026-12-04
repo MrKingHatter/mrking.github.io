@@ -148,6 +148,7 @@ export const DAY1 = {
     line('j6_done', 'M', 'Fixed. Now it only rains when you turn it on.', REACT),
     line('b_lastShower', 'S', 'Just the shower left. Then the porch.', { ...STORY, until: 'j6' }),
     line('b_lastCyclist', 'S', 'Just the cyclist left. Then the porch.', { ...STORY, until: 'j5' }),
+    line('b_bushes', 'S', 'Bushes. Not through there yet.', { kind: 'hint', day: 1, until: 'j2' }),
     line('b_dusk', 'S', 'Lights on. Look at my camp.', STORY),
     line('p_sign', 'S', 'The C is back.', { kind: 'story', ...N }),
     line('p_lights', 'S', 'Lights. He did that. Fine.', { kind: 'story', ...N }),

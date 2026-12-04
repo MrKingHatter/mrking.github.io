@@ -428,7 +428,9 @@ export class CampGame {
       const social = this.day.social;
       if (social && target.id === social.guest && m.done.has(social.after) && !this.jobs.socialDone) {
         this.modal = { kind: 'social', ix: 0, social };
-        this.say(social.ask, 'reply', social.guest);
+        // the panel shows the question itself; it only goes to the line log
+        const ask = this.lines.get(social.ask);
+        if (ask) this.bub.log.push({ id: ask.id, who: ask.who, text: ask.text });
         this.ev('social-open');
         return true;
       }
@@ -534,6 +536,13 @@ export class CampGame {
       moved = walkStefy(this.m, axes.dx, axes.dy, dt);
       if (moved > 0 && !this._wasMoving) this.keyHints.use('move');
       this._wasMoving = moved > 0;
+      // pressing into a barrier that is still up: a short hint, once
+      if (!moved && (axes.dx || axes.dy) && !this._bushHint) {
+        const hit = (this.data.map.BARRIERS || []).find(b => !this.m.done.has(b.until)
+          && s.x > b.rect[0] * T - 8 && s.x < (b.rect[0] + b.rect[2]) * T + 8
+          && s.y > b.rect[1] * T - 8 && s.y < (b.rect[1] + b.rect[3]) * T + 22);
+        if (hit && this.lines.get('b_bushes') && this.say('b_bushes', 'hint', 'S')) this._bushHint = true;
+      }
     }
     updateStefy(this);
     for (const f of this.features) f.update?.(this, dt);
