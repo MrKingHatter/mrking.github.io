@@ -176,14 +176,14 @@ export class Bubbles {
     return !!(this.over?.(item.line, item) || this.obsolete?.(item.line, item, item === this.current));
   }
 
-  /** Ends a conversation: its waiting lines are dropped, its line on screen closes, and later lines of it are refused. */
-  cancel(conv) {
+  /** Ends a conversation: its waiting lines are dropped, its line on screen closes (unless `keepCurrent`), and later lines of it are refused. */
+  cancel(conv, keepCurrent = false) {
     if (!conv) return;
     this._deadConv.add(conv);
     const n = this.queue.length;
     this.queue = this.queue.filter(q => q.conv !== conv);
     this.convDropped += n - this.queue.length;
-    if (this.current?.conv === conv) {
+    if (!keepCurrent && this.current?.conv === conv) {
       this.current.rec.cancelled = true;
       this._close(true);
     }

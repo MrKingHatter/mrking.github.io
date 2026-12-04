@@ -397,7 +397,9 @@ export class CampGame {
       }
       if (o.toy) {
         this.sfx('bell');
-        this.say(this.pool(o.id, 'S'), 'reply', 'S');
+        // ringing while a needed line is up (the phone call) only rings: her ding would cut the line and bring it back
+        const cur = this.bub.current;
+        if (!(cur?.needed && cur.kind !== 'reply')) this.say(this.pool(o.id, 'S'), 'reply', 'S');
         this.ev('toy', o.id);
         return true;
       }
@@ -506,6 +508,11 @@ export class CampGame {
   // --- the frame ---
 
   update(dt, axes) {
+    // the pause menu stops the day: no clock, no dialogue timers, no walking behind the panel
+    if (this.modal?.kind === 'pause') {
+      this.dt = 0;
+      return;
+    }
     this.dt = dt;
     this.t += dt;
     if (this.finished) return;
