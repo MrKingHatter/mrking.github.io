@@ -226,10 +226,17 @@ export class Jobs {
     this.disasters = this.disasters.filter(x => x !== d);
     rebuildMask(m);
     const def = DISASTERS[d.id];
+    // was its reaction (the undo quip's setup) up at all?
+    const cur0 = g.bub?.current;
+    const setupShown = !def.react || !g.bub || cur0?.conv === d.conv || g.bub.records.some(r => r.conv === d.conv && r.id === def.react);
     // its reaction and why, up or still waiting, are past: the undo answers now (Ciao bølle's correction never comes
     // after the cyclist is back and checked in)
     g.bub?.cancel(d.conv, true);
-    if (!d.short && def.undo) {
+    if (!d.short && def.undo && !setupShown) {
+      // a Q before the reaction showed: the reaction comes first as her answer's setup, the quip once it was read
+      g.say(def.react, 'reply', def.who);
+      this.pendingUndo.push({ at: g.t + MIN_READ_S, id: def.undo, job: d.job });
+    } else if (!d.short && def.undo) {
       // a reaction that has been up under 1.5 s stays readable: the undo answers once it has had that long
       const cur = g.bub?.current;
       const wait = cur && cur.conv === d.conv ? Math.max(0, MIN_READ_S - (g.bub.t - cur.start)) : 0;

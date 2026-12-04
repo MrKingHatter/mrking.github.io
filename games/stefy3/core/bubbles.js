@@ -161,7 +161,7 @@ export class Bubbles {
     if (this.log.length > LOG_MAX) this.log.shift();
     if ((PRIORITY[item.kind] ?? 0) <= PRIORITY.walktalk && item.kind !== 'reply' && !item.needed) this._ambientTimes.push(this.t);
     item.rec = { id: item.line.id, kind: item.kind, needed: item.needed, chars: [...item.line.text].length, start: this.t, end: null,
-      reshow: !!item.reshow };
+      reshow: !!item.reshow, conv: item.conv || null };
     this.records.push(item.rec);
   }
 
