@@ -18,7 +18,7 @@ import { END_FADE_S } from '../core/daytime.js';
 const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
-const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk, try)', 'E/X: with Mikkel (move, put, do, carry)',
+const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
   'Q/Z: undo, forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
 // the bubble keeps its spot while the speaker wobbles this many px; further, it follows
@@ -435,7 +435,9 @@ export class CampScene extends Scene {
     const tgt = g.targeting.target;
     if (tgt && !g.modal && !g.dusk.active) {
       const b = boxOf(m, tgt);
-      if (b) outline(ctx, { x: b.x - cx, y: b.y - cy, w: b.w, h: b.h }, g.t, tgt.type === 'zone');
+      // a board taller than its box (the sign): the outline goes round the board, not through its letters
+      const up = (tgt.type === 'obj' && m.objects.get(tgt.id)?.outlineUp) || 0;
+      if (b) outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone');
     }
     // the moon's disc at night, screen-anchored (plan 2.3)
     const moon = time === 'night' ? getArt('scene:moon') : null;
@@ -453,11 +455,17 @@ export class CampScene extends Scene {
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     // a key hint also keeps off the people's faces and bodies and the outlined target (a pitch is ground: not avoided)
     const scr = (r) => ({ x: tx(r.x), y: ty(r.y), w: r.w, h: r.h });
-    const tb = tgt && tgt.type !== 'zone' ? boxOf(m, tgt) : null;
-    const avoid = [...Object.values(bodies).map(scr), ...(tb ? [scr(tb)] : [])];
+    const tb0 = tgt && tgt.type !== 'zone' ? boxOf(m, tgt) : null;
+    const tUp = (tgt?.type === 'obj' && m.objects.get(tgt.id)?.outlineUp) || 0;
+    const tb = tb0 && { ...tb0, y: tb0.y - tUp, h: tb0.h + tUp };
+    // (a board taller than its box, the sign, keeps its whole height clear of them)
+    const boards = [...m.objects.values()].filter(o => o.outlineUp && o.visible).map(o => scr({ x: o.x, y: o.y - o.outlineUp, w: o.w, h: o.h + o.outlineUp }));
+    const avoid = [...Object.values(bodies).map(scr), ...(tb ? [scr(tb)] : []), ...boards];
     const covers = (b) => avoid.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     for (const h of (g.dusk.active || g.finished ? [] : g.keyHints.list()).reverse()) {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
+      // `Space: talk to Mikkel` would contradict the bar while Space does something else
+      if (h.id === 'talk' && tgt && tgt.type !== 'mikkel') continue;
       const head = (id, a) => ({ x: a.x, y: Math.min(a.y - a.h - 16, bodies[id] ? bodies[id].y - 13 : Infinity) });
       const at = h.on === 'S' ? head('stefy', s) : h.on === 'M' ? (k.present ? head('mikkel', k) : null) : (() => {
         const o = m.objects.get(h.on);
@@ -466,8 +474,11 @@ export class CampScene extends Scene {
       if (!at) continue;
       const w = textWidth(h.text) + 6;
       const side = w / 2 + 14;
-      const spots = [[0, 0], [0, -14], [0, 14], [0, -28], [0, 28], [-side, 0], [side, 0], [-side, -14], [side, -14]];
-      const cands = spots.map(([dx, dy]) => ({ x: tx(at.x - w / 2 + dx), y: ty(at.y) + dy, w, h: 12, what: 'key' }));
+      const spots = [[0, 0], [0, -14], [0, 14], [0, -28], [0, 28], [-side, 0], [side, 0], [-side, -14], [side, -14], [0, 42], [-side * 1.6, 14],
+        [side * 1.6, 14], [-side * 1.6, -14], [side * 1.6, -14], [0, -42]];
+      // always whole on screen, under the To-do row
+      const keep = (b) => ({ ...b, x: Math.max(2, Math.min(318 - w, b.x)), y: Math.max(20, Math.min(152, b.y)) });
+      const cands = spots.map(([dx, dy]) => keep({ x: tx(at.x - w / 2 + dx), y: ty(at.y) + dy, w, h: 12, what: 'key' }));
       const box = cands.find(b => !clash(b) && !covers(b)) || cands.slice(0, 5).find(b => !clash(b));
       if (!box) continue;
       taken.push(box);
@@ -567,8 +578,8 @@ export class CampScene extends Scene {
     const ic = iconArt(thing && (g.m.objects.get(thing).icon || thing));
     const iw = ic ? ic.w + 2 : 0;
     const w = textWidth(there + text) + (place ? 6 : 16) + iw;
-    const x = tx(k.x - w / 2);
-    const y = above ? Math.max(2, above.y - 14) : ty(k.y - k.h - 26);
+    const x = Math.max(2, Math.min(318 - w, tx(k.x - w / 2)));
+    const y = above ? Math.max(20, above.y - 14) : Math.max(20, ty(k.y - k.h - 26));
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
     const ink = inkOf('icon');
     uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
@@ -598,9 +609,11 @@ export class CampScene extends Scene {
     const text = thing ? `${key}: ${thing}, then ${key}: ${place}` : `${key}: ${place}`;
     const w = textWidth(text) + 6;
     const at = k.present ? k : g.m.stefy;
-    uiBox(ctx, 'hint', tx(at.x - w / 2), ty(at.y - at.h - 40), w, 12, '#ffe9a8', COLORS.uiDark);
-    this.iconBoxes.push({ x: tx(at.x - w / 2), y: ty(at.y - at.h - 40), w, h: 12, what: 'hint' });
-    drawText(ctx, text, tx(at.x - w / 2) + 3, ty(at.y - at.h - 40) + 1, inkOf('hint').text);
+    const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
+    const hy = Math.max(20, ty(at.y - at.h - 40));
+    uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
+    this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
+    drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
   }
 
   /**
@@ -633,7 +646,7 @@ export class CampScene extends Scene {
     // with a small arrow that points their way, never a tail to nowhere; slid along that edge off her and his heads, the
     // icons and the target (it keeps its spot while that stays free)
     if (!cur.at && sp && (ax < 0 || ax > 320 || ay < 0 || ay > 180)) {
-      const clampE = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
+      const clampE = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(22, Math.min(150 - h, Math.round(c.y))) });
       const home = clampE({ x: ax - w / 2, y: ay - h - 4 });
       const covers = (c) => avoid.reduce((n, a) => n + overOf(c, a), 0);
       const side = ax < 0 || ax > 320;
@@ -671,7 +684,7 @@ export class CampScene extends Scene {
     pin.ly = leash(pin.ly, ay);
     const lx = pin.lx;
     const ly = pin.ly;
-    const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(16, Math.min(150 - h, Math.round(c.y))) });
+    const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(22, Math.min(150 - h, Math.round(c.y))) });
     const over = (c, a) => Math.max(0, Math.min(c.x + w, a.x + a.w) - Math.max(c.x, a.x)) * Math.max(0, Math.min(c.y + h, a.y + a.h) - Math.max(c.y, a.y));
     const hit = (c) => avoid.some(a => over(c, a) > 0);
     // how far a spot on screen is from the speaker's head (0 on it, 4 just above it); higher up counts half, as a bubble

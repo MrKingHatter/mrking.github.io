@@ -5,7 +5,7 @@
 
 export const OBJECTS = [
   // 1 Gate and sign
-  { id: 'sign', name: 'the sign', tag: 'place', area: 'gate', at: [26, 1.6], size: [72, 14], foot: 6, icon: 'Sign' },
+  { id: 'sign', name: 'the sign', tag: 'place', area: 'gate', at: [26, 1.6], size: [72, 14], foot: 6, icon: 'Sign', outlineUp: 9 },
   { id: 'letterC', name: 'the C', tag: 'thing', area: 'gate', at: [30.2, 5], size: [8, 8], icon: 'C', mergeInto: 'sign' },
   { id: 'postbox', name: 'the postbox', tag: 'place', area: 'gate', at: [34.3, 2], size: [10, 14], foot: 6 },
   { id: 'arch', name: 'the arch', tag: 'place', area: 'gate', at: [29.4, 1], size: [20, 8], foot: 0 },
