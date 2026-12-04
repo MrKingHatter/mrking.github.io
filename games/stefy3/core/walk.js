@@ -1,5 +1,5 @@
 /** walk.js - free 8-way walking for Stefy, path following for Mikkel and the guests, and his follow spot behind her */
-import { findPath, nearestWalkable } from './nav.js';
+import { findPath, nearestWalkable, WalkMask, CELL } from './nav.js';
 import { STEFY_SPEED, MIKKEL_SPEED, besideActor, clearOfActors } from './model.js';
 
 const FOLLOW_BACK = 32;
@@ -42,11 +42,70 @@ function alignDiagonal(m, s, sign) {
   if (Math.round(y) === Math.round(s.y) && m.mask.fits(s.x, y)) s.y = y;
 }
 
-/** Follows a planned path at `speed`; returns 'arrived' | 'moving' | 'nopath'. A goal that moved under 8 px keeps the path. */
-export function followPath(a, m, goal, speed, dt) {
+// a walker routed round the others keeps off the 16 x 20 body ellipse they are drawn in (with a margin for the 8 px cells)
+const BODY_RX = 16;
+const BODY_RY = 20;
+const BODY_PAD = 6;
+const AVOID_REPLAN_S = 0.3;
+
+const inBody = (p, x, y) => ((x - p.x) / BODY_RX) ** 2 + ((y - p.y) / BODY_RY) ** 2 < 1;
+
+/** Her, him and the visible guests, except `self`: whoever a walker must not cross. */
+function bodiesOf(m, self) {
+  return [m.stefy, m.mikkel.present === false ? null : m.mikkel, ...m.people.values()].filter(p => p && p !== self && p.visible !== false);
+}
+
+/** The walk mask with the cells under the others' bodies blocked, so the planned route goes round them. */
+function maskAround(m, list) {
+  const c = new WalkMask(m.mask.w, m.mask.h);
+  c.cells = m.mask.cells.slice();
+  const rx = BODY_RX + BODY_PAD;
+  const ry = BODY_RY + BODY_PAD;
+  for (const p of list) {
+    for (let cy = Math.max(0, Math.floor((p.y - ry) / CELL)); cy <= Math.min(c.h - 1, Math.floor((p.y + ry) / CELL)); cy++) {
+      for (let cx = Math.max(0, Math.floor((p.x - rx) / CELL)); cx <= Math.min(c.w - 1, Math.floor((p.x + rx) / CELL)); cx++) {
+        if ((((cx + 0.5) * CELL - p.x) / rx) ** 2 + (((cy + 0.5) * CELL - p.y) / ry) ** 2 < 1) c.cells[cy * c.w + cx] = 0;
+      }
+    }
+  }
+  return c;
+}
+
+/** The rest of the path passes through one of the bodies (not one he already stands in). */
+function crossesBodies(a, list) {
+  const live = list.filter(p => !inBody(p, a.x, a.y));
+  if (!live.length) return false;
+  let x = a.x;
+  let y = a.y;
+  for (const wp of a.path) {
+    const n = Math.max(1, Math.ceil(Math.hypot(wp.x - x, wp.y - y) / 3));
+    for (let i = 1; i <= n; i++) {
+      const px = x + ((wp.x - x) * i) / n;
+      const py = y + ((wp.y - y) * i) / n;
+      if (live.some(p => inBody(p, px, py))) return true;
+    }
+    x = wp.x;
+    y = wp.y;
+  }
+  return false;
+}
+
+/**
+ * Follows a planned path at `speed`; returns 'arrived' | 'moving' | 'nopath'. A goal that moved under 8 px keeps the path.
+ * With `avoid` the route goes round her and the guests, and is planned again (at most every 0.3 s) when one of them
+ * walks onto it.
+ */
+export function followPath(a, m, goal, speed, dt, avoid = false) {
   const moved = a.pathGoal ? Math.hypot(goal.x - a.pathGoal.x, goal.y - a.pathGoal.y) : Infinity;
-  if (!a.path || a.pathVersion !== m.maskVersion || moved >= REPLAN_PX || (moved > 0 && !a.path.length)) {
-    a.path = findPath(m.mask, a, goal);
+  const list = avoid ? bodiesOf(m, a) : null;
+  a.avoidIn = Math.max(0, (a.avoidIn || 0) - dt);
+  let stale = !a.path || a.pathVersion !== m.maskVersion || moved >= REPLAN_PX || (moved > 0 && !a.path.length);
+  if (!stale && list && a.path.length && a.avoidIn === 0 && crossesBodies(a, list)) {
+    stale = true;
+    a.avoidIn = AVOID_REPLAN_S;
+  }
+  if (stale) {
+    a.path = (list && findPath(maskAround(m, list), a, goal)) || findPath(m.mask, a, goal);
     a.pathGoal = { x: goal.x, y: goal.y };
     a.pathVersion = m.maskVersion;
     if (!a.path) return 'nopath';
@@ -79,7 +138,7 @@ export function walkMikkel(g, goal, dt) {
   // an end point never lies inside anyone's body (she or a guest may have walked onto it since it was chosen)
   goal = clearOfActors(g.m, goal);
   const before = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : Infinity;
-  const r = followPath(k, g.m, goal, MIKKEL_SPEED, dt);
+  const r = followPath(k, g.m, goal, MIKKEL_SPEED, dt, true);
   const after = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : 0;
   if (r === 'moving' && after >= before - 0.01) {
     k.stuck += dt;
@@ -148,7 +207,7 @@ export function followStefy(g, dt) {
     // spot again next tick; within it he waits where he is
     if (d0 > FOLLOW_BACK) {
       k.following = true;
-      followPath(k, g.m, { x: s.x, y: s.y }, d0 > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d0 * FOLLOW_EASE), dt);
+      followPath(k, g.m, { x: s.x, y: s.y }, d0 > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d0 * FOLLOW_EASE), dt, true);
       return;
     }
     k.following = false;
@@ -167,12 +226,12 @@ export function followStefy(g, dt) {
   k.following = true;
   // near the spot he eases to her pace (speed grows with the gap) instead of catching up, stopping and falling behind
   // again, which drew him lurching back and forth beside her
-  followPath(k, g.m, spot, d > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d * FOLLOW_EASE), dt);
+  followPath(k, g.m, spot, d > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d * FOLLOW_EASE), dt, true);
 }
 
 /** A guest walks towards a pixel goal (routine moves, a disaster sending them off). */
 export function walkPerson(p, m, dt, speed = 50) {
   if (!p.goal) return;
-  const r = followPath(p, m, p.goal, speed, dt);
+  const r = followPath(p, m, p.goal, speed, dt, true);
   if (r !== 'moving') p.goal = null;
 }
