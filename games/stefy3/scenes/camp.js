@@ -940,17 +940,18 @@ export class CampScene extends Scene {
       if (it === 'Mute') text = this.volume?.muted ? 'Mute: on (M)' : 'Mute: off (M)';
       drawText(ctx, (i === md.ix ? '> ' : '  ') + text, 28, 32 + i * 11, i === md.ix ? ink.key : ink.text);
     });
-    if (!md.sub) return;
-    const album = md.sub === 'Album' ? getArt('ui:album') : null;
+    // with nothing opened the right panel shows the keys
+    const sub = md.sub || 'Controls';
+    const album = sub === 'Album' ? getArt('ui:album') : null;
     if (album?.draw) {
       this._albumPage(ctx, g, album);
       return;
     }
     const subInk = this._panel(ctx, 130, 20, 164, 140);
     let rows = [];
-    if (md.sub === 'Controls') rows = CONTROLS;
-    if (md.sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
-    if (md.sub === 'Line log') rows = g.bub.log.slice(-12).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
+    if (sub === 'Controls') rows = CONTROLS;
+    if (sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
+    if (sub === 'Line log') rows = g.bub.log.slice(-12).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
     rows.slice(0, 12).forEach((t, i) => drawText(ctx, clip34(t), 134, 24 + i * 11, subInk.text));
   }
 
