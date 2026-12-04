@@ -28,6 +28,7 @@ const BUBBLE_NEAR_PX = 12;
 const BUBBLE_HOME_S = 0.8;
 // at most this many boxes float over the world at once: the speech bubble, the hint icons, the in-world key hints
 const MAX_FLOATS = 2;
+const HINT_NEAR_PX = 130;
 // the HUD's first-time captions (day 1, once each): how long they stay
 const HUD_TIP_S = 7;
 // an overhead place's part over the people under it sorts after everything on the ground
@@ -371,7 +372,7 @@ export class CampScene extends Scene {
     // barriers
     for (const b of g.data.map.BARRIERS || []) {
       if (m.done.has(b.until)) continue;
-      drawBox(ctx, tx(b.rect[0] * T), ty(b.rect[1] * T), b.rect[2] * T, b.rect[3] * T, shade(COLORS.barrier, time, L, b.rect[0] * T, b.rect[1] * T));
+      this._bushes(ctx, tx(b.rect[0] * T), ty(b.rect[1] * T), b.rect[2] * T, b.rect[3] * T, (c) => shade(c, time, L, b.rect[0] * T, b.rect[1] * T));
     }
     // things and places, people, the two leads: sorted by the y of their feet
     const drawables = [];
@@ -439,6 +440,9 @@ export class CampScene extends Scene {
       const up = (tgt.type === 'obj' && m.objects.get(tgt.id)?.outlineUp) || 0;
       if (b) outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone');
     }
+    // a ring that her reply would have cut (the phone call) still answers: a short ding over the bell
+    const ding = g.toyAt && g.t - g.toyAt.t < 0.7 ? m.objects.get(g.toyAt.id) : null;
+    if (ding) drawText(ctx, 'Ding!', Math.max(2, tx(ding.x + ding.w / 2) - 12), Math.max(20, ty(ding.y) - 12 - Math.floor((g.t - g.toyAt.t) * 8)), '#ffffff');
     // the moon's disc at night, screen-anchored (plan 2.3)
     const moon = time === 'night' ? getArt('scene:moon') : null;
     const moonCanvas = moon && spriteCanvas(moon.frames[0]);
@@ -466,10 +470,13 @@ export class CampScene extends Scene {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
       // `Space: talk to Mikkel` would contradict the bar while Space does something else
       if (h.id === 'talk' && tgt && tgt.type !== 'mikkel') continue;
+      // the key bar already says Q
+      if (h.id === 'q' && keybarModel(g, tgt).some(i => i.key === 'Q')) continue;
       const head = (id, a) => ({ x: a.x, y: Math.min(a.y - a.h - 16, bodies[id] ? bodies[id].y - 13 : Infinity) });
       const at = h.on === 'S' ? head('stefy', s) : h.on === 'M' ? (k.present ? head('mikkel', k) : null) : (() => {
         const o = m.objects.get(h.on);
-        return o && o.visible && !o.heldBy ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
+        // far from her the chip would only be pinned to a screen edge, away from what it names: it waits until she is near
+        return o && o.visible && !o.heldBy && Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) < HINT_NEAR_PX ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
       })();
       if (!at) continue;
       const w = textWidth(h.text) + 6;
@@ -488,6 +495,23 @@ export class CampScene extends Scene {
     }
     this._hud(ctx, g);
     this._modal(ctx, g);
+  }
+
+  /** A bush row over a barrier's tiles: round blobs of three greens with a dark foot, not a plain box. */
+  _bushes(ctx, x, y, w, h, tone) {
+    ctx.fillStyle = tone('#1a1218');
+    ctx.fillRect(x + 1, y + h - 3, w - 2, 3);
+    for (let i = 0; i * 7 < w - 2; i++) {
+      const bx = x + 1 + i * 7;
+      const top = y + 2 + (i % 2) * 3;
+      ctx.fillStyle = tone('#2f6a2c');
+      ctx.fillRect(bx, top + 2, 8, h - 6 - (top - y - 2));
+      ctx.fillRect(bx + 1, top, 6, 2);
+      ctx.fillStyle = tone('#4f8f3a');
+      ctx.fillRect(bx + 1, top + 2, 4, 3);
+      ctx.fillStyle = tone('#7ab84e');
+      ctx.fillRect(bx + 2, top + 3, 2, 1);
+    }
   }
 
   _drawObject(ctx, g, o, tx, ty) {
@@ -949,9 +973,19 @@ export class CampScene extends Scene {
     drawText(ctx, 'Paused', 28, 18, ink.key);
     PAUSE_ITEMS.forEach((it, i) => {
       let text = it;
-      if (it === 'Volume') text = `Volume  ${'#'.repeat(this.volume ? this.volume.level / 10 : 5)}${'.'.repeat(10 - (this.volume ? this.volume.level / 10 : 5))} ${this.volume?.level ?? 50}`;
+      if (it === 'Volume') text = 'Volume';
       if (it === 'Mute') text = this.volume?.muted ? 'Mute: on (M)' : 'Mute: off (M)';
       drawText(ctx, (i === md.ix ? '> ' : '  ') + text, 28, 32 + i * 11, i === md.ix ? ink.key : ink.text);
+      if (it === 'Volume') {
+        // ten pips instead of text characters
+        const on = Math.round((this.volume?.level ?? 50) / 10);
+        for (let p = 0; p < 10; p++) {
+          ctx.fillStyle = p < on ? ink.key : ink.text;
+          ctx.globalAlpha = p < on ? 1 : 0.35;
+          ctx.fillRect(70 + p * 5, 34 + i * 11, 3, 6);
+        }
+        ctx.globalAlpha = 1;
+      }
     });
     // with nothing opened the right panel shows the keys
     const sub = md.sub || 'Controls';
@@ -960,25 +994,25 @@ export class CampScene extends Scene {
       this._albumPage(ctx, g, album);
       return;
     }
-    const subInk = this._panel(ctx, 130, 20, 164, 140);
+    const subInk = this._panel(ctx, 130, 32, 164, 130);
     let rows = [];
     if (sub === 'Controls') rows = CONTROLS;
     if (sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
     if (sub === 'Line log') rows = g.bub.log.slice(-12).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
-    rows.slice(0, 12).forEach((t, i) => drawText(ctx, clip34(t), 134, 24 + i * 11, subInk.text));
+    rows.slice(0, 11).forEach((t, i) => drawText(ctx, clip34(t), 134, 36 + i * 11, subInk.text));
   }
 
   /** The album page: each photo's caption on a polaroid strip held by photo corners, in dark ink (paper). */
   _albumPage(ctx, g, album) {
     // the page reaches a little further left than the panel, so its ring margin stays clear of the captions at x 134
-    album.draw(ctx, 124, 20, 170, 140);
+    album.draw(ctx, 124, 30, 170, 134);
     if (!g.jobs.album.length) {
-      drawText(ctx, 'No photos yet.', 134, 24, COLORS.text);
+      drawText(ctx, 'No photos yet.', 134, 36, COLORS.text);
       return;
     }
-    g.jobs.album.slice(0, 12).forEach((a, i) => {
+    g.jobs.album.slice(0, 11).forEach((a, i) => {
       const t = clip34(`${i + 1}. ${a.caption}`);
-      const y = 24 + i * 11;
+      const y = 36 + i * 11;
       const w = Math.min(160, textWidth(t) + 4);
       uiBox(ctx, 'polaroid', 132, y, w, 10, '#ffffff', COLORS.uiDark);
       album.corners?.(ctx, 132, y, w, 10);
