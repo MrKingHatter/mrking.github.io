@@ -193,15 +193,13 @@ export function flash(ctx, x, y, w, h, t = 0) {
     ctx.fillRect(x, y, w, h);
     ctx.restore();
   }
-  if (t > 0.5) return;
-  const r = Math.max(1, 4 - Math.floor(t * 8));
-  for (const [sx, sy] of [[x + 30, y + 40], [x + w - 31, y + 40], [x + 30, y + h - 41], [x + w - 31, y + h - 41]]) {
-    ctx.fillStyle = hex(P.BULB);
-    ctx.fillRect(sx - r, sy, 2 * r + 1, 1);
-    ctx.fillRect(sx, sy - r, 1, 2 * r + 1);
-    ctx.fillStyle = hex(P.CHAR_N_LC);
-    ctx.fillRect(sx, sy, 1, 1);
-  }
+  // after the white flash only a fading wash (corner sparkles read as stray "+" marks)
+  if (t > 0.3) return;
+  ctx.save();
+  ctx.globalAlpha = 0.25 * (1 - (t - 0.12) / 0.18);
+  ctx.fillStyle = hex(P.BULB);
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
 }
 
 /** Blits a compiled sprite (no-op until the scene gives a canvas factory). */

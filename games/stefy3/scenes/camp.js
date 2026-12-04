@@ -35,6 +35,25 @@ const HUD_TIP_S = 7;
 const OVERHEAD_Y = 1e9;
 
 /** The part of rect a inside rect b, or null. */
+/** A solid arrowhead with a dark rim: base centred on (px, py), tip toward ang; `k` scales it (1 = 8 long, 10 wide). */
+function arrowTri(ctx, px, py, ang, k) {
+  const cs = Math.cos(ang), sn = Math.sin(ang);
+  const sgn = (p, a, b) => (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1]);
+  const fill = (grow, color) => {
+    const A = [px + cs * (8 * k + grow), py + sn * (8 * k + grow)];
+    const B = [px - sn * (5 * k + grow) - cs * grow, py + cs * (5 * k + grow) - sn * grow];
+    const C = [px + sn * (5 * k + grow) - cs * grow, py - cs * (5 * k + grow) - sn * grow];
+    ctx.fillStyle = color;
+    for (let yy = Math.floor(py) - 14; yy <= py + 14; yy++) for (let xx = Math.floor(px) - 14; xx <= px + 14; xx++) {
+      const p = [xx + 0.5, yy + 0.5];
+      const d1 = sgn(p, A, B), d2 = sgn(p, B, C), d3 = sgn(p, C, A);
+      if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) ctx.fillRect(xx, yy, 1, 1);
+    }
+  };
+  fill(1.5 * k, COLORS.uiDark);
+  fill(0, COLORS.key);
+}
+
 function clipTo(a, b) {
   const x0 = Math.max(a.x, b.x);
   const y0 = Math.max(a.y, b.y);
@@ -692,21 +711,7 @@ export class CampScene extends Scene {
       const px = Math.max(9, Math.min(311, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
       const py = Math.max(9, Math.min(171, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
       // a solid triangle with a dark rim, tip toward the speaker, base on the bubble edge
-      const tri = (grow, color) => {
-        const cs = Math.cos(ang), sn = Math.sin(ang);
-        const A = [px + cs * (8 + grow), py + sn * (8 + grow)];
-        const B = [px - sn * (5 + grow) - cs * grow, py + cs * (5 + grow) - sn * grow];
-        const C = [px + sn * (5 + grow) - cs * grow, py - cs * (5 + grow) - sn * grow];
-        const sgn = (p, a, b) => (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1]);
-        ctx.fillStyle = color;
-        for (let yy = Math.floor(py) - 14; yy <= py + 14; yy++) for (let xx = Math.floor(px) - 14; xx <= px + 14; xx++) {
-          const p = [xx + 0.5, yy + 0.5];
-          const d1 = sgn(p, A, B), d2 = sgn(p, B, C), d3 = sgn(p, C, A);
-          if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) ctx.fillRect(xx, yy, 1, 1);
-        }
-      };
-      tri(1.5, COLORS.uiDark);
-      tri(0, COLORS.key);
+      arrowTri(ctx, px, py, ang, 1);
       return;
     }
     this.bubbleEdge = false;
@@ -781,7 +786,6 @@ export class CampScene extends Scene {
     let x = 3;
     if (faces.length) x += chip(ctx, x, 5, 'To do') + 2;
     const faceArt = getArt('ui:face');
-    const arrow = getArt('ui:arrow');
     let letters = false;
     for (const f of faces) {
       // with icon art for the need, the icon stands for the word
@@ -809,15 +813,9 @@ export class CampScene extends Scene {
         w = cw = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui, f.need);
         bottom = 15;
       }
-      if (f.off && arrow?.draw) {
-        // its 7 x 7 sprite just under the chip, nudged towards the guest
-        arrow.draw(ctx, Math.round(x + cw / 2 + Math.cos(f.ang) * 3), Math.round(bottom + 3 + Math.sin(f.ang) * 2), f.ang);
-      } else if (f.off) {
-        const ax = x + w / 2 + Math.cos(f.ang) * 3;
-        const ay = 18 + Math.sin(f.ang) * 2;
-        ctx.fillStyle = COLORS.key;
-        ctx.fillRect(Math.round(ax) - 1, Math.round(ay), 3, 3);
-        ctx.fillRect(Math.round(ax + Math.cos(f.ang) * 3), Math.round(ay + Math.sin(f.ang) * 3) + 1, 1, 1);
+      if (f.off) {
+        // a small arrowhead just under the chip, tip towards the guest (the 7 x 7 sprite read as a stray "+")
+        arrowTri(ctx, Math.round(x + cw / 2 + Math.cos(f.ang) * 2), Math.round(bottom + 2 + Math.sin(f.ang) * 2), f.ang, 0.6);
       }
       x += w + 2;
     }
