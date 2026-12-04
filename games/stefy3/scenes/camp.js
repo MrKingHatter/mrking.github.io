@@ -454,11 +454,23 @@ export class CampScene extends Scene {
         if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty, 'mikkel');
       } });
     }
+    // the target's outline: drawn just after the target in the feet order, so whoever stands in front of it (Stefy at
+    // the bench) stays over its outline; a zone is ground, under everyone
+    const tgt = g.targeting.target;
+    if (tgt && !g.modal && !g.dusk.active) {
+      const b = boxOf(m, tgt);
+      // a board taller than its box (the sign): the outline goes round the board, not through its letters
+      const up = (tgt.type === 'obj' && m.objects.get(tgt.id)?.outlineUp) || 0;
+      const feetY = tgt.type === 'zone' ? -Infinity : tgt.type === 'obj' ? b && b.y + b.h : tgt.type === 'mikkel' ? k.y : m.people.get(tgt.id)?.y;
+      if (b) drawables.push({ y: (feetY ?? b.y + b.h) + 0.001, outline: true, draw: () => outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone') });
+    }
     const bodies = Object.fromEntries(drawables.filter(d => d.id).map(d => [d.id, d.rect]));
     const over = this._overPlaces(g, ctx, drawables, tx, ty);
     this.overPlaces = over.map(d => ({ id: d.over, y: d.y, rects: d.rects }));
     drawables.push(...over);
     drawables.sort((a, b) => a.y - b.y);
+    // the order the actors and the outline were drawn in (read by the dev gate)
+    this.drawn = drawables.filter(d => d.id || d.outline).map(d => d.id || 'outline');
     for (const d of drawables) d.draw();
     // an open disaster's scene piece (its prop or effect) at the actor or the thing it moved
     for (const d of g.jobs.disasters) this._disasterArt(ctx, g, d, tx, ty);
@@ -473,14 +485,6 @@ export class CampScene extends Scene {
     const iconOnBubble = k.present && (k.held || k.order) && curB?.speaker === 'M' && !curB.at;
     if (k.present && (k.held || k.order) && !iconOnBubble) this._thisIcon(ctx, g, tx, ty);
     if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
-    // the target's outline, on top of everything
-    const tgt = g.targeting.target;
-    if (tgt && !g.modal && !g.dusk.active) {
-      const b = boxOf(m, tgt);
-      // a board taller than its box (the sign): the outline goes round the board, not through its letters
-      const up = (tgt.type === 'obj' && m.objects.get(tgt.id)?.outlineUp) || 0;
-      if (b) outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone');
-    }
     // a ring that her reply would have cut (the phone call) still answers: a short ding over the bell
     const ding = g.toyAt && g.t - g.toyAt.t < 0.7 ? m.objects.get(g.toyAt.id) : null;
     if (ding) drawText(ctx, 'Ding!', Math.max(2, tx(ding.x + ding.w / 2) - 12), Math.max(20, ty(ding.y) - 12 - Math.floor((g.t - g.toyAt.t) * 8)), '#ffffff');
