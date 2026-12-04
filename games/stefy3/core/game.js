@@ -83,6 +83,13 @@ export class CampGame {
     this.bub.keeps = (l) => doneLine.has(l.id) || messOf.has(l.id);
     this.bub.frozen = () => (this.nap.phase !== null && this.nap.phase !== 'settle') || !!this.modal;
     this.bub.blocked = () => this.modal?.kind === 'social';
+    // a guest's request dropped unshown (its job already under way) is replaced by the day's short line for it
+    // (`instead`), unless that one's own moment is over too or the request was shown after all
+    this.bub.instead = (l) => {
+      const r = this.day.instead?.[l.id];
+      if (!r || this.bub.records.some(x => x.id === l.id) || this.momentOver(this.day.moments?.[r])) return null;
+      return r;
+    };
     this.bub.over = (l, item) => {
       const m = this.m;
       if (jobOfLine.has(l.id) && m.done.has(jobOfLine.get(l.id))) return true;

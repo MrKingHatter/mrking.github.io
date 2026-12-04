@@ -47,6 +47,8 @@ export class Bubbles {
     this.keeps = null;
     this.frozen = null;
     this.blocked = null;
+    // set by the game: (line) => the id of a short line said instead of a request dropped unshown, or null
+    this.instead = null;
     this.held = null;
     this.offscreenDropped = 0;
     this.walkedAway = 0;
@@ -292,6 +294,11 @@ export class Bubbles {
         this.obsoleteDropped += gone.length;
         this.queue = this.queue.filter(q => !gone.includes(q));
         for (const q of gone) this.cancel(q.conv);
+        // a request dropped unshown because its job is already under way: a short line that fits is said in its place
+        for (const q of gone) {
+          const r = this.instead?.(q.line);
+          if (r) this.say(r, 'needed', this.line(r)?.who);
+        }
         continue;
       }
       // flavour that waited in vain for its speaker to come into view is let go; while it waits, others go first

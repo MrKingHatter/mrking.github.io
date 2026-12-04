@@ -64,7 +64,7 @@ export const DAY1 = {
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
-    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
+    { id: 'chair', exchange: true, on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
     { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, nap: 'dream1' },
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
@@ -76,6 +76,10 @@ export const DAY1 = {
     { id: 'lastCyclist', on: { job: 'j6', unless: 'dusk', notUnderWay: 'j5' }, say: ['b_lastCyclist'] },
   ],
 
+  // A guest's request dropped unshown because the player already started its job: the short line said in its place (its
+  // reply, Stefy's answer, goes with the request; none at all once the job is done or the short line's moment is over).
+  instead: { b_emma: 'b_emma_r', b_chair: 'b_chair_r' },
+
   // When a line's moment is over (game.js momentOver): `held` its thing is in someone's hands, `underWay` its job is under
   // way, `done` its jobs are done. A line up then closes; one still waiting is dropped, never shown late (4 Dec).
   // `hintHeld`: the job's hint once its thing is in hand (it names the place, not where the thing lies).
@@ -86,6 +90,8 @@ export const DAY1 = {
     b_ladder: { held: 'ladder', underWay: 'j3' },
     b_chair: { held: 'chair', done: ['jChair', 'j4'] },
     b_seaYes: { done: ['jChair', 'j4'] },
+    b_emma_r: { done: 'j3' },
+    b_chair_r: { underWay: 'j4' },
     b_cyclist: { underWay: 'j5' },
     b_leak: { underWay: 'j6' },
     b_lastShower: { underWay: 'j6' },
@@ -135,9 +141,11 @@ export const DAY1 = {
     line('j2_undo', 'M', 'Let me. I\'m taller than 170.', { ...JOB, tags: ['joke:height'] }),
     line('j2_done', 'M', 'There. Being tall is finally useful.', REACT),
     line('b_emma', 'emma', 'Hi Stefy! My pole is stuck in the pine.', STORY),
+    line('b_emma_r', 'emma', 'Oh, the ladder! My pole is stuck up in the pine.', STORY),
     line('b_ladder', 'S', 'Ladder\'s by the shed, Mikkel. Tall staff job.', STORY),
     line('j3_done', 'emma', 'My pole! Thank you!', REACT),
     line('b_chair', 'emma', 'Could you bring me my chair? And my tent by the sea?', STORY),
+    line('b_chair_r', 'emma', 'My chair, thanks! And my tent by the sea, please?', STORY),
     line('b_seaYes', 'S', 'Sure! Mikkel carries. I supervise.', STORY),
     line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
     line('b_cyclist', 'cyclist', 'Salve! Avete una piazzola libera?', { ...STORY, tags: ['lang:it'] }),
