@@ -6,9 +6,10 @@ const NEAR_CONE_COS = Math.cos((60 * Math.PI) / 180);
 const OFF_CONE = 2.2;
 const STICKY_PX = 4;
 const STICKY_S = 0.15;
+const WANTED_BONUS = 12;
 
 /** Every candidate in reach with its score (lower is better). `limit(ref)` can veto (the torch circle). */
-export function candidates(m, limit = null) {
+export function candidates(m, limit = null, wanted = null) {
   const s = m.stefy;
   const out = [];
   const fl = Math.hypot(s.fx, s.fy) || 1;
@@ -21,7 +22,7 @@ export function candidates(m, limit = null) {
     const cy = b.y + b.h / 2 - s.y;
     const cl = Math.hypot(cx, cy) || 1;
     const cos = (cx * s.fx + cy * s.fy) / (cl * fl);
-    const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3);
+    const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3) - (wanted?.has(ref.id) ? WANTED_BONUS : 0);
     out.push({ ref, score, d, cos });
   };
   for (const o of m.objects.values()) {
@@ -67,8 +68,8 @@ export class Targeting {
     this.switches = 0;
   }
 
-  update(m, dt, limit = null) {
-    const list = candidates(m, limit);
+  update(m, dt, limit = null, wanted = null) {
+    const list = candidates(m, limit, wanted);
     const best = list[0] || null;
     const cur = this.target ? list.find(c => sameRef(c.ref, this.target)) : null;
     if (!best) {

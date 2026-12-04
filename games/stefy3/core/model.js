@@ -102,9 +102,10 @@ export function besideActor(m, a, from, radii = [16, 22, 28]) {
   return null;
 }
 
-/** Where someone stands to act on a ref: the nearest walkable point below its box (beside a guest, never on them). */
-export function standPoint(m, ref) {
+/** Where someone stands to act on a ref: the nearest walkable point below its box (beside a guest, never on them; clear moves it off whoever stands on it). */
+export function standPoint(m, ref, clear = true) {
   const b = boxOf(m, ref);
+  const free = clear ? p => clearOfActors(m, p) : p => p;
   if (!b) return null;
   if (ref.type === 'person') {
     const spot = besideActor(m, m.people.get(ref.id), m.mikkel);
@@ -112,10 +113,31 @@ export function standPoint(m, ref) {
   }
   if (ref.type === 'zone') {
     const z = m.zones.get(ref.id);
-    if (z.kind === 'sea') return nearestWalkable(m.mask, b.x + b.w / 2, b.y - 6, 20) || { x: b.x, y: b.y };
-    return nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h / 2, 20);
+    if (z.kind === 'sea') return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y - 6, 20) || { x: b.x, y: b.y });
+    return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h / 2, 20));
   }
-  return nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h + 4, 20);
+  return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h + 4, 20));
+}
+
+/** A stand point someone else already stands on (Stefy at the shower) moves to the nearest free spot beside it. */
+function clearOfActors(m, p) {
+  if (!p) return p;
+  const others = [m.stefy, ...m.people.values()].filter(a => a.visible !== false);
+  const free = (x, y) => others.every(a => Math.hypot(x - a.x, y - a.y) >= 14);
+  if (free(p.x, p.y)) return p;
+  for (const r of [10, 16, 22, 28]) {
+    let best = null;
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const x = p.x + Math.cos(ang) * r;
+      const y = p.y + Math.sin(ang) * r * 0.6;
+      if (!m.mask.fits(x, y) || !free(x, y)) continue;
+      const d = Math.hypot(x - m.mikkel.x, y - m.mikkel.y);
+      if (!best || d < best.d) best = { x, y, d };
+    }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return p;
 }
 
 export function refName(m, ref) {
