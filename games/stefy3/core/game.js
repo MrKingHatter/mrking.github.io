@@ -517,7 +517,7 @@ export class CampGame {
         this.say(c.reply, 'reply', 'S', null, 'social');
         this.say('so_thanks', 'needed', md.social.guest, null, 'social');
         this.ev('social', c.word);
-      } else if (inp.esc) this.modal = null;
+      } else if (inp.esc) this.openPause();
       return;
     }
     if (md.kind === 'box' || md.kind === 'card') {
