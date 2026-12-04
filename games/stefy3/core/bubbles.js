@@ -236,10 +236,16 @@ export class Bubbles {
     if (this.current) this.current.acted = true;
   }
 
-  /** R: the last line again, as her own reply (not counted as a re-show). */
+  /** R: the last line again, as her own reply (not counted as a re-show); one still up stays up, its reading time restarted. */
   repeat() {
     const last = this.lastShown;
     if (!last) return false;
+    const cur = this.current;
+    if (cur && cur === last) {
+      // never cut: R on the line that is up (a done line just shown) keeps it, read again from now
+      cur.min = this.t - cur.start + readTime(cur.line.text);
+      return true;
+    }
     this._interrupt();
     this._show({ line: last.line, kind: 'reply', speaker: last.speaker, needed: false, at: last.at, bornAt: this.t });
     return true;
