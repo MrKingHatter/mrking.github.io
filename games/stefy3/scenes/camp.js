@@ -689,15 +689,24 @@ export class CampScene extends Scene {
       this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
       const ang = Math.atan2(ay - (c.y + h / 2), ax - (c.x + w / 2));
       const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
-      const px = Math.max(3, Math.min(317, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
-      const py = Math.max(3, Math.min(177, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
-      const arrow = getArt('ui:arrow');
-      if (arrow?.draw) arrow.draw(ctx, px, py, ang);
-      else {
-        ctx.fillStyle = COLORS.key;
-        ctx.fillRect(px - 1, py - 1, 3, 3);
-        ctx.fillRect(Math.round(px + Math.cos(ang) * 2), Math.round(py + Math.sin(ang) * 2), 1, 1);
-      }
+      const px = Math.max(9, Math.min(311, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
+      const py = Math.max(9, Math.min(171, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
+      // a solid triangle with a dark rim, tip toward the speaker, base on the bubble edge
+      const tri = (grow, color) => {
+        const cs = Math.cos(ang), sn = Math.sin(ang);
+        const A = [px + cs * (8 + grow), py + sn * (8 + grow)];
+        const B = [px - sn * (5 + grow) - cs * grow, py + cs * (5 + grow) - sn * grow];
+        const C = [px + sn * (5 + grow) - cs * grow, py - cs * (5 + grow) - sn * grow];
+        const sgn = (p, a, b) => (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1]);
+        ctx.fillStyle = color;
+        for (let yy = Math.floor(py) - 14; yy <= py + 14; yy++) for (let xx = Math.floor(px) - 14; xx <= px + 14; xx++) {
+          const p = [xx + 0.5, yy + 0.5];
+          const d1 = sgn(p, A, B), d2 = sgn(p, B, C), d3 = sgn(p, C, A);
+          if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) ctx.fillRect(xx, yy, 1, 1);
+        }
+      };
+      tri(1.5, COLORS.uiDark);
+      tri(0, COLORS.key);
       return;
     }
     this.bubbleEdge = false;
@@ -869,8 +878,8 @@ export class CampScene extends Scene {
       }
       const text = `${fl.caption} · Album ${fl.n}/${ALBUM_TOTAL}`;
       const w = textWidth(text) + 10;
-      uiBox(ctx, 'polaroid', 160 - w / 2, 20, w, 14, '#ffffff', COLORS.uiDark);
-      drawText(ctx, text, 165 - w / 2, 22, COLORS.text);
+      uiBox(ctx, 'polaroid', 160 - w / 2, 44, w, 14, '#ffffff', COLORS.uiDark);
+      drawText(ctx, text, 165 - w / 2, 46, COLORS.text);
     }
   }
 

@@ -195,7 +195,7 @@ export function flash(ctx, x, y, w, h, t = 0) {
   }
   if (t > 0.5) return;
   const r = Math.max(1, 4 - Math.floor(t * 8));
-  for (const [sx, sy] of [[x + 12, y + 12], [x + w - 13, y + 12], [x + 12, y + h - 13], [x + w - 13, y + h - 13]]) {
+  for (const [sx, sy] of [[x + 30, y + 40], [x + w - 31, y + 40], [x + 30, y + h - 41], [x + w - 31, y + h - 41]]) {
     ctx.fillStyle = hex(P.BULB);
     ctx.fillRect(sx - r, sy, 2 * r + 1, 1);
     ctx.fillRect(sx, sy - r, 1, 2 * r + 1);
