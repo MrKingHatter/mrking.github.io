@@ -22,23 +22,26 @@ export function candidates(m, limit = null) {
     const cl = Math.hypot(cx, cy) || 1;
     const cos = (cx * s.fx + cy * s.fy) / (cl * fl);
     const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3);
-    out.push({ ref, score, d });
+    out.push({ ref, score, d, cos });
   };
   for (const o of m.objects.values()) {
     if (!o.visible || o.heldBy || o.id === s.carrying) continue;
     consider({ type: 'obj', id: o.id }, boxOf(m, { type: 'obj', id: o.id }));
   }
   for (const p of m.people.values()) if (p.visible) consider({ type: 'person', id: p.id }, boxOf(m, { type: 'person', id: p.id }));
-  // Mikkel is a target only when she faces him (plan 2.3), so his walking past her never steals the outline; roughly
-  // facing him (within 60 degrees) is enough when he is nearer than every guest, so Space finds him beside a guest
+  // Mikkel is a target when she faces him (plan 2.3), so his walking past her never steals the outline; roughly facing
+  // him (within 60 degrees) is enough when he is nearer than every other candidate in that cone (guests, places,
+  // things), so Space finds him beside a guest and never takes the outline from what she faces
   if (m.mikkel.present && !m.mikkel.lifted) {
     const kb = boxOf(m, { type: 'mikkel', id: 'M' });
     const kx = kb.x + kb.w / 2 - s.x;
     const ky = kb.y + kb.h / 2 - s.y;
     const cos = (kx * s.fx + ky * s.fy) / ((Math.hypot(kx, ky) || 1) * fl);
     const dk = distToBox(s.x, s.y, kb);
-    const nearest = () => [...m.people.values()].every(p => !p.visible || distToBox(s.x, s.y, boxOf(m, { type: 'person', id: p.id })) > dk);
-    if (cos >= CONE_COS || (cos >= NEAR_CONE_COS && nearest())) consider({ type: 'mikkel', id: 'M' }, kb);
+    if (cos >= CONE_COS) consider({ type: 'mikkel', id: 'M' }, kb);
+    else if (cos >= NEAR_CONE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS || c.d > dk)) {
+      out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk, d: dk, cos });
+    }
   }
   out.sort((a, b) => a.score - b.score);
   if (!out.length) {
