@@ -19,7 +19,7 @@ export const AREAS = [
 
 // Walkable ground on day 1 (kind = how the greybox paints it).
 export const WALK = [
-  { rect: [26, 1, 10, 6], kind: 'path' },
+  { rect: [26, 2, 10, 5], kind: 'path' },
   { rect: [34, 6, 14, 5], kind: 'path' },
   { rect: [28, 6, 4, 13], kind: 'path' },
   { rect: [44, 10, 12, 6], kind: 'grass' },
@@ -32,6 +32,8 @@ export const WALK = [
 // Drawn but not walkable on day 1. `zone` names the locked zone in zones.js.
 export const SCENERY = [
   { rect: [20, 0, 40, 1], kind: 'road' },
+  // the gate's top row: path under the arch, but she stops a tile short of the road so the camera frames heads there
+  { rect: [26, 1, 10, 1], kind: 'path' },
   { rect: [0, 0, 10, 5], kind: 'cliff', zone: 'cliffSteps' },
   { rect: [0, 6, 6, 22], kind: 'wood', zone: 'pineWood' },
   { rect: [6, 6, 3, 22], kind: 'water', zone: 'stream' },
@@ -52,7 +54,7 @@ export const BARRIERS = [
 // Where people stand at each beat (tile coords of the feet).
 export const SPOTS = {
   start: [30, 3],
-  mikkelGate: [31, 1.5],
+  mikkelGate: [31, 2.5],
   emmaPine: [21, 15],
   cyclistDesk: [39, 9],
   // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)
