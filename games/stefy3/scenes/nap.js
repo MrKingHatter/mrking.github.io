@@ -17,6 +17,11 @@ export class NapScene extends Scene {
     this._back = params.back || 'camp';
     this._leaving = false;
     this._t = 0;
+    // woken (Space) while the camp faded out: straight back, the dream never shows
+    if (this.game && this.game.nap.phase !== 'dream') {
+      this.manager.switchTo(this._back, { resume: true });
+      return;
+    }
     this.world.globals.audio?.play?.('dream');
   }
 
