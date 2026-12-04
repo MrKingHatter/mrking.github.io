@@ -169,7 +169,10 @@ export class CampScene extends Scene {
     const g = this.game;
     const md = g.modal;
     if (md.sub) {
-      if (inp.esc || inp.space) md.sub = null;
+      if (inp.esc || inp.space) {
+        md.sub = null;
+        md.note = null;
+      } else if (inp.left || inp.right) md.note = 'Left / right: nothing here. Esc: back';
       return;
     }
     // a destructive item asked once: Space does it, any other key (Esc first) keeps the day
@@ -1050,6 +1053,8 @@ export class CampScene extends Scene {
     ctx.fillRect(0, 0, 320, 180);
     const ink = this._panel(ctx, 20, 14, 280, 152, getArt('ui:pause') ? 'pause' : 'panel');
     drawText(ctx, 'Paused', 28, 18, ink.key);
+    // in an open panel (Album, Line log) the note on a key that does nothing there sits on the title row
+    if (md.sub && md.note) drawText(ctx, md.note, 80, 18, ink.text);
     PAUSE_ITEMS.forEach((it, i) => {
       let text = it;
       if (it === 'Volume') text = 'Volume';
