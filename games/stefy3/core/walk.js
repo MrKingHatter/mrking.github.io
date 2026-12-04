@@ -103,21 +103,54 @@ export function walkMikkel(g, goal, dt) {
   return r;
 }
 
-/** With no order he follows two tiles behind her and one to the side. */
+/** A follow spot this close to her or to a guest stands on them: he keeps out of it. */
+const FOLLOW_GAP = 14;
+// she turned or stepped this little since he settled: he stays where he is (no orbiting her on each tap of a key)
+const FOLLOW_STAY_PX = 6;
+
+/** His feet at (x, y) keep clear of her and of every guest. */
+function clearOfOthers(g, x, y) {
+  const s = g.m.stefy;
+  if (Math.hypot(x - s.x, y - s.y) < FOLLOW_GAP) return false;
+  for (const p of g.m.people.values()) if (p.visible && Math.hypot(x - p.x, y - p.y) < FOLLOW_GAP) return false;
+  return true;
+}
+
+/** Where he follows: behind her and to his side, else the other side, else beside her; a spot clear of everyone. */
+function followSpot(g) {
+  const s = g.m.stefy;
+  const side = g.m.mikkel.followSide || 1;
+  const tries = [[FOLLOW_BACK, side], [FOLLOW_BACK, -side], [0, side * 1.5], [0, -side * 1.5], [FOLLOW_BACK / 2, side * 2]];
+  for (const [back, sd] of tries) {
+    const tx = s.x - s.fx * back - s.fy * FOLLOW_SIDE * sd;
+    const ty = s.y - s.fy * back + s.fx * FOLLOW_SIDE * sd;
+    const spot = g.m.mask.fits(tx, ty) ? { x: tx, y: ty } : nearestWalkable(g.m.mask, tx, ty, 6);
+    if (spot && clearOfOthers(g, spot.x, spot.y)) return spot;
+  }
+  return null;
+}
+
+/** With no order he follows two tiles behind her and one to the side, never onto her or a guest. */
 export function followStefy(g, dt) {
   const k = g.m.mikkel;
   const s = g.m.stefy;
-  const side = k.followSide || 1;
-  const tx = s.x - s.fx * FOLLOW_BACK - s.fy * FOLLOW_SIDE * side;
-  const ty = s.y - s.fy * FOLLOW_BACK + s.fx * FOLLOW_SIDE * side;
+  const d0 = Math.hypot(k.x - s.x, k.y - s.y);
+  const settled = !k.following && k.followFrom && Math.hypot(s.x - k.followFrom.x, s.y - k.followFrom.y) < FOLLOW_STAY_PX;
+  if (settled && d0 <= FOLLOW_BACK * 1.8 && clearOfOthers(g, k.x, k.y)) return;
   // the exact spot where his feet fit: a spot snapped to 8 px cell centres jumped a cell at a time while she walked a
   // diagonal, so he zigzagged (his facing flipping side to front) and stopped and started at every jump
-  const spot = g.m.mask.fits(tx, ty) ? { x: tx, y: ty } : nearestWalkable(g.m.mask, tx, ty, 6) || { x: s.x, y: s.y };
+  const spot = followSpot(g);
+  if (!spot) {
+    k.following = false;
+    k.path = null;
+    return;
+  }
   const d = Math.hypot(spot.x - k.x, spot.y - k.y);
   // hysteresis: at rest he stays put until the spot is 14 px away (her small turns and steps), and once walking he
   // stops within 4 px, so he does not start and stop every frame
   if (d < (k.following ? 4 : 14)) {
     k.following = false;
+    k.followFrom = { x: s.x, y: s.y };
     k.path = null;
     return;
   }
