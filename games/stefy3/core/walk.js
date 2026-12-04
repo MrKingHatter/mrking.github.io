@@ -1,6 +1,7 @@
 /** walk.js - free 8-way walking for Stefy, path following for Mikkel and the guests, and his follow spot behind her */
 import { findPath, nearestWalkable, WalkMask, CELL } from './nav.js';
 import { STEFY_SPEED, MIKKEL_SPEED, besideActor, clearOfActors } from './model.js';
+import { candidates } from './targeting.js';
 
 const FOLLOW_BACK = 32;
 const FOLLOW_SIDE = 16;
@@ -231,13 +232,113 @@ function followSpot(g) {
   return besideActor(g.m, s, g.m.mikkel);
 }
 
+// she stood still this long (facing one way) with him idle: he comes where she can talk to him (Round 16: "Mikkel always
+// avoids standing in front of me, making it hard to talk to him")
+const TALK_SETTLE_S = 1;
+const TALK_SPEED = 50;
+// the places round her he tries: degrees off the way she faces (front-side first, his side first), and feet distances
+const TALK_ANGLES = [40, 55, 28, 70, 85];
+const TALK_RADII = [20, 24, 17];
+const FACES_COS = Math.cos((60 * Math.PI) / 180);
+
+function faceHer(k, s) {
+  const l = Math.hypot(s.x - k.x, s.y - k.y);
+  if (l < 0.5) return;
+  k.fx = (s.x - k.x) / l;
+  k.fy = (s.y - k.y) / l;
+}
+
+/** Their drawn boxes (his 10 x 24, hers 10 x 18 over the feet) overlap: one would hide the other. */
+function boxesMeet(k, s, x, y) {
+  return Math.abs(x - s.x) < (k.w + s.w) / 2 && y - k.h < s.y && s.y - s.h < y;
+}
+
+/** Space now goes to him, or to a thing or guest she faces (he then keeps off it). */
+function talkReady(m) {
+  const c = candidates(m)[0];
+  return !!c && (c.ref.type === 'mikkel' || (c.ref.type !== 'zone' && c.cos >= FACES_COS));
+}
+
+/** A spot in front of her to one side where the outline (Space) goes to him, path-tested, clear of every body; or null. */
+function talkSpot(g) {
+  const m = g.m;
+  const s = m.stefy;
+  const k = m.mikkel;
+  const fl = Math.hypot(s.fx, s.fy) || 1;
+  const fx = s.fx / fl;
+  const fy = s.fy / fl;
+  const side = (k.x - s.x) * -fy + (k.y - s.y) * fx >= 0 ? 1 : -1;
+  const was = { x: k.x, y: k.y, path: k.path };
+  let found = null;
+  try {
+    for (const a of TALK_ANGLES) {
+      for (const sd of [side, -side]) {
+        for (const r of TALK_RADII) {
+          const ang = (a * sd * Math.PI) / 180;
+          const x = s.x + (fx * Math.cos(ang) - fy * Math.sin(ang)) * r;
+          const y = s.y + (fx * Math.sin(ang) + fy * Math.cos(ang)) * r;
+          if (!m.mask.fits(x, y) || !clearOfOthers(g, x, y) || boxesMeet(k, s, x, y)) continue;
+          k.x = x;
+          k.y = y;
+          k.path = null;
+          const c = candidates(m)[0];
+          if (c?.ref.type !== 'mikkel') continue;
+          found = { x, y };
+          break;
+        }
+        if (found) break;
+      }
+      if (found) break;
+    }
+  } finally {
+    k.x = was.x;
+    k.y = was.y;
+    k.path = was.path;
+  }
+  return found && findPath(m.mask, k, found) ? found : null;
+}
+
+/** Settled near her while she stands still: once per stand, he steps to a spot she can talk to him from, if he is not in one. */
+function settleToTalk(g) {
+  const m = g.m;
+  const s = m.stefy;
+  const k = m.mikkel;
+  if (k.herStill < TALK_SETTLE_S || k.talkFor === k.herAt || s.sit || s.pose || s.busy) return;
+  k.talkFor = k.herAt;
+  if (talkReady(m)) return;
+  k.talkTo = talkSpot(g);
+}
+
 /** With no order he follows two tiles behind her and one to the side, never onto her or a guest. */
 export function followStefy(g, dt) {
   const k = g.m.mikkel;
   const s = g.m.stefy;
+  // how long she has stood still facing one way (a step or a turn starts it again)
+  const her = { x: s.x, y: s.y, fx: s.fx, fy: s.fy };
+  if (!k.herAt || Math.hypot(s.x - k.herAt.x, s.y - k.herAt.y) > 0.5 || Math.hypot(s.fx - k.herAt.fx, s.fy - k.herAt.fy) > 0.01) {
+    k.herAt = her;
+    k.herStill = 0;
+    k.talkTo = null;
+  } else k.herStill += dt;
+  if (k.talkTo) {
+    const r = followPath(k, g.m, k.talkTo, TALK_SPEED, dt, true);
+    if (r === 'moving') {
+      k.following = true;
+      return;
+    }
+    k.talkTo = null;
+    k.following = false;
+    k.path = null;
+    k.followFrom = { x: s.x, y: s.y };
+    faceHer(k, s);
+    return;
+  }
   const d0 = Math.hypot(k.x - s.x, k.y - s.y);
   const settled = !k.following && k.followFrom && Math.hypot(s.x - k.followFrom.x, s.y - k.followFrom.y) < FOLLOW_STAY_PX;
-  if (settled && d0 <= FOLLOW_BACK * 1.8 && clearOfOthers(g, k.x, k.y)) return;
+  if (settled && d0 <= FOLLOW_BACK * 1.8 && clearOfOthers(g, k.x, k.y)) {
+    settleToTalk(g);
+    return;
+  }
   // the exact spot where his feet fit: a spot snapped to 8 px cell centres jumped a cell at a time while she walked a
   // diagonal, so he zigzagged (his facing flipping side to front) and stopped and started at every jump
   const spot = followSpot(g);

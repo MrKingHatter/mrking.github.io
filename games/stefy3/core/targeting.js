@@ -3,6 +3,8 @@ import { REACH, ZONE_EDGE, boxOf, distToBox, sameRef } from './model.js';
 
 const CONE_COS = Math.cos((35 * Math.PI) / 180);
 const NEAR_CONE_COS = Math.cos((60 * Math.PI) / 180);
+// beside her, a little behind the shoulder: Mikkel standing still there is in talk reach (Round 16)
+const BESIDE_COS = Math.cos((105 * Math.PI) / 180);
 const OFF_CONE = 2.2;
 const STICKY_PX = 4;
 const STICKY_S = 0.15;
@@ -59,9 +61,17 @@ export function candidates(m, limit = null, wanted = null) {
     const ky = kb.y + kb.h / 2 - s.y;
     const cos = (kx * s.fx + ky * s.fy) / ((Math.hypot(kx, ky) || 1) * fl);
     const dk = distToBox(s.x, s.y, kb);
+    // standing still beside her (Round 16: he settles there to be talked to), out to just behind her shoulder: his when
+    // nothing she faces (within 60 degrees) is in reach, so he never takes the outline from what she faces
+    const k = m.mikkel;
+    const still = !k.following && !k.order && !k.script && !k.path?.length;
+    // beside is judged by his feet (his box's middle is a head higher, so beside her facing down read as behind)
+    const cosFeet = ((k.x - s.x) * s.fx + (k.y - s.y) * s.fy) / ((Math.hypot(k.x - s.x, k.y - s.y) || 1) * fl);
     if (cos >= CONE_COS) consider({ type: 'mikkel', id: 'M' }, kb);
     else if (cos >= NEAR_CONE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS || c.d > dk)) {
       out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk, d: dk, cos });
+    } else if (still && Math.max(cos, cosFeet) >= BESIDE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS)) {
+      out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk + 3, d: dk, cos });
     }
   }
   out.sort((a, b) => a.score - b.score);
