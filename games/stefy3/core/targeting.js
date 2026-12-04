@@ -33,13 +33,15 @@ export function candidates(m, limit = null, wanted = null) {
   const fl = Math.hypot(s.fx, s.fy) || 1;
   const consider = (ref, b) => {
     if (!b) return;
-    const d = ref.type === 'obj' ? reachDist(m, s, b, distToBox(s.x, s.y, b)) : distToBox(s.x, s.y, b);
-    if (d > REACH) return;
-    if (limit && !limit(ref, b)) return;
     const cx = b.x + b.w / 2 - s.x;
     const cy = b.y + b.h / 2 - s.y;
     const cl = Math.hypot(cx, cy) || 1;
     const cos = (cx * s.fx + cy * s.fy) / (cl * fl);
+    // the give over blocked ground only for a thing she faces (Round 16: the bell lit up two tiles behind her)
+    const raw = distToBox(s.x, s.y, b);
+    const d = ref.type === 'obj' && cos >= CONE_COS ? reachDist(m, s, b, raw) : raw;
+    if (d > REACH) return;
+    if (limit && !limit(ref, b)) return;
     const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3) - (wanted?.has(ref.id) ? WANTED_BONUS : 0);
     out.push({ ref, score, d, cos });
   };
