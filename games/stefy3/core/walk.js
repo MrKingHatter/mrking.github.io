@@ -1,6 +1,6 @@
 /** walk.js - free 8-way walking for Stefy, path following for Mikkel and the guests, and his follow spot behind her */
 import { findPath, nearestWalkable } from './nav.js';
-import { STEFY_SPEED, MIKKEL_SPEED } from './model.js';
+import { STEFY_SPEED, MIKKEL_SPEED, besideActor } from './model.js';
 
 const FOLLOW_BACK = 32;
 const FOLLOW_SIDE = 16;
@@ -127,7 +127,8 @@ function followSpot(g) {
     const spot = g.m.mask.fits(tx, ty) ? { x: tx, y: ty } : nearestWalkable(g.m.mask, tx, ty, 6);
     if (spot && clearOfOthers(g, spot.x, spot.y)) return spot;
   }
-  return null;
+  // against a prop or in a crowd none of those fit: any free spot on a ring round her
+  return besideActor(g.m, s, g.m.mikkel);
 }
 
 /** With no order he follows two tiles behind her and one to the side, never onto her or a guest. */

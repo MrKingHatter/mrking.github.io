@@ -81,10 +81,35 @@ export function distToBox(x, y, b) {
   return Math.hypot(dx, dy);
 }
 
-/** Where someone stands to act on a ref: the nearest walkable point below its box. */
+/**
+ * A spot beside an actor (never on them): on a ring round their feet, the nearest to `from` where feet fit and nobody else
+ * stands within 14 px. Null when the ring is all blocked.
+ */
+export function besideActor(m, a, from, radii = [16, 22, 28]) {
+  const others = [m.stefy, ...m.people.values()].filter(p => p !== a && p.visible !== false);
+  let best = null;
+  for (const r of radii) {
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const x = a.x + Math.cos(ang) * r;
+      const y = a.y + Math.sin(ang) * r * 0.6;
+      if (!m.mask.fits(x, y) || Math.hypot(x - a.x, y - a.y) < 14 || others.some(p => Math.hypot(x - p.x, y - p.y) < 14)) continue;
+      const d = Math.hypot(x - from.x, y - from.y);
+      if (!best || d < best.d) best = { x, y, d };
+    }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return null;
+}
+
+/** Where someone stands to act on a ref: the nearest walkable point below its box (beside a guest, never on them). */
 export function standPoint(m, ref) {
   const b = boxOf(m, ref);
   if (!b) return null;
+  if (ref.type === 'person') {
+    const spot = besideActor(m, m.people.get(ref.id), m.mikkel);
+    if (spot) return spot;
+  }
   if (ref.type === 'zone') {
     const z = m.zones.get(ref.id);
     if (z.kind === 'sea') return nearestWalkable(m.mask, b.x + b.w / 2, b.y - 6, 20) || { x: b.x, y: b.y };

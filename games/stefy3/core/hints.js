@@ -8,6 +8,8 @@ import { refOfPlace } from './jobs.js';
 
 // time to figure it out first (Mikkel, 3 Dec: 45 s was too short), then the key bar's H pulses
 export const NUDGE_AFTER_S = 90;
+// the very first nudge of the day comes sooner: an idle player at the start should not wait 90 s for any help
+export const FIRST_NUDGE_AFTER_S = 40;
 const STEPS_PX = 48;
 const ICONS_S = 5;
 
@@ -97,7 +99,7 @@ export class Hints {
     const nj = this.nudge && g.jobs.get(this.nudge.job);
     if (this.nudge && (nj ? nj.state !== 'open' : g.jobs.openJobs().length > 0)) this.nudge = null;
     this.idle += dt;
-    if (this.idle < NUDGE_AFTER_S || this.nudge) return;
+    if (this.idle < (this.taught ? NUDGE_AFTER_S : FIRST_NUDGE_AFTER_S) || this.nudge) return;
     const n = this.nearest(g);
     // with no job open (she has not found reception yet) H still helps: its line says where to go
     const key = n ? n.job.id : 'none:' + g.beats.fired.size;

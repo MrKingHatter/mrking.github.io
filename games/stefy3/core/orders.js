@@ -1,5 +1,5 @@
 /** orders.js - Mikkel: his take, the held "this?", "There!", his orders walked and done, and the Q order (plan 2.3) */
-import { standPoint, sameRef, refName, boxOf, rebuildMask } from './model.js';
+import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor } from './model.js';
 import { walkMikkel, followStefy } from './walk.js';
 import { refOfPlace } from './jobs.js';
 
@@ -212,9 +212,9 @@ export function updateMikkel(g, dt) {
     return;
   }
   if (o.phase === 'toPlace') {
-    const goal = o.place.type === 'stefy' ? { x: m.stefy.x, y: m.stefy.y + 2 } : standPoint(m, o.place);
+    const goal = o.place.type === 'stefy' ? (besideActor(m, m.stefy, k) || { x: m.stefy.x, y: m.stefy.y + 2 }) : standPoint(m, o.place);
     const r = walkMikkel(g, goal, dt);
-    const near = o.place.type === 'stefy' && Math.hypot(m.stefy.x - k.x, m.stefy.y - k.y) < 14;
+    const near = o.place.type === 'stefy' && Math.hypot(m.stefy.x - k.x, m.stefy.y - k.y) < 20;
     if (r !== 'moving' || near) {
       o.phase = 'doing';
       o.t = o.kind === 'bring' ? 0.3 : (stepDur(g, o) || DO_S);
