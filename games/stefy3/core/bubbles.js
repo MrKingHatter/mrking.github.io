@@ -204,7 +204,7 @@ export class Bubbles {
     const last = this.lastShown;
     if (!last) return false;
     this._interrupt();
-    this._show({ line: last.line, kind: 'reply', speaker: last.speaker, needed: false, at: last.at });
+    this._show({ line: last.line, kind: 'reply', speaker: last.speaker, needed: false, at: last.at, bornAt: this.t });
     return true;
   }
 
