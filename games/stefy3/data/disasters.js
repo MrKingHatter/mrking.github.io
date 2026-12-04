@@ -3,7 +3,8 @@ import { line } from './line.js';
 
 const D = { kind: 'disaster' };
 
-// pose: what the disaster does to its actor; moves: things or guests it moves (undo puts them back).
+// pose: what the disaster does to its actor; moves: things or guests it moves (undo puts them back). moment: when its
+// lines are over besides the undo (game.js momentOver): the shower's go once she leaves the showers.
 export const DISASTERS = {
   wrapped: { job: 'j2', who: 'S', caption: 'Wrapped in lights', pose: { S: 'wrapped' }, react: 'd_wrapped', undo: 'j2_undo', joke: 'chair' },
   stuckPine: { job: 'j3', who: 'S', caption: 'Stuck in the pine', pose: { S: 'stuck' }, react: 'd_stuck', undo: 'd_stuck_u' },
@@ -11,7 +12,8 @@ export const DISASTERS = {
   ciaoBolle: { job: 'j5', who: 'M', caption: 'Ciao bølle', moves: { cyclist: 'gate' }, react: 'd_ciao', undo: 'd_ciao_u',
     // why it went wrong, said right after: the guest's answer, then hers (the guests are hers to talk to)
     why: ['d_ciao_c', 'd_ciao_s'] },
-  soaked: { job: 'j6', who: 'S', sfx: 'splash', caption: 'Soaked, curls everywhere', pose: { S: 'soaked' }, react: 'd_soak', undo: 'd_soak_u' },
+  soaked: { job: 'j6', who: 'S', sfx: 'splash', caption: 'Soaked, curls everywhere', pose: { S: 'soaked' }, react: 'd_soak', undo: 'd_soak_u',
+    moment: { area: 'showers' } },
   // controls yard
   scrambled: { job: 'y_cook', who: 'S', caption: 'Scrambled carbonara', react: 'd_scr', undo: 'd_scr_u' },
   cream: { job: 'y_cook', who: 'M', caption: 'Cream. In carbonara.', react: 'd_cream', undo: 'd_cream_u' },

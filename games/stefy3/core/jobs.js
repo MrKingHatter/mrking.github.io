@@ -127,7 +127,7 @@ export class Jobs {
     this.tries[key] = (this.tries[key] || 0) + 1;
     const repeat = this.album.some(a => a.id === disasterId && a.day === this.day.day);
     const d = { id: disasterId, job: def.job, t: g.t, short: repeat, until: g.t + (repeat ? SHORT_DISASTER_S : FULL_DISASTER_S),
-      inverse: [], orderSeq: m.mikkel.orderSeq };
+      inverse: [], orderSeq: m.mikkel.orderSeq, conv: 'mess:' + disasterId + ':' + this.tries[key] };
     for (const [who, pose] of Object.entries(def.pose || {})) {
       const a = who === 'S' ? m.stefy : m.mikkel;
       d.inverse.push({ kind: 'pose', who, pose: a.pose, x: a.x, y: a.y, orderSeq: m.mikkel.orderSeq });
@@ -158,11 +158,12 @@ export class Jobs {
     if (!repeat) {
       this.album.push({ id: disasterId, caption: def.caption, day: this.day.day });
       g.flash?.(def.caption, this.album.length);
-      g.say(def.react, 'work', def.who);
-      for (const id of def.why || []) g.say(id, 'needed', g.lineWho(id));
-      if (def.joke === 'chair') g.say('d_chair', 'work', 'M');
+      // its reaction and why it went wrong are one exchange, in order, and only while the mess is open
+      g.say(def.react, 'work', def.who, null, d.conv);
+      for (const id of def.why || []) g.say(id, 'needed', g.lineWho(id), null, d.conv);
+      if (def.joke === 'chair') g.say('d_chair', 'work', 'M', null, d.conv);
     } else {
-      g.say('d_short', 'chatter', 'S');
+      g.say('d_short', 'chatter', 'S', null, d.conv);
     }
     if (this.tries[key] === 2) {
       g.say(def.who === 'S' ? 'w_right_M' : 'w_right_S', 'hint', 'M');
@@ -222,9 +223,9 @@ export class Jobs {
     this.disasters = this.disasters.filter(x => x !== d);
     rebuildMask(m);
     const def = DISASTERS[d.id];
-    // its reaction, if it still waits for a bubble, is past: the undo answers now
-    const undoLines = [def.react, 'd_chair', 'd_short', ...(def.why || []).filter(id => g.lineWho(id) !== 'S')];
-    g.bub?.unqueue(undoLines);
+    // its reaction and why, up or still waiting, are past: the undo answers now (Ciao bølle's correction never comes
+    // after the cyclist is back and checked in)
+    g.bub?.cancel(d.conv);
     if (!d.short && def.undo) g.say(def.undo, 'reply', g.lineWho(def.undo));
     this.log.push({ t: g.t, ev: 'undo', disaster: d.id });
     g.onUndo?.(d);
