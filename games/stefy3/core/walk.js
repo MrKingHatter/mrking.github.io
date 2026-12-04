@@ -141,6 +141,13 @@ export function followStefy(g, dt) {
   // diagonal, so he zigzagged (his facing flipping side to front) and stopped and started at every jump
   const spot = followSpot(g);
   if (!spot) {
+    // no clear spot (a crowd round her): farther than his follow distance he still walks towards her and looks for a
+    // spot again next tick; within it he waits where he is
+    if (d0 > FOLLOW_BACK) {
+      k.following = true;
+      followPath(k, g.m, { x: s.x, y: s.y }, d0 > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d0 * FOLLOW_EASE), dt);
+      return;
+    }
     k.following = false;
     k.path = null;
     return;
