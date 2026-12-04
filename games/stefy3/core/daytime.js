@@ -258,17 +258,11 @@ export class Dusk {
     return !!this.phase && this.phase !== 'toPorch';
   }
 
-  /** Space / Esc while the dusk runs; returns true when it used the key. */
+  /** Space while the dusk runs (Esc is the pause menu, game.js); returns true when it used the key. */
   key(g, key) {
-    if (this.phase === 'pan') {
-      if (key === 'esc') {
-        this._endPan(g);
-        return true;
-      }
-      if (key === 'space') {
-        this._nextStop(g);
-        return true;
-      }
+    if (this.phase === 'pan' && key === 'space') {
+      this._nextStop(g);
+      return true;
     }
     if (this.phase === 'book' && key === 'space') {
       this.phase = 'toPorch';

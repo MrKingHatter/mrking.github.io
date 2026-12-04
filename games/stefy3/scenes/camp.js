@@ -162,7 +162,7 @@ export class CampScene extends Scene {
       return;
     }
     if (inp.esc) {
-      g.modal = null;
+      g.modal = md.prev || null;
       return;
     }
     if (inp.up) md.ix = (md.ix + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length;
@@ -170,7 +170,7 @@ export class CampScene extends Scene {
     const item = PAUSE_ITEMS[md.ix];
     if (item === 'Volume' && (inp.left || inp.right)) this.volume?.nudge(inp.left ? -1 : 1);
     if (!inp.space) return;
-    if (item === 'Resume') g.modal = null;
+    if (item === 'Resume') g.modal = md.prev || null;
     else if (item === 'Mute') this.volume?.toggleMute();
     else if (item === 'New game') {
       clearSave(this._o.storage);
@@ -957,6 +957,7 @@ export class CampScene extends Scene {
         if (e.flower) drawText(ctx, (e.flowerTitle ? e.flowerTitle + ': ' : '') + e.flower, 68, 78, ink.text);
         if (e.sign) drawText(ctx, 'the ' + e.sign + ' is back', 68, 94, ink.text);
       }
+      if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
     }
     if (d.phase === 'end') {
@@ -968,6 +969,7 @@ export class CampScene extends Scene {
       label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
       label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
       ctx.globalAlpha = 1;
+      if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
     }
     const md = g.modal;

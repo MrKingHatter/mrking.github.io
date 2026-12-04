@@ -470,13 +470,16 @@ export class CampGame {
       return;
     }
     if (this.dusk.active) {
+      if (inp.esc) {
+        this.openPause();
+        return;
+      }
       if (inp.space && this.dusk.key(this, 'space')) return;
-      if (inp.esc && this.dusk.key(this, 'esc')) return;
       if (inp.r) this.bub.repeat();
       return;
     }
     if (inp.esc) {
-      this.modal = { kind: 'pause', ix: 0 };
+      this.openPause();
       return;
     }
     if (inp.r) this.hints.recall(this);
@@ -496,6 +499,11 @@ export class CampGame {
     }
   }
 
+  /** The pause menu stops everything (update returns first); a modal under it (a porch box, the nickname card) comes back on Resume. */
+  openPause() {
+    this.modal = { kind: 'pause', ix: 0, prev: this.modal };
+  }
+
   _modalInput(inp) {
     const md = this.modal;
     if (md.kind === 'social') {
@@ -513,7 +521,8 @@ export class CampGame {
       return;
     }
     if (md.kind === 'box' || md.kind === 'card') {
-      if (inp.space) this.dusk.key(this, 'space');
+      if (inp.esc) this.openPause();
+      else if (inp.space) this.dusk.key(this, 'space');
       return;
     }
     if (md.kind === 'pause') {
