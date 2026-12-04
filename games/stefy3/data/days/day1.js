@@ -20,28 +20,28 @@ export const DAY1 = {
 
   jobs: [
     { id: 'j1', area: 'gate', need: 'C', clue: 'hand', owner: 'S', steps: [{ who: 'S', kind: 'pair', thing: 'letterC', place: 'sign' }],
-      wrong: {}, builds: ['signC'], hint: 'h_j1', hintHeld: 'h_j1_held', done: 'j1_done', recall: 'r_j1' },
+      wrong: {}, builds: ['signC'], hint: 'h_j1', hintHeld: 'h_j1_held', recallHeld: 'r_j1_held', done: 'j1_done', recall: 'r_j1' },
     { id: 'j2', area: 'reception', need: 'Lights', clue: 'up', owner: 'M', steps: [{ who: 'M', kind: 'use', place: 'lights', dur: 1.6 }],
       wrong: { S: 'wrapped' }, builds: ['lightsUp'], hint: 'h_j2', done: 'j2_done', recall: 'r_j2', talk: ['t_j2_1', 't_j2_2', 't_j2_3'] },
     { id: 'j3', area: 'upper', guest: 'emma', need: 'Pine', clue: 'up', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'ladder', place: 'pine', dur: 1.6 }], wrong: { S: 'stuckPine' }, builds: [],
-      hint: 'h_j3', hintHeld: 'h_j3_held', done: 'j3_done', recall: 'r_j3', talk: ['t_j3_1', 't_j3_2', 't_j3_3'] },
+      hint: 'h_j3', hintHeld: 'h_j3_held', recallHeld: 'r_j3_held', done: 'j3_done', recall: 'r_j3', talk: ['t_j3_1', 't_j3_2', 't_j3_3'] },
     // Emma's chair: required (Mikkel, 3 Dec), no change of mind; his to bring, though she may carry it over herself. It goes
     // to Emma wherever she is (by the pine, or at the cove once her tent is up), before or after the tent (4 Dec);
     // `elsewhere`: what each says when the chair is put somewhere else
     { id: 'jChair', area: 'upper', guest: 'emma', need: 'Chair', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'chair', place: 'emma', dur: 1.2 }], wrong: {}, builds: [],
-      hint: 'h_chair', hintHeld: 'h_chair_held', recall: 'r_chair', elsewhere: { M: 'w_chair_m', S: 'w_chair_s' } },
+      hint: 'h_chair', hintHeld: 'h_chair_held', recallHeld: 'r_chair_held', recall: 'r_chair', elsewhere: { M: 'w_chair_m', S: 'w_chair_s' } },
     { id: 'j4', area: 'cove', guest: 'emma', need: 'Tent', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'tent', place: 'covePitch', dur: 1.6 }],
-      wrong: { pairs: [{ thing: 'tent', place: 'sea', disaster: 'tentSea' }] }, builds: ['emmaTent'], hint: 'h_j4', hintHeld: 'h_j4_held', done: 'j4_done', recall: 'r_j4', talk: ['t_j4_1', 't_j4_2', 't_j4_3'] },
+      wrong: { pairs: [{ thing: 'tent', place: 'sea', disaster: 'tentSea' }] }, builds: ['emmaTent'], hint: 'h_j4', hintHeld: 'h_j4_held', recallHeld: 'r_j4_held', done: 'j4_done', recall: 'r_j4', talk: ['t_j4_1', 't_j4_2', 't_j4_3'] },
     { id: 'j5', area: 'reception', guest: 'cyclist', need: 'Talk', clue: 'talk', owner: 'S',
       steps: [{ who: 'S', kind: 'talk', place: 'cyclist', dur: 3, say: ['j5_s', 'j5_c'] }], wrong: { M: 'ciaoBolle' },
       builds: ['cyclistPitch'], hint: 'h_j5', done: 'j5_done', recall: 'r_j5', recallLast: 'r_j5_last',
       talk: ['t_j5_1', 't_j5_2', 't_j5_3'] },
     { id: 'j6', area: 'showers', need: 'Shower', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'wrench', place: 'shower', dur: 1.6 }], wrong: { S: 'soaked' },
-      builds: ['showerFixed'], hint: 'h_j6', hintHeld: 'h_j6_held', done: 'j6_done', recall: 'r_j6', recallLast: 'r_j6_last',
+      builds: ['showerFixed'], hint: 'h_j6', hintHeld: 'h_j6_held', recallHeld: 'r_j6_held', done: 'j6_done', recall: 'r_j6', recallLast: 'r_j6_last',
       talk: ['t_j6_1', 't_j6_2', 't_j6_3'] },
   ],
 
@@ -189,6 +189,12 @@ export const DAY1 = {
     line('r_j2', 'S', 'The lights go up over reception. Mikkel\'s job.', { kind: 'work', day: 1 }),
     line('r_j3', 'S', 'Emma\'s tent pole is stuck in the pine.', { kind: 'work', day: 1 }),
     line('r_chair', 'S', 'Emma wants her chair, right next to her.', { kind: 'work', day: 1 }),
+    // R with the job's thing already in hand: where it goes, in her words
+    line('r_j1_held', 'S', 'That C goes back on my sign.', { kind: 'work', day: 1 }),
+    line('r_j3_held', 'S', 'The ladder, to the pine. Emma\'s pole.', { kind: 'work', day: 1 }),
+    line('r_chair_held', 'S', 'The chair goes right next to Emma.', { kind: 'work', day: 1 }),
+    line('r_j4_held', 'S', 'Emma\'s tent goes to the cove pitch.', { kind: 'work', day: 1 }),
+    line('r_j6_held', 'S', 'The wrench is for the shower.', { kind: 'work', day: 1 }),
     line('r_j4', 'S', 'Emma wants her tent by the sea.', { kind: 'work', day: 1 }),
     line('r_j5', 'S', 'The cyclist needs a pitch. Pitch 2 is free.', { kind: 'work', day: 1 }),
     line('r_j6', 'S', 'The shower leaks. Still.', { kind: 'work', day: 1 }),
