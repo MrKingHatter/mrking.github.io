@@ -55,6 +55,11 @@ export function bootCamp(o) {
   const input = new InputSystem({ target: o.keyTarget || window });
   world.addSystem(input);
   mapKeys(input);
+  // a key held while the window loses focus never gets its keyup here (alt-tab): she would walk on, so focus loss lets go
+  // of every held key
+  const release = () => input._keys.clear();
+  if (typeof window !== 'undefined') window.addEventListener('blur', release);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
   world.addSystem(new FrameSystem(offscreen));
   const audio = new AudioSystem();
   audio.setTracks(TRACKS);
