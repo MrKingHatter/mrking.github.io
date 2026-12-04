@@ -958,15 +958,16 @@ export class CampScene extends Scene {
       label(ctx, md.card, 160, 82, ink.key);
       label(ctx, 'Space', 160, 98, ink.key);
     } else if (md.kind === 'social') {
-      // her question stays up with the choices (its bubble lasts only a moment)
+      // her question stays up with the choices (its bubble lasts only a moment); the panel sits above the actors, who
+      // stand around the middle of the view, so Stefy and Emma stay visible
       const ask = g.lines.get(md.social.ask);
-      const pk = this._panel(ctx, 70, 100, 180, 50);
-      if (ask) drawText(ctx, `${md.social.guest === 'emma' ? 'Emma' : 'Guest'}: ${ask.text}`, 76, 106, pk.text);
+      const pk = this._panel(ctx, 70, 28, 180, 44);
+      if (ask) drawText(ctx, `${md.social.guest === 'emma' ? 'Emma' : 'Guest'}: ${ask.text}`, 76, 34, pk.text);
       const ink = inkOf('choice');
       md.social.choices.forEach((c, i) => {
         const x = 90 + i * 80;
-        uiBox(ctx, 'choice', x, 126, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
-        drawText(ctx, `${c.icon} ${c.word}`, x + 6, 129, ink.text);
+        uiBox(ctx, 'choice', x, 50, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
+        drawText(ctx, `${c.icon} ${c.word}`, x + 6, 53, ink.text);
       });
     } else if (md.kind === 'pause') {
       this._pause(ctx, g, md);

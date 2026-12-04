@@ -119,13 +119,20 @@ export function standPoint(m, ref, clear = true) {
   return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h + 4, 20));
 }
 
+/** A feet point stands on actor `a`: inside an ellipse round their feet (a body is tall, so closer in y than in x counts). */
+export function onActor(a, x, y) {
+  const dx = (x - a.x) / 12;
+  const dy = (y - a.y) / 18;
+  return dx * dx + dy * dy < 1;
+}
+
 /** A stand point someone else already stands on (Stefy at the shower) moves to the nearest free spot beside it. */
 export function clearOfActors(m, p) {
   if (!p) return p;
   const others = [m.stefy, ...m.people.values()].filter(a => a.visible !== false);
-  const free = (x, y) => others.every(a => Math.hypot(x - a.x, y - a.y) >= 14);
+  const free = (x, y) => others.every(a => Math.hypot(x - a.x, y - a.y) >= 14 && !onActor(a, x, y));
   if (free(p.x, p.y)) return p;
-  for (const r of [10, 16, 22, 28]) {
+  for (const r of [10, 16, 22, 28, 34]) {
     let best = null;
     for (let i = 0; i < 16; i++) {
       const ang = (i / 16) * Math.PI * 2;

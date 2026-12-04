@@ -10,6 +10,8 @@ export function keybarModel(g, target) {
   const k = m.mikkel;
   // nothing is left to press once the day is over
   if (g.finished) return [];
+  // the day's end card says its own key
+  if (g.dusk?.phase === 'end') return [];
   // an open card or map owns the keys
   if (g.modal) return g.modal.keybar?.() || [];
   // the open guest book takes Space only to close it

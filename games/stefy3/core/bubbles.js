@@ -14,6 +14,8 @@ const STAY_CAP_S = 1;
 // speaker walks out of view closes after WALKED_S
 const OFFSCREEN_WAIT_S = 4;
 const WALKED_S = 0.5;
+// a job's done line (`keeps`) waits this long, outside a nap or modal, for its speaker to come into view
+const KEEP_WAIT_S = 45;
 
 export class Bubbles {
   /** @param {Map<string, object>} lines - every line by id */
@@ -37,6 +39,10 @@ export class Bubbles {
     // set by the game: (item, start) => its speaker is in view (start: well inside, room over the head); (line) => its moment is over for good (its job got done)
     this.inView = null;
     this.over = null;
+    // set by the game: (line) => a done line that waits for its speaker to come into view; () => a nap or modal is up
+    this.keeps = null;
+    this.frozen = null;
+    this.blocked = null;
     this.offscreenDropped = 0;
     this.walkedAway = 0;
     this.rushedAt = null;
@@ -80,7 +86,7 @@ export class Bubbles {
     }
     // needed lines (plan 2.4: required to progress) always wait their turn and show
     if (item.needed) {
-      if (!this.current) this._show(item);
+      if (!this.current && !this.blocked?.()) this._show(item);
       else this.queue.push({ ...item, queuedAt: this.t });
       return true;
     }
@@ -89,8 +95,16 @@ export class Bubbles {
     // a flavour line from someone out of view waits a moment for them (never shown pinned to the screen's edge)
     if (this.inView && !this.inView(item, true)) {
       if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
-      item.staleAt = this.t + OFFSCREEN_WAIT_S;
+      item.keep = !!this.keeps?.(line);
+      item.staleAt = this.t + (item.keep ? KEEP_WAIT_S : OFFSCREEN_WAIT_S);
       item.offscreen = true;
+      this.queue.push({ ...item, queuedAt: this.t });
+      return true;
+    }
+    if (this.blocked?.() && !this.current) {
+      // a modal about the actors is open: nothing else speaks over it
+      if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
+      item.staleAt = this.t + BUDGET.flavourStaleS;
       this.queue.push({ ...item, queuedAt: this.t });
       return true;
     }
@@ -154,7 +168,7 @@ export class Bubbles {
     if (!early) return;
     cur.rec.interrupted = true;
     // her own reply she pressed past is done with; a needed line cut early comes back only while its moment lasts
-    const comes = cur.needed && cur.kind !== 'reply' && !this._past(cur);
+    const comes = cur.needed && cur.kind !== 'reply' && !this._past(cur) && !(cur.conv && this._deadConv.has(cur.conv));
     // a line read for half its time is not shown a second time, and none comes back twice
     if (comes && !cur.reshow && this.t - cur.start < cur.min / 2) this.queue.unshift({ ...cur, reshow: true, queuedAt: this.t });
     else if (cur.conv && !comes) this.cancel(cur.conv);
@@ -252,7 +266,8 @@ export class Bubbles {
       }
       if (done && this.current === cur) this._close(true);
     }
-    while (!this.current && this.queue.length) {
+    if (this.frozen?.()) for (const q of this.queue) if (q.keep) q.staleAt += dt;
+    while (!this.current && this.queue.length && !this.blocked?.()) {
       // a waiting line that is no longer true (the job it named got done meanwhile) goes unshown
       const gone = this.queue.filter(q => this._past(q));
       if (gone.length) {
@@ -262,7 +277,7 @@ export class Bubbles {
         continue;
       }
       // flavour that waited in vain for its speaker to come into view is let go; while it waits, others go first
-      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView && !this.inView(q, true);
+      const flavourOut = (q) => !q.needed && q.kind !== 'reply' && this.inView && (!this.inView(q, true) || (q.keep && this.frozen?.()));
       const lapsed = this.queue.filter(q => flavourOut(q) && this.t > q.staleAt);
       if (lapsed.length) {
         this.offscreenDropped += lapsed.length;

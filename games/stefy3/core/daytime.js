@@ -279,7 +279,8 @@ export class Dusk {
       return true;
     }
     if (this.phase === 'end' && key === 'space') {
-      g.finishDay();
+      // the card is read first: a Space tapped through the porch cards must not skip it
+      if (this.t >= END_FADE_S) g.finishDay();
       return true;
     }
     return this.phase === 'pan' || this.phase === 'book' || this.phase === 'porch' || this.phase === 'card' || this.phase === 'end';

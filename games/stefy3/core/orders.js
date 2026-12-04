@@ -1,5 +1,5 @@
 /** orders.js - Mikkel: his take, the held "this?", "There!", his orders walked and done, and the Q order (plan 2.3) */
-import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfActors } from './model.js';
+import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfActors, onActor } from './model.js';
 import { walkMikkel, followStefy } from './walk.js';
 import { refOfPlace } from './jobs.js';
 
@@ -180,8 +180,8 @@ export function updateMikkel(g, dt) {
 function parkClear(g, dt) {
   const m = g.m;
   const k = m.mikkel;
-  if (!k.present || k.script || k.path?.length) return;
-  const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && Math.hypot(a.x - k.x, a.y - k.y) < 10);
+  if (!k.present || k.script || k.path?.length || k.pose === 'sit' || k.pose === 'nap' || g.dusk?.active) return;
+  const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && (Math.hypot(a.x - k.x, a.y - k.y) < 10 || onActor(a, k.x, k.y)));
   if (!near.length) return;
   const to = clearOfActors(m, { x: k.x, y: k.y });
   if (!to) return;

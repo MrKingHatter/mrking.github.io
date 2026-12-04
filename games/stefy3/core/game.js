@@ -52,7 +52,7 @@ export class CampGame {
       (l.id.startsWith('w_carry_') && this.m.mikkel.carrying !== l.id.slice(8)) ||
       // its moment passed: she brought on a later beat since it was said (a job's done line belongs to the next one),
       // or, still waiting, its beat's jobs are already under way (a rushed opening)
-      (!!item && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
+      (!!item && !item.keep && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
       (!!item && !up && this._beatJobsUnderWay(l.id));
     // her own line, a line at a point, and anyone's line while they are in view can show; Mikkel's and the guests' wait.
     // `start`: a flavour line starts only once its speaker is well inside the view, room above the head for the bubble
@@ -79,7 +79,11 @@ export class CampGame {
       if (d.undo) undoOf.set(d.undo, id);
     }
     this._doneAt = {};
-    this.bub.over = (l) => {
+    // a done line whose speaker is off screen waits for them (through the nap), and is not stale by the clock then
+    this.bub.keeps = (l) => doneLine.has(l.id);
+    this.bub.frozen = () => this.nap.phase !== null || !!this.modal;
+    this.bub.blocked = () => this.modal?.kind === 'social';
+    this.bub.over = (l, item) => {
       const m = this.m;
       if (jobOfLine.has(l.id) && m.done.has(jobOfLine.get(l.id))) return true;
       if (this.momentOver(this.day.moments?.[l.id])) return true;
@@ -94,7 +98,8 @@ export class CampGame {
       if (doneLine.has(l.id)) {
         const at = this._doneAt[doneLine.get(l.id)];
         if (at === undefined) return false;
-        return this.t - at > DONE_FRESH_S || Object.values(this._doneAt).some(t => t > at + DONE_GAP_S);
+        const later = Object.values(this._doneAt).some(t => t > at + DONE_GAP_S);
+        return later || (!item?.keep && this.t - at > DONE_FRESH_S);
       }
       return false;
     };
