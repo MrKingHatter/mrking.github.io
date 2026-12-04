@@ -1,6 +1,6 @@
 /** orders.js - Mikkel: his take, the held "this?", "There!", his orders walked and done, and the Q order (plan 2.3) */
 import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfActors, onActor } from './model.js';
-import { walkMikkel, followStefy } from './walk.js';
+import { walkMikkel, followStefy, inBody, clearOfBodies } from './walk.js';
 import { refOfPlace } from './jobs.js';
 
 const DO_S = 1.2;
@@ -176,14 +176,21 @@ export function updateMikkel(g, dt) {
   parkClear(g, dt);
 }
 
-/** Mikkel (standing, working, walking an order or a script) is never left on top of Stefy or a guest who walked into him: he eases to the nearest free spot. */
+/**
+ * Mikkel (standing, working, walking an order or a script) is never left on top of Stefy or a guest who walked into him:
+ * he eases to the nearest free spot. "On" is the 16 x 20 body ellipse they are drawn in (Round 15: at the lights pole she
+ * stepped 15 px from him, clear of the old 12 x 18 test, and his body covered hers for 1.5 s); a together order (the
+ * yard's lift and carry) keeps him close on purpose and uses the narrow test.
+ */
 function parkClear(g, dt) {
   const m = g.m;
   const k = m.mikkel;
   if (!k.present || k.pose === 'sit' || k.pose === 'nap' || g.dusk?.active) return;
-  const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && (Math.hypot(a.x - k.x, a.y - k.y) < 10 || onActor(a, k.x, k.y)));
+  const wide = !k.order?.together;
+  const on = (a) => Math.hypot(a.x - k.x, a.y - k.y) < 10 || onActor(a, k.x, k.y) || (wide && inBody(a, k.x, k.y));
+  const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && on(a));
   if (!near.length) return;
-  const to = clearOfActors(m, { x: k.x, y: k.y });
+  const to = wide ? clearOfBodies(m, k) : clearOfActors(m, { x: k.x, y: k.y });
   if (!to) return;
   const d = Math.hypot(to.x - k.x, to.y - k.y);
   const s = Math.min(1, 60 * dt / (d || 1));

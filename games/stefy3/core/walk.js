@@ -47,16 +47,37 @@ const BODY_RX = 16;
 const BODY_RY = 20;
 const BODY_PAD = 6;
 const AVOID_REPLAN_S = 0.3;
+const BODY_WAIT_S = 1;
 
-const inBody = (p, x, y) => ((x - p.x) / BODY_RX) ** 2 + ((y - p.y) / BODY_RY) ** 2 < 1;
+export const inBody = (p, x, y) => ((x - p.x) / BODY_RX) ** 2 + ((y - p.y) / BODY_RY) ** 2 < 1;
+
+/** The nearest spot to `a` where its feet fit outside every other body ellipse (her and the visible guests), or null. */
+export function clearOfBodies(m, a) {
+  const others = [m.stefy, ...m.people.values()].filter(p => p !== a && p.visible !== false);
+  const free = (x, y) => m.mask.fits(x, y) && others.every(p => ((x - p.x) / BODY_RX) ** 2 + ((y - p.y) / BODY_RY) ** 2 >= 1.05);
+  if (free(a.x, a.y)) return { x: a.x, y: a.y };
+  for (const r of [4, 8, 12, 16, 20, 26, 32]) {
+    let best = null;
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const x = a.x + Math.cos(ang) * r;
+      const y = a.y + Math.sin(ang) * r;
+      if (!free(x, y)) continue;
+      const d = Math.hypot(x - a.x, y - a.y);
+      if (!best || d < best.d) best = { x, y, d };
+    }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return null;
+}
 
 /** Her, him and the visible guests, except `self`: whoever a walker must not cross. */
 function bodiesOf(m, self) {
   return [m.stefy, m.mikkel.present === false ? null : m.mikkel, ...m.people.values()].filter(p => p && p !== self && p.visible !== false);
 }
 
-/** The walk mask with the cells under the others' bodies blocked, so the planned route goes round them. */
-function maskAround(m, list) {
+/** The walk mask with the cells under the others' bodies blocked, so the planned route goes round them (never the walker's own cell: a route starts there). */
+function maskAround(m, list, self) {
   const c = new WalkMask(m.mask.w, m.mask.h);
   c.cells = m.mask.cells.slice();
   const rx = BODY_RX + BODY_PAD;
@@ -67,6 +88,10 @@ function maskAround(m, list) {
         if ((((cx + 0.5) * CELL - p.x) / rx) ** 2 + (((cy + 0.5) * CELL - p.y) / ry) ** 2 < 1) c.cells[cy * c.w + cx] = 0;
       }
     }
+  }
+  if (self) {
+    const i = Math.floor(self.y / CELL) * c.w + Math.floor(self.x / CELL);
+    if (i >= 0 && i < c.cells.length) c.cells[i] = m.mask.cells[i];
   }
   return c;
 }
@@ -105,12 +130,14 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
     a.avoidIn = AVOID_REPLAN_S;
   }
   if (stale) {
-    a.path = (list && findPath(maskAround(m, list), a, goal)) || findPath(m.mask, a, goal);
+    a.path = (list && findPath(maskAround(m, list, a), a, goal)) || findPath(m.mask, a, goal);
     a.pathGoal = { x: goal.x, y: goal.y };
     a.pathVersion = m.maskVersion;
     if (!a.path) return 'nopath';
   }
   let budget = speed * dt;
+  const x0 = a.x;
+  const y0 = a.y;
   while (budget > 0 && a.path.length) {
     const wp = a.path[0];
     const dx = wp.x - a.x;
@@ -128,6 +155,18 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
       a.fy = dy / d;
       budget = 0;
     }
+  }
+  // someone stepped onto the route since it was planned (she walks across his way between re-plans): the step that
+  // would take him into a body is not taken; he waits and the route is planned again round them. Not into one his goal
+  // lies in, and not for long: after BODY_WAIT_S (she stands in the only way) he goes on as before
+  const into = list && list.some(p => inBody(p, a.x, a.y) && !inBody(p, x0, y0) && !inBody(p, goal.x, goal.y));
+  a.bodyWait = into ? (a.bodyWait || 0) + dt : 0;
+  if (into && a.bodyWait <= BODY_WAIT_S) {
+    a.x = x0;
+    a.y = y0;
+    a.path = null;
+    a.avoidIn = 0;
+    return 'moving';
   }
   return a.path.length ? 'moving' : 'arrived';
 }
@@ -169,11 +208,11 @@ const FOLLOW_GAP = 14;
 // she turned or stepped this little since he settled: he stays where he is (no orbiting her on each tap of a key)
 const FOLLOW_STAY_PX = 6;
 
-/** His feet at (x, y) keep clear of her and of every guest. */
+/** His feet at (x, y) keep clear of her and of every guest: outside the 16 x 20 body ellipse they are drawn in. */
 function clearOfOthers(g, x, y) {
   const s = g.m.stefy;
-  if (Math.hypot(x - s.x, y - s.y) < FOLLOW_GAP) return false;
-  for (const p of g.m.people.values()) if (p.visible && Math.hypot(x - p.x, y - p.y) < FOLLOW_GAP) return false;
+  if (Math.hypot(x - s.x, y - s.y) < FOLLOW_GAP || inBody(s, x, y)) return false;
+  for (const p of g.m.people.values()) if (p.visible && (Math.hypot(x - p.x, y - p.y) < FOLLOW_GAP || inBody(p, x, y))) return false;
   return true;
 }
 
