@@ -7,6 +7,24 @@ const OFF_CONE = 2.2;
 const STICKY_PX = 4;
 const STICKY_S = 0.15;
 const WANTED_BONUS = 12;
+// a thing whose side she cannot walk up to (the lights pole on the reception's footing, from the west): the blocked
+// stretch next to its box counts only past BLOCKED_FREE_PX, so it is in reach from the nearest place she can stand
+const BLOCKED_FREE_PX = 8;
+const BLOCKED_GIVE_PX = 12;
+
+/** Her distance to a box, less the ground next to it she cannot stand on (past the first 8 px, at most 12 px). */
+function reachDist(m, s, b, d) {
+  if (d <= REACH || d > REACH + BLOCKED_GIVE_PX || !m.mask) return d;
+  const px = Math.max(b.x, Math.min(s.x, b.x + b.w));
+  const py = Math.max(b.y, Math.min(s.y, b.y + b.h));
+  const n = Math.ceil(d / 2);
+  let run = 0;
+  for (let i = 1; i < n; i++) {
+    if (m.mask.fits(px + ((s.x - px) * i) / n, py + ((s.y - py) * i) / n)) break;
+    run = (d * i) / n;
+  }
+  return d - Math.max(0, Math.min(BLOCKED_GIVE_PX, run - BLOCKED_FREE_PX));
+}
 
 /** Every candidate in reach with its score (lower is better). `limit(ref)` can veto (the torch circle). */
 export function candidates(m, limit = null, wanted = null) {
@@ -15,7 +33,7 @@ export function candidates(m, limit = null, wanted = null) {
   const fl = Math.hypot(s.fx, s.fy) || 1;
   const consider = (ref, b) => {
     if (!b) return;
-    const d = distToBox(s.x, s.y, b);
+    const d = ref.type === 'obj' ? reachDist(m, s, b, distToBox(s.x, s.y, b)) : distToBox(s.x, s.y, b);
     if (d > REACH) return;
     if (limit && !limit(ref, b)) return;
     const cx = b.x + b.w / 2 - s.x;
