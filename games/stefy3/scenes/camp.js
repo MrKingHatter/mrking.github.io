@@ -399,18 +399,24 @@ export class CampScene extends Scene {
       if (!p.visible) continue;
       drawables.push({ y: p.y, id: p.id, rect: this._actorRect(g, p.id, p), draw: () => this._actor(ctx, g, p.id, p, p.color, p.name.replace('the ', ''), tx, ty) });
     }
+    // a carried thing is drawn with its carrier, so whatever stands in front of the carrier is in front of it too
     const s = m.stefy;
-    drawables.push({ y: s.y, id: 'stefy', rect: this._actorRect(g, 'stefy', s), draw: () => this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit) });
+    drawables.push({ y: s.y, id: 'stefy', rect: this._actorRect(g, 'stefy', s), draw: () => {
+      this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit);
+      if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
+    } });
     const k = m.mikkel;
-    if (k.present) drawables.push({ y: k.y, id: 'mikkel', rect: this._actorRect(g, 'mikkel', k), draw: () => this._actor(ctx, g, 'mikkel', k, COLORS.mikkel, 'Mikkel', tx, ty, false, k) });
+    if (k.present) {
+      drawables.push({ y: k.y, id: 'mikkel', rect: this._actorRect(g, 'mikkel', k), draw: () => {
+        this._actor(ctx, g, 'mikkel', k, COLORS.mikkel, 'Mikkel', tx, ty, false, k);
+        if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty, 'mikkel');
+      } });
+    }
     const over = this._overPlaces(g, ctx, drawables, tx, ty);
     this.overPlaces = over.map(d => ({ id: d.over, y: d.y, rects: d.rects }));
     drawables.push(...over);
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw();
-    // carried things
-    if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
-    if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty, 'mikkel');
     // an open disaster's scene piece (its prop or effect) at the actor or the thing it moved
     for (const d of g.jobs.disasters) this._disasterArt(ctx, g, d, tx, ty);
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
