@@ -1,10 +1,11 @@
-/** keyhints.js - a new thing's key hint shows in the world the first time and is gone after two uses or when its moment passes (gate 2 §3) */
+/** keyhints.js - a new thing's key hint shows in the world the first time and is gone after its first use or when its moment passes (gate 2 §3) */
 
 export const KEY_HINTS = {
-  move: { text: 'WASD / arrows', on: 'S', uses: 2 },
-  space: { text: 'Space: pick up', on: 'letterC', uses: 2 },
-  q: { text: 'Q: undo the mess', on: 'S', uses: 2 },
-  e: { text: 'E: send Mikkel', on: 'lights', uses: 2 },
+  // gone once the key is tried (4 Dec: the Q hint stayed after the first Q)
+  move: { text: 'WASD / arrows', on: 'S', uses: 1 },
+  space: { text: 'Space: pick up', on: 'letterC', uses: 1 },
+  q: { text: 'Q: undo the mess', on: 'S', uses: 1 },
+  e: { text: 'E: send Mikkel', on: 'lights', uses: 1 },
   eThis: { text: 'E: Mikkel, move this', on: 'ladder', uses: 1 },
   // shown only once the ladder is held (G0c finding 8, step 3)
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
