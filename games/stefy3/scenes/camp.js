@@ -885,16 +885,22 @@ export class CampScene extends Scene {
       }
       const text = `${fl.caption} · Album ${fl.n}/${ALBUM_TOTAL}`;
       const w = textWidth(text) + 10;
-      // the banner keeps off the bubble and the actors' heads: it stays on its row while that is free, else takes the first
-      // free one
+      // the banner keeps off the bubble and the actors (heads, bodies and feet): it stays on its row while that is free,
+      // else takes the first free one, else the row that covers least
       const { x: cx, y: cy } = this._camPx(g);
       const m = g.m;
-      const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, ...m.people.values()].filter(a => a && a.visible !== false)
-        .map(a => ({ x: Math.round(a.x - cx) - 8, y: Math.round(a.y - cy) - (a.h || 20) - 2, w: 16, h: 14 }));
+      const bodies = [['stefy', m.stefy], m.mikkel.present ? ['mikkel', m.mikkel] : null, ...[...m.people.values()].map(a => [a.id, a])]
+        .filter(e => e && e[1].visible !== false)
+        .map(([id, a]) => {
+          const r = this._actorRect(g, id, a);
+          return { x: r.x - cx, y: r.y - cy, w: r.w, h: r.h };
+        });
       const bb = this.bubbleBox;
-      const free = (y) => [...heads, ...(bb ? [bb] : [])].every(a => !(160 - w / 2 < a.x + a.w && a.x < 160 + w / 2 && y < a.y + a.h && a.y < y + 14));
+      const rows = [44, 28, 60, 76, 92, 108, 124, 140];
+      const covered = (y) => [...bodies, ...(bb ? [bb] : [])].reduce((n, a) => n + Math.max(0, Math.min(160 + w / 2, a.x + a.w) - Math.max(160 - w / 2, a.x)) * Math.max(0, Math.min(y + 14, a.y + a.h) - Math.max(y, a.y)), 0);
+      const free = (y) => covered(y) === 0;
       const prev = this._flashAt?.fl === fl ? this._flashAt.y : null;
-      const by = prev !== null && free(prev) ? prev : [44, 28, 60, 76, 92, 108, 124, 140].find(free) ?? prev ?? 44;
+      const by = prev !== null && free(prev) ? prev : rows.find(free) ?? rows.reduce((b, y) => (covered(y) < covered(b) ? y : b));
       this._flashAt = { fl, y: by };
       uiBox(ctx, 'polaroid', 160 - w / 2, by, w, 14, '#ffffff', COLORS.uiDark);
       drawText(ctx, text, 165 - w / 2, by + 2, COLORS.text);
