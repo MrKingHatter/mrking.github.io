@@ -103,14 +103,9 @@ export function pressE(g, target) {
     g.say(takeLine(g, target), 'reply', 'M');
     return true;
   }
-  // a "this?" is held
+  // a "this?" is held; E on that same thing does nothing (forgetting it is Q's alone, as the key bar says)
   const thing = k.held;
-  if (target && target.type === 'obj' && target.id === thing) {
-    k.held = null;
-    g.say('w_cancel', 'reply', 'M');
-    g.ev('cancel', thing);
-    return true;
-  }
+  if (target && target.type === 'obj' && target.id === thing) return true;
   if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') {
     k.held = target.id;
     g.say(takeLine(g, target), 'reply', 'M');
