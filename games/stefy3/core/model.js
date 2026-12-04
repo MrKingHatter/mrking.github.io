@@ -120,7 +120,7 @@ export function standPoint(m, ref, clear = true) {
 }
 
 /** A stand point someone else already stands on (Stefy at the shower) moves to the nearest free spot beside it. */
-function clearOfActors(m, p) {
+export function clearOfActors(m, p) {
   if (!p) return p;
   const others = [m.stefy, ...m.people.values()].filter(a => a.visible !== false);
   const free = (x, y) => others.every(a => Math.hypot(x - a.x, y - a.y) >= 14);

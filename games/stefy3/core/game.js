@@ -26,6 +26,8 @@ const MOMENT_GRACE_S = 4;
 // a job's done line belongs to the moment it got done: not shown (or no longer up) this long after, nor once a later job
 // got done
 const DONE_FRESH_S = 6;
+// a job done a moment after another still gets its line (they queue); one done much later makes the earlier line stale
+const DONE_GAP_S = 3;
 
 export class CampGame {
   /**
@@ -92,7 +94,7 @@ export class CampGame {
       if (doneLine.has(l.id)) {
         const at = this._doneAt[doneLine.get(l.id)];
         if (at === undefined) return false;
-        return this.t - at > DONE_FRESH_S || Object.values(this._doneAt).some(t => t > at);
+        return this.t - at > DONE_FRESH_S || Object.values(this._doneAt).some(t => t > at + DONE_GAP_S);
       }
       return false;
     };

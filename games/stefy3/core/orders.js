@@ -1,5 +1,5 @@
 /** orders.js - Mikkel: his take, the held "this?", "There!", his orders walked and done, and the Q order (plan 2.3) */
-import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor } from './model.js';
+import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfActors } from './model.js';
 import { walkMikkel, followStefy } from './walk.js';
 import { refOfPlace } from './jobs.js';
 
@@ -172,6 +172,26 @@ export function clearHeld(g) {
 }
 
 export function updateMikkel(g, dt) {
+  stepMikkel(g, dt);
+  parkClear(g, dt);
+}
+
+/** Mikkel standing still (or working) is never left on top of Stefy or a guest who walked into him: he eases to the nearest free spot. */
+function parkClear(g, dt) {
+  const m = g.m;
+  const k = m.mikkel;
+  if (!k.present || k.script || k.path?.length) return;
+  const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && Math.hypot(a.x - k.x, a.y - k.y) < 10);
+  if (!near.length) return;
+  const to = clearOfActors(m, { x: k.x, y: k.y });
+  if (!to) return;
+  const d = Math.hypot(to.x - k.x, to.y - k.y);
+  const s = Math.min(1, 60 * dt / (d || 1));
+  k.x += (to.x - k.x) * s;
+  k.y += (to.y - k.y) * s;
+}
+
+function stepMikkel(g, dt) {
   const m = g.m;
   const k = m.mikkel;
   if (!k.present) return;

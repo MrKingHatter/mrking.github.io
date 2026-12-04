@@ -54,7 +54,7 @@ export const BARRIERS = [
 // Where people stand at each beat (tile coords of the feet).
 export const SPOTS = {
   start: [30, 3],
-  mikkelGate: [31, 2.5],
+  mikkelGate: [31, 3.2],
   emmaPine: [21, 15],
   cyclistDesk: [39, 9],
   // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)

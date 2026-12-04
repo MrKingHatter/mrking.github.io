@@ -19,6 +19,7 @@ const SEAT_DX = 6;
 // he gets this long to walk to the bench before he is put on it; then both sit a moment before the first porch line
 const JOIN_MAX_S = 6;
 const JOIN_SETTLE_S = 1.2;
+const PAN_ARRIVE_MAX_S = 3;
 // the end card darkens in over this long
 export const END_FADE_S = 1.5;
 
@@ -299,13 +300,20 @@ export class Dusk {
     }
     const s = this.day.pan[this.stop];
     this.cam = this._stopTarget(g, s);
-    // the caption is about the stop's thing: its bubble keeps off it
+    this.pending = s;
+  }
+
+  /** The caption is about the stop's thing: its bubble keeps off it, and it starts once the camera has got there. */
+  _sayStop(g, s) {
+    this.pending = null;
+    this.t = 0;
     g.say(s.say, 'needed', 'S', { ...this.cam, about: s.obj ? { type: 'obj', id: s.obj } : { type: 'zone', id: s.zone } });
   }
 
   _endPan(g) {
     this.phase = 'book';
     this.cam = null;
+    this.pending = null;
     this.t = 0;
     g.sfx?.('stamp');
     g.ev('pan-done');
@@ -396,6 +404,11 @@ export class Dusk {
     }
     if (this.phase === 'pan') {
       const s = this.day.pan[this.stop];
+      if (this.pending) {
+        const { tx, ty } = g._camTo(this.cam.x, this.cam.y, false);
+        if ((Math.abs(tx - g.cam.x) < 3 && Math.abs(ty - g.cam.y) < 3) || this.t > PAN_ARRIVE_MAX_S) this._sayStop(g, s);
+        return;
+      }
       const line = g.lines.get(s.say);
       if (this.t >= readTime(line.text) + 0.6) this._nextStop(g);
     }

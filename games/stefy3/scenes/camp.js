@@ -466,6 +466,8 @@ export class CampScene extends Scene {
     const boards = [...m.objects.values()].filter(o => o.outlineUp && o.visible).map(o => scr({ x: o.x, y: o.y - o.outlineUp, w: o.w, h: o.h + o.outlineUp }));
     const avoid = [...Object.values(bodies).map(scr), ...(tb ? [scr(tb)] : []), ...boards];
     const covers = (b) => avoid.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
+    const bodyBoxes = Object.values(bodies).map(scr);
+    const coversBody = (b) => bodyBoxes.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     for (const h of (g.dusk.active || g.finished ? [] : g.keyHints.list()).reverse()) {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
       // `Space: talk to Mikkel` would contradict the bar while Space does something else
@@ -486,7 +488,7 @@ export class CampScene extends Scene {
       // always whole on screen, under the To-do row
       const keep = (b) => ({ ...b, x: Math.max(2, Math.min(318 - w, b.x)), y: Math.max(20, Math.min(152, b.y)) });
       const cands = spots.map(([dx, dy]) => keep({ x: tx(at.x - w / 2 + dx), y: ty(at.y) + dy, w, h: 12, what: 'key' }));
-      const box = cands.find(b => !clash(b) && !covers(b)) || cands.slice(0, 5).find(b => !clash(b));
+      const box = cands.find(b => !clash(b) && !covers(b)) || cands.find(b => !clash(b) && !coversBody(b)) || cands.slice(0, 5).find(b => !clash(b));
       if (!box) continue;
       taken.push(box);
       this.floatBoxes.push(box);
@@ -603,7 +605,8 @@ export class CampScene extends Scene {
     const iw = ic ? ic.w + 2 : 0;
     const w = textWidth(there + text) + (place ? 6 : 16) + iw;
     const x = Math.max(2, Math.min(318 - w, tx(k.x - w / 2)));
-    const y = above ? Math.max(20, above.y - 14) : Math.max(20, ty(k.y - k.h - 26));
+    // on his bubble: above it, or under it when there is no room above (never over its words)
+    const y = above ? (above.y - 14 >= 20 ? above.y - 14 : above.y + above.h + 2) : Math.max(20, ty(k.y - k.h - 26));
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
     const ink = inkOf('icon');
     uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
@@ -670,7 +673,8 @@ export class CampScene extends Scene {
     // with a small arrow that points their way, never a tail to nowhere; slid along that edge off her and his heads, the
     // icons and the target (it keeps its spot while that stays free)
     if (!cur.at && sp && (ax < 0 || ax > 320 || ay < 0 || ay > 180)) {
-      const clampE = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(22, Math.min(150 - h, Math.round(c.y))) });
+      // 8 px of gutter at the sides: the arrow stays on screen
+      const clampE = (c) => ({ x: Math.max(8, Math.min(312 - w, Math.round(c.x))), y: Math.max(22, Math.min(150 - h, Math.round(c.y))) });
       const home = clampE({ x: ax - w / 2, y: ay - h - 4 });
       const covers = (c) => avoid.reduce((n, a) => n + overOf(c, a), 0);
       const side = ax < 0 || ax > 320;
@@ -685,8 +689,8 @@ export class CampScene extends Scene {
       this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
       const ang = Math.atan2(ay - (c.y + h / 2), ax - (c.x + w / 2));
       const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
-      const px = Math.round(c.x + w / 2 + Math.cos(ang) * r);
-      const py = Math.round(c.y + h / 2 + Math.sin(ang) * r);
+      const px = Math.max(3, Math.min(317, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
+      const py = Math.max(3, Math.min(177, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
       const arrow = getArt('ui:arrow');
       if (arrow?.draw) arrow.draw(ctx, px, py, ang);
       else {
@@ -954,7 +958,10 @@ export class CampScene extends Scene {
       label(ctx, md.card, 160, 82, ink.key);
       label(ctx, 'Space', 160, 98, ink.key);
     } else if (md.kind === 'social') {
-      this._panel(ctx, 70, 120, 180, 30);
+      // her question stays up with the choices (its bubble lasts only a moment)
+      const ask = g.lines.get(md.social.ask);
+      const pk = this._panel(ctx, 70, 100, 180, 50);
+      if (ask) drawText(ctx, `${md.social.guest === 'emma' ? 'Emma' : 'Guest'}: ${ask.text}`, 76, 106, pk.text);
       const ink = inkOf('choice');
       md.social.choices.forEach((c, i) => {
         const x = 90 + i * 80;
