@@ -8,6 +8,8 @@ export function keybarModel(g, target) {
   const m = g.m;
   const s = m.stefy;
   const k = m.mikkel;
+  // nothing is left to press once the day is over
+  if (g.finished) return [];
   // an open card or map owns the keys
   if (g.modal) return g.modal.keybar?.() || [];
   // the open guest book takes Space only to close it

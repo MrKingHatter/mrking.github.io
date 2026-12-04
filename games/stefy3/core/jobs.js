@@ -6,6 +6,8 @@ export const ALBUM_TOTAL = 45;
 const FULL_DISASTER_S = 2.5;
 const SHORT_DISASTER_S = 1;
 const COMBO_S = 2;
+// a mess's reaction stays up at least this long before the undo's reply takes its place
+const MIN_READ_S = 1.5;
 
 const refOfPlace = (id, m) => (m.zones.has(id) ? { type: 'zone', id } : m.people.has(id) ? { type: 'person', id } :
   id === 'mikkel' ? { type: 'mikkel', id: 'M' } : { type: 'obj', id });
@@ -20,6 +22,7 @@ export class Jobs {
     this.tries = {};
     this.clueBack = new Set();
     this.disasters = [];
+    this.pendingUndo = [];
     this.stars = { happy: false, flower: false, combo: 0 };
     this.socialDone = false;
     this.progressT = 0;
@@ -225,8 +228,17 @@ export class Jobs {
     const def = DISASTERS[d.id];
     // its reaction and why, up or still waiting, are past: the undo answers now (Ciao bølle's correction never comes
     // after the cyclist is back and checked in)
-    g.bub?.cancel(d.conv);
-    if (!d.short && def.undo) g.say(def.undo, 'reply', g.lineWho(def.undo));
+    g.bub?.cancel(d.conv, true);
+    if (!d.short && def.undo) {
+      // a reaction that has been up under 1.5 s stays readable: the undo answers once it has had that long
+      const cur = g.bub?.current;
+      const wait = cur && cur.conv === d.conv ? Math.max(0, MIN_READ_S - (g.bub.t - cur.start)) : 0;
+      if (wait > 0) this.pendingUndo.push({ at: g.t + wait, id: def.undo });
+      else {
+        g.bub?.cancel(d.conv);
+        g.say(def.undo, 'reply', g.lineWho(def.undo));
+      }
+    } else g.bub?.cancel(d.conv);
     this.log.push({ t: g.t, ev: 'undo', disaster: d.id });
     g.onUndo?.(d);
   }
@@ -235,6 +247,10 @@ export class Jobs {
   update(dt) {
     const g = this.g;
     for (const d of [...this.disasters]) if (d.short && g.t >= d.until) this.undo(d);
+    for (const p of this.pendingUndo.filter(x => g.t >= x.at)) {
+      this.pendingUndo = this.pendingUndo.filter(x => x !== p);
+      g.say(p.id, 'reply', g.lineWho(p.id));
+    }
     this._combo(dt);
   }
 
