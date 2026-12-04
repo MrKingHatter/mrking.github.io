@@ -186,7 +186,7 @@ function parkClear(g, dt) {
   const to = clearOfActors(m, { x: k.x, y: k.y });
   if (!to) return;
   const d = Math.hypot(to.x - k.x, to.y - k.y);
-  const s = Math.min(1, 140 * dt / (d || 1));
+  const s = Math.min(1, 60 * dt / (d || 1));
   k.x += (to.x - k.x) * s;
   k.y += (to.y - k.y) * s;
 }
