@@ -64,7 +64,7 @@ export const DAY1 = {
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
-    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], exchange: true, open: ['jChair', 'j4'], keyHint: 'r' },
+    { id: 'chair', on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
     { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, nap: 'dream1' },
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
@@ -85,7 +85,7 @@ export const DAY1 = {
     b_emma: { done: 'j3' },
     b_ladder: { held: 'ladder', underWay: 'j3' },
     b_chair: { held: 'chair', done: ['jChair', 'j4'] },
-    b_seaYes: { held: 'chair', done: ['jChair', 'j4'] },
+    b_seaYes: { done: ['jChair', 'j4'] },
     b_cyclist: { underWay: 'j5' },
     b_leak: { underWay: 'j6' },
     b_lastShower: { underWay: 'j6' },
