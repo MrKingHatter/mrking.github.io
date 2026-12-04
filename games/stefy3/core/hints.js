@@ -67,8 +67,12 @@ export class Hints {
     this.recallIx = (this.recallIx + 1) % open.length;
     const j = open[this.recallIx];
     const last = j.recallLast && g.jobs.list.every(x => x === j || x.state === 'done');
+    // its thing already in someone's hands: not "where did it go?", but where it goes (the held line)
+    const st = g.jobs.nextStep(j);
+    const k = g.m.mikkel;
+    const inHand = st?.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(st.thing);
     g.ev('recall', j.id);
-    return g.say(last ? j.recallLast : j.recall, 'reply', 'S');
+    return g.say(inHand && (j.recallHeld || j.hintHeld) ? j.recallHeld || j.hintHeld : last ? j.recallLast : j.recall, 'reply', 'S');
   }
 
   /** Space or E pressed, or job progress: the timer starts again. */
