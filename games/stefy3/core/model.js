@@ -93,7 +93,7 @@ export function besideActor(m, a, from, radii = [16, 22, 28]) {
       const ang = (i / 16) * Math.PI * 2;
       const x = a.x + Math.cos(ang) * r;
       const y = a.y + Math.sin(ang) * r * 0.6;
-      if (!m.mask.fits(x, y) || Math.hypot(x - a.x, y - a.y) < 14 || others.some(p => Math.hypot(x - p.x, y - p.y) < 14)) continue;
+      if (!m.mask.fits(x, y) || Math.hypot(x - a.x, y - a.y) < 14 || onActor(a, x, y) || others.some(p => Math.hypot(x - p.x, y - p.y) < 14)) continue;
       const d = Math.hypot(x - from.x, y - from.y);
       if (!best || d < best.d) best = { x, y, d };
     }
