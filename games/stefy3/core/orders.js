@@ -176,11 +176,11 @@ export function updateMikkel(g, dt) {
   parkClear(g, dt);
 }
 
-/** Mikkel standing still (or working) is never left on top of Stefy or a guest who walked into him: he eases to the nearest free spot. */
+/** Mikkel (standing, working, walking an order or a script) is never left on top of Stefy or a guest who walked into him: he eases to the nearest free spot. */
 function parkClear(g, dt) {
   const m = g.m;
   const k = m.mikkel;
-  if (!k.present || k.script || k.path?.length || k.pose === 'sit' || k.pose === 'nap' || g.dusk?.active) return;
+  if (!k.present || k.pose === 'sit' || k.pose === 'nap' || g.dusk?.active) return;
   const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && (Math.hypot(a.x - k.x, a.y - k.y) < 10 || onActor(a, k.x, k.y)));
   if (!near.length) return;
   const to = clearOfActors(m, { x: k.x, y: k.y });

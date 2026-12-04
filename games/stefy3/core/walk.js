@@ -1,6 +1,6 @@
 /** walk.js - free 8-way walking for Stefy, path following for Mikkel and the guests, and his follow spot behind her */
 import { findPath, nearestWalkable } from './nav.js';
-import { STEFY_SPEED, MIKKEL_SPEED, besideActor } from './model.js';
+import { STEFY_SPEED, MIKKEL_SPEED, besideActor, clearOfActors } from './model.js';
 
 const FOLLOW_BACK = 32;
 const FOLLOW_SIDE = 16;
@@ -76,6 +76,8 @@ export function followPath(a, m, goal, speed, dt) {
 /** Mikkel walks to `goal` with the stuck rule (no progress for 2 s: re-plan and say "...wait"; off-screen: skip a cell). */
 export function walkMikkel(g, goal, dt) {
   const k = g.m.mikkel;
+  // an end point never lies inside anyone's body (she or a guest may have walked onto it since it was chosen)
+  goal = clearOfActors(g.m, goal);
   const before = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : Infinity;
   const r = followPath(k, g.m, goal, MIKKEL_SPEED, dt);
   const after = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : 0;
