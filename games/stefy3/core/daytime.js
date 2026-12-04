@@ -7,6 +7,9 @@ const T = 16;
 // the noon nap: 30 s from dozing off to waking (plan 2.2), the first DOZE_S on the map before the dream fades in
 const NAP_S = 30;
 const DOZE_S = 1.5;
+// Mikkel's drawn size for the nap spot (half his frame's width, his height)
+const NAP_HALF_W = 8;
+const NAP_H = 30;
 export const NAP_KEYS = [{ key: 'Space/Esc', text: 'wake up' }];
 // a change of the time of day (noon to dusk, dusk to night) is a cross-dissolve of this long, eased in and out; the
 // music turns over at its middle (sound.js)
@@ -115,8 +118,32 @@ export class Beats {
   }
 }
 
+/** Mikkel's drawn box at feet (x, y) is clear of every thing, place and guest standing in front of him. */
+function inSight(g, x, y) {
+  const r = { x: x - NAP_HALF_W, y: y - NAP_H, w: NAP_HALF_W * 2, h: NAP_H };
+  const hides = (b) => b && b.y + b.h > y && b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h;
+  for (const o of g.m.objects.values()) if (o.visible && !o.heldBy && hides(boxOf(g.m, { type: 'obj', id: o.id }))) return false;
+  for (const p of g.m.people.values()) if (p.visible && hides(boxOf(g.m, { type: 'person', id: p.id }))) return false;
+  return true;
+}
+
+/** Where he walks before the nap: null where he stands is fine (in sight, near her), else beside her in sight. */
+function napSpot(g) {
+  const k = g.m.mikkel;
+  const s = g.m.stefy;
+  if (!k.present) return null;
+  if (inSight(g, k.x, k.y) && Math.hypot(k.x - s.x, k.y - s.y) <= 40) return null;
+  for (const [dx, dy] of [[20, 0], [-20, 0], [20, 10], [-20, 10], [0, 16], [28, 4], [-28, 4]]) {
+    const x = s.x + dx;
+    const y = s.y + dy;
+    if (g.m.mask.fits(x, y) && inSight(g, x, y)) return { x, y };
+  }
+  return null;
+}
+
 /**
- * The noon nap (plan 2.2 day flow, step 4): once the camp is quiet she and Mikkel doze off where they stand, the dream
+ * The noon nap (plan 2.2 day flow, step 4): once the camp is quiet she and Mikkel doze off where they stand (he first
+ * steps beside her if something stands in front of him), the dream
  * plays (scenes/nap.js shows it) and both wake after NAP_S seconds, or at once on Space / Esc.
  * phase: null | 'settle' (waiting for a quiet camp) | 'doze' | 'dream'; `done` once they woke.
  */
@@ -132,6 +159,7 @@ export class Nap {
     this.phase = 'settle';
     this.dream = dream;
     this.t = 0;
+    this._placed = false;
   }
 
   _quiet(g) {
@@ -181,7 +209,15 @@ export class Nap {
     if (!this.phase) return;
     this.t += dt;
     if (this.phase === 'settle') {
-      if (this._quiet(g)) this._doze(g);
+      if (!this._quiet(g)) return;
+      // he lies down beside her where nothing stands in front of him (behind the pitched tent only his hair showed)
+      const spot = this._placed ? null : napSpot(g);
+      this._placed = true;
+      if (spot) {
+        g.m.mikkel.script = spot;
+        return;
+      }
+      this._doze(g);
       return;
     }
     if (this.phase === 'doze' && this.t >= DOZE_S) {
