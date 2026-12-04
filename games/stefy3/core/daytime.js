@@ -166,7 +166,10 @@ export class Nap {
   _quiet(g) {
     const s = g.m.stefy;
     const k = g.m.mikkel;
-    return !g.bub.current && !g.modal && !g.dusk.phase && !g.jobs.disasters.length && !s.pose && !s.busy
+    const waiting = g.bub.queue.some(q => q.keep);
+    if (!waiting) this._waitFrom = null;
+    else if (this._waitFrom == null) this._waitFrom = g.t;
+    return (!g.bub.current && (!waiting || g.t - this._waitFrom > 8)) && !g.modal && !g.dusk.phase && !g.jobs.disasters.length && !s.pose && !s.busy
       && !k.order && !k.pending && !k.script && !k.pose;
   }
 

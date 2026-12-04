@@ -80,7 +80,7 @@ export class CampGame {
     }
     this._doneAt = {};
     // a done line whose speaker is off screen waits for them (through the nap), and is not stale by the clock then
-    this.bub.keeps = (l) => doneLine.has(l.id);
+    this.bub.keeps = (l) => doneLine.has(l.id) || messOf.has(l.id);
     this.bub.frozen = () => this.nap.phase !== null || !!this.modal;
     this.bub.blocked = () => this.modal?.kind === 'social';
     this.bub.over = (l, item) => {
@@ -98,7 +98,7 @@ export class CampGame {
       if (doneLine.has(l.id)) {
         const at = this._doneAt[doneLine.get(l.id)];
         if (at === undefined) return false;
-        const later = Object.values(this._doneAt).some(t => t > at + DONE_GAP_S);
+        const later = !item?.keep && Object.values(this._doneAt).some(t => t > at + DONE_GAP_S);
         return later || (!item?.keep && this.t - at > DONE_FRESH_S);
       }
       return false;

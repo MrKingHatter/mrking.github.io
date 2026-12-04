@@ -16,6 +16,8 @@ const OFFSCREEN_WAIT_S = 4;
 const WALKED_S = 0.5;
 // a job's done line (`keeps`) waits this long, outside a nap or modal, for its speaker to come into view
 const KEEP_WAIT_S = 45;
+// a needed or done line stays up at least this long: her own key reply waits for it instead of cutting it short
+const HOLD_S = 1.5;
 
 export class Bubbles {
   /** @param {Map<string, object>} lines - every line by id */
@@ -43,6 +45,7 @@ export class Bubbles {
     this.keeps = null;
     this.frozen = null;
     this.blocked = null;
+    this.held = null;
     this.offscreenDropped = 0;
     this.walkedAway = 0;
     this.rushedAt = null;
@@ -63,7 +66,7 @@ export class Bubbles {
     if (!line) return false;
     if (conv && this._deadConv.has(conv)) return false;
     if (line.kind === 'story' && kind !== 'reply' && this._saidStory(line.id)) return false;
-    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at, bornAt: this.t, conv };
+    const item = { line, kind, speaker: speaker || line.who, needed: !!line.needed, at, bornAt: this.t, conv, keep: !!this.keeps?.(line) };
     const ok = this._say(item);
     if (!ok && conv) this.cancel(conv);
     return ok;
@@ -79,6 +82,12 @@ export class Bubbles {
     if (kind === 'reply') {
       // her press while needed lines still wait (or cutting one short): she acts faster than she reads
       const cur = this.current;
+      // a needed or done line just shown is read first: her reply comes once it has had HOLD_S (not in a nap or modal)
+      if (cur && cur.kind === 'needed' && !cur.reshow && this.t - cur.start < HOLD_S && !this.frozen?.()) {
+        this.held = item;
+        return true;
+      }
+      this.held = null;
       if (this.queue.some(q => q.needed) || (cur && cur.needed && this.t - cur.start < cur.min)) this.rushedAt = this.t;
       this._interrupt();
       this._show(item);
@@ -95,7 +104,6 @@ export class Bubbles {
     // a flavour line from someone out of view waits a moment for them (never shown pinned to the screen's edge)
     if (this.inView && !this.inView(item, true)) {
       if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
-      item.keep = !!this.keeps?.(line);
       item.staleAt = this.t + (item.keep ? KEEP_WAIT_S : OFFSCREEN_WAIT_S);
       item.offscreen = true;
       this.queue.push({ ...item, queuedAt: this.t });
@@ -104,7 +112,7 @@ export class Bubbles {
     if (this.blocked?.() && !this.current) {
       // a modal about the actors is open: nothing else speaks over it
       if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
-      item.staleAt = this.t + BUDGET.flavourStaleS;
+      item.staleAt = this.t + (item.keep ? KEEP_WAIT_S : BUDGET.flavourStaleS);
       this.queue.push({ ...item, queuedAt: this.t });
       return true;
     }
@@ -115,7 +123,7 @@ export class Bubbles {
       else {
         // ambient lines are dropped, never queued; other flavour waits, and is dropped once stale
         if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
-        item.staleAt = this.t + BUDGET.flavourStaleS;
+        item.staleAt = this.t + (item.keep ? KEEP_WAIT_S : BUDGET.flavourStaleS);
         this.queue.push({ ...item, queuedAt: this.t });
         return true;
       }
@@ -266,6 +274,11 @@ export class Bubbles {
       }
       if (done && this.current === cur) this._close(true);
     }
+    if (this.held && (!this.current || this.current.kind !== 'needed' || this.t - this.current.start >= HOLD_S || this.frozen?.())) {
+      const h = this.held;
+      this.held = null;
+      this._say(h);
+    }
     if (this.frozen?.()) for (const q of this.queue) if (q.keep) q.staleAt += dt;
     while (!this.current && this.queue.length && !this.blocked?.()) {
       // a waiting line that is no longer true (the job it named got done meanwhile) goes unshown
@@ -301,7 +314,7 @@ export class Bubbles {
       const next = this.queue.shift();
       // only a flavour line that needed lines went ahead of, and that has gone stale meanwhile, is dropped;
       // at a reading pace nothing passes it, so nothing is dropped
-      if (!next.needed && next.passed && this.t > next.staleAt) {
+      if (!next.needed && !next.keep && next.passed && this.t > next.staleAt) {
         this.staleDropped++;
         this.cancel(next.conv);
         continue;
