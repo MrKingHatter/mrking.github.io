@@ -137,6 +137,8 @@ const carryOf = (frames, edits) => frames.map((g) => paint(g, edits));
 const SIT_FRONT = seat(MIKKEL_FRONT, 4, 22, ['....kkkkkkkk....', '.....kk..kk.....', '.....ZZ..ZZ.....', blank(16)]);
 const SIT_BACK = seat(MIKKEL_BACK, 4, 22, ['.....KKKKKK.....', ...blankRows(16, 3)]);
 const SIT_LEFT = seat(LEFT, 4, 21, ['..kkkkkkkkk.....', '..kk............', '..kk............', '.ZZZ............', blank(16)]);
+// the nap's little z over his head (cream, outlined by the registry)
+const ZZ = [[12, 0, 'www'], [14, 1, 'w'], [13, 2, 'w'], [12, 3, 'www']];
 
 // knocked flat: on his back, head to the left (face down from behind)
 const DOWN = [
@@ -175,10 +177,11 @@ export const MIKKEL = {
     carry: { front: carryOf(WALK.front, ARMS_UP), back: carryOf(WALK.back, ARMS_UP), left: carryOf(WALK.left, ARMS_UP_L) },
     hold: { front: [paint(MIKKEL_FRONT, ARMS_UP)], back: [paint(MIKKEL_BACK, ARMS_UP)], left: [paint(LEFT, ARMS_UP_L)] },
     sit: { front: [SIT_FRONT], back: [SIT_BACK], left: [SIT_LEFT] },
+    // asleep: eyes shut behind the glasses (no pupils), a small mouth, the head tipped, a little z (as Stefy's)
     nap: {
-      front: [swap(shift(SIT_FRONT, 4, 14, 1), { e: 'g' }, 4, 14)],
-      back: [shift(SIT_BACK, 4, 14, 1)],
-      left: [swap(shift(SIT_LEFT, 4, 14, -1), { e: 'g' }, 4, 14)],
+      front: [paint(shift(paint(swap(SIT_FRONT, { e: 'l' }, 4, 14), [[7, 12, 's']]), 4, 14, 1), ZZ)],
+      back: [paint(shift(SIT_BACK, 4, 14, 1), ZZ)],
+      left: [paint(shift(swap(SIT_LEFT, { e: 'l' }, 4, 14), 4, 14, -1), ZZ)],
     },
     down: { front: [DOWN], back: [DOWN_BACK], left: [DOWN] },
     soggy: { front: [SOGGY_FRONT], back: [SOGGY_BACK], left: [SOGGY_LEFT] },
