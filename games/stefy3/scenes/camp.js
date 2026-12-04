@@ -699,30 +699,40 @@ export class CampScene extends Scene {
       const home = clampE({ x: ax - w / 2, y: ay - h - 4 });
       const covers = (c) => avoid.reduce((n, a) => n + overOf(c, a), 0);
       const side = ax < 0 || ax > 320;
+      // where the arrow's tip lands for a bubble at c, and whether that is up among the To do chips (their own arrowheads)
+      const tipOf = (c) => {
+        const ang = Math.atan2(ay - (c.y + h / 2), ax - (c.x + w / 2));
+        const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
+        const px = Math.max(9, Math.min(311, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
+        const py = Math.max(9, Math.min(171, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
+        return { ang, px, py, chips: py < 24 && px < (this._facesRight || 0) + 6 };
+      };
       const slide = [0, -24, 24, -48, 48, -72, 72, -96, 96, -130, 130, -170, 170];
-      const keep = this._edgeAt?.item === cur && !covers(this._edgeAt.c) ? this._edgeAt.c : null;
+      const keep = this._edgeAt?.item === cur && !covers(this._edgeAt.c) && !tipOf(this._edgeAt.c).chips ? this._edgeAt.c : null;
       const cands = slide.map(d => clampE(side ? { x: home.x, y: home.y + d } : { x: home.x + d, y: home.y }));
-      const c = keep || cands.find(k => !covers(k)) || cands.reduce((b, k) => (covers(k) < covers(b) ? k : b));
+      // a spot clear of the heads and icons whose arrow points at the speaker from outside the chips; failing that one
+      // whose arrow turns out of the bubble's side; failing that the one that covers least
+      const c = keep || cands.find(k => !covers(k) && !tipOf(k).chips) || cands.find(k => !covers(k)) || cands.reduce((b, k) => (covers(k) < covers(b) ? k : b));
       this._edgeAt = { item: cur, c };
       this._bubPin = null;
       this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y);
       this.bubbleEdge = true;
       this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
-      const ang = Math.atan2(ay - (c.y + h / 2), ax - (c.x + w / 2));
-      const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
-      const px = Math.max(9, Math.min(311, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
-      const py = Math.max(9, Math.min(171, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
-      // a tip up among the To do chips (their own arrowheads) would hide: it points out of the bubble's side instead
-      if (py < 24 && px < (this._facesRight || 0) + 6) {
+      const { ang, px, py, chips } = tipOf(c);
+      // a tip up among the To do chips would hide: it points out of the bubble's side instead (only when no spot avoids it)
+      if (chips) {
         const left = Math.cos(ang) < 0 || c.x + w + 9 > 318;
-        arrowTri(ctx, left ? c.x - 5 : c.x + w + 5, Math.round(c.y + h / 2), left ? Math.PI : 0, 1);
+        this.bubbleArrow = { x: left ? c.x - 5 : c.x + w + 5, y: Math.round(c.y + h / 2), ang: left ? Math.PI : 0 };
+        arrowTri(ctx, this.bubbleArrow.x, this.bubbleArrow.y, this.bubbleArrow.ang, 1);
         return;
       }
       // a solid triangle with a dark rim, tip toward the speaker, base on the bubble edge
+      this.bubbleArrow = { x: px, y: py, ang };
       arrowTri(ctx, px, py, ang, 1);
       return;
     }
     this.bubbleEdge = false;
+    this.bubbleArrow = null;
     // pinned: the spot is chosen once per bubble as an offset from the speaker, and follows the speaker on a loose leash
     // (it stays put through small wobbles); it is chosen again only when it would cover something or its size changed
     let pin = this._bubPin;
