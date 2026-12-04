@@ -712,6 +712,12 @@ export class CampScene extends Scene {
       const r = Math.min(Math.abs((w / 2 + 5) / (Math.cos(ang) || 1e-6)), Math.abs((h / 2 + 5) / (Math.sin(ang) || 1e-6)));
       const px = Math.max(9, Math.min(311, Math.round(c.x + w / 2 + Math.cos(ang) * r)));
       const py = Math.max(9, Math.min(171, Math.round(c.y + h / 2 + Math.sin(ang) * r)));
+      // a tip up among the To do chips (their own arrowheads) would hide: it points out of the bubble's side instead
+      if (py < 24 && px < (this._facesRight || 0) + 6) {
+        const left = Math.cos(ang) < 0 || c.x + w + 9 > 318;
+        arrowTri(ctx, left ? c.x - 5 : c.x + w + 5, Math.round(c.y + h / 2), left ? Math.PI : 0, 1);
+        return;
+      }
       // a solid triangle with a dark rim, tip toward the speaker, base on the bubble edge
       arrowTri(ctx, px, py, ang, 1);
       return;
@@ -821,6 +827,7 @@ export class CampScene extends Scene {
       }
       x += w + 2;
     }
+    this._facesRight = faces.length ? x : 0;
     // first-time captions, one at a time: what the row is, then (when one first shows) what its S and M letters mean
     this._hudTip(ctx, g, 'faces', faces.length > 0, 3, 'Who waits, and for what');
     this._hudTip(ctx, g, 'clue', letters && this._hudTipDone(g, 'faces'), 3, 'S: Stefy\'s job  M: Mikkel\'s');
