@@ -412,6 +412,7 @@ export class CampScene extends Scene {
         if (k.carrying) this._carried(ctx, m.objects.get(k.carrying), k, tx, ty, 'mikkel');
       } });
     }
+    const bodies = Object.fromEntries(drawables.filter(d => d.id).map(d => [d.id, d.rect]));
     const over = this._overPlaces(g, ctx, drawables, tx, ty);
     this.overPlaces = over.map(d => ({ id: d.over, y: d.y, rects: d.rects }));
     drawables.push(...over);
@@ -450,15 +451,24 @@ export class CampScene extends Scene {
     this.floatBoxes = [...(bb ? [{ ...bb, what: 'bubble' }] : []), ...this.iconBoxes.filter(b => b.what === 'hint')];
     const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
+    // a key hint also keeps off the people's faces and bodies and the outlined target (a pitch is ground: not avoided)
+    const scr = (r) => ({ x: tx(r.x), y: ty(r.y), w: r.w, h: r.h });
+    const tb = tgt && tgt.type !== 'zone' ? boxOf(m, tgt) : null;
+    const avoid = [...Object.values(bodies).map(scr), ...(tb ? [scr(tb)] : [])];
+    const covers = (b) => avoid.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     for (const h of (g.dusk.active || g.finished ? [] : g.keyHints.list()).reverse()) {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
-      const at = h.on === 'S' ? { x: s.x, y: s.y - s.h - 16 } : h.on === 'M' ? (k.present ? { x: k.x, y: k.y - k.h - 16 } : null) : (() => {
+      const head = (id, a) => ({ x: a.x, y: Math.min(a.y - a.h - 16, bodies[id] ? bodies[id].y - 13 : Infinity) });
+      const at = h.on === 'S' ? head('stefy', s) : h.on === 'M' ? (k.present ? head('mikkel', k) : null) : (() => {
         const o = m.objects.get(h.on);
         return o && o.visible && !o.heldBy ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
       })();
       if (!at) continue;
       const w = textWidth(h.text) + 6;
-      const box = [0, -14, 14, -28, 28].map(dy => ({ x: tx(at.x - w / 2), y: ty(at.y) + dy, w, h: 12, what: 'key' })).find(b => !clash(b));
+      const side = w / 2 + 14;
+      const spots = [[0, 0], [0, -14], [0, 14], [0, -28], [0, 28], [-side, 0], [side, 0], [-side, -14], [side, -14]];
+      const cands = spots.map(([dx, dy]) => ({ x: tx(at.x - w / 2 + dx), y: ty(at.y) + dy, w, h: 12, what: 'key' }));
+      const box = cands.find(b => !clash(b) && !covers(b)) || cands.slice(0, 5).find(b => !clash(b));
       if (!box) continue;
       taken.push(box);
       this.floatBoxes.push(box);
