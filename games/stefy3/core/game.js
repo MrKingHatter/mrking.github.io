@@ -221,7 +221,7 @@ export class CampGame {
   }
 
   pool(obj, who) {
-    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this.m.done);
+    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this.m.done, this.day.day);
   }
 
   pickLine(obj) {

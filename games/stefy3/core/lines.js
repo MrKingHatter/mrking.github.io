@@ -32,16 +32,23 @@ export class Lines {
 
   /**
    * The next line of an object's pool for 'S', 'M' or a guest (time: 'day' | 'eve' picks the evening pool when it has
-   * one; done: the jobs done, for lines with until / since). A pool that changed with the jobs starts again at its top.
+   * one; done: the jobs done, for lines with until / since; day: the day number, so an object's line of that day comes
+   * before its any-day lines). A pool that changed with the jobs starts again at its top.
    */
-  next(obj, who, time = 'day', done = null) {
+  next(obj, who, time = 'day', done = null, day = null) {
     const every = this.pools.get(obj + ':' + who) || [];
     const all = every.filter(l => fitsDone(l, done));
     if (!all.length) return null;
     const eve = all.filter(l => l.time === 'eve');
-    const pool = time === 'eve' && eve.length ? eve : all.filter(l => l.time !== 'eve');
+    let pool = eve;
+    if (time !== 'eve' || !eve.length) {
+      const by = all.filter(l => l.time !== 'eve');
+      const today = day ? by.filter(l => l.kind !== 'object' || l.day === day || l.day === null) : [];
+      // the day's own lines first, then the any-day ones; a day with none of its own falls back to the whole pool
+      pool = today.length ? [...today.filter(l => l.day !== null), ...today.filter(l => l.day === null)] : by;
+    }
     const stage = [...new Set(every.flatMap(l => [l.until, l.since]).filter(id => id && done?.has(id)))].sort().join(',');
-    const key = obj + ':' + who + ':' + (pool === eve ? 'eve' : 'day') + (stage ? '@' + stage : '');
+    const key = obj + ':' + who + ':' + (pool === eve ? 'eve' : 'day' + (day || '')) + (stage ? '@' + stage : '');
     const n = this.pos[key] || 0;
     this.pos[key] = n + 1;
     if (n < pool.length) return pool[n];
