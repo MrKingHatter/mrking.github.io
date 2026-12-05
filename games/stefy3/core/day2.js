@@ -276,7 +276,9 @@ function day2Feature() {
         const l = m.people.get(p.follows);
         if (!l?.visible) continue;
         p.visible = true;
-        const tx = (l.goal?.x ?? l.x) + FOLLOW_DX;
+        // on their own side of the guest (or the side the data gives), so they never walk through them to get there
+        const side = p.side || (p.x >= l.x ? 1 : -1);
+        const tx = (l.goal?.x ?? l.x) + side * Math.abs(FOLLOW_DX);
         const ty = (l.goal?.y ?? l.y) + FOLLOW_DY;
         if (!p.goal && Math.hypot(tx - p.x, ty - p.y) > FOLLOW_SLACK) {
           const at = nearestWalkable(m.mask, tx, ty, 24);

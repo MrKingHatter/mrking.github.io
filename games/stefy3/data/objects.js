@@ -52,5 +52,5 @@ export const PEOPLE = [
   { id: 'fisherman', name: 'the fisherman', tag: 'place', area: 'reception', size: [12, 22], color: '#5a7a5a', from: 'day2' },
   { id: 'germanKid', name: 'the German family', tag: 'place', area: 'reception', size: [10, 16], color: '#d0b040', from: 'day2' },
   { id: 'dutchWoman', name: 'the Dutch couple', tag: 'place', area: 'reception', size: [12, 22], color: '#e08030', from: 'day2' },
-  { id: 'dutchMan', name: 'the Dutch couple', tag: 'place', area: 'reception', size: [12, 22], color: '#e09050', from: 'day2', follows: 'dutchWoman' },
+  { id: 'dutchMan', name: 'the Dutch couple', tag: 'place', area: 'reception', size: [12, 22], color: '#e09050', from: 'day2', follows: 'dutchWoman', side: 1 },
 ];
