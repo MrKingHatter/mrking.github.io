@@ -76,7 +76,7 @@ export class Hints {
     const k = g.m.mikkel;
     const inHand = st?.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(st.thing);
     g.ev('recall', j.id);
-    const id = inHand && (j.recallHeld || j.hintHeld) ? j.recallHeld || j.hintHeld : last ? j.recallLast : j.recall;
+    const id = inHand && (j.recallHeld || j.hintHeld) ? j.recallHeld || j.hintHeld : last ? j.recallLast : st?.recall || j.recall;
     return later ? g.bub.sayAfter(id, 'reply', 'S') : g.say(id, 'reply', 'S');
   }
 
@@ -137,7 +137,7 @@ export class Hints {
     this.count[id] = (this.count[id] || 0) + 1;
     // the thing already in someone's hands: the hint names where it goes, not where it lies
     const inHand = n.step.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(n.step.thing);
-    const hintId = lineId || (inHand && n.job.hintHeld) || n.job.hint;
+    const hintId = lineId || (inHand && n.job.hintHeld) || n.step.hint || n.job.hint;
     if (ready) g.say(hintId, 'reply', k.present ? 'M' : 'S');
     else g.bub.sayAfter(hintId, 'reply', k.present ? 'M' : 'S');
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');

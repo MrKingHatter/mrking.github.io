@@ -7,8 +7,9 @@ import { CampScene } from '../scenes/camp.js';
 import { NapScene } from '../scenes/nap.js';
 import * as MAP from '../data/map.js';
 import { OBJECTS, PEOPLE } from '../data/objects.js';
-import { ZONES } from '../data/zones.js';
+import { ZONES, ZONES_D2 } from '../data/zones.js';
 import { DAY1 } from '../data/days/day1.js';
+import { DAY2 } from '../data/days/day2.js';
 import { OBJECT_LINES } from '../data/lines-camp.js';
 import { GATE_LINES } from '../data/lines-gate.js';
 import { RECEPTION_LINES } from '../data/lines-reception.js';
@@ -24,11 +25,30 @@ import { YARD } from '../data/yard.js';
 import { SFX } from '../data/sfx.js';
 import { TRACKS } from '../data/music.js';
 import { yardFeatures } from './yard.js';
+import { day2Features } from './day2.js';
 
 const LINES = [OBJECT_LINES, GATE_LINES, RECEPTION_LINES, SHOWERS_LINES, UPPER_LINES, BAR_LINES, BEACH_LINES, WOOD_LINES,
   SIT_LINES, TOY_LINES, SEAGULL_LINES];
 
 export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: LINES };
+
+/** The map as it stands on a day: day 2 on adds the lower pitches, the beach and the day's spots. */
+export function mapFor(day) {
+  if (day < 2) return MAP;
+  const A = MAP.DAY2_ADDS;
+  return { ...MAP, AREAS: [...MAP.AREAS, ...A.AREAS], WALK: [...MAP.WALK, ...A.WALK], SPOTS: { ...MAP.SPOTS, ...A.SPOTS } };
+}
+
+/** A day's camp data (1 or 2); eatures the day's own mechanics. */
+export function campData(day = 1) {
+  if (day < 2) return CAMP_DATA;
+  return { map: mapFor(2), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2], day: DAY2, lines: LINES, features: day2Features };
+}
+
+/** The day a camp scene starts: the save's day, or the day asked for (a finished day 1 goes on to day 2). */
+export function dayOf(params = {}) {
+  return params.save?.day || params.day || 1;
+}
 
 let _current = null;
 
@@ -83,7 +103,7 @@ export function bootCamp(o) {
   world.addSystem(new PresentSystem(offscreen, o.pageCanvas));
   const onGame = (g) => { _current = g; };
   scenes.register(new TitleScene(o.storage));
-  scenes.register(new CampScene({ name: 'camp', data: CAMP_DATA, storage: o.storage, makeCanvas, sfx: SFX, onGame }));
+  scenes.register(new CampScene({ name: 'camp', data: (p) => campData(dayOf(p)), storage: o.storage, makeCanvas, sfx: SFX, onGame }));
   scenes.register(new CampScene({ name: 'yard', data: YARD, storage: null, makeCanvas, sfx: SFX, onGame, features: yardFeatures }));
   scenes.register(new NapScene());
   scenes.switchTo(o.startScene || 'title', o.startParams || {});

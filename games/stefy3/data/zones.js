@@ -7,6 +7,16 @@ export const ZONES = [
   { id: 'pitch2', name: 'pitch 2', rect: [22, 15, 3, 2], kind: 'pitch', area: 'upper' },
 ];
 
+// Day 2's pitches (the check-ins pick them on the picture map) and the beach's sea; only day 2 on loads them (boot.js)
+export const ZONES_D2 = [
+  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper' },
+  { id: 'pitch4', name: 'pitch 4', rect: [12.4, 23.4, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch5', name: 'pitch 5', rect: [11.6, 26.6, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch7', name: 'pitch 7', rect: [24.6, 26.2, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'beachSea', name: 'the sea', rect: [1, 36, 29, 3], kind: 'sea', area: 'beach' },
+];
+
 export const LOCKED = [
   { id: 'longBeach', opensBy: 'j8' },
   { id: 'lowerPitches', opensBy: 'j8' },

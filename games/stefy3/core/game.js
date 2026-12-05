@@ -70,7 +70,7 @@ export class CampGame {
     const jobOfLine = new Map();
     const doneLine = new Map();
     for (const j of this.day.jobs || []) {
-      for (const id of [j.hint, j.hintHeld, j.recall, j.recallLast, ...(j.talk || [])]) if (id) jobOfLine.set(id, j.id);
+      for (const id of [j.hint, j.hintHeld, j.recall, j.recallLast, ...(j.talk || []), ...j.steps.flatMap(s => [s.hint, s.recall])]) if (id) jobOfLine.set(id, j.id);
       if (j.done) doneLine.set(j.done, j.id);
     }
     // a mess's reaction and why it went wrong end with its undo (jobs.js cancels them); its undo line lives until its
@@ -122,7 +122,7 @@ export class CampGame {
     this.nap = new Nap();
     this.features = o.features || [];
     this.touched = new Set();
-    this.time = 'noon';
+    this.time = this.day.startTime || 'noon';
     this.timeFrom = null;
     this.timeAt = null;
     this.modal = null;
@@ -143,6 +143,9 @@ export class CampGame {
     const start = this.data.map.SPOTS.start;
     s.x = start[0] * T;
     s.y = start[1] * T;
+    // the days before this one: what they built stays (a day 2 save carries them too)
+    this.prev = o.prev || o.save?.prev || null;
+    if (this.prev) this._applyPrev(this.prev);
     for (const f of this.features) f.init?.(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
@@ -221,6 +224,8 @@ export class CampGame {
   }
 
   pool(obj, who) {
+    // things of one kind share their lines (the hedge's flowers)
+    obj = this.m.objects.get(obj)?.pool || obj;
     return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this.m.done, this.day.day);
   }
 
@@ -351,11 +356,60 @@ export class CampGame {
       this.keyHints.use('eThis');
       this.keyHints.use('eThere');
     }
+    for (const f of this.features) f.onJobDone?.(this, job);
   }
 
   onUndo(d) {
     if (d.id === 'wrapped') this.keyHints.show('e');
     for (const f of this.features) f.onUndo?.(this, d);
+  }
+
+  onDisaster(d) {
+    for (const f of this.features) f.onDisaster?.(this, d);
+  }
+
+  onStepDone(job, step) {
+    for (const f of this.features) f.onStepDone?.(this, job, step);
+  }
+
+  /** The two of them worked at once (a combo): the day's "both at once" key hint counts it as a use. */
+  onCombo() {
+    this.keyHints.use('both');
+  }
+
+  /**
+   * The days before this one (save.js weekOf): what they did and built, where their things stand, the album; the day's
+   * `cast` back where they stay, Mikkel already at work beside her, and the keys they taught stay taught.
+   */
+  _applyPrev(p) {
+    const m = this.m;
+    for (const id of p.done || []) m.done.add(id);
+    for (const id of p.built || []) m.built.add(id);
+    for (const t of p.things || []) {
+      const o = m.objects.get(t.id);
+      if (!o || o.from === 'day' + this.day.day) continue;
+      o.x = t.x;
+      o.y = t.y;
+      o.visible = t.visible;
+      o.placed = t.placed;
+      if (!t.carry) o.carry = false;
+    }
+    this.jobs.album = [...(p.album || [])];
+    const SP = this.data.map.SPOTS;
+    for (const [who, spot] of Object.entries(this.day.cast || {})) {
+      const q = m.people.get(who);
+      if (!q || !SP[spot]) continue;
+      q.visible = true;
+      q.x = SP[spot][0] * T;
+      q.y = SP[spot][1] * T;
+    }
+    const k = m.mikkel;
+    k.present = true;
+    k.x = m.stefy.x - 20;
+    k.y = m.stefy.y + 4;
+    for (const id of this.day.taught || []) this.keyHints.shown.add(id);
+    this.hints.taught = true;
+    rebuildMask(m);
   }
 
   spawn(who) {
@@ -384,7 +438,13 @@ export class CampGame {
       p.goal = { x: SP.cyclistDesk[0] * T, y: SP.cyclistDesk[1] * T };
     } else {
       const spot = SP[who];
-      if (spot) {
+      // a guest with an arrival spot walks in from it (the gate) to where they wait
+      const from = SP[who + 'From'];
+      if (spot && from) {
+        p.x = from[0] * T;
+        p.y = from[1] * T;
+        p.goal = { x: spot[0] * T, y: spot[1] * T };
+      } else if (spot) {
         p.x = spot[0] * T;
         p.y = spot[1] * T;
       }
@@ -452,14 +512,14 @@ export class CampGame {
         // the oleander bench's first sit keeps day 1's two lines; every other spot (and later sits) draws its own moments
         const key = o.sitKey || o.id;
         const mine = this.lines.pools.has('sit:' + key + ':S');
-        if (this.sitMoments === 0 && o.id === 'bench') {
+        if (this.sitMoments === 0 && o.id === 'bench' && this.lines.get('sit_1')) {
           this.say('sit_1', 'reply', 'S', null, 'sit');
           if (m.mikkel.present) this.say('sit_2', 'needed', 'M', null, 'sit');
         } else if (mine) {
           this.say(this.pool('sit:' + key, 'S'), 'reply', 'S', null, 'sit');
           const take = m.mikkel.present ? this.pool('sit:' + key, 'M') : null;
           if (take) this.say(take, 'needed', 'M', null, 'sit');
-        } else if (this.sitMoments === 0) {
+        } else if (this.sitMoments === 0 && this.lines.get('sit_1')) {
           this.say('sit_1', 'reply', 'S', null, 'sit');
           if (m.mikkel.present) this.say('sit_2', 'needed', 'M', null, 'sit');
         }
@@ -552,8 +612,9 @@ export class CampGame {
         const c = md.social.choices[md.ix];
         this.modal = null;
         this.jobs.socialDone = true;
+        if (c.best) this.jobs.socialBest = true;
         this.say(c.reply, 'reply', 'S', null, 'social');
-        this.say('so_thanks', 'needed', md.social.guest, null, 'social');
+        this.say(c.thanks || 'so_thanks', 'needed', md.social.guest, null, 'social');
         this.ev('social', c.word);
       } else if (inp.esc) this.openPause();
       return;
@@ -822,6 +883,7 @@ export class CampGame {
       k.y = m.stefy.y;
     }
     rebuildMask(m);
+    for (const f of this.features) f.load?.(this, d.feat?.[f.id]);
     this.ev('loaded', d.point);
   }
 

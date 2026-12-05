@@ -2,24 +2,31 @@
 import { standPoint } from './model.js';
 import { walkMikkel } from './walk.js';
 
-export function gatherFeature() {
+/**
+ * opt (a day's own gathering; the yard's by default): pick, her line on a pick; yard: false leaves out the yard's box and
+ * wood pile.
+ */
+export function gatherFeature(opt = {}) {
+  const yard = opt.yard !== false;
   return {
     id: 'gather',
     boxDone: false,
     init(g) {
-      g.bag = { flower: 0, wood: 0 };
+      g.bag = yard ? { flower: 0, wood: 0 } : { ...(g.bag || {}), flower: g.bag?.flower || 0 };
     },
     onSpace(g, t) {
       if (!t || t.type !== 'obj') return false;
-      const o = g.m.objects.get(t.id);
-      if (o.gather) {
-        o.visible = false;
-        g.bag[o.gather]++;
-        g.say('y_gather', 'reply', 'S');
+      const o2 = g.m.objects.get(t.id);
+      if (o2.gather) {
+        o2.visible = false;
+        g.bag[o2.gather] = (g.bag[o2.gather] || 0) + 1;
+        g.say(opt.pick || 'y_gather', 'reply', 'S');
         g.sfx('pickup');
-        g.ev('gather', o.gather);
+        g.ev('gather', o2.gather);
         return true;
       }
+      if (!yard) return false;
+      const o = o2;
       if (o.id === 'fbox' && !this.boxDone) {
         if (g.bag.flower >= 3) {
           g.bag.flower -= 3;
@@ -33,6 +40,7 @@ export function gatherFeature() {
     },
     onE(g, t) {
       const k = g.m.mikkel;
+      if (!yard) return false;
       if (k.held || !t || t.type !== 'obj' || t.id !== 'wood') return false;
       k.orderSeq++;
       k.order = { kind: 'haul', phase: 'toWood', t: 0, seq: k.orderSeq };
@@ -59,6 +67,7 @@ export function gatherFeature() {
       if (!t || t.type !== 'obj') return null;
       const o = g.m.objects.get(t.id);
       if (o.gather) return [{ key: 'Space', text: 'pick ' + o.gather }];
+      if (!yard) return null;
       if (o.id === 'wood' && !g.m.mikkel.held) return [{ key: 'Space', text: 'look at the wood' }, { key: 'E', text: 'Mikkel, carry 2 logs' }];
       if (o.id === 'fbox' && !this.boxDone) return [{ key: 'Space', text: `fill the box (${g.bag.flower}/3)` }];
       return null;

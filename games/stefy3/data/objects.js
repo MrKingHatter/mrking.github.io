@@ -45,4 +45,12 @@ export const OBJECTS = [
 export const PEOPLE = [
   { id: 'emma', name: 'Emma', tag: 'place', area: 'upper', size: [12, 22], color: '#c070c8', from: 'j2' },
   { id: 'cyclist', name: 'the cyclist', tag: 'place', area: 'reception', size: [12, 22], color: '#50a060', from: 'j4' },
+  // day 2's guests (spawned by its beats); `follows`: walks with that guest
+  { id: 'joel', name: 'Joel', tag: 'place', area: 'reception', size: [12, 22], color: '#4a7ac8', from: 'day2' },
+  { id: 'ollie', name: 'Ollie', tag: 'place', area: 'reception', size: [12, 22], color: '#c8a04a', from: 'day2', follows: 'joel' },
+  { id: 'andri', name: 'Andri', tag: 'place', area: 'reception', size: [12, 22], color: '#c84a6a', from: 'day2' },
+  { id: 'fisherman', name: 'the fisherman', tag: 'place', area: 'reception', size: [12, 22], color: '#5a7a5a', from: 'day2' },
+  { id: 'germanKid', name: 'the German family', tag: 'place', area: 'reception', size: [10, 16], color: '#d0b040', from: 'day2' },
+  { id: 'dutchWoman', name: 'the Dutch couple', tag: 'place', area: 'reception', size: [12, 22], color: '#e08030', from: 'day2' },
+  { id: 'dutchMan', name: 'the Dutch couple', tag: 'place', area: 'reception', size: [12, 22], color: '#e09050', from: 'day2', follows: 'dutchWoman' },
 ];

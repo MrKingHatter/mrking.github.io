@@ -248,7 +248,7 @@ export class Dusk {
     this.phase = 'lightsOn';
     this.t = 0;
     g.setTime('dusk');
-    g.say('b_dusk', 'needed', 'S');
+    g.say(this.day.duskStart || 'b_dusk', 'needed', 'S');
     g.save('dusk');
   }
 
@@ -307,6 +307,9 @@ export class Dusk {
   _sayStop(g, s) {
     this.pending = null;
     this.t = 0;
+    // a stop that puts something up (the sign's letter) does it as the camera arrives, out of her bag
+    if (s.build) g.m.built.add(s.build);
+    if (s.spend && g.bag?.[s.spend]) g.bag[s.spend] = 0;
     g.say(s.say, 'needed', 'S', { ...this.cam, about: s.obj ? { type: 'obj', id: s.obj } : { type: 'zone', id: s.zone } });
   }
 

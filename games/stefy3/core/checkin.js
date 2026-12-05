@@ -1,14 +1,98 @@
-/** checkin.js - the reception picture map: arrows and Space pick a pitch; any free one works, her wish gets the best line */
-import { drawBox, COLORS, label } from '../gfx/greybox.js';
+/** checkin.js - the check-in picture map: the guest's words and pictures, the pitches by picture; arrows and Space pick one; any free pitch works, the wished one gets the best line */
+import { drawBox, COLORS, label, drawIcon, iconArt, uiBox, inkOf } from '../gfx/greybox.js';
+import { drawText, textWidth } from './font.js';
+import { getArt } from '../gfx/art.js';
 
-const PITCHES = [
+const YARD_PITCHES = [
   { id: 'p1', pic: 'tree', word: 'ombra' },
   { id: 'p2', pic: 'sea', word: 'mare' },
   { id: 'p3', pic: 'sun', word: 'sole' },
   { id: 'p4', pic: 'tap', word: 'acqua' },
 ];
-const WISH = 'tree';
+const YARD_COLOURS = { tree: '#3f7a4a', sea: '#4a90c8', sun: '#f0c040', tap: '#9ab0c0' };
+export const CHECKIN_KEYS = [{ key: 'Arrows', text: 'choose' }, { key: 'Space', text: 'this pitch' }, { key: 'Esc', text: 'later' }];
 
+/**
+ * Opens the picture map as the game's modal. o: { guest, name, ask (the line the guest says), wish (a picture), pitches
+ * [{ id, n?, pic, word, taken? }], onPick(pitch, best), onClose() }. Taken pitches show but cannot be picked; arrows skip
+ * them. Esc closes it (later).
+ */
+export function openPitchMap(g, o) {
+  const free = (i) => !o.pitches[i].taken;
+  const n = o.pitches.length;
+  const step = (ix, d) => {
+    for (let k = 1; k <= n; k++) {
+      const j = (ix + d * k + n * 4) % n;
+      if (free(j)) return j;
+    }
+    return ix;
+  };
+  const first = o.pitches.findIndex((p, i) => free(i));
+  const cols = n > 4 ? 3 : 2;
+  g.modal = {
+    kind: 'checkin', ix: Math.max(0, first), guest: o.guest,
+    input(inp) {
+      if (inp.left) this.ix = step(this.ix, -1);
+      if (inp.right) this.ix = step(this.ix, 1);
+      if (inp.up) this.ix = step(this.ix, -cols);
+      if (inp.down) this.ix = step(this.ix, cols);
+      if (inp.esc) {
+        g.modal = null;
+        o.onClose?.();
+        return;
+      }
+      if (!inp.space || !free(this.ix)) return;
+      const p = o.pitches[this.ix];
+      g.modal = null;
+      o.onPick(p, p.pic === o.wish);
+    },
+    render(ctx) {
+      const art = !!getArt('ui:panel');
+      const x0 = 40;
+      const w = 240;
+      if (art) uiBox(ctx, 'panel', x0, 20, w, 140, COLORS.ui, COLORS.uiDark);
+      else drawBox(ctx, x0, 20, w, 140, COLORS.ui, COLORS.uiDark);
+      const ink = art ? inkOf('panel') : { text: COLORS.text, key: COLORS.key };
+      // the guest's words, then their picture: the picture is what to match
+      const ask = o.ask ? `${o.name}: ${o.ask}` : o.name;
+      drawText(ctx, ask, 160 - textWidth(ask) / 2, 25, ink.text);
+      const wishW = iconArt(o.wish) ? iconArt(o.wish).w : 0;
+      const lead = 'Their picture: ';
+      const lw = textWidth(lead) + wishW + 4;
+      drawText(ctx, lead, 160 - lw / 2, 37, ink.key);
+      if (wishW) drawIcon(ctx, o.wish, 160 - lw / 2 + textWidth(lead) + 2, 38);
+      else if (YARD_COLOURS[o.wish]) {
+        ctx.fillStyle = YARD_COLOURS[o.wish];
+        ctx.fillRect(160 - lw / 2 + textWidth(lead) + 2, 38, 6, 6);
+      }
+      const cw = cols === 3 ? 70 : 90;
+      const ch = 40;
+      const gx = 160 - (cols * cw + (cols - 1) * 6) / 2;
+      o.pitches.forEach((p, i) => {
+        const x = gx + (i % cols) * (cw + 6);
+        const y = 52 + Math.floor(i / cols) * (ch + 6);
+        const sel = i === this.ix;
+        const fill = p.taken ? '#b8b0a0' : sel ? '#ffe9a8' : '#e8dcc0';
+        if (art) uiBox(ctx, 'choice', x, y, cw, ch, fill, COLORS.uiDark);
+        else drawBox(ctx, x, y, cw, ch, fill, COLORS.uiDark);
+        const ic = iconArt(p.pic);
+        if (ic) {
+          drawIcon(ctx, p.pic, x + cw / 2 - ic.w / 2, y + 6);
+        } else {
+          ctx.fillStyle = YARD_COLOURS[p.pic] || '#888888';
+          ctx.fillRect(x + cw / 2 - 8, y + 4, 16, 12);
+        }
+        label(ctx, p.n ? 'Pitch ' + p.n : p.pic, x + cw / 2, y + 16, '#3a2a20');
+        label(ctx, p.taken ? 'taken' : p.word, x + cw / 2, y + 27, p.taken ? '#6a6050' : '#3a2a20');
+      });
+      const keys = 'Arrows: choose · Space: this pitch · Esc: later';
+      drawText(ctx, keys, 160 - textWidth(keys) / 2, 146, ink.key);
+    },
+    keybar: () => CHECKIN_KEYS,
+  };
+}
+
+/** The controls yard's check-in: one guest, four pitches. */
 export function checkinFeature() {
   return {
     id: 'checkin',
@@ -17,39 +101,19 @@ export function checkinFeature() {
       if (this.done || !t || t.type !== 'person' || t.id !== 'yguest') return false;
       g.say('y_wish', 'reply', 'yguest');
       const self = this;
-      g.modal = {
-        kind: 'checkin', ix: 0,
-        input(inp) {
-          if (inp.left) this.ix = (this.ix + 3) % 4;
-          if (inp.right) this.ix = (this.ix + 1) % 4;
-          if (inp.up || inp.down) this.ix = (this.ix + 2) % 4;
-          if (inp.esc) g.modal = null;
-          if (!inp.space) return;
-          const p = PITCHES[this.ix];
-          g.modal = null;
+      openPitchMap(g, {
+        guest: 'yguest', name: 'A guest', ask: g.lines.get('y_wish')?.text, wish: 'tree',
+        pitches: YARD_PITCHES,
+        onPick(p, best) {
           self.done = true;
           self.picked = p.id;
-          g.say(p.pic === WISH ? 'y_best' : 'y_ok', 'reply', 'yguest');
+          g.say(best ? 'y_best' : 'y_ok', 'reply', 'yguest');
+          const ix = YARD_PITCHES.indexOf(p);
           const guest = g.m.people.get('yguest');
-          guest.goal = { x: guest.x + 24 + (this.ix % 2) * 24, y: guest.y + 40 };
+          guest.goal = { x: guest.x + 24 + (ix % 2) * 24, y: guest.y + 40 };
           g.ev('yard', 'checkin');
         },
-        render(ctx) {
-          drawBox(ctx, 60, 30, 200, 116, COLORS.ui, COLORS.uiDark);
-          label(ctx, 'Pick a pitch (wish: the tree picture)', 160, 34);
-          PITCHES.forEach((p, i) => {
-            const x = 80 + (i % 2) * 90;
-            const y = 52 + Math.floor(i / 2) * 44;
-            drawBox(ctx, x, y, 70, 36, i === this.ix ? '#ffe9a8' : '#e8dcc0', COLORS.uiDark);
-            const c = { tree: '#3f7a4a', sea: '#4a90c8', sun: '#f0c040', tap: '#9ab0c0' }[p.pic];
-            ctx.fillStyle = c;
-            ctx.fillRect(x + 27, y + 4, 16, 14);
-            label(ctx, p.pic + ' · ' + p.word, x + 35, y + 22);
-          });
-          label(ctx, 'Arrows: move · Space: pick · Esc: later', 160, 136, COLORS.key);
-        },
-        keybar: () => [{ key: 'Space', text: 'pick this pitch' }],
-      };
+      });
       return true;
     },
   };

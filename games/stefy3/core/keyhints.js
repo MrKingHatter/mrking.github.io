@@ -18,6 +18,10 @@ export const KEY_HINTS = {
   // talking to him the first time she asks for a hint (H)
   r: { text: 'R: what was the job?', on: 'S', uses: 1, ttl: 25 },
   talk: { text: 'Space: talk to Mikkel', on: 'M', uses: 1 },
+  // day 2's new things, gone after two uses (plan 8.2c): a check-in on the picture map (the chip moves on to the next
+  // waiting guest, core/day2.js), and the two of them at work at once (a use = a combo)
+  checkin: { text: 'Space: check in', on: 'joel', uses: 2 },
+  both: { text: 'E: send him · Space: you work', on: 'M', uses: 2, ttl: 60 },
 };
 
 export class KeyHints {

@@ -120,6 +120,7 @@ export function standPoint(m, ref, clear = true) {
     if (z.kind === 'sea') return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y - 6, 20) || { x: b.x, y: b.y });
     return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h / 2, 20));
   }
+  if (ref.type === 'obj' && m.objects.get(ref.id)?.standAbove) return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y - 4, 20));
   return free(nearestWalkable(m.mask, b.x + b.w / 2, b.y + b.h + 4, 20));
 }
 

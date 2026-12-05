@@ -106,6 +106,17 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true }, bass: { bass: 'walk' }, harm: { harm: 'arp' }, hat: { hat: 'soft' } },
   }),
+  // Day 2, the check-in rush: the working tune hurried, the bass bouncing, a second voice answering the first (five
+  // languages at the desk).
+  rush: variant({
+    bpm: 114, level: 0.8,
+    voices: {
+      lead: V('square', 0.11, 0.7, 0.004, 0.1, 0.6, 0.05), echo: V('triangle', 0.06, 0.6, 0.004, 0.1, 0.5, 0.05),
+      bass: V('triangle', 0.28, 0.9, 0.003, 0.08, 0.7, 0.04), harm: V('triangle', 0.07, 0.6, 0.003, 0.06, 0.5, 0.04),
+      hat: V('noise', 0.025, 0.25, 0.002, 0.03, 0, 0.02),
+    },
+    parts: { lead: { melody: true }, echo: { echo: 2, lift: 12 }, bass: { bass: 'bounce' }, harm: { harm: 'offbeat' }, hat: { hat: 'off' } },
+  }),
   // Dusk: slower and warmer; the lights come on.
   dusk: variant({
     bpm: 92, level: 0.7,

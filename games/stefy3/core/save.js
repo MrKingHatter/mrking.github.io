@@ -41,9 +41,26 @@ export function snapshot(g, point) {
     social: g.jobs.socialDone,
     tries: g.jobs.tries,
     pools: { ...g.lines.pos },
+    people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })),
     dusk: g.dusk?.phase || null,
     napped: !!g.nap?.done,
+    // the days before this one (weekOf), and the day's own mechanics' state (the check-ins, the bag)
+    prev: g.prev || null,
+    feat: Object.fromEntries((g.features || []).filter(f => f.save).map(f => [f.id, f.save(g)])),
   };
+}
+
+/** What a finished day leaves the next one: what is done and built, where its things stand, the album, the days played. */
+export function weekOf(g) {
+  const s = snapshot(g, 'week');
+  return { days: [...(g.prev?.days || []), g.day.day], done: s.done, built: s.built, things: s.things, album: s.album,
+    people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })) };
+}
+
+/** The week a finished day's save leaves the next day (its save point is the porch's end). */
+export function weekOfSave(d) {
+  if (!d || d.dusk !== 'end') return null;
+  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album, people: d.people || null };
 }
 
 export function writeSave(storage, data) {

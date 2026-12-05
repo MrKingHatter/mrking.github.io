@@ -10,7 +10,8 @@ import { boxOf, refName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
 import { ALBUM_TOTAL } from '../core/jobs.js';
-import { clearSave } from '../core/save.js';
+import { clearSave, weekOf } from '../core/save.js';
+import { hasDay } from '../data/days/index.js';
 import { readTime } from '../data/pacing.js';
 import { CampSound } from '../core/sound.js';
 import { END_FADE_S } from '../core/daytime.js';
@@ -112,13 +113,18 @@ export class CampScene extends Scene {
     if (params.resume && this.game) {
       // back from the nap dream: the same game at the same place, the day's music crossfades back in
       this._napping = false;
-      this._sound = new CampSound({ audio, sfx: o.sfx, map: o.data.map, zones: o.data.zones });
+      this._sound = new CampSound({ audio, sfx: o.sfx, map: this._data.map, zones: this._data.zones });
       return;
     }
     this.volume = this.world.globals.volume;
+    this._leaving = false;
+    // the day's data: one day's camp (the yard), or the day the params ask for (boot.js campData)
+    const data = typeof o.data === 'function' ? o.data(params) : o.data;
+    this._data = data;
+    const features = data.features || o.features;
     this.game = new CampGame({
-      data: o.data, storage: o.storage, seed: params.seed ?? 1, save: params.save || null,
-      features: o.features ? o.features() : [],
+      data, storage: o.storage, seed: params.seed ?? 1, save: params.save || null, prev: params.prev || null,
+      features: features ? features() : [],
       sfx: (name) => { if (o.sfx?.[name]) audio?.playSfx?.(o.sfx[name]); },
     });
     this.game.onMute = () => this.volume?.toggleMute();
@@ -129,14 +135,14 @@ export class CampScene extends Scene {
     this._fading = false;
     this._bakeKey = null;
     setCanvasFactory(o.makeCanvas);
-    this._ground = paintStatic(o.data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
+    this._ground = paintStatic(data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
     this._static = this._ground;
     this._prev = new Map();
     this._bubPin = null;
     this._hudTips = {};
     this._tipQuietAt = null;
     this._sound?.stop();
-    this._sound = new CampSound({ audio, sfx: o.sfx, map: o.data.map, zones: o.data.zones });
+    this._sound = new CampSound({ audio, sfx: o.sfx, map: data.map, zones: data.zones });
     o.onGame?.(this.game);
   }
 
@@ -168,7 +174,9 @@ export class CampScene extends Scene {
     }
     if (g.finished && !this._leaving) {
       this._leaving = true;
-      this.manager.transitionTo('title', { done: g.day.day });
+      // a day with a next one built goes on to its morning, carrying what the week built; the last one ends on the title
+      if (hasDay(g.day.day + 1)) this.manager.transitionTo('camp', { day: g.day.day + 1, prev: weekOf(g), seed: g.seed });
+      else this.manager.transitionTo('title', { done: g.day.day });
     }
   }
 
@@ -530,7 +538,11 @@ export class CampScene extends Scene {
       // the key bar already says Q
       if (h.id === 'q' && keybarModel(g, tgt).some(i => i.key === 'Q')) continue;
       const head = (id, a) => ({ x: a.x, y: Math.min(a.y - a.h - 16, bodies[id] ? bodies[id].y - 13 : Infinity) });
-      const at = h.on === 'S' ? head('stefy', s) : h.on === 'M' ? (k.present ? head('mikkel', k) : null) : (() => {
+      const at = h.on === 'S' ? head('stefy', s) : h.on === 'M' ? (k.present ? head('mikkel', k) : null) : m.people.get(h.on) ? (() => {
+        // a guest: over their head while they are in view (a check-in)
+        const p = m.people.get(h.on);
+        return p.visible && Math.hypot(p.x - s.x, p.y - s.y) < HINT_NEAR_PX ? head(h.on, p) : null;
+      })() : (() => {
         const o = m.objects.get(h.on);
         // far from her the chip would only be pinned to a screen edge, away from what it names: it waits until she is near
         return o && o.visible && !o.heldBy && Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) < HINT_NEAR_PX ? { x: o.x + o.w / 2, y: o.y - 14 } : null;
@@ -1032,8 +1044,11 @@ export class CampScene extends Scene {
       ctx.fillRect(0, 0, 320, 180);
       ctx.globalAlpha = k;
       label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 72, '#ffffff');
-      label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
-      label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
+      if (hasDay(g.day.day + 1)) label(ctx, 'Space: on to day ' + (g.day.day + 1), 160, 96, '#ffe9a8');
+      else {
+        label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
+        label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
+      }
       ctx.globalAlpha = 1;
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
@@ -1057,12 +1072,16 @@ export class CampScene extends Scene {
       // stand around the middle of the view, so Stefy and Emma stay visible
       const ask = g.lines.get(md.social.ask);
       const pk = this._panel(ctx, 70, 28, 180, 44);
-      if (ask) drawText(ctx, `${md.social.guest === 'emma' ? 'Emma' : 'Guest'}: ${ask.text}`, 76, 34, pk.text);
+      if (ask) drawText(ctx, `${g.m.people.get(md.social.guest)?.name || 'Guest'}: ${ask.text}`, 76, 34, pk.text);
       const ink = inkOf('choice');
+      const n = md.social.choices.length;
+      const cw = n > 2 ? 54 : 60;
+      const gap = n > 2 ? 6 : 20;
+      const x0 = 160 - (n * cw + (n - 1) * gap) / 2;
       md.social.choices.forEach((c, i) => {
-        const x = 90 + i * 80;
-        uiBox(ctx, 'choice', x, 50, 60, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
-        drawText(ctx, `${c.icon} ${c.word}`, x + 6, 53, ink.text);
+        const x = x0 + i * (cw + gap);
+        uiBox(ctx, 'choice', x, 50, cw, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
+        drawText(ctx, `${c.icon} ${c.word}`, x + 5, 53, ink.text);
       });
     } else if (md.kind === 'pause') {
       this._pause(ctx, g, md);

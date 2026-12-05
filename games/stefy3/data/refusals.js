@@ -21,6 +21,11 @@ export const WORK_LINES = [
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),
   line('w_blocked', 'M', 'Let\'s clean up this mess first, boss.', W),
+  // the day's fallbacks (hints.js, daytime.js): nothing open yet, and the porch once the day's jobs are done
+  line('h_porch', 'M', '...the porch, boss?', { kind: 'work' }),
+  line('h_none', 'M', 'Nothing yet, boss. Something will break soon.', { kind: 'work' }),
+  line('h_none_s', 'S', 'Nothing to do yet. Reception, maybe?', { kind: 'work' }),
+  line('r_porch', 'S', 'All done! Now the porch.', { kind: 'work' }),
 ];
 
 export const REFUSALS = [

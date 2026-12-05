@@ -63,6 +63,8 @@ export function pressSpace(g, target) {
   const out = g.jobs.evaluate('S', thing, target);
   if (out.type === 'step') {
     const step = out.step;
+    // a check-in is the picture map's (core/checkin.js); a guest not waiting at the desk yet only chats
+    if (step.kind === 'checkin') return !!g.special?.(target);
     if (step.kind === 'talk' || step.kind === 'use') {
       s.busy = { kind: step.kind, job: out.job.id, until: g.t + (step.dur || 1), key: 'step:' + out.job.id + ':' + g.t.toFixed(2),
         step, still: true };

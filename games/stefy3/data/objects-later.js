@@ -5,6 +5,8 @@
 // (toys.js); gull: the stash and the seagull answer with the day's line (seagull.js).
 
 const H = { from: 'art' };
+// shown by day 2's own rules (core/day2.js): hidden on day 1
+const D2 = { from: 'day2' };
 const place = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'place', area, at, size, foot: 0, ...H, ...o });
 const thing = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'thing', area, at, size, ...H, ...o });
 
@@ -13,7 +15,7 @@ export const LATER = [
   place('road', 'the road', 'gate', [28, 0], [64, 10]),
   place('wall', 'the gate wall', 'gate', [24.4, 2.2], [40, 10], { foot: 4, sit: true }),
   // 2 Reception
-  place('wordboard', 'the word board', 'reception', [35.4, 2.2], [16, 12], { foot: 4 }),
+  place('wordboard', 'the word board', 'reception', [34.3, 6.1], [42, 30], { foot: 4, ...D2 }),
   place('gameboy', 'the Game Boy', 'reception', [41.2, 8.8], [8, 6]),
   place('keyrack', 'the key rack', 'reception', [46.2, 3], [12, 10]),
   place('cacti', 'the cacti', 'reception', [46.4, 7.4], [10, 12], { foot: 4 }),
@@ -26,7 +28,7 @@ export const LATER = [
   place('plush', 'the crocheted plush', 'upper', [16.6, 14.6], [8, 8], { toy: true, sfx: 'pickup' }),
   place('lamp', 'the oleander lamp', 'oleander', [33.2, 18.6], [8, 22], { foot: 4 }),
   // 4 Showers
-  thing('sledgehammer', 'the sledgehammer', 'showers', [51, 15.6], [10, 10]),
+  thing('sledgehammer', 'the sledgehammer', 'showers', [51, 15.4], [12, 10], { icon: 'Hammer', heavy: true, ...D2 }),
   place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6 }),
   place('firstaid', 'the first-aid shed', 'showers', [55.6, 14.4], [20, 18], { foot: 10 }),
   // 5 Bar
@@ -40,8 +42,8 @@ export const LATER = [
   place('stool', 'the bar stool', 'bar', [43.6, 20.2], [10, 12], { foot: 4, sit: true }),
   // 7-8 Lower pitches and the beach
   thing('ball', 'the ball', 'lower', [14, 25], [6, 6]),
-  place('boulder', 'the boulder', 'beach', [16.5, 31], [24, 18], { foot: 10 }),
-  place('cairn', 'the cairn', 'lower', [20, 32], [14, 16], { foot: 6, sit: true }),
+  place('boulder', 'the boulder', 'lower', [16.9, 28.4], [34, 24], { foot: 20, icon: 'Rock', standAbove: true, ...D2 }),
+  place('cairn', 'the cairn', 'beach', [20.6, 30.3], [14, 20], { foot: 6, sit: true, ...D2 }),
   place('crab', 'the crab', 'beach', [10, 34], [8, 6]),
   place('shells', 'the shells', 'beach', [12.5, 33.5], [8, 6]),
   place('stones', 'the skipping stones', 'beach', [18, 35.2], [10, 6], { toy: true, sfx: 'splash' }),
@@ -50,6 +52,18 @@ export const LATER = [
   place('lanterns', 'the lanterns', 'beach', [24, 33], [8, 14]),
   place('stash', 'the seagull\'s stash', 'beach', [31.2, 29.4], [10, 8], { gull: true, sfx: 'quack' }),
   place('seagull', 'the seagull', 'beach', [32.4, 28.4], [10, 8], { gull: true, sfx: 'quack' }),
+  // day 2's new things and places (core/day2.js shows them by the day's state; their spots move with the check-ins)
+  thing('parasol', 'the parasol', 'showers', [47.4, 13.6], [14, 24], { icon: 'Parasol', his: true, ...D2 }),
+  thing('penguin', 'Pingu', 'beach', [28.6, 31.2], [8, 8], { icon: 'Penguin', ...D2 }),
+  place('gullNest', 'the seagull\'s nest', 'beach', [28.4, 31.4], [12, 8], { foot: 0, ...D2 }),
+  place('letterA', 'something shiny', 'lower', [17.5, 29.3], [10, 12], { foot: 0, icon: 'A', ...D2 }),
+  place('penguins', 'Joel\'s penguins', 'lower', [0, 0], [10, 6], { foot: 0, ...D2 }),
+  place('flowerBox', 'the flower box', 'reception', [40.8, 6.3], [28, 14], { foot: 4, icon: 'Box', ...D2 }),
+  place('camper', 'the camper van', 'lower', [0, 0], [64, 34], { foot: 10, ...D2 }),
+  place('lowerPine', 'the pines', 'lower', [10.3, 21.6], [22, 30], { foot: 8, ...D2 }),
+  ...[32.4, 33.1, 33.8, 34.5, 35.2].map((x, i) => thing('bloom' + (i + 1), 'an oleander flower', 'oleander', [x, 18.05], [6, 6],
+    { icon: 'Flower', gather: 'flower', pool: 'bloom', ...D2 })),
+  thing('hibiscus', 'a hibiscus', 'beach', [2.2, 33.6], [8, 8], { icon: 'Flower', hidden: true, ...D2 }),
   // 9 Stream, bridge and the pine wood
   place('stream', 'the stream', 'stream', [7, 10], [20, 60]),
   place('bridge', 'the bridge', 'stream', [6, 14], [48, 32]),

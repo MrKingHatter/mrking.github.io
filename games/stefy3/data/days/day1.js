@@ -192,9 +192,6 @@ export const DAY1 = {
     line('h_chair_held', 'M', '...that chair, right next to Emma?', { kind: 'work', day: 1 }),
     line('h_j4_held', 'M', '...that tent, to the cove pitch?', { kind: 'work', day: 1 }),
     line('h_j6_held', 'M', '...that wrench, to the shower?', { kind: 'work', day: 1 }),
-    line('h_porch', 'M', '...the porch, boss?', { kind: 'work', day: 1 }),
-    line('h_none', 'M', 'Nothing yet, boss. Something will break soon.', { kind: 'work', day: 1 }),
-    line('h_none_s', 'S', 'Nothing to do yet. Reception, maybe?', { kind: 'work', day: 1 }),
     // R: what was the job again (her own words; the last one says it is the last)
     line('r_j1', 'S', 'My sign lost its C. Where did it go?', { kind: 'work', day: 1 }),
     line('r_j2', 'S', 'The lights go up over reception. Mikkel\'s job.', { kind: 'work', day: 1 }),
@@ -211,7 +208,6 @@ export const DAY1 = {
     line('r_j6', 'S', 'The shower leaks. Still.', { kind: 'work', day: 1 }),
     line('r_j5_last', 'S', 'Last thing today: a pitch for the cyclist.', { kind: 'work', day: 1 }),
     line('r_j6_last', 'S', 'Last thing today: that leaky shower.', { kind: 'work', day: 1 }),
-    line('r_porch', 'S', 'All done! Now the porch.', { kind: 'work', day: 1 }),
     // Space on Mikkel: a hint for the job nearest to her, and a little Mikkel
     line('t_j2_1', 'M', 'The lights? Just send me. Tall man, ready.', { kind: 'work', day: 1 }),
     line('t_j2_2', 'M', 'Send me to the lights, boss. Finally my height is useful.', { kind: 'work', day: 1 }),

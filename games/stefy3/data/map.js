@@ -46,6 +46,28 @@ export const SCENERY = [
   { rect: [9, 6, 5, 16], kind: 'hedge' },
 ];
 
+// Day 2 on (boot.js mapFor): the lower pitches are open grass from the morning; the boulder (objects-later.js) stands on
+// the only way down to the long beach until job 8 breaks it.
+export const DAY2_ADDS = {
+  AREAS: [
+    { id: 'lower', n: 7, name: 'the lower pitches', rect: [10, 22, 20, 8] },
+    { id: 'beach', n: 8, name: 'the beach', rect: [0, 30, 30, 10] },
+  ],
+  WALK: [
+    { rect: [10, 22, 20, 7], kind: 'grass' },
+    { rect: [17, 29, 2, 1], kind: 'sand' },
+    { rect: [1, 30, 29, 6], kind: 'sand' },
+  ],
+  SPOTS: {
+    start: [40.6, 7.4],
+    joelFrom: [30, 2.6], ollieFrom: [29, 2.4], andriFrom: [30, 2.6], fishermanFrom: [30, 2.6],
+    germanKidFrom: [30, 2.6], dutchWomanFrom: [31, 2.8], dutchManFrom: [29.6, 2.4],
+    joel: [38.4, 9.9], ollie: [37, 10.2], andri: [38.4, 9.9], fisherman: [38.4, 9.9], germanKid: [38.4, 9.9], dutchWoman: [42, 10.3], dutchMan: [43.4, 10.6],
+    // Joel comes back to reception to say the seagull took Pingu
+    joelAsk: [36.4, 9.6],
+  },
+};
+
 // Beat barriers: bushes on the path that clear when the job is done ("only the path to reception is open").
 export const BARRIERS = [
   { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },

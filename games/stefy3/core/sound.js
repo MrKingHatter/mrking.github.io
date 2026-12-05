@@ -50,7 +50,7 @@ export class CampSound {
   }
 
   update(g) {
-    const music = MUSIC_BY_TIME[g.time] || 'day';
+    const music = g.day.music?.[g.time] || MUSIC_BY_TIME[g.time] || 'day';
     // a change of the time of day: the track crosses over through the light's whole slow fade (daytime.js timeFade),
     // from its first frame; the engine's opt-in long crossfade (Mikkel OK 3 Dec 22:23)
     if (music !== this.music) {

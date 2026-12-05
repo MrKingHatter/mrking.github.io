@@ -104,6 +104,7 @@ export class Jobs {
     step.done = true;
     this.progressT = this.g.t;
     this.log.push({ t: this.g.t, ev: 'step', job: job.id });
+    this.g.onStepDone?.(job, step);
     if (job.steps.every(s => s.done)) this.finish(job);
   }
 

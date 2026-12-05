@@ -1,7 +1,8 @@
 /** title.js - the title: start day 1, continue from the save, or the controls yard (arrows and Space) */
 import { Scene } from '../engine.js';
 import { drawText, textWidth } from '../core/font.js';
-import { readSave, clearSave } from '../core/save.js';
+import { readSave, clearSave, weekOfSave } from '../core/save.js';
+import { hasDay } from '../data/days/index.js';
 import { drawBox, uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
 
@@ -14,8 +15,14 @@ export class TitleScene extends Scene {
   enter(params = {}) {
     this._save = readSave(this._storage);
     this._items = [];
-    if (this._save && !params.done) this._items.push({ id: 'continue', text: 'Continue day 1' });
-    this._items.push({ id: 'new', text: params.done ? 'Play day 1 again' : 'New game: day 1' });
+    const sv = this._save;
+    // a finished day's save (its porch's end) opens the next day, carrying the week; one in progress continues
+    const ended = sv?.dusk === 'end';
+    const day = sv?.day || 1;
+    if (sv && ended && hasDay(day + 1)) this._items.push({ id: 'next', text: 'Day ' + (day + 1) + ': start', day: day + 1, prev: weekOfSave(sv) });
+    if (sv && !ended && !params.done) this._items.push({ id: 'continue', text: 'Continue day ' + day });
+    if (sv && ended && day > 1) this._items.push({ id: 'next', text: 'Play day ' + day + ' again', day, prev: sv.prev });
+    this._items.push({ id: 'new', text: params.done && day === 1 ? 'Play day 1 again' : 'New game: day 1' });
     this._items.push({ id: 'yard', text: 'The controls yard' });
     this._ix = 0;
     this._confirm = false;
@@ -44,8 +51,9 @@ export class TitleScene extends Scene {
     if (!inp.actionPressed('space')) return;
     const it = this._items[this._ix];
     if (it.id === 'continue') this.manager.transitionTo('camp', { save: this._save });
+    else if (it.id === 'next') this.manager.transitionTo('camp', { day: it.day, prev: it.prev });
     else if (it.id === 'new') {
-      if (this._save && !this._done) {
+      if (this._save && this._save.dusk !== 'end' && !this._done) {
         this._confirm = true;
         return;
       }
@@ -67,7 +75,7 @@ export class TitleScene extends Scene {
     const title = 'Flowers for Stefy 3: Campeggio Gara';
     drawText(ctx, title, 160 - textWidth(title) / 2, 34, '#ffe9a8', '#120c18');
     if (this._done) {
-      const d = 'Day 1 done. Day 2 comes later.';
+      const d = hasDay(this._done + 1) ? 'Day ' + this._done + ' done.' : 'Day ' + this._done + ' done. Day ' + (this._done + 1) + ' comes later.';
       drawText(ctx, d, 160 - textWidth(d) / 2, 62, '#ffd36a');
     }
     this._items.forEach((it, i) => {
