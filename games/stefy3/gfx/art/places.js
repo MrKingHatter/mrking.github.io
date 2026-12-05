@@ -15,6 +15,11 @@ import { P } from './places/kit.js';
 import {
   makeTents, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds,
 } from './places/areas.js';
+import {
+  makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
+  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeDriftwood, makeStormMess, makeLanternPost, makeHammock, makeCrates, makeStash,
+  makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
+} from './places/layers.js';
 
 const T = 16;
 /** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
@@ -138,4 +143,31 @@ export function register(registerArt) {
   registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
   registerArt('obj:rocks', { frames: [makeRocks()] });
   registerArt('obj:reeds', { frames: [makeReeds(0), makeReeds(1)] });
+  // the day layers of days 2-7 (A2; new ids, placed on the same map by the day that builds them)
+  registerArt('obj:pitchPosts', { frames: [3, 4, 5, 6, 7, 8, 9].map(makePitchPost), bake: true });
+  registerArt('obj:wordBoard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true });
+  registerArt('obj:penguins', { frames: [makePenguins(false), makePenguins(true)] });
+  registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true });
+  for (const ch of ['A', 'I', 'E', 'M', 'P', 'N', 'R']) registerArt('obj:letter' + ch, { frames: [makeLetter(ch)] });
+  registerArt('obj:stools', { frames: [makeStools()], bake: true });
+  registerArt('obj:menuBoard', { frames: [makeMenuBoard(false), makeMenuBoard(true)], bake: true });
+  registerArt('obj:oven', { frames: [makeOven(false), makeOven(true)], bake: true });
+  registerArt('obj:smoke', { frames: [makeSmoke(0), makeSmoke(1)], outline: null });
+  registerArt('obj:nameTag', { frames: [makeNameTag(false), makeNameTag(true)] });
+  registerArt('obj:planks', { frames: [makePlanks()] });
+  registerArt('obj:nest', { frames: [makeNest()] });
+  registerArt('obj:flytrap', { frames: [makeFlytrap()] });
+  registerArt('obj:roseVase', { frames: [makeRoseVase()], bake: true });
+  registerArt('obj:driftwood', { frames: [makeDriftwood()] });
+  registerArt('obj:stormMess', { frames: makeStormMess() });
+  registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });
+  registerArt('obj:hammock', { frames: [makeHammock()], bake: true });
+  registerArt('obj:crates', { frames: [makeCrates()] });
+  registerArt('obj:stash', { frames: [makeStash(false), makeStash(true)], bake: true });
+  registerArt('obj:firstAid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true });
+  registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true });
+  registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true });
+  registerArt('obj:basket', { frames: [makeBasket(false), makeBasket(true)], bake: true });
+  registerArt('obj:stage', { frames: [makeStage(0), makeStage(1), makeStage(2)], bake: true });
+  registerArt('obj:bunting', { frames: [makeBunting()], bake: true, overhead: true });
 }
