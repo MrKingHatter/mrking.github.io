@@ -31,6 +31,9 @@ const DONE_FRESH_S = 6;
 const DONE_GAP_S = 3;
 // where a guest sent off (Ciao bølle) waits: just inside the gate, below the arch, in view from reception (tiles)
 const GATE_WAIT = [32, 5.5];
+// pushing into the edge of the walkable ground this long shows "no way through" over her, for EDGE_SHOW_S (day 2 on)
+const EDGE_PUSH_S = 0.4;
+export const EDGE_SHOW_S = 1.5;
 
 export class CampGame {
   /**
@@ -659,6 +662,11 @@ export class CampGame {
           && s.y > b.rect[1] * T - 8 && s.y < (b.rect[1] + b.rect[3]) * T + 22);
         if (hit && this.lines.get('b_bushes') && this.say('b_bushes', 'hint', 'S')) this._bushHint = true;
       }
+      // day 2 on: pushing into the edge of the walkable ground (grass that is not hers to walk) says so over her head
+      // (blind d2-1: she held left at the shower yard's fence for 25 s with nothing happening)
+      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && this.day.day >= 2;
+      this._pushT = pushing ? (this._pushT || 0) + dt : 0;
+      if (this._pushT >= EDGE_PUSH_S) this.edgeAt = this.t;
     }
     updateStefy(this);
     for (const f of this.features) f.update?.(this, dt);

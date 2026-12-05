@@ -14,6 +14,8 @@ const FOLLOW_SLACK = 18;
 // walking, they keep this far behind the guest (outside the 16 x 20 body ellipse every way)
 const FOLLOW_TRAIL = 26;
 const BAG_A = 'letter A';
+// a guest walking to a goal this near their desk spot is walking in to check in (clearOf moves a taken goal up to 32 px)
+const DESK_NEAR_PX = 40;
 
 /** Where a checked-in guest stands at their pitch: just right of it, on open ground. */
 function pitchSpot(g, zoneId, dx = 0) {
@@ -119,11 +121,17 @@ function day2Feature() {
       if (changed) rebuildMask(m);
     },
 
-    /** A guest whose check-in is open and who stands waiting (not walking in, not sent off). */
+    /**
+     * A guest whose check-in is open and who stands waiting, or is still walking in to the desk (blind d2-1: Andri held up
+     * on her way in while Stefy stood talking to her only said her wish again); not one sent off or on the way to a pitch.
+     */
     _waiting(g, guest) {
       const ci = g.day.checkins[guest];
       const p = g.m.people.get(guest);
-      return !!ci && g.jobs.get(ci.job)?.state === 'open' && p?.visible && !p.goal;
+      if (!ci || g.jobs.get(ci.job)?.state !== 'open' || !p?.visible || g.checkins[guest]) return false;
+      if (!p.goal) return true;
+      const desk = g.data.map.SPOTS[guest];
+      return !!desk && !p.next && Math.hypot(p.goal.x - desk[0] * T, p.goal.y - desk[1] * T) < DESK_NEAR_PX;
     },
 
     onSpace(g, t) {
@@ -308,10 +316,11 @@ function day2Feature() {
       }
       // the check-in key hint stands over the next guest waiting at the desk
       const h = g.keyHints.active.get('checkin');
-      if (h) {
-        const next = Object.keys(g.day.checkins).find(id => this._waiting(g, id));
-        if (next) h.on = next;
-      }
+      const next = Object.keys(g.day.checkins).find(id => this._waiting(g, id));
+      if (h && next) h.on = next;
+      // "E: send him · Space: you work" goes with the guest waiting for her (hidden once she walks off)
+      const both = g.keyHints.active.get('both');
+      if (both) both.near = next || null;
     },
 
     keybar(g, t) {

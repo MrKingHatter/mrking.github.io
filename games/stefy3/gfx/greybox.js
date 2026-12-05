@@ -158,9 +158,10 @@ export function outline(ctx, b, t, dashed = false) {
 const BUBBLE_FACE_W = 12;
 
 /** A speech bubble at screen (x, y) = its top-left, with the speaker's face (`face`: an 'icon:face-<id>' id) at its left; returns its box. */
-export function bubble(ctx, text, x, y, tailX, tailY, face = null) {
+export function bubble(ctx, text, x, y, tailX, tailY, face = null, hint = false) {
   const { w, h, lines, fw } = bubbleSize(text, face);
-  uiBox(ctx, 'bubble', x, y, w, h, COLORS.ui, COLORS.uiDark);
+  // an H hint wears the hint chips' gold frame, so it never reads as his own line (blind d2-1)
+  uiBox(ctx, hint ? 'hint' : 'bubble', x, y, w, h, hint ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
   const fs = fw ? getArt('icon:face-' + face)?.frames?.[0] : null;
   const fc = fs ? spriteCanvas(fs) : null;
   if (fc) ctx.drawImage(fc, x + 2, y + Math.floor((h - fs.h) / 2));
@@ -171,7 +172,7 @@ export function bubble(ctx, text, x, y, tailX, tailY, face = null) {
     if (tailY > y + h && tail?.draw) tail.draw(ctx, tx, y + h - 1, tailY);
     else if (tailY > y + h) ctx.fillRect(tx, y + h, 2, Math.min(4, tailY - (y + h)));
   }
-  const ink = inkOf('bubble').text;
+  const ink = inkOf(hint ? 'hint' : 'bubble').text;
   const ty = y + 1 + Math.floor((h - (lines.length * LINE_HEIGHT + 3)) / 2);
   lines.forEach((l, i) => drawText(ctx, l, x + fw + BUBBLE_PAD, ty + i * LINE_HEIGHT, ink));
   return { x, y, w, h };

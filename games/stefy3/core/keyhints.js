@@ -21,7 +21,8 @@ export const KEY_HINTS = {
   // day 2's new things, gone after two uses (plan 8.2c): a check-in on the picture map (the chip moves on to the next
   // waiting guest, core/day2.js), and the two of them at work at once (a use = a combo)
   checkin: { text: 'Space: check in', on: 'joel', uses: 2 },
-  both: { text: 'E: send him · Space: you work', on: 'M', uses: 2, ttl: 60 },
+  // over him, but only while she is near the guest it is about (`near`: core/day2.js moves it on; null hides it)
+  both: { text: 'E: send him · Space: you work', on: 'M', uses: 2, ttl: 60, near: null },
 };
 
 export class KeyHints {
@@ -70,6 +71,6 @@ export class KeyHints {
 
   /** The hints on screen (`all`: also those still waiting for the bubbles to go quiet). */
   list(all = false) {
-    return [...this.active.entries()].filter(([, h]) => all || !h.wait).map(([id, h]) => ({ id, text: h.text, on: h.on }));
+    return [...this.active.entries()].filter(([, h]) => all || !h.wait).map(([id, h]) => ({ id, text: h.text, on: h.on, ...('near' in h ? { near: h.near } : {}) }));
   }
 }

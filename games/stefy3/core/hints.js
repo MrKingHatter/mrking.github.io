@@ -130,7 +130,9 @@ export class Hints {
     const ready = this.nearest(g);
     const n = ready || this.nearest(g, true);
     if (!n) {
-      g.say(g.dusk?.hintLine() || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s'), 'hint', k.present ? 'M' : 'S');
+      const noneId = g.dusk?.hintLine() || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
+      g.say(noneId, 'hint', k.present ? 'M' : 'S');
+      if (why === 'key') g.bub.markHint(noneId);
       return null;
     }
     const id = n.job.id;
@@ -140,6 +142,8 @@ export class Hints {
     const hintId = lineId || (inHand && n.job.hintHeld) || n.step.hint || n.job.hint;
     if (ready) g.say(hintId, 'reply', k.present ? 'M' : 'S');
     else g.bub.sayAfter(hintId, 'reply', k.present ? 'M' : 'S');
+    // H's answer is drawn as a hint, not as one of his lines (Space on him, `talk`, stays his own words)
+    if (why === 'key') g.bub.markHint(hintId);
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
     if (this.count[id] >= 2) {

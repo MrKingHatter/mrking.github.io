@@ -75,7 +75,10 @@ export function keybarModel(g, target) {
     if (!items.some(i => i.key === 'Q')) items.push({ key: 'Q', text: 'undo the mess' });
   } else if (k.held) {
     items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
-  } else if (k.present && k.order) items.push({ key: 'Q', text: 'stop Mikkel (!impissed)', short: 'stop Mikkel' });
+  } else if (k.present && k.order) {
+    // day 2 on: plain words in the bar (blind d2-1 read "(!impissed)" as a leaked token); her stamp line still says it
+    items.push(g.day?.day >= 2 ? { key: 'Q', text: 'stop Mikkel' } : { key: 'Q', text: 'stop Mikkel (!impissed)', short: 'stop Mikkel' });
+  }
   // H, after a long while without progress: pulses once per job; the words only the first time (teach a mechanic once)
   const nudge = g.hints?.nudge;
   if (nudge) items.push({ key: 'H', text: nudge.teach ? 'stuck? a hint' : 'hint', short: 'hint', pulse: true });

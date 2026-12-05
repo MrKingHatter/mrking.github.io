@@ -1,6 +1,6 @@
 /** camp.js - the camp scene: one day on the map (or the controls yard), its drawing in the sample's layer order, and the pause menu */
 import { Scene } from '../engine.js';
-import { CampGame } from '../core/game.js';
+import { CampGame, EDGE_SHOW_S } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
 import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
@@ -531,12 +531,18 @@ export class CampScene extends Scene {
     const covers = (b) => avoid.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     const bodyBoxes = Object.values(bodies).map(scr);
     const coversBody = (b) => bodyBoxes.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
-    for (const h of (g.dusk.active || g.finished ? [] : g.keyHints.list()).reverse()) {
+    const edge = g.edgeAt !== undefined && g.edgeAt !== null && g.t - g.edgeAt < EDGE_SHOW_S ? [{ id: 'edge', text: 'no way through', on: 'S' }] : [];
+    for (const h of (g.dusk.active || g.finished ? [] : [...g.keyHints.list(), ...edge]).reverse()) {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
       // `Space: talk to Mikkel` would contradict the bar while Space does something else
       if (h.id === 'talk' && tgt && tgt.type !== 'mikkel') continue;
       // the key bar already says Q
       if (h.id === 'q' && keybarModel(g, tgt).some(i => i.key === 'Q')) continue;
+      // a hint that belongs to someone's spot (day 2's "both at once" by the guest waiting) only while she is near them
+      if ('near' in h) {
+        const p = h.near && m.people.get(h.near);
+        if (!p?.visible || Math.hypot(p.x - s.x, p.y - s.y) >= HINT_NEAR_PX) continue;
+      }
       const head = (id, a) => ({ x: a.x, y: Math.min(a.y - a.h - 16, bodies[id] ? bodies[id].y - 13 : Infinity) });
       const at = h.on === 'S' ? head('stefy', s) : h.on === 'M' ? (k.present ? head('mikkel', k) : null) : m.people.get(h.on) ? (() => {
         // a guest: over their head while they are in view (a check-in)
@@ -766,7 +772,7 @@ export class CampScene extends Scene {
       const c = keep || cands.find(k => !covers(k) && !tipOf(k).chips) || cands.find(k => !covers(k)) || cands.reduce((b, k) => (covers(k) < covers(b) ? k : b));
       this._edgeAt = { item: cur, c };
       this._bubPin = null;
-      this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y, undefined, undefined, face);
+      this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y, undefined, undefined, face, !!cur.hint);
       this.bubbleEdge = true;
       this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
       const { ang, px, py, chips } = tipOf(c);
@@ -845,7 +851,7 @@ export class CampScene extends Scene {
     } else pin.homeAt = null;
     pin.at = pick;
     this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
-    this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay, face);
+    this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay, face, !!cur.hint);
   }
 
   _hud(ctx, g) {

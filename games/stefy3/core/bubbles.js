@@ -76,6 +76,11 @@ export class Bubbles {
     return ok;
   }
 
+  /** Marks a line said by H as a hint (drawn in the hint's frame), wherever it is: up, held behind a needed line or waiting. */
+  markHint(id) {
+    for (const q of [this.current, this.held, ...this.queue]) if (q && q.line.id === id) q.hint = true;
+  }
+
   /**
    * Says a line once everything up or waiting now has been said, never cutting it (Round 16: her R or H while a job is
    * still being asked for answers after the request). Returns true when it is (or will be) shown.
