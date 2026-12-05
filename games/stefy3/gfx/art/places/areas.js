@@ -269,3 +269,24 @@ export function makeReeds(k) {
   s.outline();
   return s;
 }
+
+/** A washing line between two posts (a living detail on the pitches): a towel, a shirt and socks swinging (2 frames). */
+export function makeWashing(k) {
+  const s = spr(44, 26);
+  for (const x of [2, 40]) {
+    s.rect(x, 2, 2, 23, P.W1);
+    s.rect(x + 1, 2, 1, 23, P.W2);
+  }
+  const sagAt = (x) => 4 + Math.round(3 * Math.sin(((x - 4) / 36) * Math.PI));
+  for (let x = 4; x < 40; x++) s.set(x, sagAt(x), P.GUY_LINE);
+  const items = [[8, 7, 9, P.CHAR_D, P.CHAR_N_LC], [19, 8, 7, P.CHAR_E, P.CHAR_E], [30, 3, 5, P.OL_PINK, P.OL_PINK]];
+  for (const [x, w, h, c1, c2] of items) {
+    for (let i = 0; i < w; i++) {
+      const top = sagAt(x + i) + 1;
+      const lean = k && i > w / 2 ? 1 : 0;
+      for (let y = 0; y < h; y++) s.set(x + i + (y > h / 2 ? lean : 0), top + y, (y >> 1) % 2 ? c2 : c1);
+    }
+  }
+  s.outline();
+  return s;
+}

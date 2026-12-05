@@ -13,7 +13,7 @@ import {
 } from './places/props.js';
 import { P } from './places/kit.js';
 import {
-  makeTents, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds,
+  makeTents, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
 } from './places/areas.js';
 import {
   makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
@@ -143,6 +143,7 @@ export function register(registerArt) {
   registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
   registerArt('obj:rocks', { frames: [makeRocks()] });
   registerArt('obj:reeds', { frames: [makeReeds(0), makeReeds(1)] });
+  registerArt('obj:washing', { frames: [makeWashing(0), makeWashing(1)], bake: true });
   // the day layers of days 2-7 (A2; new ids, placed on the same map by the day that builds them)
   registerArt('obj:pitchPosts', { frames: [3, 4, 5, 6, 7, 8, 9].map(makePitchPost), bake: true });
   registerArt('obj:wordBoard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true });
