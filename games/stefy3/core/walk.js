@@ -123,7 +123,7 @@ function crossesBodies(a, list) {
  */
 export function followPath(a, m, goal, speed, dt, avoid = false) {
   const moved = a.pathGoal ? Math.hypot(goal.x - a.pathGoal.x, goal.y - a.pathGoal.y) : Infinity;
-  const list = avoid ? bodiesOf(m, a) : null;
+  const list = avoid ? bodiesOf(m, a).filter(typeof avoid === 'function' ? avoid : Boolean) : null;
   a.avoidIn = Math.max(0, (a.avoidIn || 0) - dt);
   let stale = !a.path || a.pathVersion !== m.maskVersion || moved >= REPLAN_PX || (moved > 0 && !a.path.length);
   if (!stale && list && a.path.length && a.avoidIn === 0 && crossesBodies(a, list)) {
@@ -375,10 +375,173 @@ export function followStefy(g, dt) {
   followPath(k, g.m, spot, d > 64 ? MIKKEL_SPEED : Math.min(MIKKEL_SPEED * 0.85, d * FOLLOW_EASE), dt, true);
 }
 
+// A guest marked `yields` (day 2 on) lets the walkers pass: her, him, and the guests before them in the day's order
+// (`yieldRank`). One in the way of the next YIELD_LOOK px of the route: the guest stands, or steps aside when the
+// walker comes at them, and goes on once the walker has passed. A walker who stands in the only way for YIELD_HOLD_S
+// is walked round as before.
+const YIELD_LOOK = 24;
+const YIELD_SCALE = 1.15;
+const YIELD_HOLD_S = 3;
+const ASIDE_MAX_S = 5;
+const ASIDE_RADII = [20, 26, 32, 40];
+
+/** `o` makes way for `p`: a later guest of the day (core/day2.js ranks them), walking. */
+const yieldsTo = (o, p) => !!o.yields && !!o.goal && o.yieldRank > p.yieldRank;
+
+const ndOf = (w, x, y) => Math.hypot((x - w.x) / BODY_RX, (y - w.y) / BODY_RY);
+
+function walkersFor(m, p) {
+  const list = [m.stefy];
+  if (m.mikkel.present !== false) list.push(m.mikkel);
+  for (const o of m.people.values()) {
+    if (o !== p && o.visible !== false && o.goal && o.yieldRank !== undefined && o.yieldRank < p.yieldRank) list.push(o);
+  }
+  return list;
+}
+
+/** Points along the next YIELD_LOOK px of the guest's route (the planned path, else straight at the goal). */
+function routeAhead(p) {
+  const pts = [];
+  let x = p.x;
+  let y = p.y;
+  let left = YIELD_LOOK;
+  for (const wp of p.path?.length ? p.path : [p.goal]) {
+    const d = Math.hypot(wp.x - x, wp.y - y);
+    if (d < 0.01) continue;
+    const go = Math.min(d, left);
+    const n = Math.max(1, Math.ceil(go / 3));
+    for (let i = 1; i <= n; i++) pts.push({ x: x + ((wp.x - x) * go * i) / n / d, y: y + ((wp.y - y) * go * i) / n / d });
+    left -= go;
+    if (left <= 0) break;
+    x = wp.x;
+    y = wp.y;
+  }
+  return pts;
+}
+
+/** A spot beside the guest off the walker's line (its next 48 px), clear of every body; or null. */
+function asideSpot(m, p, w, v) {
+  const others = [...bodiesOf(m, p)];
+  const side = Math.sign(v.x * (p.y - w.y) - v.y * (p.x - w.x)) || 1;
+  const nx = -v.y;
+  const ny = v.x;
+  for (const r of ASIDE_RADII) {
+    for (const s of [side, -side]) {
+      const x = p.x + nx * s * r;
+      const y = p.y + ny * s * r;
+      if (!m.mask.fits(x, y) || others.some(o => ndOf(o, x, y) < 1.1)) continue;
+      let clear = true;
+      for (let t = 0; t <= 48 && clear; t += 8) clear = ndOf({ x: w.x + v.x * t, y: w.y + v.y * t }, x, y) >= 1.1;
+      if (clear && findPath(m.mask, p, { x, y })) return { x, y };
+    }
+  }
+  return null;
+}
+
+/** The nearest spot to `pt` clear of the walker `w`'s body (the guest's goal under someone standing there), or pt. */
+function clearOf(m, w, pt) {
+  if (ndOf(w, pt.x, pt.y) >= 1.1) return pt;
+  for (const r of [8, 14, 20, 26, 32]) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const x = pt.x + Math.cos(a) * r;
+      const y = pt.y + Math.sin(a) * r;
+      if (m.mask.fits(x, y) && ndOf(w, x, y) >= 1.1) return { x, y };
+    }
+  }
+  return pt;
+}
+
+/** The yield rule for this frame; true when it moved (or held) the guest itself. */
+function yieldStep(p, m, dt, speed) {
+  const seen = (p._wseen ||= new Map());
+  const walkers = walkersFor(m, p);
+  const motion = new Map();
+  for (const w of walkers) {
+    const last = seen.get(w);
+    motion.set(w, last ? { x: w.x - last.x, y: w.y - last.y } : { x: 0, y: 0 });
+    seen.set(w, { x: w.x, y: w.y });
+  }
+  // stepping aside: walk there, wait, go on once the walker is past, far off or has stopped coming
+  if (p.aside) {
+    const a = p.aside;
+    a.t += dt;
+    const w = a.w;
+    const mv = motion.get(w) || { x: 0, y: 0 };
+    const coming = mv.x * (p.x - w.x) + mv.y * (p.y - w.y) > 0.01;
+    if (a.t > ASIDE_MAX_S || !walkers.includes(w) || ndOf(w, p.x, p.y) > 2.6 || (!coming && a.t > 0.4)) {
+      p.aside = null;
+      p.path = null;
+      return false;
+    }
+    if (a.spot) {
+      const was = p.path;
+      p.path = a.path;
+      const r = followPath(p, m, a.spot, speed, dt, true);
+      a.path = p.path;
+      p.path = was;
+      if (r !== 'moving') a.spot = null;
+    }
+    return true;
+  }
+  // the goal under someone standing there (her, him, a guest waiting): wait beside it instead
+  for (const w of bodiesOf(m, p)) {
+    if (w.goal || w === m.people.get(p.follows) || w.follows === p.id) continue;
+    const mv = motion.get(w);
+    if (mv && Math.hypot(mv.x, mv.y) > 0.05) continue;
+    const at = clearOf(m, w, p.goal);
+    if (at !== p.goal && Math.hypot(at.x - p.goal.x, at.y - p.goal.y) > 0.5) p.goal = { x: at.x, y: at.y };
+  }
+  if ((p.yieldHold || 0) > YIELD_HOLD_S) {
+    p.yieldCool = (p.yieldCool || 0) + dt;
+    if (p.yieldCool < 1) return false;
+    p.yieldHold = 0;
+    p.yieldCool = 0;
+  }
+  const ahead = routeAhead(p);
+  const here = new Map(walkers.map(w => [w, ndOf(w, p.x, p.y)]));
+  const inWay = walkers.find(w => ahead.some(q => {
+    const nd = ndOf(w, q.x, q.y);
+    return nd < YIELD_SCALE && nd < here.get(w) - 0.01;
+  })) || walkers.find(w => {
+    // or one coming up close from behind or the side
+    const mv = motion.get(w);
+    return here.get(w) < 1.6 && mv.x * (p.x - w.x) + mv.y * (p.y - w.y) > 0.01;
+  });
+  if (!inWay) {
+    p.yieldHold = 0;
+    return false;
+  }
+  const mv = motion.get(inWay);
+  const coming = mv.x * (p.x - inWay.x) + mv.y * (p.y - inWay.y) > 0.01;
+  if (coming) {
+    const l = Math.hypot(mv.x, mv.y) || 1;
+    const spot = asideSpot(m, p, inWay, { x: mv.x / l, y: mv.y / l });
+    if (spot) {
+      p.aside = { w: inWay, spot, path: null, t: 0 };
+      return true;
+    }
+  }
+  // standing (or crossing) in the way: a route round everyone if there is one, else hold
+  const around = findPath(maskAround(m, bodiesOf(m, p).filter(o => !yieldsTo(o, p)), p), p, p.goal);
+  if (around && !crossesBodies({ x: p.x, y: p.y, path: around }, walkers.filter(w => w === inWay))) {
+    p.path = around;
+    p.pathGoal = { x: p.goal.x, y: p.goal.y };
+    p.pathVersion = m.maskVersion;
+    p.yieldHold = 0;
+    return false;
+  }
+  p.yieldHold = (p.yieldHold || 0) + dt;
+  p.path = null;
+  p.avoidIn = 0;
+  return true;
+}
+
 /** A guest walks towards a pixel goal (routine moves, a disaster sending them off). */
 export function walkPerson(p, m, dt, speed = 50) {
   if (!p.goal) return;
-  const r = followPath(p, m, p.goal, speed, dt, true);
+  if (p.yields && yieldStep(p, m, dt, speed)) return;
+  const r = followPath(p, m, p.goal, speed, dt, p.yields ? o => !yieldsTo(o, p) : true);
   if (r !== 'moving') {
     p.goal = null;
     // arrived where they wait (the gate): they turn to face the way they came, so they read as waiting

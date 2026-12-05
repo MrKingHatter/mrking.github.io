@@ -59,12 +59,17 @@ export const DAY2_ADDS = {
     { rect: [1, 30, 29, 6], kind: 'sand' },
   ],
   SPOTS: {
-    start: [37.3, 6.4],
+    // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)
+    start: [38.0, 6.4],
     joelFrom: [30, 2.6], ollieFrom: [29, 2.4], andriFrom: [30, 2.6], fishermanFrom: [30, 2.6],
-    germanKidFrom: [30, 2.6], dutchWomanFrom: [31, 2.8], dutchManFrom: [29.6, 2.4],
-    joel: [38.4, 9.9], ollie: [37, 10.2], andri: [38.4, 9.9], fisherman: [38.4, 9.9], germanKid: [38.4, 9.9], dutchWoman: [42, 10.3], dutchMan: [43.4, 10.6],
-    // Joel comes back to reception to say the seagull took Pingu
-    joelAsk: [36.4, 9.6],
+    // the twist's two arrivals stand apart at the gate: the German family ahead (they check in first), the Dutch man on
+    // his own side of her
+    germanKidFrom: [32.6, 2.6], dutchWomanFrom: [29.4, 2.8], dutchManFrom: [30.8, 2.9],
+    // the desk spots wait below the gap in, off the ways to the bell, the porch and the showers; the Dutch couple north
+    // of the porch bench (the bench's south side is the only way to the showers)
+    joel: [38.4, 9.9], ollie: [37, 10.2], andri: [38.4, 9.9], fisherman: [38.4, 9.9], germanKid: [38.4, 9.9], dutchWoman: [43.8, 7.2], dutchMan: [45.2, 7.4],
+    // Joel comes back to reception to say the seagull took Pingu: in the corner left of the desk
+    joelAsk: [36.0, 10.6],
   },
 };
 

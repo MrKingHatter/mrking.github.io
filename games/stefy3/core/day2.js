@@ -11,6 +11,8 @@ const T = 16;
 const FOLLOW_DX = -20;
 const FOLLOW_DY = 2;
 const FOLLOW_SLACK = 18;
+// walking, they keep this far behind the guest (outside the 16 x 20 body ellipse every way)
+const FOLLOW_TRAIL = 26;
 const BAG_A = 'letter A';
 
 /** Where a checked-in guest stands at their pitch: just right of it, on open ground. */
@@ -28,6 +30,14 @@ function day2Feature() {
     init(g) {
       g.checkins = {};
       const m = g.m;
+      // the day's guests let the walkers pass (core/walk.js), the earlier guests in the day's order first
+      Object.entries(g.day.checkins).forEach(([id, ci], i) => {
+        for (const p of [m.people.get(id), ci.with && m.people.get(ci.with)]) {
+          if (!p) continue;
+          p.yields = true;
+          p.yieldRank = i;
+        }
+      });
       // a fresh day 2: its things lie where the day starts them (a save puts them back where they were)
       for (const id of ['sledgehammer', 'parasol', 'penguin', 'hibiscus']) {
         const o = m.objects.get(id);
@@ -276,7 +286,18 @@ function day2Feature() {
         const l = m.people.get(p.follows);
         if (!l?.visible) continue;
         p.visible = true;
-        // on their own side of the guest (or the side the data gives), so they never walk through them to get there
+        // walking: one behind the other (the ways in are a body wide); standing: on their own side of the guest (or
+        // the side the data gives), so they never walk through them to get there
+        if (l.goal) {
+          const fl = Math.hypot(l.fx, l.fy) || 1;
+          const bx = l.x - (l.fx / fl) * FOLLOW_TRAIL;
+          const by = l.y - (l.fy / fl) * FOLLOW_TRAIL;
+          if (Math.hypot(bx - p.x, by - p.y) > 4) {
+            const at = m.mask.fits(bx, by) ? { x: bx, y: by } : nearestWalkable(m.mask, bx, by, 16);
+            if (at) p.goal = { x: at.x, y: at.y };
+          }
+          continue;
+        }
         const side = p.side || (p.x >= l.x ? 1 : -1);
         const tx = (l.goal?.x ?? l.x) + side * Math.abs(FOLLOW_DX);
         const ty = (l.goal?.y ?? l.y) + FOLLOW_DY;

@@ -405,7 +405,8 @@ export class CampGame {
     }
     const k = m.mikkel;
     k.present = true;
-    k.x = m.stefy.x - 20;
+    // at her left, a body clear of the way in from the gate (the gap above the string lights)
+    k.x = m.stefy.x - 22;
     k.y = m.stefy.y + 4;
     for (const id of this.day.taught || []) this.keyHints.shown.add(id);
     this.hints.taught = true;
