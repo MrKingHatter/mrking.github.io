@@ -1,0 +1,30 @@
+/** seagull.js - the seagull's stash on the rocks and what it stole each day (S: Stefy, M: Mikkel) */
+import { line } from './line.js';
+
+const STASH = [
+  [2, 'Joel\'s penguin. In the nest. Seagull!', 'The seagull has a plush. Boss, it\'s a thief.'],
+  [3, 'A spoon, a sock, a button. A collector.', 'It took my pen. My good pen.'],
+  [4, 'The storm blew the nest apart. Stash too.', 'Rain. Wind. Seagull. Boss, I\'m not fond of it.'],
+  [5, 'Half the stash! Look, a lot of treasure.', 'It dives. I block. Boss, stamp!'],
+  [6, 'The shed key is in there. Clever bird.', 'The key shines in the nest. Boss, I\'ll climb.'],
+  [7, 'Everything is back! Look at the stash. It\'s empty.', 'No more thief. Boss, it was good to see it go.'],
+];
+const STEAL = [
+  [2, 'Hey! Not my penguin! Come back!', 'It flew off with the plush. Boss, run.'],
+  [3, 'It took the spoon. It took the sock. Rude.', 'My pen. It took my pen. Boss, I need it.'],
+  [4, 'In the wind, a seagull screams. Not good.', 'Seagull in the storm. Boss, why are you here?'],
+  [5, 'Boss mode: I stamp. You block. Go.', 'On it, boss. Block coming.'],
+  [6, 'It has the key. Of course it has the key.', 'Boss, the key. Let me. Let me get it.'],
+  [7, 'Rematch! You, bird, are banned. Forever.', 'Boss, ban it. Please. Permanently.'],
+];
+
+export const SEAGULL_LINES = [
+  ...STASH.flatMap(([d, s, m]) => [
+    line(`sg_stash_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'stash', day: d }),
+    line(`sg_stash_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'stash', day: d }),
+  ]),
+  ...STEAL.flatMap(([d, s, m]) => [
+    line(`sg_steal_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d }),
+    line(`sg_steal_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d }),
+  ]),
+];

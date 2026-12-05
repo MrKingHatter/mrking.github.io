@@ -10,12 +10,25 @@ import { OBJECTS, PEOPLE } from '../data/objects.js';
 import { ZONES } from '../data/zones.js';
 import { DAY1 } from '../data/days/day1.js';
 import { OBJECT_LINES } from '../data/lines-camp.js';
+import { GATE_LINES } from '../data/lines-gate.js';
+import { RECEPTION_LINES } from '../data/lines-reception.js';
+import { SHOWERS_LINES } from '../data/lines-showers.js';
+import { UPPER_LINES } from '../data/lines-upper.js';
+import { BAR_LINES } from '../data/lines-bar.js';
+import { BEACH_LINES } from '../data/lines-beach.js';
+import { WOOD_LINES } from '../data/lines-wood.js';
+import { SIT_LINES } from '../data/sitspots.js';
+import { TOY_LINES } from '../data/toys.js';
+import { SEAGULL_LINES } from '../data/seagull.js';
 import { YARD } from '../data/yard.js';
 import { SFX } from '../data/sfx.js';
 import { TRACKS } from '../data/music.js';
 import { yardFeatures } from './yard.js';
 
-export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: [OBJECT_LINES] };
+const LINES = [OBJECT_LINES, GATE_LINES, RECEPTION_LINES, SHOWERS_LINES, UPPER_LINES, BAR_LINES, BEACH_LINES, WOOD_LINES,
+  SIT_LINES, TOY_LINES, SEAGULL_LINES];
+
+export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: LINES };
 
 let _current = null;
 
