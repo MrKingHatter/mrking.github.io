@@ -426,17 +426,40 @@ export class CampGame {
         return true;
       }
       if (o.toy) {
-        this.sfx('bell');
+        this.sfx(o.sfx || 'bell');
         // ringing while a needed line is up (the phone call) only rings: her ding would cut the line and bring it back
         const cur = this.bub.current;
-        if (!(cur?.needed && cur.kind !== 'reply')) this.say(this.pool(o.id, 'S'), 'reply', 'S');
-        else this.toyAt = { id: o.id, t: this.t };
+        if (!(cur?.needed && cur.kind !== 'reply')) {
+          const key = this.lines.pools.has('toy:' + o.id + ':S') ? 'toy:' + o.id : o.id;
+          this.say(this.pool(key, 'S'), 'reply', 'S');
+          const take = m.mikkel.present && key !== o.id ? this.pool(key, 'M') : null;
+          if (take) this.say(take, 'needed', 'M');
+        } else this.toyAt = { id: o.id, t: this.t };
         this.ev('toy', o.id);
+        return true;
+      }
+      if (o.gull) {
+        // the seagull and its stash: her line of the day, then his take
+        this.sfx(o.sfx || 'quack');
+        this.say(this.pool(o.id, 'S'), 'reply', 'S');
+        const take = m.mikkel.present ? this.pool(o.id, 'M') : null;
+        if (take) this.say(take, 'needed', 'M');
+        this.ev('gull', o.id);
         return true;
       }
       if (o.sit) {
         this._sitAt(o);
-        if (this.sitMoments === 0) {
+        // the oleander bench's first sit keeps day 1's two lines; every other spot (and later sits) draws its own moments
+        const key = o.sitKey || o.id;
+        const mine = this.lines.pools.has('sit:' + key + ':S');
+        if (this.sitMoments === 0 && o.id === 'bench') {
+          this.say('sit_1', 'reply', 'S', null, 'sit');
+          if (m.mikkel.present) this.say('sit_2', 'needed', 'M', null, 'sit');
+        } else if (mine) {
+          this.say(this.pool('sit:' + key, 'S'), 'reply', 'S', null, 'sit');
+          const take = m.mikkel.present ? this.pool('sit:' + key, 'M') : null;
+          if (take) this.say(take, 'needed', 'M', null, 'sit');
+        } else if (this.sitMoments === 0) {
           this.say('sit_1', 'reply', 'S', null, 'sit');
           if (m.mikkel.present) this.say('sit_2', 'needed', 'M', null, 'sit');
         }

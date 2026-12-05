@@ -2,6 +2,8 @@
 // at: top-left in tiles; size: [w, h] in px; solid: the bottom `foot` px of the box block walking.
 // icon: the need/thing icon text; from: shown from this beat or job on; day1 only.
 // his: Mikkel's to carry (the intro's jobs that teach E): she cannot pick it up, and Space on it points her to him.
+// sitKey: the sit moments' name when it differs from the id. LATER: the entries of days 2-7 and the art-less extras.
+import { LATER } from './objects-later.js';
 
 export const OBJECTS = [
   // 1 Gate and sign
@@ -28,7 +30,7 @@ export const OBJECTS = [
   { id: 'chair', name: 'Emma\'s chair', tag: 'thing', area: 'upper', at: [23.8, 13.4], size: [10, 8], icon: 'Chair', from: 'chair' },
   { id: 'tap', name: 'the tap', tag: 'place', area: 'upper', at: [26.3, 12], size: [8, 12], foot: 5 },
   // 6 Oleander path
-  { id: 'bench', name: 'the bench', tag: 'place', area: 'oleander', at: [24.6, 18.1], size: [28, 10], foot: 6, sit: true },
+  { id: 'bench', name: 'the bench', tag: 'place', area: 'oleander', at: [24.6, 18.1], size: [28, 10], foot: 6, sit: true, sitKey: 'hedgeBench' },
   { id: 'hedge', name: 'the oleander hedge', tag: 'place', area: 'oleander', at: [32.2, 17.2], size: [56, 12], foot: 12 },
   // 5 Bar
   { id: 'bar', name: 'the bar', tag: 'place', area: 'bar', at: [38, 18], size: [96, 28], foot: 18 },
@@ -37,6 +39,7 @@ export const OBJECTS = [
   { id: 'boat', name: 'the rowing boat', tag: 'place', area: 'cove', at: [42.8, 27.6], size: [30, 12], foot: 8 },
   // The day's hidden flower (stars)
   { id: 'flower', name: 'a little flower', tag: 'thing', area: 'showers', at: [55.2, 10.3], size: [8, 8], icon: 'Flower', hidden: true },
+  ...LATER,
 ];
 
 export const PEOPLE = [

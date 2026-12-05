@@ -3,6 +3,12 @@
  * cycles the last three; a line with `until` / `since` fits only before / after that job is done
  */
 
+// the kinds served as an object's pool: talking objects, guests, the sit spots' moments, toys and the seagull's stash
+const POOLED = new Set(['object', 'guest', 'sit', 'toy', 'seagull']);
+// sit moments and toy reactions keep their own pool beside an object's talk (the cairn, the stones)
+const PREFIX = { sit: 'sit:', toy: 'toy:' };
+const BY_DAY = new Set(['object', 'seagull']);
+
 /** Whether a pool line fits the jobs done (a Set of job ids; none given: every job counts as not done). */
 export function fitsDone(l, done) {
   return (!l.until || !done?.has(l.until)) && (!l.since || !!done?.has(l.since));
@@ -17,8 +23,8 @@ export class Lines {
     for (const set of sets) {
       for (const l of set) {
         this.byId.set(l.id, l);
-        if ((l.kind === 'object' || l.kind === 'guest') && l.obj) {
-          const key = l.obj + ':' + l.who;
+        if (POOLED.has(l.kind) && l.obj) {
+          const key = (PREFIX[l.kind] || '') + l.obj + ':' + l.who;
           if (!this.pools.has(key)) this.pools.set(key, []);
           this.pools.get(key).push(l);
         }
@@ -43,7 +49,7 @@ export class Lines {
     let pool = eve;
     if (time !== 'eve' || !eve.length) {
       const by = all.filter(l => l.time !== 'eve');
-      const today = day ? by.filter(l => l.kind !== 'object' || l.day === day || l.day === null) : [];
+      const today = day ? by.filter(l => !BY_DAY.has(l.kind) || l.day === day || l.day === null) : [];
       // the day's own lines first, then the any-day ones; a day with none of its own falls back to the whole pool
       pool = today.length ? [...today.filter(l => l.day !== null), ...today.filter(l => l.day === null)] : by;
     }
