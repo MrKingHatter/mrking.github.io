@@ -149,7 +149,7 @@ export class Jobs {
         }
       } else if (m.people.has(id)) {
         const p = m.people.get(id);
-        d.inverse.push({ kind: 'guest', id, x: p.x, y: p.y, moveSeq: p.moveSeq + 1 });
+        d.inverse.push({ kind: 'guest', id, x: p.x, y: p.y, moveSeq: p.moveSeq + 1, goal: p.goal ? { ...p.goal } : null });
         p.moveSeq++;
         g.walkPersonTo?.(p, where);
       }
@@ -216,6 +216,8 @@ export class Jobs {
         const p = m.people.get(inv.id);
         if (p.moveSeq !== inv.moveSeq) continue;
         p.path = null;
+        p.goal = inv.goal || null;
+        p.faceAfter = null;
         p.x = inv.x;
         p.y = inv.y;
       } else if (inv.kind === 'mikkel') {

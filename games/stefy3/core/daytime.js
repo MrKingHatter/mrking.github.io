@@ -108,8 +108,10 @@ export class Beats {
       const o = g.m.objects.get(id);
       if (o) o.visible = true;
     }
-    // an exchange (opener and reply about one thing) goes as one conversation; other lines each end on their own moment
-    for (const id of b.say || []) g.say(id, 'needed', g.lineWho(id), null, b.exchange ? 'beat:' + b.id : null);
+    // an exchange (opener and reply about one thing) goes as one conversation; other lines each end on their own moment.
+    // `exchange` as a list of ids: only those lines are the conversation
+    const inExchange = (id) => (Array.isArray(b.exchange) ? b.exchange.includes(id) : !!b.exchange);
+    for (const id of b.say || []) g.say(id, 'needed', g.lineWho(id), null, inExchange(id) ? 'beat:' + b.id : null);
     for (const j of b.open || []) g.jobs.openJob(j);
     if (b.keyHint && (!b.hintIfHeld || g.m.mikkel.held === b.hintIfHeld)) g.keyHints.show(b.keyHint);
     if (b.glow) g.glow = { id: b.glow, until: g.t + 6 };
@@ -408,7 +410,8 @@ export class Dusk {
         return;
       }
       const line = g.lines.get(s.say);
-      if (this.t >= readTime(line.text) + 0.6) this._nextStop(g);
+      // the camera moves on once her caption has closed (Round 16 pass 2: the bubble rode along with the scrolling camp)
+      if (this.t >= readTime(line.text) + 0.6 && g.bub.current?.line.id !== s.say) this._nextStop(g);
     }
   }
 

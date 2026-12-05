@@ -8,6 +8,7 @@ import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
 import { walkStefy, walkPerson } from './walk.js';
+import { nearestWalkable } from './nav.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, Nap, timeFade } from './daytime.js';
@@ -28,6 +29,8 @@ const MOMENT_GRACE_S = 4;
 const DONE_FRESH_S = 6;
 // a job done a moment after another still gets its line (they queue); one done much later makes the earlier line stale
 const DONE_GAP_S = 3;
+// where a guest sent off (Ciao bølle) waits: just inside the gate, below the arch, in view from reception (tiles)
+const GATE_WAIT = [32, 5.5];
 
 export class CampGame {
   /**
@@ -304,8 +307,12 @@ export class CampGame {
   }
 
   walkPersonTo(p, where) {
-    const spot = where === 'gate' ? [30, 2.5] : this.data.map.SPOTS[where];
-    if (spot) p.goal = { x: spot[0] * T, y: spot[1] * T };
+    // sent off to the gate (Ciao bølle): he stops just inside it, in view, and waits there facing the camp until Q (Round 16)
+    const spot = where === 'gate' ? GATE_WAIT : this.data.map.SPOTS[where];
+    if (!spot) return;
+    const near = where === 'gate' ? nearestWalkable(this.m.mask, spot[0] * T, spot[1] * T, 24) : null;
+    p.goal = near ? { x: near.x, y: near.y } : { x: spot[0] * T, y: spot[1] * T };
+    p.faceAfter = where === 'gate' ? { fx: 0, fy: 1 } : null;
   }
 
   /** Steps the time of day; the renderer and the music fade from the old one (daytime.js timeFade), unless `cut`. */
@@ -576,6 +583,7 @@ export class CampGame {
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
     this._followOwners();
     this.jobs.update(dt);
+    this._starLine();
     this.beats.update(this);
     // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
     if (this.keyHints.active.has('r')) {
@@ -596,6 +604,30 @@ export class CampGame {
     if (this.jobs.progressT === this.t) this.hints.reset();
     this.bub.update(dt, moved);
     this._camera(dt);
+  }
+
+  /** The first star earned in the day: she says what it was for, once (the day's `starLines`; Round 16). */
+  _starLine() {
+    const lines = this.day.starLines;
+    if (!lines) return;
+    const now = this.starsEarned();
+    // a day loaded with stars already earned (a save) does not say it again
+    if (!this._starsSeen) {
+      this._starsSeen = now;
+      this._starSaid = Object.values(now).some(Boolean);
+      return;
+    }
+    const first = Object.keys(now).find(k => now[k] && !this._starsSeen[k]);
+    this._starsSeen = now;
+    if (!first || this._starSaid) return;
+    this._starSaid = true;
+    this.say(lines[first], 'work', 'S');
+  }
+
+  /** The day's three stars by name: happy guests, the hidden flower, the two of them working at once. */
+  starsEarned() {
+    const st = this.jobs.stars;
+    return { guests: this.jobs.guestsHappy(), flower: !!st.flower, together: st.combo >= this.day.combo };
   }
 
   /** The places an open step wants the thing in Mikkel's hand at: they win the outline over what lies beside them (the tent under the pine), whatever way she faces. */

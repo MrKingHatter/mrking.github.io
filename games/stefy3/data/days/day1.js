@@ -54,20 +54,22 @@ export const DAY1 = {
   // `on.held` / `on.free`: the beat waits until he holds / no longer holds that thing; `on.unless`: never after that beat.
   // `nap`: the noon nap and its dream scene; `on.napped`: the beat waits until they woke from it. `exchange`: its lines
   // are one conversation (an opener and its reply about one thing), dropped together when its moment passes.
-  // `free` is no exchange: the cyclist and the leak are two jobs, each line ends with its own.
+  // `exchange` as a list: only those lines are one conversation. In `free` the cyclist's arrival and Mikkel's word on it
+  // are one; the leak is another job, its line ends with its own.
   beats: [
     { id: 'arrive', on: { start: true }, say: ['b_arrive', 'b_whereC'], exchange: true, open: ['j1'], keyHint: 'move' },
     { id: 'reception', on: { job: 'j1' } },
     // on events, not timers (Mikkel, 3 Dec): the phone rings as she walks into reception; he turns up once she said it
     { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
-    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_lights'], exchange: true, open: ['j2'] },
+    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_rules', 'b_boss', 'b_lights'], exchange: true, open: ['j2'] },
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
     { id: 'chair', exchange: true, on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
     { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, nap: 'dream1' },
-    { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_leak'], open: ['j5', 'j6'],
+    // his word on the guest (Round 16): the guest rule is said before it can be broken
+    { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_cyclist_m', 'b_leak'], exchange: ['b_cyclist', 'b_cyclist_m'], open: ['j5', 'j6'],
       glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
     // one of the two afternoon jobs done: she says the other is the last (listed after the dusk, so never once it ran),
@@ -93,6 +95,7 @@ export const DAY1 = {
     b_emma_r: { done: 'j3' },
     b_chair_r: { underWay: 'j4' },
     b_cyclist: { underWay: 'j5' },
+    b_cyclist_m: { underWay: 'j5' },
     b_leak: { underWay: 'j6' },
     b_lastShower: { underWay: 'j6' },
     b_lastCyclist: { underWay: 'j5' },
@@ -116,6 +119,8 @@ export const DAY1 = {
   guestbookFlowers: 'gb_flowers',
   duskLine: 'b_porch',
   porch: ['po_m', 'po_s'],
+  // the first star earned says what it was for (Round 16): one line, by the star that filled first
+  starLines: { guests: 'st_guests', flower: 'st_flower', together: 'st_together' },
 
   // Small moments of a quiet camp (game.js `_ambient`): each once, on the moment it fits (the beat `after` fires, the job
   // `since` gets done, she walks into `area`), said at the first quiet bubble soon after, else let go until it fits again;
@@ -137,7 +142,9 @@ export const DAY1 = {
     line('j1_done', 'S', 'Better. Reception next.', JOB),
     line('b_phone', 'S', 'Pronto? ...Staff? Since when?', STORY),
     line('b_mikkel', 'M', 'Your new staff! I work for carbonara.', STORY),
-    line('b_lights', 'S', 'Those lights go up there. You\'re the tall one.', STORY),
+    line('b_rules', 'S', 'Rules, staff. You do tall and heavy. I do the guests and the small stuff.', STORY),
+    line('b_boss', 'M', 'And you\'re the boss?', STORY),
+    line('b_lights', 'S', 'And I\'m the boss. Those lights go up there.', STORY),
     line('j2_undo', 'M', 'Let me. I\'m taller than 170.', { ...JOB, tags: ['joke:height'] }),
     line('j2_done', 'M', 'There. Being tall is finally useful.', REACT),
     line('b_emma', 'emma', 'Hi Stefy! My pole is stuck in the pine.', STORY),
@@ -149,6 +156,7 @@ export const DAY1 = {
     line('b_seaYes', 'S', 'Sure! Mikkel carries. I supervise.', STORY),
     line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
     line('b_cyclist', 'cyclist', 'Salve! Avete una piazzola libera?', { ...STORY, tags: ['lang:it'] }),
+    line('b_cyclist_m', 'M', 'A guest. That\'s yours, boss. My Italian is a danger.', STORY),
     line('b_leak', 'S', 'Now the shower leaks. Of course.', STORY),
     line('j5_s', 'S', 'Certo! Piazzola 2, sotto il pino.', { ...JOB, tags: ['lang:it'] }),
     line('j5_c', 'cyclist', 'Grazie mille!', { ...JOB, tags: ['lang:it'] }),
@@ -165,6 +173,9 @@ export const DAY1 = {
     line('p_shower', 'S', 'The shower. No more leak.', { kind: 'story', ...N }),
     line('gb_caption', 'S', 'Day 1. Oleander.', { kind: 'postcard', ...N }),
     line('gb_flowers', 'S', 'Flowers for Stefy', { kind: 'postcard', day: 1 }),
+    line('st_guests', 'S', 'Happy guests. That\'s a star.', REACT),
+    line('st_flower', 'S', 'My hidden flower. That\'s a star.', REACT),
+    line('st_together', 'S', 'We did that together. A star. Don\'t get used to it.', REACT),
     line('b_porch', 'M', 'We survived day one, boss. Come sit?', STORY),
     line('po_m', 'M', 'Godnat, smukke.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po_s', 'S', 'Don\'t \'smukke\' me. I\'m your boss. ...Godnat.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
