@@ -170,8 +170,8 @@ function day2Feature() {
       // standing at her side after the talk: a step away from her first, so the way to the pitch never cuts through her
       const s = g.m.stefy;
       const d = Math.hypot(p.x - s.x, p.y - s.y);
-      if (d < 34) {
-        const k = 34 / (d || 1);
+      if (d < 40) {
+        const k = 40 / (d || 1);
         const off = nearestWalkable(g.m.mask, s.x + (p.x - s.x) * k + (d ? 0 : 20), s.y + (p.y - s.y) * k + 6, 16);
         if (off) {
           p.goal = { x: off.x, y: off.y };

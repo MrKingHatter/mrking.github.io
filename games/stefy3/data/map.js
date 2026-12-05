@@ -59,7 +59,7 @@ export const DAY2_ADDS = {
     { rect: [1, 30, 29, 6], kind: 'sand' },
   ],
   SPOTS: {
-    start: [40.6, 7.4],
+    start: [37.3, 6.4],
     joelFrom: [30, 2.6], ollieFrom: [29, 2.4], andriFrom: [30, 2.6], fishermanFrom: [30, 2.6],
     germanKidFrom: [30, 2.6], dutchWomanFrom: [31, 2.8], dutchManFrom: [29.6, 2.4],
     joel: [38.4, 9.9], ollie: [37, 10.2], andri: [38.4, 9.9], fisherman: [38.4, 9.9], germanKid: [38.4, 9.9], dutchWoman: [42, 10.3], dutchMan: [43.4, 10.6],

@@ -41,7 +41,7 @@ export function pressSpace(g, target) {
       if (o.hidden && target.id === g.day.hiddenFlower) {
         o.visible = false;
         g.jobs.stars.flower = true;
-        g.say('flower_pick', 'reply', 'S');
+        g.say(g.day.flowerPick || 'flower_pick', 'reply', 'S');
         g.ev('flower');
         g.sfx('pickup');
         return true;

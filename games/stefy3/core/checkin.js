@@ -72,7 +72,7 @@ export function openPitchMap(g, o) {
         const x = gx + (i % cols) * (cw + 6);
         const y = 52 + Math.floor(i / cols) * (ch + 6);
         const sel = i === this.ix;
-        const fill = p.taken ? '#b8b0a0' : sel ? '#ffe9a8' : '#e8dcc0';
+        const fill = art ? (p.taken ? COLORS.uiDark : sel ? '#ffe9a8' : COLORS.ui) : p.taken ? '#b8b0a0' : sel ? '#ffe9a8' : '#e8dcc0';
         if (art) uiBox(ctx, 'choice', x, y, cw, ch, fill, COLORS.uiDark);
         else drawBox(ctx, x, y, cw, ch, fill, COLORS.uiDark);
         const ic = iconArt(p.pic);
@@ -82,8 +82,10 @@ export function openPitchMap(g, o) {
           ctx.fillStyle = YARD_COLOURS[p.pic] || '#888888';
           ctx.fillRect(x + cw / 2 - 8, y + 4, 16, 12);
         }
-        label(ctx, p.n ? 'Pitch ' + p.n : p.pic, x + cw / 2, y + 16, '#3a2a20');
-        label(ctx, p.taken ? 'taken' : p.word, x + cw / 2, y + 27, p.taken ? '#6a6050' : '#3a2a20');
+        // the card's own ink (light on the dark art cards, dark on the greybox), dimmed when taken
+        const cInk = art ? inkOf('choice').text : '#3a2a20';
+        label(ctx, p.n ? 'Pitch ' + p.n : p.pic, x + cw / 2, y + 16, p.taken ? '#8a8070' : cInk);
+        label(ctx, p.taken ? 'taken' : p.word, x + cw / 2, y + 27, p.taken ? '#8a8070' : sel ? ink.key : cInk);
       });
       const keys = 'Arrows: choose · Space: this pitch · Esc: later';
       drawText(ctx, keys, 160 - textWidth(keys) / 2, 146, ink.key);

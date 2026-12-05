@@ -22,6 +22,7 @@ export const DAY2 = {
   nickname: 'bølle',
   signLetter: 'A',
   hiddenFlower: 'hibiscus',
+  flowerPick: 'flower2_pick',
   guests: ['joel', 'andri', 'fisherman', 'germanKid', 'dutchWoman'],
   // day 1's people where day 1 left them, and Mikkel already at work (the morning starts by the bell)
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
@@ -64,7 +65,7 @@ export const DAY2 = {
     { id: 'j9', area: 'lower', guest: 'dutchWoman', need: 'Parasol', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'parasol', place: 'dutchWoman', dur: 1.4 }],
       wrong: { pairs: [{ thing: 'parasol', place: 'fisherman', disaster: 'parasolFisher' }] }, builds: [],
-      hint: 'h2_j9', hintHeld: 'h2_j9_held', recallHeld: 'r2_j9_held', done: 'j9_done', recall: 'r2_j9', talk: ['t2_j9'],
+      hint: 'h2_j9', hintHeld: 'h2_j9_held', recallHeld: 'r2_j9_held', recall: 'r2_j9', talk: ['t2_j9'],
       elsewhere: { M: 'w2_parasol_m' } },
     // Joel's penguin is in the seagull's nest on the rocks: hers to fetch (him at the nest scares the gull: core/day2.js)
     { id: 'j10', area: 'beach', guest: 'joel', need: 'Penguin', clue: 'hand', owner: 'S',
@@ -85,9 +86,9 @@ export const DAY2 = {
 
   beats: [
     // the good-morning race, then the day's word: five bookings, five languages (the word board is new)
-    { id: 'morning', on: { start: true }, say: ['b2_first', 'b2_firstt', 'b2_rush'], exchange: ['b2_first', 'b2_firstt'],
+    { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_rush'],
       spawn: ['joel', 'ollie'], open: ['j7a'] },
-    { id: 'joelHi', on: { after: 'morning', read: true }, say: ['b2_joel'], keyHint: 'checkin' },
+    { id: 'joelHi', on: { after: 'morning', read: true }, keyHint: 'checkin' },
     // Joel wants the beach: the boulder is his; Andri walks in at the same time: two jobs at once, said in story
     { id: 'boulder', on: { job: 'j7a' }, say: ['b2_beach', 'b2_hammer'], exchange: true, open: ['j8'] },
     // Andri walks in once Joel and Ollie are on their way (they would cross at the desk); two jobs at once, said in story
@@ -106,7 +107,6 @@ export const DAY2 = {
   instead: {},
 
   moments: {
-    b2_joel: { underWay: 'j7a' },
     b2_beach: { held: 'sledgehammer', underWay: 'j8' },
     b2_hammer: { held: 'sledgehammer', underWay: 'j8' },
     b2_andri: { underWay: 'j7b' },
@@ -149,11 +149,9 @@ export const DAY2 = {
 
   lines: [
     // the morning race and the day's word
-    line('b2_first', 'M', 'Godmorgen, boss! I was first.', { kind: 'story', day: 2, tags: ['joke:first'] }),
     // 'firstt': her own spelling, on purpose
-    line('b2_firstt', 'S', 'No. I\'m the firstt. !impissed', { kind: 'story', day: 2, tags: ['joke:first', 'joke:impissed', 'mean'] }),
+    line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { kind: 'story', day: 2, tags: ['joke:first'] }),
     line('b2_rush', 'S', 'Five guests today. Five languages.', STORY),
-    line('b2_joel', 'joel', 'Hi Stefy! A pitch for two, please!', STORY),
     line('b2_beach', 'joel', 'Ollie wants the beach. A rock blocks it.', STORY),
     line('b2_hammer', 'S', 'Mikkel. Sledgehammer, shed, boulder.', STORY),
     line('b2_andri', 'andri', '¡Hola, Stefy! ¿Hay sitio?', { ...STORY, tags: ['lang:es'] }),
@@ -190,7 +188,6 @@ export const DAY2 = {
     line('ci_need', 'S', 'Five flowers first. The hedge has them.', { kind: 'work', day: 2 }),
     // the A under the boulder, and the other jobs' done lines
     line('j8_pick', 'S', 'An A! My sign was robbed.', JOB),
-    line('j9_done', 'dutchWoman', 'Schaduw! Dank je wel!', { ...REACT, tags: ['lang:nl'] }),
     line('j10_done', 'joel', 'PINGU! Stefy, you hero. Ollie, look!', REACT),
     line('j11_done', 'S', 'My first flower box. Pretty. Like me.', REACT),
     line('b2_dusk', 'S', 'Lights on. Day two, done.', STORY),
