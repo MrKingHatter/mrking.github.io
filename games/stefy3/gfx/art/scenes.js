@@ -4,6 +4,7 @@
 // still frames and a draw(ctx, t) for the moving version.
 import { registerDisasters } from './scenes/disasters.js';
 import { registerDisasters2 } from './scenes/disasters2.js';
+import { registerDreams } from './scenes/dreams.js';
 import { drawGlow } from './scenes/glow.js';
 import { PAGE, RIDERS, RIDER_Y, composite, riderAt } from './scenes/dream1.js';
 import { sheet, pieces, SHEET_LAYOUT, PIECE_X, moon } from './scenes/shapes.js';
@@ -55,6 +56,7 @@ export function register(registerArt) {
     },
   });
   registerArt('scene:dream1Rider', { frames: RIDERS, fps: 6 });
+  registerDreams(registerArt, put);
   // The night moon (plan 2.3): the sample's disc, screen-anchored with its centre at (300, 30), just under the HUD's
   // Stars chip (at the sample's (300, 13) the chip hid it). `at` is the
   // sea pixel it hangs over in the cove's view (camera at its bottom clamp, 300 px right of the view's left edge).
