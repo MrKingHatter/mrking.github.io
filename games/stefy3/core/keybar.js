@@ -3,6 +3,9 @@ import { refName } from './model.js';
 
 const short = (name) => name.replace(/^the /, '');
 
+/** She can hand what she carries to Mikkel (it becomes his "this?"): he is here and not on an order. */
+export const canGive = (g) => g.m.mikkel.present && !g.m.mikkel.order && !g.m.mikkel.held;
+
 /** The key bar model: [{ key, text, short? }] (short: the same without the target's name, used when the bar is full). */
 export function keybarModel(g, target) {
   const m = g.m;
@@ -16,6 +19,8 @@ export function keybarModel(g, target) {
   if (g.modal) return g.modal.keybar?.() || [];
   // the open guest book takes Space only to close it
   if (g.dusk?.phase === 'book') return [{ key: 'Space', text: 'close' }];
+  // the rest of the dusk runs itself; on its camera tour Space only steps on (blind pilot 1: "look at the shower" stayed up)
+  if (g.dusk?.active) return g.dusk.phase === 'pan' ? [{ key: 'Space', text: 'next' }] : [];
   for (const f of g.features) {
     const r = f.keybar?.(g, target);
     if (r) return r;
@@ -32,7 +37,10 @@ export function keybarModel(g, target) {
     else if (s.carrying) {
       const out = g.jobs.evaluate('S', s.carrying, target);
       const t = short(refName(m, { type: 'obj', id: s.carrying }));
-      items.push(out.type === 'none' && target.type !== 'zone' ? { key: 'Space', text: `put ${t} here (it won't fit)`, short: `put ${t} (no)` } : { key: 'Space', text: `put ${t} on ${name}`, short: `put ${t}` });
+      if (target.type === 'mikkel' && canGive(g)) items.push({ key: 'Space', text: `give ${t} to Mikkel`, short: 'give' });
+      else if (out.type === 'none' && target.type !== 'zone') items.push({ key: 'Space', text: `put ${t} here (it won't fit)`, short: `put ${t} (no)` });
+      // her wrong try says so, like "do the shower yourself" with empty hands
+      else items.push({ key: 'Space', text: `put ${t} on ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: `put ${t}` });
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
     else if (target.type === 'mikkel' && g.hints.canTalk(g)) items.push({ key: 'Space', text: 'talk to Mikkel', short: 'talk' });
     else if (o?.id === 'porch' && g.dusk?.phase === 'toPorch') items.push({ key: 'Space', text: 'sit with Mikkel (end the day)', short: 'sit down' });

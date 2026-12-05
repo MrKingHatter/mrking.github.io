@@ -2,6 +2,7 @@
 import { refName, rebuildMask } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
+import { canGive } from './keybar.js';
 
 const TALK_MAX_S = 9;
 
@@ -91,6 +92,16 @@ export function pressSpace(g, target) {
   }
   if (g.special?.(target)) return true;
   if (thing) {
+    // to Mikkel: she sets it at her feet and it is his "this?", so E puts it where it goes (blind pilot 1: no way to hand him the wrench)
+    if (target.type === 'mikkel' && canGive(g)) {
+      dropAt(g, thing, s.x, s.y + 6);
+      m.mikkel.held = thing;
+      const take = g.pool(thing, 'M');
+      if (take) g.say(take, 'reply', 'M');
+      g.sfx?.('this');
+      g.ev('give', thing);
+      return true;
+    }
     const why = g.jobs.elsewhere('S', thing);
     if (target.type === 'zone') {
       placeThing(g, thing, target);
