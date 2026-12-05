@@ -67,7 +67,7 @@ export const LATER = [
     { icon: 'Flower', gather: 'flower', pool: 'bloom', ...D2 })),
   thing('hibiscus', 'a hibiscus', 'beach', [2.2, 33.6], [8, 8], { icon: 'Flower', hidden: true, ...D2 }),
   // day 3's new things and places (core/day3.js shows them by the day's state)
-  thing('stools', 'the bar stools', 'bar', [37.4, 23.6], [24, 12], { icon: 'Stool', his: true, ...D3 }),
+  thing('stools', 'the bar stools', 'bar', [37.4, 22.5], [24, 12], { icon: 'Stool', his: true, ...D3 }),
   thing('plates', 'the plates', 'bar', [36.6, 19.6], [8, 6], { icon: 'Plate', ...D3 }),
   thing('rope', 'the rope', 'cove', [44, 29.4], [8, 6], { icon: 'Rope', ...D3 }),
   place('fallenPine', 'the fallen pine', 'upper', [14.6, 16.4], [48, 12], { foot: 0, icon: 'Axe', ...D3 }),

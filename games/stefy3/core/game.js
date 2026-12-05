@@ -664,11 +664,14 @@ export class CampGame {
       }
       // day 2 on: pushing into an edge of the walkable ground that looks open (the map's OPEN_EDGES) says so over her head
       // (blind d2-1: she held left at the shower yard's fence for 25 s; d2-2: not on hedges, sea and rocks)
-      const openEdge = (this.data.map.OPEN_EDGES || []).some(r => s.x >= r[0] * T && s.x <= (r[0] + r[2]) * T
+      const openEdge = (this.data.map.OPEN_EDGES || []).find(r => s.x >= r[0] * T && s.x <= (r[0] + r[2]) * T
         && s.y >= r[1] * T && s.y <= (r[1] + r[3]) * T);
-      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && this.day.day >= 2 && openEdge;
+      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && this.day.day >= 2 && !!openEdge;
       this._pushT = pushing ? (this._pushT || 0) + dt : 0;
-      if (this._pushT >= EDGE_PUSH_S) this.edgeAt = this.t;
+      if (this._pushT >= EDGE_PUSH_S) {
+        this.edgeAt = this.t;
+        this.edgeText = openEdge[4] || 'no way through';
+      }
     }
     updateStefy(this);
     for (const f of this.features) f.update?.(this, dt);

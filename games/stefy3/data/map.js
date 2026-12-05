@@ -91,8 +91,8 @@ export const DAY3_ADDS = {
     { rect: [14, 7, 14, 4], kind: 'grass' },
   ],
   OPEN_EDGES: [
-    // the lawn beside the camp sign, north of that strip
-    [25.4, 2, 1.4, 5],
+    // the lawn beside the camp sign, north of that strip: thick hedge growth, so the chip says what stops her
+    [25.4, 2, 1.4, 5, 'no way: thick hedge'],
   ],
   SPOTS: {
     rickyFrom: [30, 2.6], ricky: [43.2, 24.6], tom: [48.4, 13.2],

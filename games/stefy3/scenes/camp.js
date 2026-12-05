@@ -531,7 +531,7 @@ export class CampScene extends Scene {
     const covers = (b) => avoid.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     const bodyBoxes = Object.values(bodies).map(scr);
     const coversBody = (b) => bodyBoxes.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
-    const edge = g.edgeAt !== undefined && g.edgeAt !== null && g.t - g.edgeAt < EDGE_SHOW_S ? [{ id: 'edge', text: 'no way through', on: 'S' }] : [];
+    const edge = g.edgeAt !== undefined && g.edgeAt !== null && g.t - g.edgeAt < EDGE_SHOW_S ? [{ id: 'edge', text: g.edgeText || 'no way through', on: 'S' }] : [];
     for (const h of (g.dusk.active || g.finished ? [] : [...g.keyHints.list(), ...edge]).reverse()) {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
       // `Space: talk to Mikkel` would contradict the bar while Space does something else
@@ -710,7 +710,18 @@ export class CampScene extends Scene {
     const place = refName(g.m, g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place }).replace(/^the /, '');
     // the hint's two icons say which key does it: Space for her step, E for his
     const key = ic.who === 'S' ? 'Space' : 'E';
-    const text = thing ? `${key}: ${thing}, then ${key}: ${place}` : `${key}: ${place}`;
+    // a thing already in someone's hands is not named again; what is off screen says which way it lies
+    const inHand = !!ic.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(ic.thing);
+    const way = (ref) => {
+      const b = boxOf(g.m, ref);
+      if (!b) return '';
+      const sx = tx(b.x + b.w / 2);
+      const sy = ty(b.y + b.h / 2);
+      const dir = [sy < 20 ? 'up' : sy > 176 ? 'down' : '', sx < 4 ? 'left' : sx > 316 ? 'right' : ''].filter(Boolean).join('-');
+      return dir ? ` (${dir})` : '';
+    };
+    const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
+    const text = thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${key}: ${place}` : `${key}: ${place}${way(placeRef)}`;
     const w = textWidth(text) + 6;
     const at = k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));

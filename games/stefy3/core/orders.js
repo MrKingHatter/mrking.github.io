@@ -137,6 +137,12 @@ export function pressE(g, target) {
   }
   const place = target || { type: 'stefy', id: 'S' };
   if (place.type === 'stefy' || place.type === 'mikkel') {
+    // a heavy thing is never handed to her: it stays where it lies and he says so
+    if (m.objects.get(thing)?.heavy) {
+      k.held = null;
+      g.say('w_heavy_his', 'reply', 'M');
+      return true;
+    }
     k.held = null;
     g.there();
     const her = { type: 'stefy', id: 'S' };
@@ -298,7 +304,7 @@ function finishOrder(g, o) {
   if (o.kind === 'bring') {
     const s = m.stefy;
     const t = m.objects.get(o.thing);
-    if (!s.carrying && !s.pose && !t.his) {
+    if (!s.carrying && !s.pose && !t.his && !t.heavy) {
       t.heldBy = 'S';
       k.carrying = null;
       s.carrying = o.thing;

@@ -61,6 +61,13 @@ function day3Feature() {
       }
       if (bridged) for (const o of m.objects.values()) if (o.gather === 'plank') o.visible = false;
       let changed = false;
+      // the sledgehammer carried over from day 2 never lies in the sand gap to the beach and the cove (blind d3-2)
+      const hammer = m.objects.get('sledgehammer');
+      if (hammer && !hammer.heldBy && hammer.x < 336 && hammer.x + hammer.w > 256 && hammer.y < 496 && hammer.y + hammer.h > 448) {
+        hammer.x = 816;
+        hammer.y = 246;
+        changed = true;
+      }
       for (const [id, v] of Object.entries(want)) {
         const o = m.objects.get(id);
         if (!o || o.visible === v) continue;

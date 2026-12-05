@@ -142,7 +142,7 @@ export const DAY3 = {
     line('po3_m', 'M', 'Godnat, fidus.', { kind: 'porch', ...N, tags: ['us', 'joke:fidus'] }),
     line('po3_s', 'S', 'Fidus? Like the cat food? Rude.', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:fidus'] }),
     // Hints: Mikkel names the place (optional help)
-    line('h3_j12', 'M', '...the stools, by the bar?', WORK),
+    line('h3_j12', 'M', '...the stools, in front of the bar, boss?', WORK),
     line('h3_j12_held', 'M', '...these stools, to the bar?', WORK),
     line('h3_j13', 'M', '...the guanciale, by the stove?', WORK),
     line('h3_j13_held', 'M', '...that guanciale, to the stove?', WORK),
@@ -151,7 +151,7 @@ export const DAY3 = {
     line('h3_j13p', 'M', '...the plate in front of the stove, to the bar?', WORK),
     line('h3_j14', 'M', 'The pizza oven, boss: right of the bar. I will light it.', WORK),
     line('h3_j15', 'M', '...the fallen pine, by the upper pitches?', WORK),
-    line('h3_j15r', 'M', '...a rope? In the cove, by the rowing boat.', WORK),
+    line('h3_j15r', 'M', '...a rope? In the cove south of the bar, by the rowing boat.', WORK),
     line('h3_j15b', 'M', '...the bridge, boss? Six planks, then Space.', WORK),
     line('h3_j15_held', 'M', '...that rope, to the bridge?', WORK),
     line('h3_j15a', 'M', 'Something shiny where the bridge ends, boss.', WORK),
@@ -159,7 +159,7 @@ export const DAY3 = {
     // R: what was the job again
     line('r3_j12', 'S', 'The bar opens. Stools, then my menu board.', WORK),
     line('r3_j12m', 'S', 'My menu board: the NO CREAM sign right of the bar.', WORK),
-    line('r3_j15r', 'S', 'A rope, in the cove by the rowing boat.', WORK),
+    line('r3_j15r', 'S', 'A rope, in the cove south of the bar, by the rowing boat.', WORK),
     line('r3_j12_held', 'S', 'The stools go to the bar. His job.', WORK),
     line('r3_j13', 'S', 'Carbonara for Ricky. Guanciale, pan, plates.', WORK),
     line('r3_j13_last', 'S', 'The plates, then Ricky eats.', WORK),

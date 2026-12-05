@@ -86,6 +86,15 @@ export class Hints {
     this.nudge = null;
   }
 
+  /** The banner names a step that is no longer the job's next one, or a thing other than the one he now holds (blind d3-2). */
+  _iconsStale(g) {
+    const ic = this.icons;
+    const job = g.jobs.get(ic.job);
+    if (!job || job.state !== 'open' || g.jobs.nextStep(job) !== ic.step) return true;
+    const held = g.m.mikkel.held;
+    return !!(ic.thing && held && held !== ic.thing);
+  }
+
   /** The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`). */
   nearest(g, pending = false) {
     const s = g.m.stefy;
@@ -104,7 +113,7 @@ export class Hints {
   }
 
   update(g, dt, paused) {
-    if (this.icons && g.t > this.icons.until) this.icons = null;
+    if (this.icons && (g.t > this.icons.until || this._iconsStale(g))) this.icons = null;
     if (paused) return;
     const nj = this.nudge && g.jobs.get(this.nudge.job);
     if (this.nudge && (nj ? nj.state !== 'open' : g.jobs.openJobs().length > 0)) this.nudge = null;
@@ -146,9 +155,8 @@ export class Hints {
     if (why === 'key') g.bub.markHint(hintId);
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
-    if (this.count[id] >= 2) {
-      this.icons = { thing: st.thing || null, place: st.place, who: st.who, job: id, until: g.t + ICONS_S };
-    }
+    // every H shows the banner (blind d3-2: the first presses showed only a line that might still be waiting its turn)
+    this.icons = { thing: st.thing || null, place: st.place, who: st.who, job: id, step: st, until: g.t + ICONS_S };
     const rec = { t: g.t, job: id, why, area: areaAt(g.m, n.x, n.y), thing: st.thing || null, place: st.place,
       from: k.present ? { x: k.x, y: k.y } : null, to: { x: n.x, y: n.y } };
     if (k.present && !k.order) {
