@@ -127,7 +127,7 @@ export function day3Features() {
   const j13Fetched = (g) => !!g.jobs.get('j13')?.steps[0].done;
   const j13Open = (g) => g.jobs.get('j13')?.state === 'open';
   return [
-    gatherFeature({ yard: false, pick: 'w3_plank' }),
+    gatherFeature({ yard: false, pick: 'w3_plank', pickFirst: true }),
     cookingFeature({ job: 'j13', fetched: j13Fetched, ready: j13Open, waitLine: 'w3_card_wait', platedLine: 'w3_plated', scrambledId: 'scrambledBar' }),
     fightFeature({
       perch: 'jam', name: 'Wasps', color: '#e8c030', startLine: 'w3_wasp_start', wonLine: 'w3_wasp_won', badId: 'waspsBad',
