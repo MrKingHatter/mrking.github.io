@@ -7,6 +7,8 @@
 const H = { from: 'art' };
 // shown by day 2's own rules (core/day2.js): hidden on day 1
 const D2 = { from: 'day2' };
+// shown by day 3's own rules (core/day3.js): hidden before it
+const D3 = { from: 'day3' };
 const place = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'place', area, at, size, foot: 0, ...H, ...o });
 const thing = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'thing', area, at, size, ...H, ...o });
 
@@ -32,12 +34,12 @@ export const LATER = [
   place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6 }),
   place('firstaid', 'the first-aid shed', 'showers', [55.6, 14.4], [20, 18], { foot: 10 }),
   // 5 Bar
-  place('menuboard', 'the menu board', 'bar', [45.8, 18], [14, 16], { foot: 4 }),
-  place('stove', 'the stove', 'bar', [40.2, 17.2], [14, 12], { foot: 6 }),
-  place('pizzaOven', 'the pizza oven', 'bar', [46.2, 22], [20, 24], { foot: 8 }),
-  place('radio', 'the radio', 'bar', [38.4, 17.1], [8, 6]),
-  place('guanciale', 'the guanciale', 'bar', [41.4, 17.1], [8, 6]),
-  place('vase', 'the vase', 'bar', [36.6, 17.1], [8, 6]),
+  place('menuboard', 'the menu board', 'bar', [46.1, 18.1], [34, 28], { foot: 4, ...D3 }),
+  place('stove', 'the stove', 'bar', [40.4, 21.4], [14, 12], { foot: 6, ...D3 }),
+  place('pizzaOven', 'the pizza oven', 'bar', [46.2, 22.2], [28, 24], { foot: 8, ...D3 }),
+  place('radio', 'the radio', 'bar', [38.4, 17.1], [8, 6], { ...D3 }),
+  thing('guanciale', 'the guanciale', 'bar', [37.2, 21.2], [8, 6], { icon: 'Guanc', ...D3 }),
+  place('vase', 'the vase', 'bar', [36.6, 17.1], [8, 6], { ...D3 }),
   place('sunrise', 'the sunrise', 'bar', [37, 16], [60, 10]),
   place('stool', 'the bar stool', 'bar', [43.6, 20.2], [10, 12], { foot: 4, sit: true }),
   // 7-8 Lower pitches and the beach
@@ -64,9 +66,17 @@ export const LATER = [
   ...[32.4, 33.1, 33.8, 34.5, 35.2].map((x, i) => thing('bloom' + (i + 1), 'an oleander flower', 'oleander', [x, 18.05], [6, 6],
     { icon: 'Flower', gather: 'flower', pool: 'bloom', ...D2 })),
   thing('hibiscus', 'a hibiscus', 'beach', [2.2, 33.6], [8, 8], { icon: 'Flower', hidden: true, ...D2 }),
-  // 9 Stream, bridge and the pine wood
+  // day 3's new things and places (core/day3.js shows them by the day's state)
+  thing('stools', 'the bar stools', 'bar', [37.4, 23.6], [24, 12], { icon: 'Stool', his: true, ...D3 }),
+  thing('plates', 'the plates', 'bar', [36.6, 19.6], [8, 6], { icon: 'Plate', ...D3 }),
+  thing('rope', 'the rope', 'cove', [44, 29.4], [8, 6], { icon: 'Rope', ...D3 }),
+  place('fallenPine', 'the fallen pine', 'upper', [14.6, 16.4], [48, 12], { foot: 0, icon: 'Axe', ...D3 }),
+  ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', ...D3 })),
+  place('letterI', 'something shiny', 'upper', [18.9, 17], [8, 10], { foot: 0, icon: 'I', ...D3 }),
+  place('jam', 'the jam table', 'bar', [40.6, 24.2], [14, 10], { foot: 0, icon: 'Wasp', ...D3 }),
+  thing('basil', 'a basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', hidden: true, ...D3 }),  // 9 Stream, bridge and the pine wood
   place('stream', 'the stream', 'stream', [7, 10], [20, 60]),
-  place('bridge', 'the bridge', 'stream', [6, 14], [48, 32]),
+  place('bridge', 'the bridge', 'stream', [6, 14], [48, 32], { icon: 'Bridge', ...D3 }),
   place('mushrooms', 'the mushrooms', 'wood', [2.4, 18], [10, 8]),
   place('hammock', 'the hammock', 'wood', [2, 20], [40, 20], { foot: 6, sit: true }),
   place('nest', 'the bird\'s nest', 'wood', [3.2, 9], [10, 8]),

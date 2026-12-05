@@ -20,6 +20,7 @@ import {
   makePlanks, makeNest, makeFlytrap, makeRoseVase, makeDriftwood, makeStormMess, makeLanternPost, makeHammock, makeCrates, makeStash,
   makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
+import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 
 const T = 16;
 /** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
@@ -150,6 +151,22 @@ const BLOOM = (() => {
   return s;
 })();
 
+/** The day 3 layer's art under the ids its objects use (core/day3.js shows them by the day's state). */
+function registerDay3(registerArt) {
+  registerArt('obj:menuboard', { frames: [makeMenuBoard(false), makeMenuBoard(true)], bake: true,
+    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'creamMenu') ? 1 : 0) });
+  registerArt('obj:stove', { frames: [makeStove()] });
+  registerArt('obj:pizzaOven', { frames: [makeOven(false), makeOven(true)], bake: true, frame: (g) => (g.m.done.has('j14') ? 1 : 0) });
+  registerArt('obj:guanciale', { frames: [makeGuanciale()] });
+  registerArt('obj:plates', { frames: [makePlates()] });
+  registerArt('obj:rope', { frames: [makeRope()] });
+  registerArt('obj:fallenPine', { frames: [makeFallenPine()], bake: true });
+  for (let i = 1; i <= 6; i++) registerArt('obj:plank' + i, { frames: [makePlank()] });
+  registerArt('obj:letterI', { frames: [makeLetter('I')] });
+  registerArt('obj:jam', { frames: [makeJam(true), makeJam(false)], frame: (g) => (g.m.done.has('j16') ? 1 : 0) });
+  registerArt('obj:basil', { frames: [makeBasil()] });
+}
+
 /** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
   for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
@@ -158,8 +175,8 @@ export function register(registerArt) {
     registerArt('ground:' + kind, def);
   }
   // 1 the gate
-  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true), makeSign(true, true)], bake: true,
-    frame: (g) => (g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
+  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true),   makeSign(true, true), makeSign(true, true, true)], bake: true,
+      frame: (g) => (g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
   registerArt('obj:letterC', { frames: [LETTER_C] });
   registerArt('obj:postbox', { frames: [makePostbox()], bake: true });
   registerArt('obj:arch', { frames: [makeArch()], bake: true });
@@ -200,7 +217,7 @@ export function register(registerArt) {
   registerArt('obj:boulder', { frames: [makeBoulder(false), makeBoulder(true)], bake: true });
   registerArt('obj:cairn', { frames: [makeCairn()], bake: true });
   registerArt('obj:pier', { frames: [makePier(false), makePier(true)], bake: true });
-  registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true });
+  registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true, frame: (g) => (g.m.built.has('bridge') ? 1 : 0) });
   registerArt('obj:lookout', { frames: [makeLookout()], bake: true });
   registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
   registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
@@ -212,7 +229,7 @@ export function register(registerArt) {
   registerArt('obj:wordBoard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true });
   registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true });
   for (const ch of ['A', 'I', 'E', 'M', 'P', 'N', 'R']) registerArt('obj:letter' + ch, { frames: [makeLetter(ch)] });
-  registerArt('obj:stools', { frames: [makeStools()], bake: true });
+  registerArt('obj:stools', { frames: [makeStools()] });
   registerArt('obj:menuBoard', { frames: [makeMenuBoard(false), makeMenuBoard(true)], bake: true });
   registerArt('obj:oven', { frames: [makeOven(false), makeOven(true)], bake: true });
   registerArt('obj:smoke', { frames: [makeSmoke(0), makeSmoke(1)], outline: null });
@@ -235,4 +252,5 @@ export function register(registerArt) {
   registerArt('obj:bunting', { frames: [makeBunting()], bake: true, overhead: true });
   // day 2's objects and pitches (after the layers above: the flower box's frame follows its job)
   registerDay2(registerArt);
+  registerDay3(registerArt);
 }
