@@ -36,9 +36,11 @@ export const ICONS = {
   hammer: ['KKKK.', 'KKKK.', '.k...', '.k...', '.k...'],
   bag: ['.zzz.', 'z...z', 'jjjjj', 'jjjjj', 'zzzzz'],
   heart: ['.U.U.', 'UUUUU', 'UUUUQ', '.UUQ.', '..Q..'],
+  // the stars chip's third star (Round 16 C): the two of them hand in hand, her (dark hair, blue) and him (blond, purple)
+  together: ['.h...y.', '.s...s.', 'BBs.spp', '.BsssP.', '.B...p.', '.b...n.'],
 };
 
-/** The day 1 cast's face chips (10 x 10), the sample's FACE_* style. */
+/** The day 1 cast's face chips (10 x 10), the sample's FACE_* style; also the bubble faces (Round 16 E). */
 export const FACES = {
   stefy: [
     '..hHHHHh..',
@@ -75,6 +77,19 @@ export const FACES = {
     'rRqRuuRqRr',
     'qRxxxxxxRq',
     'rRxxxxxxRr',
+  ],
+  // the Italian cyclist: white helmet with the green and red flag stripes, sunglasses, the tricolore jersey
+  cyclist: [
+    '...vvvv...',
+    '..GvvvvE..',
+    '.GGvvvvEE.',
+    '.zssssssz.',
+    '.sggssggs.',
+    '.ssssssss.',
+    '..sssmms..',
+    '...ssss...',
+    '.GGvvvvEE.',
+    '.GGvvvvEE.',
   ],
 };
 

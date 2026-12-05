@@ -153,10 +153,17 @@ export function outline(ctx, b, t, dashed = false) {
   }
 }
 
-/** A speech bubble at screen (x, y) = its top-left; returns its box. */
-export function bubble(ctx, text, x, y, tailX, tailY) {
-  const { w, h, lines } = bubbleSize(text);
+// a speaker's face portrait on the bubble's left edge (Round 16 E, after Buddy Simulator 1984's dialog portraits): 10 x 10
+// art and a 2 px gap before the text
+const BUBBLE_FACE_W = 12;
+
+/** A speech bubble at screen (x, y) = its top-left, with the speaker's face (`face`: an 'icon:face-<id>' id) at its left; returns its box. */
+export function bubble(ctx, text, x, y, tailX, tailY, face = null) {
+  const { w, h, lines, fw } = bubbleSize(text, face);
   uiBox(ctx, 'bubble', x, y, w, h, COLORS.ui, COLORS.uiDark);
+  const fs = fw ? getArt('icon:face-' + face)?.frames?.[0] : null;
+  const fc = fs ? spriteCanvas(fs) : null;
+  if (fc) ctx.drawImage(fc, x + 2, y + Math.floor((h - fs.h) / 2));
   if (tailX !== undefined) {
     ctx.fillStyle = COLORS.uiDark;
     const tx = Math.max(x + 3, Math.min(x + w - 4, tailX));
@@ -165,13 +172,17 @@ export function bubble(ctx, text, x, y, tailX, tailY) {
     else if (tailY > y + h) ctx.fillRect(tx, y + h, 2, Math.min(4, tailY - (y + h)));
   }
   const ink = inkOf('bubble').text;
-  lines.forEach((l, i) => drawText(ctx, l, x + BUBBLE_PAD, y + 1 + i * LINE_HEIGHT, ink));
+  const ty = y + 1 + Math.floor((h - (lines.length * LINE_HEIGHT + 3)) / 2);
+  lines.forEach((l, i) => drawText(ctx, l, x + fw + BUBBLE_PAD, ty + i * LINE_HEIGHT, ink));
   return { x, y, w, h };
 }
 
-export function bubbleSize(text) {
+/** A bubble's size for its text; with a face (that has art) it is BUBBLE_FACE_W wider and at least the face's height. */
+export function bubbleSize(text, face = null) {
   const lines = bubbleLines(text);
-  return { w: Math.min(BUBBLE_MAX_W, Math.max(...lines.map(textWidth)) + BUBBLE_PAD * 2), h: lines.length * LINE_HEIGHT + 3, lines };
+  const fw = face && getArt('icon:face-' + face) ? BUBBLE_FACE_W : 0;
+  const h = Math.max(lines.length * LINE_HEIGHT + 3, fw ? 12 : 0);
+  return { w: Math.min(BUBBLE_MAX_W, Math.max(...lines.map(textWidth)) + BUBBLE_PAD * 2) + fw, h, lines, fw };
 }
 
 /**

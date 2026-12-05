@@ -1,4 +1,4 @@
-/** faces.js - the faces row: waiting guests with their need icon, open jobs with no guest; an arrow when off-screen */
+/** faces.js - the job board's model: each open job with its owner (who does it) and need icon; an arrow when off-screen */
 import { boxOf } from './model.js';
 import { refOfPlace } from './jobs.js';
 
@@ -20,7 +20,9 @@ export function facesModel(g, cam) {
     const off = x < cam.x || x > cam.x + cam.w || y < cam.y || y > cam.y + cam.h;
     const ang = Math.atan2(y - (cam.y + cam.h / 2), x - (cam.x + cam.w / 2));
     const clue = g.day.day <= 2 || g.jobs.clueBack.has(j.id);
-    out.push({ job: j.id, face: j.guest || null, need: j.need, clue: clue ? j.clue : null, off, ang, wx: x, wy: y,
+    // who does it (the job board's column): the job's owner, else its clue (tall or heavy: his)
+    const owner = j.owner || (j.clue === 'up' || j.clue === 'weight' ? 'M' : 'S');
+    out.push({ job: j.id, owner, face: j.guest || null, need: j.need, clue: clue ? j.clue : null, off, ang, wx: x, wy: y,
       blocked: g.jobs.isBlocked(j), steps: j.steps.map(s => s.done) });
     if (out.length >= MAX_FACES) break;
   }

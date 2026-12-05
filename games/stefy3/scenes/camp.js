@@ -40,8 +40,14 @@ const BUBBLE_HOME_S = 0.8;
 // at most this many boxes float over the world at once: the speech bubble, the hint icons, the in-world key hints
 const MAX_FLOATS = 2;
 const HINT_NEAR_PX = 130;
-// the HUD's first-time captions (day 1, once each): how long they stay
+// the HUD's first-time captions (day 1, once each): how long they stay, and how long the bubbles must have been quiet
+// before one starts (Round 16 pass 2: one began a frame before Mikkel's arrival lines and stayed over them)
 const HUD_TIP_S = 7;
+const HUD_TIP_QUIET_S = 1;
+// the stars chip (top-right): each star by name with its icon, filled once earned
+const STAR_ICONS = [['guests', 'heart'], ['flower', 'flower'], ['together', 'together']];
+// the speaker's face on the bubble (Round 16 E): line speaker -> face art id
+const FACE_OF = { S: 'stefy', M: 'mikkel' };
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
 
@@ -709,7 +715,10 @@ export class CampScene extends Scene {
     const about = cur.at?.about ? boxOf(m, cur.at.about) : null;
     const anchor = about ? { x: about.x + about.w / 2, y: about.y } : cur.at
       || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
-    const { w, h } = bubbleSize(cur.line.text);
+    // the speaker's face at the bubble's left edge (Round 16 E: who is speaking), when there is art for it
+    const faceId = FACE_OF[cur.line.who] || cur.line.who;
+    const face = getArt('icon:face-' + faceId) ? faceId : null;
+    const { w, h } = bubbleSize(cur.line.text, face);
     const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, ...m.people.values()].filter(a => a && a.visible !== false)
       .map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
@@ -744,7 +753,7 @@ export class CampScene extends Scene {
       const c = keep || cands.find(k => !covers(k) && !tipOf(k).chips) || cands.find(k => !covers(k)) || cands.reduce((b, k) => (covers(k) < covers(b) ? k : b));
       this._edgeAt = { item: cur, c };
       this._bubPin = null;
-      this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y);
+      this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y, undefined, undefined, face);
       this.bubbleEdge = true;
       this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
       const { ang, px, py, chips } = tipOf(c);
@@ -823,65 +832,69 @@ export class CampScene extends Scene {
     } else pin.homeAt = null;
     pin.at = pick;
     this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
-    this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay);
+    this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay, face);
   }
 
   _hud(ctx, g) {
-    // faces row (top-left): "To do", then each waiting guest (or job) with the icon of what it needs
+    // the job board (top-left, Round 16 B): Stefy's face with the need icons of her open jobs, then Mikkel's with his, so
+    // who does what stays on screen; a small arrow under an icon points to a job off screen
     const faces = facesModel(g, g.cam);
     this.facesUi = faces;
     let x = 3;
-    if (faces.length) x += chip(ctx, x, 5, 'To do') + 2;
     const faceArt = getArt('ui:face');
-    let letters = false;
-    for (const f of faces) {
-      // with icon art for the need, the icon stands for the word
-      const need = iconArt(f.need) ? '' : f.need;
-      const clue = f.clue ? (f.clue === 'up' || f.clue === 'weight' ? 'M' : 'S') : '';
-      let w;
-      let cw;
-      let bottom;
-      if (faceArt?.draw && (!f.need || !need)) {
-        // the sample's 16 x 16 face chip; a job with no guest shows the clue's face (S: Stefy, M: Mikkel), a guest without
-        // a drawn face the initial; a clue not shown as a face gets a chip of its own
-        const byClue = !f.face && clue ? { S: 'stefy', M: 'mikkel' }[clue] : null;
-        const face = f.face || (byClue && getArt('icon:face-' + byClue) ? byClue : null);
-        faceArt.draw(ctx, x, 3, face, f.need, f.blocked);
-        if (f.face && !getArt('icon:face-' + f.face)) drawText(ctx, f.face.slice(0, 1).toUpperCase(), x + 4, 5, INK_LIGHT.text);
-        w = cw = 16;
-        bottom = 19;
-        if (clue && face === f.face) {
-          w += 1 + chip(ctx, x + 17, 5, clue);
-          letters = true;
+    this.boardUi = [];
+    if (faces.length) {
+      for (const who of ['S', 'M']) {
+        if (who === 'M' && !g.m.mikkel.present) continue;
+        this.boardUi.push({ who, x, jobs: faces.filter(j => j.owner === who).map(j => j.job) });
+        if (faceArt?.draw) {
+          faceArt.draw(ctx, x, 3, who === 'S' ? 'stefy' : 'mikkel', null, false);
+          x += 17;
+        } else x += chip(ctx, x, 5, who === 'S' ? 'Stefy' : 'Mikkel') + 1;
+        for (const f of faces.filter(j => j.owner === who)) {
+          const fill = f.blocked ? '#f0c0c0' : COLORS.ui;
+          const w = chip(ctx, x, 5, iconArt(f.need) ? '' : f.need, fill, f.need);
+          if (f.off) {
+            // a small arrowhead just under the chip, tip towards the job (the 7 x 7 sprite read as a stray "+")
+            arrowTri(ctx, Math.round(x + w / 2 + Math.cos(f.ang) * 2), Math.round(19 + Math.sin(f.ang) * 2), f.ang, 0.6);
+          }
+          x += w + 1;
         }
-      } else {
-        const text = (f.face ? f.face.slice(0, 1).toUpperCase() + ':' : '') + need + (clue ? ' ' + clue : '');
-        if (clue) letters = true;
-        w = cw = chip(ctx, x, 3, text, f.blocked ? '#f0c0c0' : COLORS.ui, f.need);
-        bottom = 15;
+        x += 3;
       }
-      if (f.off) {
-        // a small arrowhead just under the chip, tip towards the guest (the 7 x 7 sprite read as a stray "+")
-        arrowTri(ctx, Math.round(x + cw / 2 + Math.cos(f.ang) * 2), Math.round(bottom + 2 + Math.sin(f.ang) * 2), f.ang, 0.6);
-      }
-      x += w + 2;
     }
     this._facesRight = faces.length ? x : 0;
-    // first-time captions, one at a time: what the row is, then (when one first shows) what its S and M letters mean
-    this._hudTip(ctx, g, 'faces', faces.length > 0, 3, 'Who waits, and for what');
-    this._hudTip(ctx, g, 'clue', letters && this._hudTipDone(g, 'faces'), 3, 'S: Stefy\'s job  M: Mikkel\'s');
-    // stars, and the bag when it holds something (top-right): each its own chip with its icon
-    const stars = g.jobs.starCount();
-    const starText = `Stars ${stars}/3`;
-    let rx = 317 - (textWidth(starText) + 6 + (iconArt('star') ? iconArt('star').w + 2 : 0));
-    chip(ctx, rx, 3, starText, COLORS.ui, 'star', 'bag');
+    // first-time caption: what the board is
+    this._hudTip(ctx, g, 'board', faces.length > 0, 3, 'Who does what');
+    // stars, and the bag when it holds something (top-right): the three stars by name, each filled once earned
+    const earned = g.starsEarned();
+    const icons = STAR_ICONS.map(([k, ic]) => ({ on: !!earned[k], art: iconArt(ic), ic }));
+    let rx;
+    if (icons.every(i => i.art)) {
+      const sw = 4 + icons.reduce((a, i) => a + i.art.w + 3, 0);
+      rx = 317 - sw;
+      uiBox(ctx, 'bag', rx, 3, sw, 12, COLORS.ui, COLORS.uiDark);
+      let ix = rx + 3;
+      for (const i of icons) {
+        // a star still to earn is drawn faint
+        ctx.globalAlpha = i.on ? 1 : 0.45;
+        drawIcon(ctx, i.ic, ix, 3 + Math.floor((12 - i.art.h) / 2));
+        ctx.globalAlpha = 1;
+        ix += i.art.w + 3;
+      }
+    } else {
+      const starText = `Stars ${g.jobs.starCount()}/3`;
+      rx = 317 - (textWidth(starText) + 6 + (iconArt('star') ? iconArt('star').w + 2 : 0));
+      chip(ctx, rx, 3, starText, COLORS.ui, 'star', 'bag');
+    }
+    this.starsUi = { x: rx, earned };
     const held = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
     if (held) {
       const bagText = iconArt('bag') ? held : 'bag: ' + held;
       rx -= textWidth(bagText) + 6 + (iconArt('bag') ? iconArt('bag').w + 2 : 0) + 2;
       chip(ctx, rx, 3, bagText, COLORS.ui, 'bag', 'bag');
     }
-    this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'faces'), -1, '3 stars to earn today');
+    this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'board'), -1, 'Stars: happy guests, a hidden flower, together');
     // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows
     const items = keybarModel(g, g.targeting.target);
     const MAX_W = 316;
@@ -953,11 +966,16 @@ export class CampScene extends Scene {
    */
   _hudTip(ctx, g, id, when, x, text) {
     const tips = this._hudTips || (this._hudTips = {});
+    // quiet: no bubble up and no story or needed line waiting; a tip starts only once it has been quiet HUD_TIP_QUIET_S,
+    // and one shown pauses (not drawn, its time stopped) whenever a line comes up (Round 16 pass 2)
+    const quiet = !g.bub.current && !g.bub.talking;
+    if (!quiet) this._tipQuietAt = null;
+    else if (this._tipQuietAt === null || this._tipQuietAt === undefined) this._tipQuietAt = g.t;
     if (!(id in tips)) {
-      if (!when || g.day.day !== 1 || g.bub.current || g.bub.talking) return;
+      if (!when || g.day.day !== 1 || !quiet || g.t - this._tipQuietAt < HUD_TIP_QUIET_S) return;
       tips[id] = 0;
     }
-    if (tips[id] > HUD_TIP_S || g.modal || g.dusk?.active) return;
+    if (tips[id] > HUD_TIP_S || g.modal || g.dusk?.active || !quiet) return;
     const w = textWidth(text) + 6;
     const bx = x < 0 ? 317 - w : x;
     const by = 26;
