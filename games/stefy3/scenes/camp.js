@@ -134,6 +134,7 @@ export class CampScene extends Scene {
     this._prev = new Map();
     this._bubPin = null;
     this._hudTips = {};
+    this._tipQuietAt = null;
     this._sound?.stop();
     this._sound = new CampSound({ audio, sfx: o.sfx, map: o.data.map, zones: o.data.zones });
     o.onGame?.(this.game);
