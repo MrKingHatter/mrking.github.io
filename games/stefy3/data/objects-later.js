@@ -71,7 +71,7 @@ export const LATER = [
   thing('plates', 'the plates', 'bar', [36.6, 19.6], [8, 6], { icon: 'Plate', ...D3 }),
   thing('rope', 'the rope', 'cove', [44, 29.4], [8, 6], { icon: 'Rope', ...D3 }),
   place('fallenPine', 'the fallen pine', 'upper', [14.6, 16.4], [48, 12], { foot: 0, icon: 'Axe', ...D3 }),
-  ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', ...D3 })),
+  ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', pool: 'plank', ...D3 })),
   place('letterI', 'something shiny', 'upper', [18.9, 17], [8, 10], { foot: 0, icon: 'I', ...D3 }),
   place('jam', 'the jam table', 'bar', [40.6, 24.2], [14, 10], { foot: 0, icon: 'Wasp', ...D3 }),
   thing('basil', 'a basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', hidden: true, ...D3 }),  // 9 Stream, bridge and the pine wood

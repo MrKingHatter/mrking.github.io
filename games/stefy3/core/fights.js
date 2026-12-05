@@ -9,7 +9,9 @@ const WINDOW_S = 1.5;
 const HIT_PX = 14;
 const STAMP_PX = 40;
 
-export function fightFeature() {
+/** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g) }. */
+export function fightFeature(opts = {}) {
+  const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', ...opts };
   return {
     id: 'fight',
     state: 'idle',
@@ -30,17 +32,17 @@ export function fightFeature() {
     _decline(g) {
       this.offered = false;
       this.declined = true;
-      g.say('y_mine', 'reply', 'S');
+      g.say(o.mine, 'reply', 'S');
       g.ev('fight-declined');
       return true;
     },
     onSpace(g, t) {
       if (this.offered && this.active) return this._decline(g);
-      if (this.state === 'idle' && t && t.type === 'obj' && t.id === 'gullPerch') {
+      if (this.state === 'idle' && t && t.type === 'obj' && t.id === o.perch && o.ready?.(g) !== false) {
         g.m.mikkel.held = null;
         this.state = 'circling';
         this.t = 0;
-        g.say('y_gull_start', 'reply', 'S');
+        g.say(o.startLine, 'reply', 'S');
         g.ev('fight-start');
         return true;
       }
@@ -51,7 +53,8 @@ export function fightFeature() {
       if (this.offered) {
         this.state = 'given';
         this.offered = false;
-        g.jobs.trigger('gullBad');
+        g.m.stefy.pose = null;
+        g.jobs.trigger(o.badId);
         g.ev('yard', 'fight-given');
         return true;
       }
@@ -59,7 +62,7 @@ export function fightFeature() {
         this.diveBlocked = true;
         this.blocked = true;
         g.m.mikkel.script = { x: this.spot.x + 8, y: this.spot.y };
-        g.say('y_block', 'reply', 'M');
+        g.say(o.block, 'reply', 'M');
         g.ev('block');
       }
       return true;
@@ -73,7 +76,7 @@ export function fightFeature() {
         this.state = 'circling';
         this.t = 0;
         g.sfx('stamp');
-        g.say('y_stamp', 'reply', 'S');
+        g.say(o.stamp, 'reply', 'S');
         g.ev('stamp', this.stamps);
         this._check(g);
       }
@@ -83,8 +86,10 @@ export function fightFeature() {
       if (this.stamps >= 3 && this.blocked) {
         this.state = 'won';
         this.won = true;
-        g.say('y_gull_won', 'reply', 'S');
+        g.m.stefy.pose = null;
+        g.say(o.wonLine, 'reply', 'S');
         g.ev('yard', 'fight');
+        o.onWin?.(g);
       }
     },
     update(g, dt) {
@@ -106,10 +111,10 @@ export function fightFeature() {
         if (!this.diveBlocked && Math.hypot(s.x - this.spot.x, s.y - this.spot.y) < HIT_PX) {
           s.pose = 'down';
           this.knocks++;
-          g.say('y_hit', 'chatter', 'S');
+          g.say(o.hit, 'chatter', 'S');
           if (this.knocks >= 2 && !this.offered && !this.declined) {
             this.offered = true;
-            g.say('y_letme', 'hint', 'M');
+            g.say(o.letme, 'hint', 'M');
           }
         }
         if (this.diveBlocked) {
@@ -137,8 +142,8 @@ export function fightFeature() {
     /** The fight's goal while it is new (until the first stamp), then a quiet count; the beat cues only the first time. */
     renderOver(ctx, g, tx, ty) {
       if (!this.active) return;
-      const goal = this.stamps === 0 ? `Seagull: stamp it 3 times (${this.stamps}/3) and let Mikkel block once (${this.blocked ? 'done' : 'not yet'})` :
-        `Seagull ${this.stamps}/3 · block ${this.blocked ? 'done' : 'not yet'}`;
+      const goal = this.stamps === 0 ? `: stamp it 3 times (${this.stamps}/3) and let Mikkel block once (${this.blocked ? 'done' : 'not yet'})` :
+        ` ${this.stamps}/3 · block ${this.blocked ? 'done' : 'not yet'}`;
       const w = textWidth(goal) + 6;
       drawBox(ctx, 160 - w / 2, 18, w, 12, COLORS.ui, COLORS.uiDark);
       drawText(ctx, goal, 163 - w / 2, 19, COLORS.text);
@@ -152,9 +157,10 @@ export function fightFeature() {
       const y = ty(this.spot.y - 34);
       drawBox(ctx, x, y, cw, 12, '#ffe9a8', COLORS.uiDark);
       drawText(ctx, cue, x + 3, y + 1, COLORS.key);
-    },    renderWorld(ctx, g, tx, ty) {
+    },
+    renderWorld(ctx, g, tx, ty) {
       if (!this.active || !this.spot) return;
-      const p = g.m.objects.get('gullPerch');
+      const p = g.m.objects.get(o.perch);
       let gx = p.x + 8 + Math.cos(g.t * 2) * 30;
       let gy = p.y - 10 + Math.sin(g.t * 2) * 10;
       if (this.state === 'telegraph') {
@@ -166,7 +172,7 @@ export function fightFeature() {
         gx = this.spot.x;
         gy = this.spot.y - 8;
       }
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = o.color;
       ctx.fillRect(tx(gx - 5), ty(gy - 3), 10, 6);
       ctx.fillStyle = '#e0a040';
       ctx.fillRect(tx(gx + 5), ty(gy - 1), 2, 2);

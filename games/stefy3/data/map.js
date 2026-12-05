@@ -82,6 +82,19 @@ export const DAY2_ADDS = {
   },
 };
 
+// Day 3 on (boot.js mapFor): a gap in the hedge opens the way from the upper pitches to the stream and the bridge.
+export const DAY3_ADDS = {
+  WALK: [
+    { rect: [9, 14, 5, 2], kind: 'grass' },
+  ],
+  OPEN_EDGES: [],
+  SPOTS: {
+    rickyFrom: [30, 2.6], ricky: [43.2, 24.6], tom: [48.4, 13.2],
+    // the cyclist stands one tile further south than on day 2: her way to the planks passes his old spot
+    cyclistPitch: [21.4, 18.2],
+  },
+};
+
 // Beat barriers: bushes on the path that clear when the job is done ("only the path to reception is open").
 export const BARRIERS = [
   { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },

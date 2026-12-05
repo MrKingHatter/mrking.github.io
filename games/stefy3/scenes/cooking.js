@@ -38,8 +38,8 @@ export function moveSlot(ix, dx, dy) {
 }
 
 /** The card's next step, in plain words (the goal line stays above it). */
-function nextStep(self, g) {
-  const fetched = g.m.done.has('y_guanciale');
+function nextStep(self, g, o) {
+  const fetched = o.fetched(g);
   const todo = COOK_ORDER.filter(id => !self.inPan.has(id) && (id !== 'guanciale' || fetched));
   if (todo.length) return `Next: ${todo[0]}. Choose it, Space: into the pan`;
   if (!fetched) return 'Next: no guanciale yet. Esc, E: Mikkel gets it';
@@ -47,7 +47,13 @@ function nextStep(self, g) {
   return 'Next: eggs. Choose them, Space: into the pan';
 }
 
-export function cookingFeature() {
+/**
+ * The card at a stove: the yard's by default; day 3's at the bar with opts: { job, stove, fetched(g), waitLine, platedLine,
+ * scrambledId, ready(g) }.
+ */
+export function cookingFeature(opts = {}) {
+  const o = { job: 'y_cook', stove: 'stove', fetched: (g) => g.m.done.has('y_guanciale'), waitLine: 'y_card_wait', platedLine: 'y_plated',
+    scrambledId: 'scrambled', ...opts };
   return {
     id: 'cooking',
     inPan: new Set(),
@@ -56,11 +62,11 @@ export function cookingFeature() {
     // the card explains itself the first time it is open; after that only its goal line stays
     taught: false,
     onUndo(g, d) {
-      if (d.id === 'scrambled') this.inPan.delete('eggs');
+      if (d.id === o.scrambledId) this.inPan.delete('eggs');
     },
     onSpace(g, t) {
-      if (!t || t.id !== 'stove' || this.plated) return false;
-      if (g.jobs.isBlocked(g.jobs.get('y_cook'))) {
+      if (!t || t.id !== o.stove || this.plated || o.ready?.(g) === false) return false;
+      if (g.jobs.isBlocked(g.jobs.get(o.job))) {
         g.say('w_blocked', 'reply', 'M');
         return true;
       }
@@ -84,8 +90,8 @@ export function cookingFeature() {
             self.panOff = !self.panOff;
             return;
           }
-          if (slot.id === 'guanciale' && !g.m.done.has('y_guanciale')) {
-            g.say('y_card_wait', 'reply', 'S');
+          if (slot.id === 'guanciale' && !o.fetched(g)) {
+            g.say(o.waitLine, 'reply', 'S');
             return;
           }
           if (self.inPan.has(slot.id)) return;
@@ -93,15 +99,16 @@ export function cookingFeature() {
           g.sfx('place');
           if (slot.id === 'eggs' && !self.panOff) {
             g.modal = null;
-            g.jobs.trigger('scrambled');
+            g.jobs.trigger(o.scrambledId);
             return;
           }
           if (self.inPan.size === 5 && self.panOff) {
             self.plated = true;
             g.modal = null;
-            const job = g.jobs.get('y_cook');
-            if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);
-            g.say('y_plated', 'reply', 'S');
+            const job = g.jobs.get(o.job);
+            const step = job.steps.find(s => !s.done && s.place === o.stove);
+            if (job.state === 'open' && step) g.jobs.completeStep(job, step);
+            g.say(o.platedLine, 'reply', 'S');
             g.ev('yard', 'cooking');
           }
         },
@@ -111,14 +118,14 @@ export function cookingFeature() {
           drawBox(ctx, 200, 44, 60, 40, self.panOff ? '#b0b0b0' : '#e06040', COLORS.uiDark);
           label(ctx, `pan: ${self.inPan.size}/5`, 230, 58);
           SLOTS.forEach((s, i) => {
-            const empty = s.id === 'guanciale' && !g.m.done.has('y_guanciale');
+            const empty = s.id === 'guanciale' && !o.fetched(g);
             const used = self.inPan.has(s.id);
             drawBox(ctx, s.x, s.y, SLOT_W, SLOT_H, i === this.ix ? '#ffe9a8' : used ? '#d0d0c0' : '#ffffff', COLORS.uiDark);
             const text = s.id === 'lever' ? (self.panOff ? 'heat: off' : 'heat: on') : empty ? '(empty)' : used ? 'in pan' : s.name;
             label(ctx, text, s.x + SLOT_W / 2, s.y + 10);
           });
           if (!self.taught) {
-            label(ctx, nextStep(self, g), 160, 128);
+            label(ctx, nextStep(self, g, o), 160, 128);
             label(ctx, 'Arrows: choose · Space: use it · Esc: close', 160, 138, COLORS.key);
           }
         },
@@ -126,7 +133,7 @@ export function cookingFeature() {
           const slot = SLOTS[this.ix];
           let text = `put ${slot.name} in the pan`;
           if (slot.id === 'lever') text = self.panOff ? 'turn the heat back on' : 'turn the heat off';
-          else if (slot.id === 'guanciale' && !g.m.done.has('y_guanciale')) text = 'empty (Mikkel brings it)';
+          else if (slot.id === 'guanciale' && !o.fetched(g)) text = 'empty (Mikkel brings it)';
           else if (self.inPan.has(slot.id)) text = 'already in the pan';
           return [{ key: 'Space', text }, { key: 'Esc', text: 'close the card' }];
         },
@@ -134,7 +141,7 @@ export function cookingFeature() {
       return true;
     },
     keybar(g, t) {
-      if (!t || t.id !== 'stove' || this.plated || g.modal) return null;
+      if (!t || t.id !== o.stove || this.plated || g.modal || o.ready?.(g) === false) return null;
       const k = g.m.mikkel;
       if (k.held === 'guanciale') return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'Mikkel, put guanciale on stove' }];
       return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'send Mikkel to cook' }];

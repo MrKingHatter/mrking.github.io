@@ -54,13 +54,15 @@ export function snapshot(g, point) {
 export function weekOf(g) {
   const s = snapshot(g, 'week');
   return { days: [...(g.prev?.days || []), g.day.day], done: s.done, built: s.built, things: s.things, album: s.album,
+    checkins: g.checkins || g.prev?.checkins || {},
     people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })) };
 }
 
 /** The week a finished day's save leaves the next day (its save point is the porch's end). */
 export function weekOfSave(d) {
   if (!d || d.dusk !== 'end') return null;
-  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album, people: d.people || null };
+  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album, checkins: d.feat?.day2?.checkins || d.prev?.checkins || {},
+    people: d.people || null };
 }
 
 export function writeSave(storage, data) {
