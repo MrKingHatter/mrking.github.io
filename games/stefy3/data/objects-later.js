@@ -15,7 +15,7 @@ export const LATER = [
   place('road', 'the road', 'gate', [28, 0], [64, 10]),
   place('wall', 'the gate wall', 'gate', [24.4, 2.2], [40, 10], { foot: 4, sit: true }),
   // 2 Reception
-  place('wordboard', 'the word board', 'reception', [34.3, 6.1], [42, 30], { foot: 4, ...D2 }),
+  place('wordboard', 'the word board', 'reception', [34.3, 6.1], [42, 30], { foot: 4, feet: [[6, 31]], ...D2 }),
   place('gameboy', 'the Game Boy', 'reception', [41.2, 8.8], [8, 6]),
   place('keyrack', 'the key rack', 'reception', [46.2, 3], [12, 10]),
   place('cacti', 'the cacti', 'reception', [46.4, 7.4], [10, 12], { foot: 4 }),

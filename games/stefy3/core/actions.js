@@ -65,6 +65,16 @@ export function pressSpace(g, target) {
     const step = out.step;
     // a check-in is the picture map's (core/checkin.js); a guest not waiting at the desk yet only chats
     if (step.kind === 'checkin') return !!g.special?.(target);
+    // a pick-up step (`now`: the A under the boulder) is done on the one press, its line said as it goes into the bag
+    // (blind d2-2: the A went in only a press later)
+    if (step.kind === 'use' && step.now) {
+      for (const id of step.say || []) g.say(id, 'reply', g.lineWho(id));
+      g.jobs.completeStep(out.job, step);
+      if (out.job.state === 'done' && out.job.done) g.say(out.job.done, 'needed', g.lineWho(out.job.done));
+      g.sfx('pickup');
+      g.ev('step', out.job.id);
+      return true;
+    }
     if (step.kind === 'talk' || step.kind === 'use') {
       s.busy = { kind: step.kind, job: out.job.id, until: g.t + (step.dur || 1), key: 'step:' + out.job.id + ':' + g.t.toFixed(2),
         step, still: true };

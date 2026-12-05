@@ -14,6 +14,8 @@ const FOLLOW_SLACK = 18;
 // walking, they keep this far behind the guest (outside the 16 x 20 body ellipse every way)
 const FOLLOW_TRAIL = 26;
 const BAG_A = 'letter A';
+// after she takes the A, the sledgehammer beside it is no target for this long (and while her line on it is up)
+const A_QUIET_S = 3;
 // a guest walking to a goal this near their desk spot is walking in to check in (clearOf moves a taken goal up to 32 px)
 const DESK_NEAR_PX = 40;
 
@@ -148,7 +150,21 @@ function day2Feature() {
         g.say('ci_need', 'reply', 'S');
         return true;
       }
+      // the A in the bag: the sign's line says it goes back up at dusk (blind d2-2: "Another letter gone" with the A found)
+      if (t.type === 'obj' && t.id === 'sign' && g.bag?.[BAG_A] && !m.stefy.carrying && g.lines.get('w2_sign_a')) {
+        g.say('w2_sign_a', 'reply', 'S');
+        return true;
+      }
       return false;
+    },
+
+    /**
+     * Her outline skips the sledgehammer while the A lies by it and just after she took it (blind d2-2: "Space: lift (too
+     * heavy)" came up as the A went into the bag and read as part of picking it up).
+     */
+    limit(g, ref) {
+      if (ref.type !== 'obj' || ref.id !== 'sledgehammer' || (!g.m.done.has('j8') && !g.m.objects.get('letterA')?.visible)) return true;
+      return g.m.done.has('j8') ? g.t - (g.aTakenAt ?? -99) > A_QUIET_S && g.bub.current?.line?.id !== 'j8_pick' : false;
     },
 
     /** The picture map for one guest; her pick is her check-in talk (a step, so his work at the same time counts). */
@@ -262,7 +278,10 @@ function day2Feature() {
     onJobDone(g, job) {
       const m = g.m;
       g.bag ||= {};
-      if (job.id === 'j8') g.bag[BAG_A] = 1;
+      if (job.id === 'j8') {
+        g.bag[BAG_A] = 1;
+        g.aTakenAt = g.t;
+      }
       if (job.id === 'j10') {
         const o = m.objects.get('penguin');
         o.visible = false;

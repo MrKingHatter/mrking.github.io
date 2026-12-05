@@ -36,7 +36,7 @@ export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZO
 export function mapFor(day) {
   if (day < 2) return MAP;
   const A = MAP.DAY2_ADDS;
-  return { ...MAP, AREAS: [...MAP.AREAS, ...A.AREAS], WALK: [...MAP.WALK, ...A.WALK], SPOTS: { ...MAP.SPOTS, ...A.SPOTS } };
+  return { ...MAP, AREAS: [...MAP.AREAS, ...A.AREAS], WALK: [...MAP.WALK, ...A.WALK], SPOTS: { ...MAP.SPOTS, ...A.SPOTS }, OPEN_EDGES: A.OPEN_EDGES };
 }
 
 /** A day's camp data (1 or 2); eatures the day's own mechanics. */

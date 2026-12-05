@@ -516,7 +516,7 @@ export class CampScene extends Scene {
     // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
     this._bubbles(ctx, g, tx, ty, tgt);
     const bb = this.bubbleBox;
-    if (iconOnBubble) this._thisIcon(ctx, g, tx, ty, bb && !this.bubbleEdge ? bb : null);
+    if (iconOnBubble) this._thisIcon(ctx, g, tx, ty, bb && !this.bubbleEdge ? bb : null, g.day.day >= 2 && bb && this.bubbleEdge ? bb : null);
     this.floatBoxes = [...(bb ? [{ ...bb, what: 'bubble' }] : []), ...this.iconBoxes.filter(b => b.what === 'hint')];
     const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
@@ -666,7 +666,7 @@ export class CampScene extends Scene {
     ctx.fillRect(b.x + b.w - 1, b.y, 1, b.h);
   }
 
-  _thisIcon(ctx, g, tx, ty, above = null) {
+  _thisIcon(ctx, g, tx, ty, above = null, edge = null) {
     const k = g.m.mikkel;
     const o = k.order;
     const thing = k.held || o?.thing;
@@ -681,7 +681,9 @@ export class CampScene extends Scene {
     const w = textWidth(there + text) + (place ? 6 : 16) + iw;
     const x = Math.max(2, Math.min(318 - w, tx(k.x - w / 2)));
     // on his bubble: above it, or under it when there is no room above (never over its words)
-    const y = above ? (above.y - 14 >= 20 ? above.y - 14 : above.y + above.h + 2) : Math.max(20, ty(k.y - k.h - 26));
+    let y = above ? (above.y - 14 >= 20 ? above.y - 14 : above.y + above.h + 2) : Math.max(20, ty(k.y - k.h - 26));
+    // day 2 on: his bubble at the screen edge (him off screen) and the icon clamp to the same edge: the icon goes under it
+    if (edge && x < edge.x + edge.w && edge.x < x + w && y < edge.y + edge.h && edge.y < y + 12) y = edge.y + edge.h + 14 <= 180 ? edge.y + edge.h + 2 : edge.y - 14;
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
     const ink = inkOf('icon');
     uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
@@ -872,7 +874,10 @@ export class CampScene extends Scene {
         } else x += chip(ctx, x, 5, who === 'S' ? 'Stefy' : 'Mikkel') + 1;
         for (const f of faces.filter(j => j.owner === who)) {
           const fill = f.blocked ? '#f0c0c0' : COLORS.ui;
-          const w = chip(ctx, x, 5, iconArt(f.need) ? '' : f.need, fill, f.need);
+          // day 2 on: a guest waiting to check in shows as their face, not a speech box (blind d2-2)
+          const guestFace = g.day.day >= 2 && f.face && f.need === 'Talk' ? getArt('icon:face-' + f.face)?.frames?.[0] : null;
+          const w = guestFace ? chip(ctx, x, 5, '', fill) : chip(ctx, x, 5, iconArt(f.need) ? '' : f.need, fill, f.need);
+          if (guestFace) ctx.drawImage(spriteCanvas(guestFace), x + 1, 6);
           if (f.off) {
             // a small arrowhead just under the chip, tip towards the job (the 7 x 7 sprite read as a stray "+")
             arrowTri(ctx, Math.round(x + w / 2 + Math.cos(f.ang) * 2), Math.round(19 + Math.sin(f.ang) * 2), f.ang, 0.6);

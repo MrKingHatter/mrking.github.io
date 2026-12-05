@@ -17,7 +17,7 @@ export const OBJECTS = [
   { id: 'peach', name: 'Peach', tag: 'place', area: 'reception', at: [42, 4.7], size: [10, 12], foot: 0 },
   { id: 'guestbook', name: 'the guest book', tag: 'place', area: 'reception', at: [44.5, 5], size: [10, 6], foot: 0 },
   { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },
-  { id: 'lights', name: 'the string lights', tag: 'place', area: 'reception', at: [33.2, 7.3], size: [8, 28], foot: 6, icon: 'Lights' },
+  { id: 'lights', name: 'the string lights', tag: 'place', area: 'reception', at: [33.2, 7.3], size: [8, 28], foot: 6, feet: [[1.5, 2.4]], icon: 'Lights' },
   // 4 Showers and the shed
   { id: 'shed', name: 'the shed', tag: 'place', area: 'showers', at: [48.5, 10], size: [56, 26], foot: 20 },
   { id: 'ladder', name: 'the ladder', tag: 'thing', area: 'showers', at: [46.4, 12.2], size: [10, 20], icon: 'Ladder', his: true },

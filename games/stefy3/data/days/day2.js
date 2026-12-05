@@ -58,7 +58,7 @@ export const DAY2 = {
     // the boulder, then the A that lay under it (her Space picks it up; it waits in the bag until dusk)
     { id: 'j8', area: 'lower', need: 'Rock', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'sledgehammer', place: 'boulder', dur: 2 },
-        { who: 'S', kind: 'use', place: 'letterA', dur: 1, say: ['j8_pick'], hint: 'h2_j8a', recall: 'r2_j8a' }],
+        { who: 'S', kind: 'use', place: 'letterA', dur: 1, now: true, say: ['j8_pick'], hint: 'h2_j8a', recall: 'r2_j8a' }],
       wrong: { S: 'hammerSpin' }, builds: ['beach'], hint: 'h2_j8', hintHeld: 'h2_j8_held', recallHeld: 'r2_j8_held',
       recall: 'r2_j8', talk: ['t2_j8_1', 't2_j8_2'] },
     // shade for the Dutch couple: the parasol to them, wherever their pitch is; to the fisherman, he keeps it
@@ -213,7 +213,7 @@ export const DAY2 = {
     line('h2_j7d', 'M', '...the German family, at reception?', WORK),
     line('h2_j7e', 'M', '...the Dutch couple, at reception?', WORK),
     line('h2_j8', 'M', '...the sledgehammer, by the showers?', WORK),
-    line('h2_j8_held', 'M', '...that hammer, to the boulder by the beach?', WORK),
+    line('h2_j8_held', 'M', '...that hammer, to the boulder south of the new pitches?', WORK),
     line('h2_j8a', 'M', 'Something shiny where the rock was, boss.', WORK),
     line('h2_j9', 'M', '...the parasol, by the shed?', WORK),
     line('h2_j9_held', 'M', '...that parasol, to the Dutch couple?', WORK),
@@ -226,7 +226,7 @@ export const DAY2 = {
     line('r2_j7c', 'S', 'The fisherman needs a pitch.', WORK),
     line('r2_j7d', 'S', 'The German family needs a pitch.', WORK),
     line('r2_j7e', 'S', 'The Dutch couple needs a pitch.', WORK),
-    line('r2_j8', 'S', 'A boulder blocks the beach. Mikkel and a hammer.', WORK),
+    line('r2_j8', 'S', 'A boulder blocks the beach, south of the new pitches. Mikkel and a hammer.', WORK),
     line('r2_j8_held', 'S', 'The hammer goes to the boulder. His job.', WORK),
     line('r2_j8a', 'S', 'Something shiny where the boulder was.', WORK),
     line('r2_j9', 'S', 'The Dutch couple wants shade. The parasol.', WORK),
@@ -241,7 +241,7 @@ export const DAY2 = {
     line('t2_j7c', 'M', 'An Italian guest. Your turf, boss.', WORK),
     line('t2_j7d', 'M', 'The German kid looks at me like I\'m a ladder.', WORK),
     line('t2_j7e', 'M', 'Dutch I almost speak. Almost. You do it.', WORK),
-    line('t2_j8_1', 'M', 'Hammer by the showers, then the boulder. Point me.', WORK),
+    line('t2_j8_1', 'M', 'Hammer by the showers. Boulder: south of the new pitches. Point me.', WORK),
     line('t2_j8_2', 'M', 'A big rock and a big hammer. My kind of job.', WORK),
     line('t2_j9', 'M', 'Parasol by the shed, then to the Dutch. Not the fisherman.', WORK),
     line('t2_j10', 'M', 'That seagull hates me. Pingu is yours, boss.', WORK),
@@ -251,6 +251,10 @@ export const DAY2 = {
     line('w2_flower', 'S', 'One more for the bag.', WORK),
     line('w2_scare', 'M', 'Hey, bird! Give that back!', WORK),
     line('w_carry_sledgehammer', 'M', 'Heavy. Good. Very good. Stand back.', WORK),
+    // a long errand: his word as he sets off (core/orders.js), so he never walks off-screen without an answer
+    line('w2_errand', 'M', 'On my way. Long walk, boss.', WORK),
+    // the sign while the A is in her bag (core/day2.js)
+    line('w2_sign_a', 'S', 'The A is in my bag. It goes back up at dusk.', WORK),
     line('w_carry_parasol', 'M', 'Shade delivery! Mind your heads.', WORK),
     // Andri's social step (optional)
     line('so2_ask', 'andri', 'I can translate for you. Want help?', { ...GUEST, area: 'lower' }),

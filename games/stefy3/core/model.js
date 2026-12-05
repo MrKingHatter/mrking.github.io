@@ -52,7 +52,9 @@ export function rebuildMask(m) {
   }
   for (const o of m.objects.values()) {
     if (!o.visible || !o.foot || o.heldBy) continue;
-    mask.fillPx(o.x, o.y + o.h - o.foot, o.w, o.foot, 0);
+    // `feet`: [dx, w] spans along the bottom where it really stands (a board's two legs, a pole), else its full width
+    if (o.feet) for (const [dx, w] of o.feet) mask.fillPx(o.x + dx, o.y + o.h - o.foot, w, o.foot, 0);
+    else mask.fillPx(o.x, o.y + o.h - o.foot, o.w, o.foot, 0);
   }
   m.mask = mask;
   m.maskVersion++;

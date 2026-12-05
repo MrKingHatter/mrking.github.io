@@ -57,6 +57,17 @@ export const DAY2_ADDS = {
     { rect: [10, 22, 20, 7], kind: 'grass' },
     { rect: [17, 29, 2, 1], kind: 'sand' },
     { rect: [1, 30, 29, 6], kind: 'sand' },
+    // reception's sand a tile further west, so the lights pole stands on its edge and the way round the word board's
+    // left leg is a body wide (blind d2-2: stuck behind the board and the pole)
+    { rect: [33, 7, 1, 4], kind: 'path' },
+  ],
+  // where an edge of the walkable ground looks open but is not (grass that reads as lawn): only here does pushing into it
+  // say "no way through" (blind d2-2: the chip on every hedge, sea and rock edge was noise)
+  OPEN_EDGES: [
+    // the shower yard's west edge
+    [43.5, 9.6, 1.4, 6.6],
+    // reception's west edge, down to its south-west corner
+    [32.8, 7, 2.4, 4.2],
   ],
   SPOTS: {
     // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)

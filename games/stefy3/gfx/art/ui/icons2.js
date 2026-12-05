@@ -79,4 +79,8 @@ export const FACES2 = {
   brambuska: ['...RRRR...', '..RrRRrR..', '.RRRRRRRR.', '.RssssssR.', '.gegssgeg.', '.ssssssss.', '.RssmmssR.', '.RRRRRRRR.', '..RRRRRR..', '...ssss...'],
   liiv: ['..qqqqqq..', '.qqrqqrqq.', 'qqqqqqqqqq', 'qrssssssrq', 'qVeVssVeVq', 'qssssssssq', 'qsssmmsssq', 'qq.ssss.qq', 'qq......qq', '..........'],
   ju: ['..rrrrrr..', '.rRqrrqRr.', 'rRqRrrRqRr', 'rqssssssqr', 'Rsesssseqr', 'qssssssssR', 'RqssmmssqR', 'rR.ssss.Rr', 'rq......qr', '..........'],
+  // day 2's other guests, so the job board shows who waits to check in (blind d2-2: three white speech boxes)
+  fisherman: ['..GGGGGG..', '.GGGGGGGG.', 'GGGGGGGGGG', '.XssssssX.', '.sesssses.', '.ssssssss.', '.XssmmssX.', '.XXXXXXXX.', '..XXXXXX..', '..........'],
+  germanKid: ['..yyyyyy..', '.yyyyyyyy.', '.yYssssYy.', '.ssssssss.', '.sesssses.', '.ssssssss.', '.sssmmsss.', '..ssssss..', '...ssss...', '..........'],
+  dutchWoman: ['....yy....', '...yYYy...', '..yyyyyy..', '.yYssssYy.', '.ssssssss.', '.sesssses.', '.ssssssss.', '.sssmmsss.', '..ssssss..', '...ssss...'],
 };

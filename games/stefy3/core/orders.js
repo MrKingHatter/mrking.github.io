@@ -4,6 +4,27 @@ import { walkMikkel, followStefy, inBody, clearOfBodies } from './walk.js';
 import { refOfPlace } from './jobs.js';
 
 const DO_S = 1.2;
+// day 2 on: an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
+// walked off-screen for 20 s with no answer)
+const ERRAND_PX = 280;
+
+/** Day 2 on: his one-line "on my way" when the order he just took is a long walk. */
+function errandWord(g, thing, place) {
+  if (!(g.day?.day >= 2) || !g.lines.get('w2_errand')) return;
+  const m = g.m;
+  const k = m.mikkel;
+  // only for the order he took now (busy, it waits as pending and he said so)
+  if (k.order?.place !== place) return;
+  const at = (ref) => {
+    if (ref.type === 'stefy') return { x: m.stefy.x, y: m.stefy.y };
+    const b = boxOf(m, ref);
+    return b ? { x: b.x + b.w / 2, y: b.y + b.h } : null;
+  };
+  const pts = [{ x: k.x, y: k.y }, thing && k.carrying !== thing ? at({ type: 'obj', id: thing }) : null, at(place)].filter(Boolean);
+  let d = 0;
+  for (let i = 1; i < pts.length; i++) d += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  if (d >= ERRAND_PX) g.say('w2_errand', 'reply', 'M');
+}
 
 /** Puts a thing down on a place after a right pair (it stays there: M4). */
 export function placeThing(g, thingId, placeRef) {
@@ -93,6 +114,7 @@ export function pressE(g, target) {
     if (out.type === 'step' || out.type === 'disaster') {
       g.there();
       startOrder(g, { kind: 'use', place: target, label: refName(m, target) });
+      errandWord(g, null, target);
       g.ev('youDo', target.id);
       return true;
     }
@@ -117,7 +139,9 @@ export function pressE(g, target) {
   if (place.type === 'stefy' || place.type === 'mikkel') {
     k.held = null;
     g.there();
-    startOrder(g, { kind: 'bring', thing, place: { type: 'stefy', id: 'S' } });
+    const her = { type: 'stefy', id: 'S' };
+    startOrder(g, { kind: 'bring', thing, place: her });
+    errandWord(g, thing, her);
     g.ev('there', 'stefy');
     return true;
   }
@@ -137,6 +161,7 @@ export function pressE(g, target) {
   k.held = null;
   g.there();
   startOrder(g, { kind: 'pair', thing, place });
+  errandWord(g, thing, place);
   g.ev('there', place.id);
   return true;
 }

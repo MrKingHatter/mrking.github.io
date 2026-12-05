@@ -662,9 +662,11 @@ export class CampGame {
           && s.y > b.rect[1] * T - 8 && s.y < (b.rect[1] + b.rect[3]) * T + 22);
         if (hit && this.lines.get('b_bushes') && this.say('b_bushes', 'hint', 'S')) this._bushHint = true;
       }
-      // day 2 on: pushing into the edge of the walkable ground (grass that is not hers to walk) says so over her head
-      // (blind d2-1: she held left at the shower yard's fence for 25 s with nothing happening)
-      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && this.day.day >= 2;
+      // day 2 on: pushing into an edge of the walkable ground that looks open (the map's OPEN_EDGES) says so over her head
+      // (blind d2-1: she held left at the shower yard's fence for 25 s; d2-2: not on hedges, sea and rocks)
+      const openEdge = (this.data.map.OPEN_EDGES || []).some(r => s.x >= r[0] * T && s.x <= (r[0] + r[2]) * T
+        && s.y >= r[1] * T && s.y <= (r[1] + r[3]) * T);
+      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && this.day.day >= 2 && openEdge;
       this._pushT = pushing ? (this._pushT || 0) + dt : 0;
       if (this._pushT >= EDGE_PUSH_S) this.edgeAt = this.t;
     }
