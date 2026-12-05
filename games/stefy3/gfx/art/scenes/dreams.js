@@ -15,7 +15,7 @@ function dino(k, hand, armUp = false) {
   const by = 36 + (k ? -1 : 0);
   ellipse(d, 26, by, 10, 7, (nx, ny) => (ny > 0.35 ? P.G2 : P.G1));
   ellipse(d, 28, by + 2, 5.5, 4, (nx, ny) => (ny > 0.2 ? P.CHAR_Y : P.CHAR_Y_LC));
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 12; i++) {
     const half = Math.max(0, Math.round(3 - i / 4));
     for (let dy = -half; dy <= half; dy++) px(d, 16 - i, by + 2 + Math.floor(i / 3) + dy, dy > 0 ? P.G2 : P.G1);
   }
@@ -116,7 +116,7 @@ const DREAMS = {
       const u = doodle(40, 40, (c) => {
         ellipse(c, 20, 12, 18, 10, (nx, ny, xx) => (ny > 0 ? null : (xx >> 3) % 2 ? P.CHAR_D : P.OL_PINK));
         line(c, 20, 12, 20, 36, P.W2);
-        line(c, 20, 36, 23, 38, P.W2);
+        rect(c, 20, 36, 3, 1, P.W2);
       });
       blit(s, u, x - 20, y - 34);
     },
