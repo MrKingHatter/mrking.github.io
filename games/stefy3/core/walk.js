@@ -334,6 +334,12 @@ export function followStefy(g, dt) {
     return;
   }
   const d0 = Math.hypot(k.x - s.x, k.y - s.y);
+  // she stands still and he has stopped, wherever that was (his follow spot, a spot farther off in a crowd, waiting with
+  // no spot): he steps to where she can talk to him (Round 16 pass 2: the settle ran only within 1.8 follow lengths)
+  if (!k.following && k.herStill >= TALK_SETTLE_S && k.talkFor !== k.herAt) {
+    settleToTalk(g);
+    if (k.talkTo) return;
+  }
   const settled = !k.following && k.followFrom && Math.hypot(s.x - k.followFrom.x, s.y - k.followFrom.y) < FOLLOW_STAY_PX;
   if (settled && d0 <= FOLLOW_BACK * 1.8 && clearOfOthers(g, k.x, k.y)) {
     settleToTalk(g);
@@ -373,5 +379,13 @@ export function followStefy(g, dt) {
 export function walkPerson(p, m, dt, speed = 50) {
   if (!p.goal) return;
   const r = followPath(p, m, p.goal, speed, dt, true);
-  if (r !== 'moving') p.goal = null;
+  if (r !== 'moving') {
+    p.goal = null;
+    // arrived where they wait (the gate): they turn to face the way they came, so they read as waiting
+    if (p.faceAfter) {
+      p.fx = p.faceAfter.fx;
+      p.fy = p.faceAfter.fy;
+      p.faceAfter = null;
+    }
+  }
 }
