@@ -9,11 +9,11 @@ import { OBJECTS } from '../../data/objects.js';
 import { makePine, makeHedge, makeTap, makeReception, RECEPTION, TENT_COLOURS } from './places/ports.js';
 import {
   makeSign, LETTER_C, makePostbox, makeArch, BELL, makePeach, GUESTBOOK, makeBench, makeLights, makeShed, makeLadder,
-  WRENCH, WRENCH_KEYS, makeShower, makeDemure, CHAIR, makeTentFrames, makeBar, makeUmbrella, makeBoat, TULIP, makePitch,
+  WRENCH, WRENCH_KEYS, makeShower, makeDemure, CHAIR, makeTentFrames, makeBar, makeUmbrella, makeBoat, TULIP, makePitch, grid,
 } from './places/props.js';
-import { P } from './places/kit.js';
+import { P, spr } from './places/kit.js';
 import {
-  makeTents, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
+  makeTents, TENT_SET, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
 } from './places/areas.js';
 import {
   makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
@@ -89,6 +89,67 @@ function lightsDef() {
   };
 }
 
+/** A day 2 pitch (3-7): its numbered post and pegs; taken, the guest's tent in their colour (frame 1 + TENT_SET index). */
+function pitchFrames(n) {
+  const make = (tent) => {
+    const s = spr(48, 32);
+    for (const [x, y] of [[1, 1], [45, 1], [1, 29], [45, 29]]) {
+      s.rect(x, y, 2, 2, P.PEG);
+      s.set(x, y, P.GUY_LINE);
+    }
+    if (tent) s.blit(tent, Math.floor((48 - tent.w) / 2) + 3, 32 - tent.h - 3);
+    s.blit(makePitchPost(n), 2, 0);
+    s.outline();
+    return s;
+  };
+  const tents = makeTents();
+  return [make(null), ...TENT_SET.map((c, i) => make(tents[i * 3]))];
+}
+
+/** The day 2 layer's art under the ids its objects and zones use (core/day2.js shows them by the day's state). */
+function registerDay2(registerArt) {
+  for (const n of [3, 4, 5, 6, 7]) {
+    registerArt('obj:pitch' + n, { frames: pitchFrames(n), bake: true, frame: (g, z) => {
+      const guest = Object.keys(g.checkins || {}).find((k) => g.checkins[k] === z.id);
+      const tent = guest ? g.day.checkins?.[guest]?.tent : undefined;
+      return tent === undefined || tent < 0 ? 0 : tent + 1;
+    } });
+  }
+  registerArt('obj:wordboard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true,
+    frame: (g) => (Object.keys(g.checkins || {}).length >= 3 ? 1 : 0) });
+  registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true, frame: (g) => (g.m.built.has('flowerBox') ? 1 : 0) });
+  registerArt('obj:penguins', { frames: [makePenguins(false), makePenguins(true)] });
+  registerArt('obj:penguin', { frames: [grid(['.xx.', 'xvvx', 'xOvx', 'xvvx', '.OO.'], { name: 'penguin' })] });
+  registerArt('obj:gullNest', { frames: [makeNest()] });
+  registerArt('obj:lowerPine', { frames: [makePines()[0]], bake: true });
+  registerArt('obj:parasol', { frames: [makeUmbrella()] });
+  registerArt('obj:sledgehammer', { frames: [makeSledgehammer()] });
+  for (let i = 1; i <= 5; i++) registerArt('obj:bloom' + i, { frames: [BLOOM] });
+}
+
+/** The sledgehammer from the shed (day 2): a grey head on a long handle, lying on the grass. */
+function makeSledgehammer() {
+  const s = spr(12, 8);
+  s.rect(0, 3, 8, 2, P.W1);
+  s.rect(0, 4, 8, 1, P.W2);
+  s.rect(7, 1, 4, 6, P.ST1);
+  s.rect(7, 5, 4, 2, P.ST2);
+  s.outline();
+  return s;
+}
+
+/** One oleander flower by the hedge (day 2's flower box): a pink head on a green stem. */
+const BLOOM = (() => {
+  const s = spr(6, 6);
+  s.rect(2, 3, 1, 3, P.G2);
+  s.rect(1, 1, 3, 2, P.OL_PINK);
+  s.set(2, 0, P.OL_PINK);
+  s.set(2, 1, P.OL_LIGHT);
+  s.set(0, 2, P.OL_DARK);
+  s.outline();
+  return s;
+})();
+
 /** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
   for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
@@ -97,7 +158,8 @@ export function register(registerArt) {
     registerArt('ground:' + kind, def);
   }
   // 1 the gate
-  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true)], bake: true, frame: (g) => (g.m.built.has('signC') ? 1 : 0) });
+  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true), makeSign(true, true)], bake: true,
+    frame: (g) => (g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
   registerArt('obj:letterC', { frames: [LETTER_C] });
   registerArt('obj:postbox', { frames: [makePostbox()], bake: true });
   registerArt('obj:arch', { frames: [makeArch()], bake: true });
@@ -131,7 +193,8 @@ export function register(registerArt) {
     frame: (g) => (g.m.built.has('cyclistPitch') ? 1 : 0) });
   registerArt('obj:covePitch', { frames: [makePitch(48, 32, 0, false)], bake: true });
   // areas 7-10 (A2; no day 1 object uses these ids): the lower pitches, the beach and pier, the stream and pine wood, the cliff
-  registerArt('obj:camper', { frames: [makeCamper()], bake: true });
+  // the Dutch couple's camper parks on their pitch (day 2): drawn as a sprite, its spot set by the check-in
+  registerArt('obj:camper', { frames: [makeCamper()] });
   registerArt('obj:tents', { frames: makeTents() });
   registerArt('obj:pines', { frames: makePines(), bake: true });
   registerArt('obj:boulder', { frames: [makeBoulder(false), makeBoulder(true)], bake: true });
@@ -147,7 +210,6 @@ export function register(registerArt) {
   // the day layers of days 2-7 (A2; new ids, placed on the same map by the day that builds them)
   registerArt('obj:pitchPosts', { frames: [3, 4, 5, 6, 7, 8, 9].map(makePitchPost), bake: true });
   registerArt('obj:wordBoard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true });
-  registerArt('obj:penguins', { frames: [makePenguins(false), makePenguins(true)] });
   registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true });
   for (const ch of ['A', 'I', 'E', 'M', 'P', 'N', 'R']) registerArt('obj:letter' + ch, { frames: [makeLetter(ch)] });
   registerArt('obj:stools', { frames: [makeStools()], bake: true });
@@ -171,4 +233,6 @@ export function register(registerArt) {
   registerArt('obj:basket', { frames: [makeBasket(false), makeBasket(true)], bake: true });
   registerArt('obj:stage', { frames: [makeStage(0), makeStage(1), makeStage(2)], bake: true });
   registerArt('obj:bunting', { frames: [makeBunting()], bake: true, overhead: true });
+  // day 2's objects and pitches (after the layers above: the flower box's frame follows its job)
+  registerDay2(registerArt);
 }

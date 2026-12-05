@@ -3,7 +3,9 @@
 
 /** Later days' need and thing icons by name. */
 export const ICONS2 = {
-  // day 2: check-ins and the beach
+  // day 2: check-ins and the beach (sun and wave: the picture map's pitches)
+  sun: ['F.F.F', '.FFF.', 'FFfFF', '.FFF.', 'F.F.F'],
+  wave: ['.....', '.D...', 'DdD.D', 'd.dDd', 'DDDDD'],
   parasol: ['UNUNU', '.UNU.', '..7..', '..7..', '..7..'],
   penguin: ['.xx..', 'xvvx.', 'xOvx.', 'xvvx.', '.OO..'],
   flowers: ['U.D.L', '2U2L2', '.222.', '..2..', '..2..'],

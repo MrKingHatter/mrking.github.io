@@ -14,7 +14,7 @@ const SIGN_TEXT = 'CAMPEGGIO GARA';
 const SIGN_GONE = [1, 12];
 
 /** The camp sign on two posts: "C_MPEGGIO GA_A", the C back on it when withC. */
-export function makeSign(withC) {
+export function makeSign(withC, withA = false) {
   const s = spr(70, 22);
   const bw = 66;
   s.rect(9, 12, 3, 9, P.W1);
@@ -25,14 +25,16 @@ export function makeSign(withC) {
   s.rect(2, 1, bw, 1, P.W0);
   s.rect(2, 12, bw, 1, P.W2);
   for (let x = 4; x < bw; x += 13) s.rect(x, 6, 1, 1, P.W2);
+  // a gone letter: the C until day 1's job 1, the A until day 2's dusk, the R still lost
+  const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA)) || (i === 0 && !withC);
   const tx = 2 + Math.floor((bw - font3Width(SIGN_TEXT)) / 2);
-  font3(s, SIGN_TEXT, tx, 5, P.TEXT_SHADOW, (i) => SIGN_GONE.includes(i) || (i === 0 && !withC));
-  font3(s, SIGN_TEXT, tx, 4, P.P0, (i) => SIGN_GONE.includes(i) || (i === 0 && !withC));
+  font3(s, SIGN_TEXT, tx, 5, P.TEXT_SHADOW, gone);
+  font3(s, SIGN_TEXT, tx, 4, P.P0, gone);
   // a gone letter leaves its two nail holes
   let x = tx;
   [...SIGN_TEXT].forEach((ch, i) => {
     const gw = ch === 'M' ? 5 : ch === 'N' ? 4 : ch === 'I' ? 1 : ch === ' ' ? 2 : 3;
-    if (SIGN_GONE.includes(i) || (i === 0 && !withC)) {
+    if (gone(i)) {
       s.set(x, 5, P.W2);
       s.set(x + gw - 1, 7, P.W2);
     }
