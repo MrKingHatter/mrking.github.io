@@ -3,6 +3,7 @@
 // 'M') or the moved thing / guest (on = its id) while the disaster is open. Full-screen pieces (dream1, shapes) have
 // still frames and a draw(ctx, t) for the moving version.
 import { registerDisasters } from './scenes/disasters.js';
+import { registerDisasters2 } from './scenes/disasters2.js';
 import { drawGlow } from './scenes/glow.js';
 import { PAGE, RIDERS, RIDER_Y, composite, riderAt } from './scenes/dream1.js';
 import { sheet, pieces, SHEET_LAYOUT, PIECE_X, moon } from './scenes/shapes.js';
@@ -42,6 +43,7 @@ function drawShapes(ctx) {
 /** Registers the scene pieces (called once by the registry). */
 export function register(registerArt) {
   registerDisasters(registerArt);
+  registerDisasters2(registerArt);
   registerArt('scene:glow', { draw: drawGlow });
   registerArt('scene:dream1', {
     frames: [composite(0), composite(1)],

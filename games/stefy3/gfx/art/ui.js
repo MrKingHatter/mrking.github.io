@@ -3,6 +3,7 @@
 // are grids (gfx/art/ui/icons.js). Extra pieces the HUD can ask for: ui:tail, ui:face, ui:arrow, ui:bag, ui:pause,
 // ui:album, ui:guestbook, ui:flash, ui:title (see each def's draw signature below).
 import { ICONS, FACES, UI_KEYS, arrowGrids } from './ui/icons.js';
+import { ICONS2, FACES2 } from './ui/icons2.js';
 import * as F from './ui/frames.js';
 import * as GB from './ui/guestbook.js';
 import { drawTitle, drawMoon } from './ui/title.js';
@@ -10,11 +11,11 @@ import { drawTitle, drawMoon } from './ui/title.js';
 /** Registers the ui art (called once by the registry). */
 export function register(registerArt) {
   const icons = {};
-  for (const [name, grid] of Object.entries(ICONS)) {
+  for (const [name, grid] of Object.entries({ ...ICONS, ...ICONS2 })) {
     icons[name] = registerArt('icon:' + name, { frames: [grid], keys: UI_KEYS, outline: null }).frames[0];
   }
   const faces = {};
-  for (const [name, grid] of Object.entries(FACES)) {
+  for (const [name, grid] of Object.entries({ ...FACES, ...FACES2 })) {
     faces[name] = registerArt('icon:face-' + name, { frames: [grid], keys: UI_KEYS, outline: null }).frames[0];
   }
   for (const kind of ['bubble', 'chip', 'panel', 'keybar', 'icon', 'hint', 'key', 'choice', 'bag', 'pause']) {
