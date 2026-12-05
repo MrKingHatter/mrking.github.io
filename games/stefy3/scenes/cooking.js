@@ -47,9 +47,24 @@ function nextStep(self, g, o) {
   return 'Next: eggs. Choose them, Space: into the pan';
 }
 
+/** What Space does on a slot: the card's key line and the key bar say the same words. */
+function slotAction(self, o, g, slot) {
+  if (slot.id === 'lever') return self.panOff ? 'turn the heat back on' : 'turn the heat off';
+  if (slot.id === 'guanciale' && !o.fetched(g)) return 'empty (Mikkel brings it)';
+  if (self.inPan.has(slot.id)) return 'already in the pan';
+  return `put ${slot.name} in the pan`;
+}
+
+/** The slot the card's next step points at (the cursor opens there on day 3's card). */
+function nextSlot(self, g, o) {
+  const fetched = o.fetched(g);
+  const id = COOK_ORDER.find(s => !self.inPan.has(s) && (s !== 'guanciale' || fetched));
+  return Math.max(0, SLOTS.findIndex(s => s.id === id));
+}
+
 /**
  * The card at a stove: the yard's by default; day 3's at the bar with opts: { job, stove, fetched(g), waitLine, platedLine,
- * scrambledId, ready(g) }.
+ * scrambledId, ready(g), startAtNext }.
  */
 export function cookingFeature(opts = {}) {
   const o = { job: 'y_cook', stove: 'stove', fetched: (g) => g.m.done.has('y_guanciale'), waitLine: 'y_card_wait', platedLine: 'y_plated',
@@ -73,7 +88,7 @@ export function cookingFeature(opts = {}) {
       const self = this;
       g.ev('card-open');
       g.modal = {
-        kind: 'cooking', ix: 0,
+        kind: 'cooking', ix: o.startAtNext ? nextSlot(self, g, o) : 0,
         input(inp) {
           if (inp.left) this.ix = moveSlot(this.ix, -1, 0);
           else if (inp.right) this.ix = moveSlot(this.ix, 1, 0);
@@ -113,29 +128,30 @@ export function cookingFeature(opts = {}) {
           }
         },
         render(ctx) {
-          drawBox(ctx, 40, 20, 240, 130, '#f6ecd8', COLORS.uiDark);
+          drawBox(ctx, 40, 20, 240, 138, '#f6ecd8', COLORS.uiDark);
           label(ctx, 'Goal: carbonara. 5 in the pan, heat off before eggs', 160, 24);
           drawBox(ctx, 200, 44, 60, 40, self.panOff ? '#b0b0b0' : '#e06040', COLORS.uiDark);
           label(ctx, `pan: ${self.inPan.size}/5`, 230, 58);
           SLOTS.forEach((s, i) => {
             const empty = s.id === 'guanciale' && !o.fetched(g);
             const used = self.inPan.has(s.id);
+            if (i === this.ix) {
+              // the cursor: a thick frame round the slot, clear on the cream card
+              ctx.fillStyle = COLORS.key;
+              ctx.fillRect(s.x - 3, s.y - 3, SLOT_W + 6, SLOT_H + 6);
+            }
             drawBox(ctx, s.x, s.y, SLOT_W, SLOT_H, i === this.ix ? '#ffe9a8' : used ? '#d0d0c0' : '#ffffff', COLORS.uiDark);
             const text = s.id === 'lever' ? (self.panOff ? 'heat: off' : 'heat: on') : empty ? '(empty)' : used ? 'in pan' : s.name;
             label(ctx, text, s.x + SLOT_W / 2, s.y + 10);
           });
           if (!self.taught) {
             label(ctx, nextStep(self, g, o), 160, 128);
-            label(ctx, 'Arrows: choose · Space: use it · Esc: close', 160, 138, COLORS.key);
+            label(ctx, 'Space: ' + slotAction(self, o, g, SLOTS[this.ix]), 160, 138, COLORS.key);
+            label(ctx, 'Arrows: choose · Esc: close', 160, 148, COLORS.key);
           }
         },
         keybar() {
-          const slot = SLOTS[this.ix];
-          let text = `put ${slot.name} in the pan`;
-          if (slot.id === 'lever') text = self.panOff ? 'turn the heat back on' : 'turn the heat off';
-          else if (slot.id === 'guanciale' && !o.fetched(g)) text = 'empty (Mikkel brings it)';
-          else if (self.inPan.has(slot.id)) text = 'already in the pan';
-          return [{ key: 'Space', text }, { key: 'Esc', text: 'close the card' }];
+          return [{ key: 'Space', text: slotAction(self, o, g, SLOTS[this.ix]) }, { key: 'Esc', text: 'close the card' }];
         },
       };
       return true;

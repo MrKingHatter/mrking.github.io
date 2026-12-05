@@ -34,7 +34,7 @@ export const LATER = [
   place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6 }),
   place('firstaid', 'the first-aid shed', 'showers', [55.6, 14.4], [20, 18], { foot: 10 }),
   // 5 Bar
-  place('menuboard', 'the menu board', 'bar', [46.1, 18.1], [34, 28], { foot: 4, ...D3 }),
+  place('menuboard', 'the NO CREAM board', 'bar', [46.1, 18.1], [34, 28], { foot: 4, ...D3 }),
   place('stove', 'the stove', 'bar', [40.4, 21.4], [14, 12], { foot: 6, ...D3 }),
   place('pizzaOven', 'the pizza oven', 'bar', [46.2, 22.2], [28, 24], { foot: 8, ...D3 }),
   place('radio', 'the radio', 'bar', [38.4, 17.1], [8, 6], { ...D3 }),

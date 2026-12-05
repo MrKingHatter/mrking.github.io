@@ -86,8 +86,14 @@ export const DAY2_ADDS = {
 export const DAY3_ADDS = {
   WALK: [
     { rect: [9, 14, 5, 2], kind: 'grass' },
+    // the lawn west of the main path above the upper pitches looked open from the sign down to the pitches (blind d3-1:
+    // stuck at its edge for 25 s)
+    { rect: [14, 7, 14, 4], kind: 'grass' },
   ],
-  OPEN_EDGES: [],
+  OPEN_EDGES: [
+    // the lawn beside the camp sign, north of that strip
+    [25.4, 2, 1.4, 5],
+  ],
   SPOTS: {
     rickyFrom: [30, 2.6], ricky: [43.2, 24.6], tom: [48.4, 13.2],
     // the cyclist stands one tile further south than on day 2: her way to the planks passes his old spot

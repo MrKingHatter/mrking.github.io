@@ -83,4 +83,6 @@ export const FACES2 = {
   fisherman: ['..GGGGGG..', '.GGGGGGGG.', 'GGGGGGGGGG', '.XssssssX.', '.sesssses.', '.ssssssss.', '.XssmmssX.', '.XXXXXXXX.', '..XXXXXX..', '..........'],
   germanKid: ['..yyyyyy..', '.yyyyyyyy.', '.yYssssYy.', '.ssssssss.', '.sesssses.', '.ssssssss.', '.sssmmsss.', '..ssssss..', '...ssss...', '..........'],
   dutchWoman: ['....yy....', '...yYYy...', '..yyyyyy..', '.yYssssYy.', '.ssssssss.', '.sesssses.', '.ssssssss.', '.sssmmsss.', '..ssssss..', '...ssss...'],
+  // day 3's Tom (Hey! Your bridge is gone): brown hair and a beard
+  tom: ['..hhhhhh..', '.hHHHHHHh.', '.hHHHHHHh.', '.hHssssHh.', '.hesssseh.', '.hssssssh.', '.hhhmmhhh.', '..hhhhhh..', '...hhhh...', '..........'],
 };

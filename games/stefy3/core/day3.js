@@ -13,6 +13,7 @@ function day3Feature() {
   return {
     id: 'day3',
     planksShown: false,
+    platesOut: false,
     init(g) {
       const m = g.m;
       g.checkins = { ...(g.prev?.checkins || {}) };
@@ -80,12 +81,27 @@ function day3Feature() {
       };
       place('camper', g.checkins.dutchWoman, 0, -2);
       place('penguins', g.checkins.joel, 14, 2);
+      // the finished plate lies in front of the stove until Mikkel takes it to the bar (blind d3-1: no plate to be seen)
+      const stove = m.objects.get('stove');
+      const plates = m.objects.get('plates');
+      if (stove && plates && j13?.steps[1].done && !j13.steps[2].done && !plates.heldBy && !this.platesOut) {
+        this.platesOut = true;
+        plates.x = Math.round(stove.x + stove.w / 2 - plates.w / 2);
+        plates.y = stove.y + stove.h + 3;
+        changed = true;
+      }
       const camper = m.objects.get('camper');
       if (camper && camper.visible !== !!g.checkins.dutchWoman) {
         camper.visible = !!g.checkins.dutchWoman;
         changed = true;
       }
       if (changed) rebuildMask(m);
+    },
+
+    /** Once the dish is plated the stove is done: it never takes the outline from the plate beside it. */
+    limit(g, ref) {
+      const j13 = g.jobs.get('j13');
+      return !(ref.type === 'obj' && ref.id === 'stove' && j13?.steps[1].done);
     },
 
     onSpace(g, t) {
@@ -128,7 +144,7 @@ export function day3Features() {
   const j13Open = (g) => g.jobs.get('j13')?.state === 'open';
   return [
     gatherFeature({ yard: false, pick: 'w3_plank', pickFirst: true }),
-    cookingFeature({ job: 'j13', fetched: j13Fetched, ready: j13Open, waitLine: 'w3_card_wait', platedLine: 'w3_plated', scrambledId: 'scrambledBar' }),
+    cookingFeature({ job: 'j13', fetched: j13Fetched, ready: j13Open, waitLine: 'w3_card_wait', platedLine: 'w3_plated', scrambledId: 'scrambledBar', startAtNext: true }),
     fightFeature({
       perch: 'jam', name: 'Wasps', color: '#e8c030', startLine: 'w3_wasp_start', wonLine: 'w3_wasp_won', badId: 'waspsBad',
       block: 'w3_wasp_block', stamp: 'w3_wasp_stamp', hit: 'w3_wasp_hit', letme: 'w3_wasp_letme', mine: 'w3_wasp_mine',
