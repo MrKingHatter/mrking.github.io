@@ -208,9 +208,13 @@ export function makeReception() {
   s.rect(25, wy + 3, 146, 12, P.INTERIOR);
   s.rect(26, wy + 7, 60, 1, P.W1);
   PLUSHIES.forEach((c, i) => s.rect(31 + i * 6, wy + 5, 3, 2, c));
-  for (let i = 0; i < 8; i++) {
-    s.set(136 + i * 3, wy + 6, P.GOLD);
-    s.set(136 + i * 3, wy + 7, P.GOLD_D);
+  // the key rack: keys on a rail with coloured tags (blind seg 1: eight gold dots in a row read as the string lights)
+  s.rect(134, wy + 5, 24, 1, P.W1);
+  for (let i = 0; i < 4; i++) {
+    const kx = 136 + i * 6;
+    s.set(kx, wy + 6, P.GOLD);
+    s.set(kx, wy + 7, P.GOLD_D);
+    s.rect(kx, wy + 8, 2, 2, PLUSHIES[i % PLUSHIES.length]);
   }
   const dt = RECEPTION.deskTop;
   s.rect(22, dt, 152, 2, P.W0);
