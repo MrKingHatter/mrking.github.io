@@ -12,6 +12,9 @@ import {
   WRENCH, WRENCH_KEYS, makeShower, makeDemure, CHAIR, makeTentFrames, makeBar, makeUmbrella, makeBoat, TULIP, makePitch,
 } from './places/props.js';
 import { P } from './places/kit.js';
+import {
+  makeTents, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds,
+} from './places/areas.js';
 
 const T = 16;
 /** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
@@ -122,4 +125,17 @@ export function register(registerArt) {
   registerArt('obj:pitch2', { frames: [makePitch(48, 32, 2, false), makePitch(48, 32, 2, true)], bake: true,
     frame: (g) => (g.m.built.has('cyclistPitch') ? 1 : 0) });
   registerArt('obj:covePitch', { frames: [makePitch(48, 32, 0, false)], bake: true });
+  // areas 7-10 (A2; no day 1 object uses these ids): the lower pitches, the beach and pier, the stream and pine wood, the cliff
+  registerArt('obj:camper', { frames: [makeCamper()], bake: true });
+  registerArt('obj:tents', { frames: makeTents() });
+  registerArt('obj:pines', { frames: makePines(), bake: true });
+  registerArt('obj:boulder', { frames: [makeBoulder(false), makeBoulder(true)], bake: true });
+  registerArt('obj:cairn', { frames: [makeCairn()], bake: true });
+  registerArt('obj:pier', { frames: [makePier(false), makePier(true)], bake: true });
+  registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true });
+  registerArt('obj:lookout', { frames: [makeLookout()], bake: true });
+  registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
+  registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
+  registerArt('obj:rocks', { frames: [makeRocks()] });
+  registerArt('obj:reeds', { frames: [makeReeds(0), makeReeds(1)] });
 }
