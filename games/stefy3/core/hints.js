@@ -48,7 +48,7 @@ export class Hints {
     const n = this.nearest(g) || this.nearest(g, true);
     if (!n) {
       this.idle = 0;
-      g.say(this.porchWay(g, g.dusk?.hintLine() || 'h_none'), 'reply', 'M');
+      g.say(this.porchWay(g, g.dusk?.hintLine() || g.day.noneHint || 'h_none'), 'reply', 'M');
       if (g.dusk?.phase === 'toPorch') this.showPorch(g);
       return true;
     }
@@ -76,6 +76,7 @@ export class Hints {
         this.showPorch(g);
         return g.say(this.porchWay(g, 'r_porch'), 'reply', 'S');
       }
+      if (g.day.noneRecall && !g.dusk?.phase) return g.say(g.day.noneRecall, 'reply', 'S');
       return g.bub.repeat();
     }
     g.keyHints.use('r');
@@ -104,7 +105,7 @@ export class Hints {
     // the porch at night: up until she sits down
     if (ic.porch) return g.dusk?.phase !== 'toPorch';
     const job = g.jobs.get(ic.job);
-    if (!job || job.state !== 'open' || g.jobs.nextStep(job) !== ic.step) return true;
+    if (!job || job.state !== 'open' || (job.anyOrder ? ic.step.done : g.jobs.nextStep(job) !== ic.step)) return true;
     const held = g.m.mikkel.held;
     return !!(ic.thing && held && held !== ic.thing);
   }
@@ -133,13 +134,16 @@ export class Hints {
     let best = null;
     for (const j of g.jobs.openJobs()) {
       if (!pending && g.openerPending?.(j.id)) continue;
-      const st = g.jobs.nextStep(j);
+      // a job of either order: the plant she holds is its step now (blind d4-1b: "pillow" while she held the rose)
+      const st = (j.anyOrder && s.carrying && j.steps.find(x => !x.done && x.thing === s.carrying)) || g.jobs.nextStep(j);
       if (!st) continue;
       const firstRef = st.thing && !(g.m.objects.get(st.thing)?.heldBy) ? { type: 'obj', id: st.thing } : refOfPlace(st.place, g.m);
       const b = boxOf(g.m, firstRef);
       if (!b) continue;
       const d = Math.hypot(b.x + b.w / 2 - s.x, b.y + b.h - s.y);
-      if (!best || d < best.d) best = { job: j, step: st, ref: firstRef, d, x: b.x + b.w / 2, y: b.y + b.h };
+      // what she carries outranks distance: its own job is the one H is about
+      const mine = !!s.carrying && st.thing === s.carrying;
+      if (!best || (mine && !best.mine) || (mine === best.mine && d < best.d)) best = { job: j, step: st, ref: firstRef, d, mine, x: b.x + b.w / 2, y: b.y + b.h };
     }
     return best;
   }
@@ -171,7 +175,7 @@ export class Hints {
     const ready = this.nearest(g);
     const n = ready || this.nearest(g, true);
     if (!n) {
-      const noneId = g.dusk?.hintLine() || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
+      const noneId = g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
       g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
       if (why === 'key') g.bub.markHint(noneId);
       if (g.dusk?.phase === 'toPorch') this.showPorch(g);

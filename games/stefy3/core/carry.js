@@ -7,7 +7,7 @@ const CARRY_REACH = 24;
 
 /**
  * o (the days use it; the yard keeps the defaults): { tooHigh, lifted, done } line ids, and onLift(g, thing, place) to do
- * the lift's end (a job step) instead of the yard's.
+ * the lift's end (a job step) instead of the yard's; lifts(g, thing) says which carried thing needs the lift (default: any).
  */
 export function carryFeature(o = {}) {
   const L = { tooHigh: 'y_toohigh', lifted: 'y_lifted', done: 'y_nest', ...o };
@@ -20,7 +20,7 @@ export function carryFeature(o = {}) {
     calling: null,
     _tooHigh(g, t) {
       const s = g.m.stefy;
-      return s.carrying && t && t.type === 'obj' && g.m.objects.get(t.id).high;
+      return s.carrying && t && t.type === 'obj' && g.m.objects.get(t.id).high && (!L.lifts || L.lifts(g, s.carrying));
     },
     _big(g, t) {
       return t && t.type === 'obj' && g.m.objects.get(t.id).big;

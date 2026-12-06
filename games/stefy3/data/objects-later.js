@@ -84,7 +84,7 @@ export const LATER = [
   place('lighthouseRock', 'the rock by the cove', 'cove', [37.1, 26.4], [18, 12], { foot: 8, icon: 'Rock', ...D4 }),
   thing('flytrap', 'the flytrap', 'reception', [45.9, 9.4], [8, 10], { icon: 'flytrap', ...D4 }),
   thing('rose', 'the rose', 'bar', [42.6, 24.6], [8, 10], { icon: 'rose', ...D4 }),
-  place('shelf', 'the reception shelf', 'reception', [45.8, 5.1], [14, 8], { foot: 0, icon: 'Box', ...D4 }),
+  place('shelf', 'the small table', 'reception', [47.0, 6.0], [16, 12], { foot: 0, icon: 'Box', ...D4 }),
   place('roseVase', 'the rose in the vase', 'bar', [36.5, 16.7], [10, 12], { foot: 0, ...D4 }),
   place('stormTentA', 'Liiv\'s tent', 'lower', [0, 0], [30, 16], { foot: 0, icon: 'Tent', ...D4 }),
   place('stormTentB', 'Charmie\'s tent', 'lower', [0, 0], [30, 16], { foot: 0, icon: 'Tent', ...D4 }),

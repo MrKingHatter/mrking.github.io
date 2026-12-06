@@ -6,7 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord } from '../core/model.js';
+import { boxOf, refName, dirWord, areaAt, areaName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
 import { ALBUM_TOTAL } from '../core/jobs.js';
@@ -720,17 +720,23 @@ export class CampScene extends Scene {
       const sx = tx(b.x + b.w / 2);
       const sy = ty(b.y + b.h / 2);
       if (sx >= 4 && sx <= 316 && sy >= 20 && sy <= 176) return '';
-      // off screen: the true way from her, by the nearest of eight directions (blind d3-3: due west read "up-left")
-      return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)})`;
+      // off screen: the true way from her, by the nearest of eight directions (blind d3-3: due west read "up-left"), and
+      // the area it lies in (blind d4-1: a compass word alone sent her round in circles)
+      const where = areaAt(g.m, b.x + b.w / 2, b.y + b.h - 1);
+      return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
     const text = ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
       : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
         : `${ic.step?.lift ? 'E' : key}: ${place}${way(placeRef)}`;
-    const w = textWidth(text) + 6;
+    const w = Math.min(312, textWidth(text) + 6);
     const at = k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
-    const hy = Math.max(20, ty(at.y - at.h - 40));
+    // the banner keeps off the bubble up now (blind d4-1: Mikkel's line covered it): higher, else below him
+    const bub = this.bubbleBox;
+    const clash = (y) => bub && hx < bub.x + bub.w && bub.x < hx + w && y < bub.y + bub.h && bub.y < y + 12;
+    const hy0 = Math.max(20, ty(at.y - at.h - 40));
+    const hy = [hy0, hy0 - 14, ty(at.y) + 8, hy0 + 14].find(y => y >= 20 && y <= 160 && !clash(y)) ?? hy0;
     uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
     drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);

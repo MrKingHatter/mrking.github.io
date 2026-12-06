@@ -1,7 +1,7 @@
 /** day4.js - day 4's own mechanics: the lift to the nest, Liiv's check-in, the storm (wind, rain, lightning, the power out), the tents, the plants */
 import { carryFeature } from './carry.js';
 import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './day2.js';
-import { standPoint, rebuildMask, boxOf } from './model.js';
+import { standPoint, rebuildMask, boxOf, distToBox } from './model.js';
 import { placeThing, dropAt, clearHeld } from './orders.js';
 import { walkMikkel } from './walk.js';
 
@@ -21,6 +21,8 @@ const CARRIED_MESS = { eggsWobble: 'birdNest', underPillow: 'pillow', cactus: 'f
 const HIDE_D3 = ['guanciale', 'rope', 'letterI', 'fallenPine'];
 const LETTERS = ['fallenM', 'fallenP', 'fallenG'];
 const MESS = ['mess1', 'mess2', 'mess3', 'mess4'];
+// a plant in her hands goes on the small table from this far (the door's step is the nearest ground)
+const SHELF_REACH = 36;
 
 function day4Feature() {
   return {
@@ -191,21 +193,23 @@ function day4Feature() {
         g.say('w4_calm', 'reply', 'S');
         return true;
       }
-      // her plants to the shelf, in either order
+      // her plants to the small table by the door, in either order; Space near it (not only on it) puts them there
       const j22 = g.jobs.get('j22');
       const c = m.stefy.carrying;
-      if (t?.type === 'obj' && t.id === 'shelf' && j22?.state === 'open' && (c === 'flytrap' || c === 'rose')) {
+      const shelfB = boxOf(m, { type: 'obj', id: 'shelf' });
+      const nearShelf = shelfB && distToBox(m.stefy.x, m.stefy.y, shelfB) <= SHELF_REACH && t?.type !== 'person' && t?.type !== 'mikkel';
+      if (j22?.state === 'open' && (c === 'flytrap' || c === 'rose') && (t?.type === 'obj' && t.id === 'shelf' || nearShelf)) {
         if (g.jobs.isBlocked(j22)) {
           g.say('w_blocked', 'reply', 'M');
           return true;
         }
         const step = j22.steps.find(s => s.thing === c && !s.done);
         if (!step) return false;
-        placeThing(g, c, t);
-        const o = m.objects.get(c);
         const shelf = m.objects.get('shelf');
-        o.x = Math.round(shelf.x + (c === 'flytrap' ? 1 : shelf.w - o.w - 1));
-        o.y = Math.round(shelf.y + shelf.h - o.h);
+        placeThing(g, c, { type: 'obj', id: 'shelf' });
+        const o = m.objects.get(c);
+        o.x = Math.round(shelf.x + (c === 'flytrap' ? 0 : shelf.w - o.w));
+        o.y = Math.round(shelf.y + 5 - o.h);
         o.carry = false;
         g.jobs.completeStep(j22, step);
         if (j22.state === 'done' && j22.done) g.say(j22.done, 'reply', 'S');
@@ -419,7 +423,7 @@ function day4Feature() {
 export function day4Features() {
   const day = day4Feature();
   return [
-    carryFeature({ tooHigh: 'w4_toohigh', lifted: 'w4_lifted', onLift: (g, thing, place) => day.onLift(g, thing, place) }),
+    carryFeature({ tooHigh: 'w4_toohigh', lifted: 'w4_lifted', onLift: (g, thing, place) => day.onLift(g, thing, place), lifts: (g, thing) => thing === 'birdNest' }),
     day,
   ];
 }

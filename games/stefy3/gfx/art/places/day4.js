@@ -40,14 +40,14 @@ export function makeRock() {
   return s;
 }
 
-/** The reception shelf: two planks on brackets against the wall, out of the rain. */
+/** The small table by the reception door: a plank top on two legs with a crossbar, where her plants stand. */
 export function makeShelf() {
-  const s = spr(16, 10);
-  s.rect(0, 0, 16, 2, P.W1);
-  s.rect(0, 1, 16, 1, P.W2);
-  s.rect(0, 7, 16, 2, P.W1);
-  s.rect(0, 8, 16, 1, P.W2);
-  for (const x of [2, 13]) s.rect(x, 2, 1, 5, P.W2);
+  const s = spr(16, 12);
+  s.rect(0, 3, 16, 1, P.W0);
+  s.rect(0, 4, 16, 2, P.W1);
+  s.rect(0, 5, 16, 1, P.W2);
+  for (const x of [1, 13]) s.rect(x, 6, 2, 6, P.W2);
+  s.rect(3, 9, 10, 1, P.W1);
   s.outline();
   return s;
 }
