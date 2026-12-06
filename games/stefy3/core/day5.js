@@ -24,8 +24,6 @@ const VERB = {
   fallenM: 'fetch the M', fallenP: 'fetch the P', fallenG: 'pick up the G', sign: 'hang the letters',
   bramble: 'cut the bramble', cliffRocks: 'lift the rocks',
 };
-// his line as each of his steps ends (a done line of the job takes its place on the last one)
-const HIS_DONE = { mess1: 'w5_hauled', mess3: 'w5_hauled', fallenM: 'w5_fetched', fallenP: 'w5_fetched', stormTentA: 'w5_pitched', stormTentB: 'w5_pitched' };
 
 function day5Feature() {
   return {
@@ -276,7 +274,6 @@ function day5Feature() {
         if (job?.state !== 'open' || o.step.done) return true;
         g.jobs.completeStep(job, o.step);
         if (job.state === 'done' && job.done) g.say(job.done, 'reply', g.lineWho(job.done));
-        else if (HIS_DONE[o.step.place]) g.say(HIS_DONE[o.step.place], 'reply', 'M');
         g.sfx(o.step.place === 'sign' ? 'hammer' : 'place');
         g.ev('step', job.id);
       }
@@ -287,8 +284,6 @@ function day5Feature() {
       g.bag ||= {};
       if (job.id === 'j27' && LETTERS[step.place]) g.bag[LETTERS[step.place]] = 1;
       if (job.id === 'j27' && step.place === 'sign') for (const b of Object.values(LETTERS)) delete g.bag[b];
-      if (job.id === 'j23' && step.who === 'S' && !job.steps.every(x => x.done)) g.say('w5_swept', 'reply', 'S');
-      if ((job.id === 'j25a' || job.id === 'j25b') && step.who === 'M' && !g.jobs.get(job.id).steps[1].done) g.say('w5_pitched', 'reply', 'M');
       if (job.id === 'j24' && step === job.steps[1]) g.say('w5_laid', 'reply', 'S');
       this._sync(g);
     },
