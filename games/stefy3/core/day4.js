@@ -156,6 +156,13 @@ function day4Feature() {
 
     onSpace(g, t) {
       const m = g.m;
+      // Liiv's social panel asked for while a needed line is up or waiting (the storm's exchange) opens right after it
+      const so = g.day.social;
+      if (t?.type === 'person' && t.id === so.guest && m.done.has(so.after) && !g.jobs.socialDone && g.bub.talking) {
+        this.socialWait = t;
+        g.ev('social-wait');
+        return true;
+      }
       // a waiting guest: the picture map (the check-in is hers)
       if (t?.type === 'person' && g.day.checkins[t.id] && isWaiting(g, t.id)) {
         const ci = g.day.checkins[t.id];
@@ -347,6 +354,11 @@ function day4Feature() {
       // lightning: two frames at a safe brightness, at most one in LIGHTNING_S, only while the storm blows (before dusk)
       this.flash = this._storm(g) && !g.dusk.phase && !g.modal && (g.t % LIGHTNING_S) < FLASH_S;
       walkWithGuests(g);
+      if (this.socialWait && !g.bub.talking && !g.modal && !g.dusk.phase) {
+        const t = this.socialWait;
+        this.socialWait = null;
+        g.special(t);
+      }
       this._sync(g);
       // the check-in key hint stands over Liiv while she waits at the desk
       const h = g.keyHints.active.get('checkin');
