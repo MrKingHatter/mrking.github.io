@@ -13,6 +13,8 @@ const D3 = { from: 'day3' };
 const D4 = { from: 'day4' };
 // shown by day 5's own rules (core/day5.js): hidden before it
 const D5 = { from: 'day5' };
+// shown by day 6's own rules (core/day6.js): hidden before it
+const D6 = { from: 'day6' };
 const place = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'place', area, at, size, foot: 0, ...H, ...o });
 const thing = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'thing', area, at, size, ...H, ...o });
 
@@ -25,7 +27,7 @@ export const LATER = [
   place('gameboy', 'the Game Boy', 'reception', [41.2, 8.8], [8, 6]),
   place('keyrack', 'the key rack', 'reception', [46.2, 3], [12, 10]),
   place('cacti', 'the cacti', 'reception', [46.4, 7.4], [10, 12], { foot: 4 }),
-  place('tomBasket', 'Tom\'s basket', 'reception', [40.4, 7.2], [14, 10], { foot: 4 }),
+  place('tomBasket', 'Tom\'s basket', 'reception', [40.4, 7.2], [24, 14], { foot: 4, ...D6 }),
   place('step', 'the reception step', 'reception', [38.2, 9.4], [24, 8], { foot: 4, sit: true }),
   // 3 Upper pitches and the oleander path
   place('washingLine', 'the washing line', 'upper', [18.6, 10.6], [60, 14]),
@@ -35,8 +37,8 @@ export const LATER = [
   place('lamp', 'the oleander lamp', 'oleander', [33.2, 18.6], [8, 22], { foot: 4 }),
   // 4 Showers
   thing('sledgehammer', 'the sledgehammer', 'showers', [51, 15.4], [12, 10], { icon: 'Hammer', heavy: true, ...D2 }),
-  place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6 }),
-  place('firstaid', 'the first-aid shed', 'showers', [55.6, 14.4], [20, 18], { foot: 10 }),
+  place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6, ...D6 }),
+  place('firstaid', 'the first-aid shed', 'showers', [55.6, 14.4], [20, 18], { foot: 10, ...D6 }),
   // 5 Bar
   place('menuboard', 'the NO CREAM board', 'bar', [46.1, 18.1], [34, 28], { foot: 4, ...D3 }),
   place('stove', 'the stove', 'bar', [40.4, 21.4], [14, 12], { foot: 6, ...D3 }),
@@ -113,4 +115,14 @@ export const LATER = [
   // 10 Cliff
   place('lookoutBench', 'the lookout bench', 'cliff', [3.4, 1.4], [48, 26], { foot: 6, sit: true, sitKey: 'lookout', ...D5 }),
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
+  // day 6's things and places (core/day6.js shows them by the day's state)
+  place('torchStand', 'the torch', 'reception', [35.0, 6.6], [8, 12], { icon: 'torch', ...D6 }),
+  place('keyStash', 'something shiny on the rocks', 'beach', [28.0, 33.4], [10, 8], { icon: 'key', ...D6 }),
+  place('letterE', 'something shiny', 'showers', [54.8, 15.4], [8, 8],   { icon: 'key', ...D6 }),
+  thing('towel', 'the towel', 'showers', [52.2, 12.4], [8, 8], { ...D6 }),
+  place('bin', 'the bins', 'bar', [44.4, 24.6], [14, 14], { ...D6 }),
+  ...[[30.0, 12.6], [32.6, 9.4], [36.4, 9.0]].map(([x, y], i) => place('fluff' + (i + 1), 'Duckie\'s fluff', 'reception', [x, y], [8, 6], { icon: 'fluff', ...D6 })),
+  place('stagePlanks', 'the festa stage planks', 'oleander', [25.2, 19.6], [24, 10], { ...D6 }),
+  place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { ...D6 }),
+  place('bunting', 'the bunting', 'oleander', [24.8, 18.0], [60, 10], { ...D6 }),
 ];

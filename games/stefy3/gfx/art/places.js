@@ -24,6 +24,7 @@ import { DAY2 } from '../../data/days/day2.js';
 import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 import { makeBeam, makePierPosts } from './places/day5.js';
+import { makeTorchStand, makeKeyStash, makeTowel, makeFluff } from './places/day6.js';
 
 const T = 16;
 /** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
@@ -207,6 +208,19 @@ function registerDay5(registerArt) {
   registerArt('obj:pierEnd', { frames: [spr(32, 8)], outline: null });
 }
 
+/** The day 6 layer's art (core/day6.js shows each by the day's state): the shed, the mannequin, the bin, Tom's basket, the stage. */
+function registerDay6(registerArt) {
+  registerArt('obj:firstaid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true, frame: (g) => (g.m.built.has('shed') ? 1 : 0) });
+  registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true, frame: (g) => (g.m.built.has('towelMannequin') ? 1 : 0) });
+  registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true, frame: (g) => (g.m.built.has('binProof') ? 1 : 0) });
+  registerArt('obj:tomBasket', { frames: [makeBasket(false), makeBasket(true)], bake: true, frame: (g) => (g.m.built.has('tomBasket') ? 1 : 0) });
+  registerArt('obj:stagePlanks', { frames: [makePlanks()] });
+  registerArt('obj:torchStand', { frames: [makeTorchStand()], bake: true });
+  registerArt('obj:keyStash', { frames: [makeKeyStash()] });
+  registerArt('obj:towel', { frames: [makeTowel()] });
+  for (let i = 1; i <= 3; i++) registerArt('obj:fluff' + i, { frames: [makeFluff(i)] });
+}
+
 /** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
   for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
@@ -295,4 +309,5 @@ export function register(registerArt) {
   registerDay3(registerArt);
   registerDay4(registerArt);
   registerDay5(registerArt);
+  registerDay6(registerArt);
 }

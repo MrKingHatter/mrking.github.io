@@ -167,6 +167,16 @@ const PRESSED = {
       bloom(ctx, cx, cy - 8 + i * 3, 1, P.CHAR_L, P.CHAR_X, P.CHAR_L, i + 2);
     }
   },
+  // day 6's moonflower: a big pale open bloom with a gold heart, a closed bud beside it, two leaves
+  moonflower(ctx, cx, cy) {
+    px(ctx, cx, cy - 4, P.G3, 1, 24);
+    px(ctx, cx + 1, cy + 6, P.G3, 1, 14);
+    leaf(ctx, cx, cy + 8, -1, 0.7, 13);
+    leaf(ctx, cx + 1, cy + 12, 1, 0.6, 12);
+    bloom(ctx, cx, cy - 10, 7, P.CHAR_L, P.CHAR_X, P.GOLD, 0.4);
+    bloom(ctx, cx, cy - 10, 2, P.GOLD, P.CHAR_L, P.GOLD, 0);
+    bloom(ctx, cx + 8, cy + 2, 2, P.CHAR_L, P.CHAR_X, P.GOLD, 0.9);
+  },
   generic(ctx, cx, cy) {
     px(ctx, cx, cy - 4, P.G3, 1, 24);
     leaf(ctx, cx, cy + 8, -1, 0.6, 11);
