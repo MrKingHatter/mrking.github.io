@@ -7,11 +7,12 @@ import { CampScene } from '../scenes/camp.js';
 import { NapScene } from '../scenes/nap.js';
 import * as MAP from '../data/map.js';
 import { OBJECTS, PEOPLE } from '../data/objects.js';
-import { ZONES, ZONES_D2, ZONES_D4 } from '../data/zones.js';
+import { ZONES, ZONES_D2, ZONES_D4, ZONES_D5 } from '../data/zones.js';
 import { DAY1 } from '../data/days/day1.js';
 import { DAY2 } from '../data/days/day2.js';
 import { DAY3 } from '../data/days/day3.js';
 import { DAY4 } from '../data/days/day4.js';
+import { DAY5 } from '../data/days/day5.js';
 import { OBJECT_LINES } from '../data/lines-camp.js';
 import { GATE_LINES } from '../data/lines-gate.js';
 import { RECEPTION_LINES } from '../data/lines-reception.js';
@@ -30,6 +31,7 @@ import { yardFeatures } from './yard.js';
 import { day2Features } from './day2.js';
 import { day3Features } from './day3.js';
 import { day4Features } from './day4.js';
+import { day5Features } from './day5.js';
 
 const LINES = [OBJECT_LINES, GATE_LINES, RECEPTION_LINES, SHOWERS_LINES, UPPER_LINES, BAR_LINES, BEACH_LINES, WOOD_LINES,
   SIT_LINES, TOY_LINES, SEAGULL_LINES];
@@ -45,12 +47,19 @@ export function mapFor(day) {
   const B = MAP.DAY3_ADDS;
   const map3 = { ...map, WALK: [...map.WALK, ...B.WALK], SPOTS: { ...map.SPOTS, ...B.SPOTS }, OPEN_EDGES: [...map.OPEN_EDGES, ...B.OPEN_EDGES] };
   if (day < 4) return map3;
-  return { ...map3, SPOTS: { ...map3.SPOTS, ...MAP.DAY4_ADDS.SPOTS } };
+  const map4 = { ...map3, SPOTS: { ...map3.SPOTS, ...MAP.DAY4_ADDS.SPOTS } };
+  if (day < 5) return map4;
+  const C = MAP.DAY5_ADDS;
+  return { ...map4, WALK: [...map4.WALK, ...C.WALK], SPOTS: { ...map4.SPOTS, ...C.SPOTS }, BARRIERS: [...(map4.BARRIERS || []), ...C.BARRIERS] };
 }
 
 /** A day's camp data (1 or 2); eatures the day's own mechanics. */
 export function campData(day = 1) {
   if (day < 2) return CAMP_DATA;
+  if (day >= 5) {
+    return { map: mapFor(5), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2, ...ZONES_D4, ...ZONES_D5], day: DAY5, lines: LINES,
+      features: day5Features };
+  }
   if (day >= 4) return { map: mapFor(4), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2, ...ZONES_D4], day: DAY4, lines: LINES, features: day4Features };
   if (day >= 3) return { map: mapFor(3), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2], day: DAY3, lines: LINES, features: day3Features };
   return { map: mapFor(2), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2], day: DAY2, lines: LINES, features: day2Features };

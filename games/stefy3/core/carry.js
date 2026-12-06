@@ -8,9 +8,11 @@ const CARRY_REACH = 24;
 /**
  * o (the days use it; the yard keeps the defaults): { tooHigh, lifted, done } line ids, and onLift(g, thing, place) to do
  * the lift's end (a job step) instead of the yard's; lifts(g, thing) says which carried thing needs the lift (default: any).
+ * The carry of a big thing (day 5): { solo, far, go } line ids, onPutDown(g, thing, target) to set it down as a job step
+ * (true when it did), putText(g, thing, target) the key bar's words for that spot.
  */
 export function carryFeature(o = {}) {
-  const L = { tooHigh: 'y_toohigh', lifted: 'y_lifted', done: 'y_nest', ...o };
+  const L = { tooHigh: 'y_toohigh', lifted: 'y_lifted', done: 'y_nest', solo: 'y_crate_solo', far: 'y_crate_far', go: 'y_crate_go', ...o };
   return {
     id: 'carry',
     lifting: null,
@@ -23,21 +25,26 @@ export function carryFeature(o = {}) {
       return s.carrying && t && t.type === 'obj' && g.m.objects.get(t.id).high && (!L.lifts || L.lifts(g, s.carrying));
     },
     _big(g, t) {
-      return t && t.type === 'obj' && g.m.objects.get(t.id).big;
+      const o = t && t.type === 'obj' && g.m.objects.get(t.id);
+      return !!o && !!o.big && o.carry !== false;
     },
     // during the carry Space or E puts it down (on the drop spot: done)
     _putDown(g, t) {
       const s = g.m.stefy;
-      const crate = g.m.objects.get('crate');
-      if (t && t.type === 'zone' && t.id === 'dropZone') {
-        placeThing(g, 'crate', t);
+      const id = s.carrying;
+      const thing = g.m.objects.get(id);
+      if (L.onPutDown) {
+        if (!L.onPutDown(g, id, t)) dropAt(g, id, s.x, s.y + 16);
+      } else if (t && t.type === 'zone' && t.id === 'dropZone') {
+        placeThing(g, id, t);
         this.carryDone = true;
         g.say('y_crate_done', 'reply', 'S');
         g.ev('yard', 'carry');
-      } else dropAt(g, 'crate', s.x, s.y + 16);
-      crate.heldBy = null;
+      } else dropAt(g, id, s.x, s.y + 16);
+      thing.heldBy = null;
       s.carrying = null;
       this.carrying = false;
+      g.ev('carry-down', id);
       return true;
     },
     _startCarry(g, id) {
@@ -49,7 +56,7 @@ export function carryFeature(o = {}) {
       this.carrying = true;
       this.calling = null;
       g.keyHints.use('eCarry');
-      g.say('y_crate_go', 'reply', 'M');
+      g.say(L.go, 'reply', 'M');
       g.ev('carry-start');
     },
     onSpace(g, t) {
@@ -60,7 +67,7 @@ export function carryFeature(o = {}) {
       }
       // her solo try on a big thing: too heavy alone (a joke), and once the hint that E carries it with him
       if (this._big(g, t)) {
-        g.say('y_crate_solo', 'reply', 'S');
+        g.say(L.solo, 'reply', 'S');
         g.keyHints.show('eCarry');
         g.ev('carry-solo');
         return true;
@@ -80,7 +87,7 @@ export function carryFeature(o = {}) {
         clearHeld(g);
         this.calling = { id: t.id };
         m.mikkel.order = { kind: 'carry', together: true, phase: 'come', seq: ++m.mikkel.orderSeq };
-        g.say('y_crate_far', 'reply', 'S');
+        g.say(L.far, 'reply', 'S');
         g.ev('carry-call');
         return true;
       }
@@ -95,7 +102,11 @@ export function carryFeature(o = {}) {
       const k = m.mikkel;
       const s = m.stefy;
       if (this.carrying) {
-        const crate = m.objects.get('crate');
+        const crate = m.objects.get(s.carrying);
+        if (!crate) {
+          this.carrying = false;
+          return false;
+        }
         const wob = Math.sin(g.t * 5) * 2;
         k.x = s.x - s.fx * 26 + wob;
         k.y = s.y - s.fy * 26 + Math.cos(g.t * 5);
@@ -146,7 +157,10 @@ export function carryFeature(o = {}) {
     },
     keybar(g, t) {
       const m = g.m;
-      if (this.carrying) return [{ key: 'Space/E', text: t?.id === 'dropZone' ? 'put the crate down here' : 'put it down' }];
+      if (this.carrying) {
+        const put = L.putText?.(g, m.stefy.carrying, t);
+        return [{ key: 'Space/E', text: put || (t?.id === 'dropZone' ? 'put the crate down here' : 'put it down') }];
+      }
       if (this._tooHigh(g, t)) return [{ key: 'Space', text: 'put it up (too high)' }, { key: 'E', text: 'Mikkel, lift me up' }];
       if (this._big(g, t)) {
         const near = m.mikkel.present && distToBox(m.mikkel.x, m.mikkel.y, boxOf(m, t)) <= CARRY_REACH;

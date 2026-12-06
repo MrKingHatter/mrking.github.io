@@ -24,6 +24,16 @@ const MESS = ['mess1', 'mess2', 'mess3', 'mess4'];
 // a plant in her hands goes on the small table from this far (the door's step is the nearest ground)
 const SHELF_REACH = 36;
 
+/** Where a storm tent stands: on Liiv's pitch (A) or the other new one (B), sway aside (day 5 pitches them again there). */
+export function tentHome(g, id) {
+  const mine = g.checkins.liiv;
+  const zid = id === 'stormTentA' ? mine : (mine === 'pitch8' ? 'pitch9' : 'pitch8');
+  const z = zid && g.m.zones.get(zid);
+  const o = g.m.objects.get(id);
+  if (!z || !o) return null;
+  return { x: Math.round(z.x + z.w / 2 - o.w / 2 + 3), y: Math.round(z.y + z.h - o.h - 3) };
+}
+
 function day4Feature() {
   return {
     id: 'day4',
@@ -71,16 +81,6 @@ function day4Feature() {
       return g.beats.fired.has('storm');
     },
 
-    /** Where a storm tent stands: on Liiv's pitch (A) or the other new one (B), sway aside. */
-    _tentHome(g, id) {
-      const mine = g.checkins.liiv;
-      const zid = id === 'stormTentA' ? mine : (mine === 'pitch8' ? 'pitch9' : 'pitch8');
-      const z = zid && g.m.zones.get(zid);
-      const o = g.m.objects.get(id);
-      if (!z || !o) return null;
-      return { x: Math.round(z.x + z.w / 2 - o.w / 2 + 3), y: Math.round(z.y + z.h - o.h - 3) };
-    },
-
     _pegged(g, id) {
       const j = g.jobs.get('j19');
       return !!j && j.steps[TENTS.indexOf(id)].done;
@@ -104,7 +104,7 @@ function day4Feature() {
       }
       for (const id of TENTS) {
         const o = m.objects.get(id);
-        const home = this._tentHome(g, id);
+        const home = tentHome(g, id);
         if (!o || !home) continue;
         const x = home.x + (this._pegged(g, id) || this.holding === id ? 0 : this.sway[id]);
         if (o.x !== x || o.y !== home.y) {

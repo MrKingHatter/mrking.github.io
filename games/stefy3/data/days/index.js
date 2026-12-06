@@ -3,8 +3,9 @@ import { DAY1 } from './day1.js';
 import { DAY2 } from './day2.js';
 import { DAY3 } from './day3.js';
 import { DAY4 } from './day4.js';
+import { DAY5 } from './day5.js';
 
-export const DAYS = { 1: DAY1, 2: DAY2, 3: DAY3, 4: DAY4 };
+export const DAYS = { 1: DAY1, 2: DAY2, 3: DAY3, 4: DAY4, 5: DAY5 };
 
 /** Day n is built and playable. */
 export function hasDay(n) {

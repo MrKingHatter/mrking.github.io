@@ -727,6 +727,8 @@ export class CampScene extends Scene {
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
     const text = ic.porch ? 'Space: sit on the glowing bench' : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
+      // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
+      : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing })}, then Space: ${place}`
       : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
         : `${ic.step?.lift ? 'E' : key}: ${place}${way(placeRef)}`;
     const w = Math.min(312, textWidth(text) + 6);
