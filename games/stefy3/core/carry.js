@@ -8,7 +8,7 @@ const CARRY_REACH = 24;
 /**
  * o (the days use it; the yard keeps the defaults): { tooHigh, lifted, done } line ids, and onLift(g, thing, place) to do
  * the lift's end (a job step) instead of the yard's; lifts(g, thing) says which carried thing needs the lift (default: any).
- * The carry of a big thing (day 5): { solo, far, go } line ids, onPutDown(g, thing, target) to set it down as a job step
+ * The carry of a big thing (day 5): { solo, far, go } line ids (go: null says nothing as it starts), onPutDown(g, thing, target) to set it down as a job step
  * (true when it did), putText(g, thing, target) the key bar's words for that spot.
  */
 export function carryFeature(o = {}) {
@@ -56,7 +56,7 @@ export function carryFeature(o = {}) {
       this.carrying = true;
       this.calling = null;
       g.keyHints.use('eCarry');
-      g.say(L.go, 'reply', 'M');
+      if (L.go) g.say(L.go, 'reply', 'M');
       g.ev('carry-start');
     },
     onSpace(g, t) {

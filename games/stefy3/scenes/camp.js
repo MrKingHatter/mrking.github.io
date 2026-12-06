@@ -432,7 +432,8 @@ export class CampScene extends Scene {
     const ty = (y) => Math.round(y - cy);
     // barriers
     for (const b of g.data.map.BARRIERS || []) {
-      if (m.done.has(b.until)) continue;
+      // an `unseen` barrier is shown by its place's own art (day 5: the pier's bare posts in the water), not by bushes
+      if (m.done.has(b.until) || b.unseen) continue;
       this._bushes(ctx, tx(b.rect[0] * T), ty(b.rect[1] * T), b.rect[2] * T, b.rect[3] * T, (c) => shade(c, time, L, b.rect[0] * T, b.rect[1] * T));
     }
     // things and places, people, the two leads: sorted by the y of their feet

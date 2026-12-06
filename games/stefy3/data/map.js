@@ -121,7 +121,7 @@ export const DAY5_ADDS = {
     { rect: [22, 36, 2, 2], kind: 'water' },
   ],
   BARRIERS: [
-    { id: 'pierPlanks', rect: [22, 36, 2, 2], until: 'j24', name: 'the pier' },
+    { id: 'pierPlanks', rect: [22, 36, 2, 2], until: 'j24', name: 'the pier', unseen: true },
     { id: 'cliffPath', rect: [9, 4, 7, 3], until: 'q5cliff', name: 'the bramble' },
     { id: 'cliffPathFoot', rect: [9, 7, 5, 2], until: 'q5cliff', name: 'the rocks' },
   ],

@@ -273,7 +273,8 @@ function day5Feature() {
         k.order = null;
         if (job?.state !== 'open' || o.step.done) return true;
         g.jobs.completeStep(job, o.step);
-        if (job.state === 'done' && job.done) g.say(job.done, 'reply', g.lineWho(job.done));
+        // his step ends on its own clock: the job's done line waits behind a talk that is up (matrix d: the gull's exchange)
+        if (job.state === 'done' && job.done) g.say(job.done, 'needed', g.lineWho(job.done));
         g.sfx(o.step.place === 'sign' ? 'hammer' : 'place');
         g.ev('step', job.id);
       }
@@ -284,7 +285,6 @@ function day5Feature() {
       g.bag ||= {};
       if (job.id === 'j27' && LETTERS[step.place]) g.bag[LETTERS[step.place]] = 1;
       if (job.id === 'j27' && step.place === 'sign') for (const b of Object.values(LETTERS)) delete g.bag[b];
-      if (job.id === 'j24' && step === job.steps[1]) g.say('w5_laid', 'reply', 'S');
       this._sync(g);
     },
 
@@ -350,7 +350,7 @@ function day5Feature() {
 export function day5Features() {
   const day = day5Feature();
   return [
-    carryFeature({ solo: 'w5_solo', far: 'w5_far', go: 'w5_go', lifts: () => false,
+    carryFeature({ solo: 'w5_solo', far: 'w5_far', go: null, lifts: () => false,
       onPutDown: (g, id, t) => day.putDown(g, id, t), putText: (g, id, t) => day.putText(g, id, t) }),
     fightFeature({
       perch: 'gullNest', name: 'Seagull boss', startLine: 'w5_gull_start', wonLine: 'w5_gull_won', badId: 'gullBoss',

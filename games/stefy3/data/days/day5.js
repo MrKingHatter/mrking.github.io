@@ -56,7 +56,7 @@ export const DAY5 = {
     // two tents at once (Liiv's and Charmie's, sturdier): each is his pitching (E) then her pegs and a flower (Space)
     { id: 'j25a', area: 'lower', need: 'Tent', clue: 'hand', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stormTentA', dur: 1.5, hint: 'h5_j25am' }, { who: 'S', kind: 'use', place: 'stormTentA', dur: 2.5, hint: 'h5_j25as' }],
-      wrong: {}, notYours: { S: 'w5_tent_first', M: 'w5_tent_hers' }, builds: [], done: 'j25a_done', hint: 'h5_j25a', recall: 'r5_j25', talk: ['t5_j25'] },
+      wrong: {}, notYours: { S: 'w5_tent_first', M: 'w5_tent_hers' }, builds: [], hint: 'h5_j25a', recall: 'r5_j25', talk: ['t5_j25'] },
     { id: 'j25b', area: 'lower', need: 'Tent', clue: 'hand', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stormTentB', dur: 1.5, hint: 'h5_j25bm' }, { who: 'S', kind: 'use', place: 'stormTentB', dur: 2.5, hint: 'h5_j25bs' }],
       wrong: {}, notYours: { S: 'w5_tent_first', M: 'w5_tent_hers' }, builds: ['hammock'], done: 'j25b_done', hint: 'h5_j25b', recall: 'r5_j25', talk: ['t5_j25'] },
@@ -157,7 +157,6 @@ export const DAY5 = {
     // the jobs' done lines
     line('j23_done', 'S', 'Clean. Cleaner than before the storm.', REACT),
     line('j24_done', 'M', 'A pier. Straight. Mostly. We built a pier!', REACT),
-    line('j25a_done', 'S', 'Liiv\'s tent. Pegged twice, with a flower.', REACT),
     line('j25b_done', 'M', 'Charmie\'s tent. Spare canvas: I made a hammock.', REACT),
     line('j27_done', 'S', 'M, P, G. My sign is back. Hi, sign.', REACT),
     line('j28_done', 'S', 'The lanterns are up. Game night is ON.', REACT),
@@ -165,7 +164,6 @@ export const DAY5 = {
     // the carry, her solo try, his far end
     line('w5_solo', 'S', 'Too heavy alone. E: Mikkel, carry it with me.', WORK),
     line('w5_far', 'S', 'Mikkel! Other end, please.', WORK),
-    line('w5_go', 'M', 'Got my end. You steer, boss.', WORK),
     line('w5_down', 'S', 'Down for a rest. It goes to the pier.', WORK),
     line('w5_beam_first', 'S', 'The beam first. E on it: we carry it together.', WORK),
     line('w5_beam_down', 'S', 'The beam is at the pier. Now my planks, in order.', WORK),
@@ -181,7 +179,6 @@ export const DAY5 = {
     line('w5_sign_high', 'S', 'The sign is high. E: Mikkel hangs them.', WORK),
     line('w5_rocks', 'S', 'Rocks. Heavy. E: Mikkel lifts those.', WORK),
     line('w5_bramble', 'M', 'Thorns. You have the shears, boss.', WORK),
-    line('w5_laid', 'S', 'Planks laid. In order. Nail them, Mikkel.', WORK),
     line('w5_gull_start', 'S', 'You. Bird. Give it back.', WORK),
     line('w5_gull_won', 'S', 'Half the stash back! !ban, bird.', { kind: 'work', day: 5, tags: ['joke:ban'] }),
     line('w5_gull_block', 'M', 'Blocked! It bounced off me.', WORK),

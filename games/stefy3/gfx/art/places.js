@@ -201,6 +201,8 @@ function registerDay5(registerArt) {
   registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
   registerArt('obj:lookoutBench', { frames: [makeLookout()], bake: true });
   registerArt('obj:cyclamen', { frames: [BLOOM] });
+  // the end of the pier is a sit spot on the pier's own planks: nothing of its own to draw
+  registerArt('obj:pierEnd', { frames: [spr(32, 8)], outline: null });
 }
 
 /** Registers the places' art (called once by the registry). */

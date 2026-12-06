@@ -76,7 +76,8 @@ export function fightFeature(opts = {}) {
         this.state = 'circling';
         this.t = 0;
         g.sfx('stamp');
-        g.say(o.stamp, 'reply', 'S');
+        // her stamp line on the first stamp only: the next ones are the sound and the count (day 5: <= 10 new bubbles a minute)
+        if (this.stamps === 1) g.say(o.stamp, 'reply', 'S');
         g.ev('stamp', this.stamps);
         this._check(g);
       }
