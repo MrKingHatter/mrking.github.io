@@ -38,7 +38,7 @@ export const LATER = [
   // 4 Showers
   thing('sledgehammer', 'the sledgehammer', 'showers', [51, 15.4], [12, 10], { icon: 'Hammer', heavy: true, ...D2 }),
   place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6, ...D6 }),
-  place('firstaid', 'the first-aid shed', 'showers', [55.6, 14.4], [20, 18], { foot: 10, ...D6 }),
+  place('firstaid', 'the first-aid shed', 'showers', [54.0, 10.4], [20, 18], { foot: 10, ...D6 }),
   // 5 Bar
   place('menuboard', 'the NO CREAM board', 'bar', [46.1, 18.1], [34, 28], { foot: 4, ...D3 }),
   place('stove', 'the stove', 'bar', [40.4, 21.4], [14, 12], { foot: 6, ...D3 }),
@@ -119,8 +119,8 @@ export const LATER = [
   // day 6's things and places (core/day6.js shows them by the day's state)
   place('torchStand', 'the torch', 'reception', [35.0, 6.6], [8, 12], { icon: 'torch', ...D6 }),
   place('keyStash', 'something shiny on the rocks', 'beach', [28.0, 33.4], [10, 8], { icon: 'key', ...D6 }),
-  place('letterE', 'something shiny', 'showers', [54.8, 15.4], [8, 8],   { icon: 'key', ...D6 }),
-  thing('towel', 'the towel', 'showers', [52.2, 12.4], [8, 8], { ...D6 }),
+  place('letterE', 'something shiny', 'showers', [54.6, 12.9], [8, 8],   { icon: 'key', ...D6 }),
+  thing('towel', 'the towel', 'showers', [47.4, 12.6], [8, 8], { ...D6 }),
   place('bin', 'the bins', 'bar', [44.4, 24.6], [14, 14], { ...D6 }),
   ...[[30.0, 12.6], [32.6, 9.4], [36.4, 9.0]].map(([x, y], i) => place('fluff' + (i + 1), 'Duckie\'s fluff', 'reception', [x, y], [8, 6], { icon: 'fluff', ...D6 })),
   place('stagePlanks', 'the festa stage planks', 'oleander', [25.2, 19.6], [24, 10], { ...D6 }),

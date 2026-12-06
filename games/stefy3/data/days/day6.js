@@ -54,7 +54,7 @@ export const DAY6 = {
     // half the festa stage: his planks (E), then her bunting (Space)
     { id: 'j35', area: 'oleander', need: 'bunting', clue: 'weight', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stagePlanks', dur: 2, hint: 'h6_j35p' },
-        { who: 'S', kind: 'use', place: 'bunting', dur: 2, hint: 'h6_j35b' }],
+        { who: 'S', kind: 'use', place: 'stage', dur: 2, hint: 'h6_j35b' }],
       wrong: {}, notYours: { S: 'w6_stage_s', M: 'w6_stage_m' }, builds: ['halfStage'], done: 'j35_done', hint: 'h6_j35', recall: 'r6_j35', talk: ['t6_j35'] },
   ],
 

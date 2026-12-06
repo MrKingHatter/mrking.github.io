@@ -11,7 +11,7 @@ const TOM_AT = [41.1, 8.0];
 const VERB = {
   torchStand: 'take the torch', keyStash: 'take the key', firstaid: 'open the shed', letterE: 'take the E',
   fluff1: 'follow the fluff', fluff2: 'follow the fluff', fluff3: 'follow the fluff', tomBasket: 'look in, quietly',
-  stagePlanks: 'lay the planks', bunting: 'hang the bunting',
+  stagePlanks: 'lay the planks', stage: 'hang the bunting',
 };
 
 /** The dark is on from the torch to the dusk pan (the pan, the book and the porch are lit). */
@@ -69,7 +69,7 @@ function day6Feature() {
         tomBasket: this._shown(g, 'j34'),
         stagePlanks: this._shown(g, 'j35') && !this._stepDone(g, 'j35', 'stagePlanks'),
         stage: this._stepDone(g, 'j35', 'stagePlanks'),
-        bunting: this._stepDone(g, 'j35', 'stagePlanks'),
+        bunting: m.done.has('j35'),
         duckie: false,
         cyclamen: false,
       };
@@ -146,7 +146,7 @@ function day6Feature() {
 /** Day 6's features: the torch's dark first (the only one that vetoes targets), the boar's fight, then the day's own mechanics. */
 export function day6Features() {
   return [
-    torchFeature(null, { on: darkNow, alpha: 0.92 }),
+    torchFeature(null, { on: darkNow, alpha: 0.92, radius: 60 }),
     fightFeature({
       perch: 'bin', name: 'Boar', color: '#6b4a2a', startLine: 'w6_boar_start', wonLine: 'w6_boar_won', badId: 'gullBoss', offer: false,
       block: 'w6_boar_block', stamp: 'w6_boar_stamp', hit: 'w6_boar_hit', letme: 'w6_boar_letme', mine: 'w6_boar_mine',

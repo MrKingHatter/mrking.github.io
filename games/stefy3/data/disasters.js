@@ -50,7 +50,7 @@ export const DISASTERS = {
   ouiBaguette: { job: 'j26', who: 'M', caption: 'Oui oui baguette', moves: { frenchGuest: 'gate' }, react: 'd5_oui', undo: 'd5_oui_u',
     why: ['d5_oui_c', 'd5_oui_s'] },
   gullBoss: { job: 'j29', who: 'M', caption: 'Mikkel vs the seagull boss', react: 'd5_gull', undo: 'd5_gull_u' },
-  towelFace: { job: 'j32', who: 'M', caption: 'The towel went on the wrong face', react: 'd6_towel', undo: 'd6_towel_u', why: ['d6_towel_s'] },
+  towelFace: { job: 'j32', who: 'M', caption: 'The towel went on the wrong face', react: 'd6_towel', undo: 'd6_towel_u', moves: { towel: 'showers' }, why: ['d6_towel_s'] },
   tomHiss: { job: 'j34', who: 'M', caption: 'Tom: hiss', react: 'd6_hiss', undo: 'd6_hiss_u', why: ['d6_hiss_s'] },
   cream: { job: 'y_cook', who: 'M', caption: 'Cream. In carbonara.', react: 'd_cream', undo: 'd_cream_u' },
   gullBad: { job: 'y_gull', who: 'M', caption: 'Mikkel vs the seagull', react: 'd_gull', undo: 'd_gull_u' },
