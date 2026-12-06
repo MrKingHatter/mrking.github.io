@@ -148,7 +148,7 @@ export function day6Features() {
   return [
     torchFeature(null, { on: darkNow, alpha: 0.92, radius: 60 }),
     fightFeature({
-      perch: 'bin', name: 'Boar', color: '#6b4a2a', startLine: 'w6_boar_start', wonLine: 'w6_boar_won', badId: 'gullBoss', offer: false,
+      perch: 'bin', name: 'Boar', color: '#6b4a2a', startLine: 'w6_boar_start', wonLine: 'w6_boar_won', badId: 'boarBoss',
       block: 'w6_boar_block', stamp: 'w6_boar_stamp', hit: 'w6_boar_hit', letme: 'w6_boar_letme', mine: 'w6_boar_mine',
       ready: (g) => g.jobs.get('j33')?.state === 'open',
       onWin: (g) => {
