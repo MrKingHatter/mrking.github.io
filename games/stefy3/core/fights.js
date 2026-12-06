@@ -9,7 +9,7 @@ const WINDOW_S = 1.5;
 const HIT_PX = 14;
 const STAMP_PX = 40;
 
-/** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g) }. */
+/** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g), offer (false: he never offers to take over) }. */
 export function fightFeature(opts = {}) {
   const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', ...opts };
   return {
@@ -113,7 +113,7 @@ export function fightFeature(opts = {}) {
           s.pose = 'down';
           this.knocks++;
           g.say(o.hit, 'chatter', 'S');
-          if (this.knocks >= 2 && !this.offered && !this.declined) {
+          if (o.offer !== false && this.knocks >= 2 && !this.offered && !this.declined) {
             this.offered = true;
             g.say(o.letme, 'hint', 'M');
           }

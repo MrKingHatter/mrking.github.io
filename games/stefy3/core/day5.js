@@ -27,6 +27,17 @@ const VERB = {
   bramble: 'cut the bramble', cliffRocks: 'lift the rocks',
 };
 
+/** A job that says whose step is next (the tents, day 6's torch and stage): the next step on this place is the other one's; its line, or null. */
+export function notYours(g, t, who) {
+  if (!t || t.type !== 'obj') return null;
+  for (const job of g.jobs.openJobs()) {
+    if (!job.notYours || job.anyOrder) continue;
+    const st = g.jobs.nextStep(job);
+    if (st && st.place === t.id && st.who !== who) return job.notYours[who];
+  }
+  return null;
+}
+
 function day5Feature() {
   return {
     id: 'day5',
@@ -135,13 +146,7 @@ function day5Feature() {
 
     /** A job that says whose step is next (the tents): the next step on this place is the other one's. */
     _notYours(g, t, who) {
-      if (!t || t.type !== 'obj') return null;
-      for (const job of g.jobs.openJobs()) {
-        if (!job.notYours || job.anyOrder) continue;
-        const st = g.jobs.nextStep(job);
-        if (st && st.place === t.id && st.who !== who) return job.notYours[who];
-      }
-      return null;
+      return notYours(g, t, who);
     },
 
     _pierNear(g) {

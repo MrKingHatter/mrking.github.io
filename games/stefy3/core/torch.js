@@ -4,16 +4,17 @@ import { distToBox } from './model.js';
 const R = 40;
 const T = 16;
 
-export function torchFeature(dark) {
-  const [dx, dy, dw, dh] = dark;
-  const inDark = (x, y) => x >= dx * T && x < (dx + dw) * T && y >= dy * T && y < (dy + dh) * T;
+/** The dark: `dark` is the yard's [x, y, w, h] tile box; opts.on(g) replaces that test (day 6: dark by the day's state) and opts.alpha makes a soft-edged dark instead of the opaque one. */
+export function torchFeature(dark, opts = {}) {
+  const [dx, dy, dw, dh] = dark || [0, 0, 0, 0];
+  const inYard = (x, y) => x >= dx * T && x < (dx + dw) * T && y >= dy * T && y < (dy + dh) * T;
+  const isDark = (g) => (opts.on ? opts.on(g) : inYard(g.m.stefy.x, g.m.stefy.y));
   return {
     id: 'torch',
     found: false,
     limit(g, ref, b) {
-      const s = g.m.stefy;
       const k = g.m.mikkel;
-      if (!inDark(s.x, s.y)) return true;
+      if (!isDark(g)) return true;
       return k.present && distToBox(k.x, k.y - 8, b) <= R;
     },
     onSpace(g, t) {
@@ -24,11 +25,19 @@ export function torchFeature(dark) {
       return false;
     },
     renderOver(ctx, g, tx, ty) {
-      const s = g.m.stefy;
-      if (!inDark(s.x, s.y)) return;
+      if (!isDark(g)) return;
       const k = g.m.mikkel;
       const cx = tx(k.x);
       const cy = ty(k.y - 8);
+      if (opts.alpha) {
+        const grad = ctx.createRadialGradient(cx, cy, R * 0.3, cx, cy, R);
+        grad.addColorStop(0, 'rgba(255,200,120,0.10)');
+        grad.addColorStop(0.7, 'rgba(255,200,120,0)');
+        grad.addColorStop(1, `rgba(5,4,10,${opts.alpha})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 320, 180);
+        return;
+      }
       ctx.fillStyle = '#05040a';
       for (let y = 0; y < 180; y++) {
         const d = y - cy;

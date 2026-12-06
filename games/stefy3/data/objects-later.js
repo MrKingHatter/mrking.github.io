@@ -114,6 +114,7 @@ export const LATER = [
   place('nest', 'the bird\'s nest', 'wood', [3.2, 9], [10, 8]),
   // 10 Cliff
   place('lookoutBench', 'the lookout bench', 'cliff', [3.4, 1.4], [48, 26], { foot: 6, sit: true, sitKey: 'lookout', ...D5 }),
+  thing('moonflower', 'a moonflower', 'wood', [3.0, 14.2], [6, 6], { icon: 'Flower', hidden: true, ...D6 }),
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
   // day 6's things and places (core/day6.js shows them by the day's state)
   place('torchStand', 'the torch', 'reception', [35.0, 6.6], [8, 12], { icon: 'torch', ...D6 }),

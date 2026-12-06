@@ -13,6 +13,7 @@ import { DAY2 } from '../data/days/day2.js';
 import { DAY3 } from '../data/days/day3.js';
 import { DAY4 } from '../data/days/day4.js';
 import { DAY5 } from '../data/days/day5.js';
+import { DAY6 } from '../data/days/day6.js';
 import { OBJECT_LINES } from '../data/lines-camp.js';
 import { GATE_LINES } from '../data/lines-gate.js';
 import { RECEPTION_LINES } from '../data/lines-reception.js';
@@ -32,6 +33,7 @@ import { day2Features } from './day2.js';
 import { day3Features } from './day3.js';
 import { day4Features } from './day4.js';
 import { day5Features } from './day5.js';
+import { day6Features } from './day6.js';
 
 const LINES = [OBJECT_LINES, GATE_LINES, RECEPTION_LINES, SHOWERS_LINES, UPPER_LINES, BAR_LINES, BEACH_LINES, WOOD_LINES,
   SIT_LINES, TOY_LINES, SEAGULL_LINES];
@@ -56,6 +58,10 @@ export function mapFor(day) {
 /** A day's camp data (1 or 2); eatures the day's own mechanics. */
 export function campData(day = 1) {
   if (day < 2) return CAMP_DATA;
+  if (day >= 6) {
+    return { map: mapFor(5), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2, ...ZONES_D4, ...ZONES_D5], day: DAY6, lines: LINES,
+      features: day6Features };
+  }
   if (day >= 5) {
     return { map: mapFor(5), objects: OBJECTS, people: PEOPLE, zones: [...ZONES, ...ZONES_D2, ...ZONES_D4, ...ZONES_D5], day: DAY5, lines: LINES,
       features: day5Features };

@@ -215,6 +215,7 @@ function registerDay6(registerArt) {
   registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true, frame: (g) => (g.m.built.has('binProof') ? 1 : 0) });
   registerArt('obj:tomBasket', { frames: [makeBasket(false), makeBasket(true)], bake: true, frame: (g) => (g.m.built.has('tomBasket') ? 1 : 0) });
   registerArt('obj:stagePlanks', { frames: [makePlanks()] });
+  registerArt('obj:moonflower', { frames: [BLOOM] });
   registerArt('obj:torchStand', { frames: [makeTorchStand()], bake: true });
   registerArt('obj:keyStash', { frames: [makeKeyStash()] });
   registerArt('obj:towel', { frames: [makeTowel()] });

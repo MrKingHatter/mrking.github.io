@@ -14,6 +14,8 @@ export const KEY_HINTS = {
   // shown only once the ladder is held (G0c finding 8, step 3)
   eThere: { text: 'E: put it here', on: 'pine', uses: 1 },
   eCarry: { text: 'E: carry it with Mikkel', on: 'crate', uses: 1 },
+  // day 6's dark: her light is his torch, so he stands where she works
+  torch: { text: 'Dark: his torch is your light. E: Mikkel comes to you', on: 'M', uses: 1, ttl: 30 },
   // taught once, when they first matter: R once the tent job opens (gone with no job open, or after `ttl` s),
   // talking to him the first time she asks for a hint (H)
   r: { text: 'R: what was the job?', on: 'S', uses: 1, ttl: 25 },
