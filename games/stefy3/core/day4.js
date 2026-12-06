@@ -1,0 +1,425 @@
+/** day4.js - day 4's own mechanics: the lift to the nest, Liiv's check-in, the storm (wind, rain, lightning, the power out), the tents, the plants */
+import { carryFeature } from './carry.js';
+import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './day2.js';
+import { standPoint, rebuildMask, boxOf } from './model.js';
+import { placeThing, dropAt, clearHeld } from './orders.js';
+import { walkMikkel } from './walk.js';
+
+const TENTS = ['stormTentA', 'stormTentB'];
+// the wind moves an unpegged tent this far each gust, and no further than TENT_SWAY_PX from its pitch
+const GUST_S = 2.2;
+const GUST_PX = 6;
+const TENT_SWAY_PX = 12;
+// the rain: streaks over the view (fewer once the storm tires at dusk); lightning at most once in LIGHTNING_S, 2 frames
+const RAIN_N = 70;
+const RAIN_DUSK_N = 34;
+const LIGHTNING_S = 9;
+const FLASH_S = 0.034;
+// his things in a mess (the nest held up alone, the pillow, the cactus instead of the flytrap) go down by him on the undo
+const CARRIED_MESS = { eggsWobble: 'birdNest', underPillow: 'pillow', cactus: 'flytrap' };
+// what day 3 left out that day 4 does not show
+const HIDE_D3 = ['guanciale', 'rope', 'letterI', 'fallenPine'];
+const LETTERS = ['fallenM', 'fallenP', 'fallenG'];
+const MESS = ['mess1', 'mess2', 'mess3', 'mess4'];
+
+function day4Feature() {
+  return {
+    id: 'day4',
+    sway: { stormTentA: 0, stormTentB: 0 },
+    dir: { stormTentA: 1, stormTentB: -1 },
+    gust: 0,
+    holding: null,
+    init(g) {
+      const m = g.m;
+      g.checkins = { ...(g.prev?.checkins || {}) };
+      Object.keys(g.day.checkins).forEach((id, i) => {
+        for (const p of [m.people.get(id), ...['brambuska', 'charmie'].map(x => m.people.get(x))]) {
+          if (!p) continue;
+          p.yields = true;
+          p.yieldRank = i;
+        }
+      });
+      const charmie = m.people.get('charmie');
+      if (charmie) {
+        charmie.follows = 'brambuska';
+        charmie.side = -1;
+      }
+      const pine = m.objects.get('pine');
+      if (pine) pine.high = true;
+      for (const id of ['birdNest', 'pillow', 'stormLamp', 'lighthouseRock', 'flytrap', 'rose', 'shelf', 'daisy']) {
+        const o = m.objects.get(id);
+        if (o) o.visible = true;
+      }
+      this._sync(g);
+    },
+
+    save(g) {
+      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) }, best: !!g.jobs.socialBest };
+    },
+
+    load(g, d) {
+      if (!d) return;
+      g.checkins = { ...(d.checkins || {}) };
+      g.bag = { ...(g.bag || {}), ...(d.bag || {}) };
+      g.jobs.socialBest = !!d.best;
+      this._sync(g);
+    },
+
+    _storm(g) {
+      return g.beats.fired.has('storm');
+    },
+
+    /** Where a storm tent stands: on Liiv's pitch (A) or the other new one (B), sway aside. */
+    _tentHome(g, id) {
+      const mine = g.checkins.liiv;
+      const zid = id === 'stormTentA' ? mine : (mine === 'pitch8' ? 'pitch9' : 'pitch8');
+      const z = zid && g.m.zones.get(zid);
+      const o = g.m.objects.get(id);
+      if (!z || !o) return null;
+      return { x: Math.round(z.x + z.w / 2 - o.w / 2 + 3), y: Math.round(z.y + z.h - o.h - 3) };
+    },
+
+    _pegged(g, id) {
+      const j = g.jobs.get('j19');
+      return !!j && j.steps[TENTS.indexOf(id)].done;
+    },
+
+    /** The day's places shown by its state (not saved: they follow the jobs and the storm). */
+    _sync(g) {
+      const m = g.m;
+      const storm = this._storm(g);
+      const j21 = g.jobs.get('j21');
+      const want = { roseVase: m.built.has('roseVase'), driftwood: storm };
+      for (const id of HIDE_D3) want[id] = false;
+      for (const id of [...LETTERS, ...MESS]) want[id] = storm;
+      for (const id of TENTS) want[id] = !!g.checkins.liiv && m.done.has('j18');
+      let changed = false;
+      for (const [id, v] of Object.entries(want)) {
+        const o = m.objects.get(id);
+        if (!o || o.visible === v) continue;
+        o.visible = v;
+        changed = true;
+      }
+      for (const id of TENTS) {
+        const o = m.objects.get(id);
+        const home = this._tentHome(g, id);
+        if (!o || !home) continue;
+        const x = home.x + (this._pegged(g, id) || this.holding === id ? 0 : this.sway[id]);
+        if (o.x !== x || o.y !== home.y) {
+          o.x = x;
+          o.y = home.y;
+          changed = true;
+        }
+      }
+      // the storm took three letters off the sign and threw wood on the beach (removals and adds of the day's layer)
+      if (storm && !m.built.has('signStorm')) {
+        m.built.add('signStorm');
+        m.built.add('driftwood');
+      }
+      g.powerOut = g.beats.fired.has('thunder');
+      // no moon over the rain (the porch night is still wet)
+      g.clouded = storm;
+      // the lights of a day without power: his lamp on the rock once it is there, the porch candle at dusk
+      const L = [];
+      const lit = g.time !== 'noon' && g.time !== 'morning';
+      const rock = m.objects.get('lighthouseRock');
+      if (lit && j21?.state === 'done' && rock) L.push([Math.round(rock.x + rock.w / 2), Math.round(rock.y - 6), 34, [255, 220, 150], 0.5]);
+      if (this._candle(g)) {
+        const p = m.objects.get('porch');
+        L.push([Math.round(p.x + p.w / 2), Math.round(p.y + 2), 28, [255, 190, 110], 0.55]);
+      }
+      if (JSON.stringify(L) !== JSON.stringify(g.extraLights || [])) g.extraLights = L;
+      if (changed) rebuildMask(m);
+    },
+
+    /** The porch candle burns from the guest book's close (she walks to the porch) to the end card. */
+    _candle(g) {
+      const ph = g.dusk.phase;
+      return ph === 'toPorch' || ph === 'join' || ph === 'porch' || ph === 'card' || ph === 'end';
+    },
+
+    _tentRef(t) {
+      return t && t.type === 'obj' && TENTS.includes(t.id) ? t.id : null;
+    },
+
+    _tentOpen(g, id) {
+      const j = g.jobs.get('j19');
+      return j?.state === 'open' && !this._pegged(g, id);
+    },
+
+    /** A plant set on the shelf (and the nest back in the pine) is done: it never takes the outline from the shelf or the pine. */
+    limit(g, ref) {
+      if (ref.type !== 'obj') return true;
+      const o = g.m.objects.get(ref.id);
+      return !(o && o.carry === false && (o.placed === 'shelf' || o.placed === 'pine'));
+    },
+
+    onSpace(g, t) {
+      const m = g.m;
+      // Liiv's social panel asked for while a needed line is up or waiting (the storm's exchange) opens right after it
+      const so = g.day.social;
+      if (t?.type === 'person' && t.id === so.guest && m.done.has(so.after) && !g.jobs.socialDone && g.bub.talking) {
+        this.socialWait = t;
+        g.ev('social-wait');
+        return true;
+      }
+      // a waiting guest: the picture map (the check-in is hers)
+      if (t?.type === 'person' && g.day.checkins[t.id] && isWaiting(g, t.id)) {
+        const ci = g.day.checkins[t.id];
+        const job = g.jobs.get(ci.job);
+        if (g.jobs.isBlocked(job) || m.stefy.busy || m.stefy.pose) return false;
+        openCheckin(g, t.id, ci, job, () => this._sync(g), true);
+        return true;
+      }
+      const tent = this._tentRef(t);
+      if (tent && this._tentOpen(g, tent) && !m.stefy.carrying) {
+        const j = g.jobs.get('j19');
+        if (g.jobs.isBlocked(j)) {
+          g.say('w_blocked', 'reply', 'M');
+          return true;
+        }
+        if (this.holding === tent) {
+          this._peg(g, tent);
+          return true;
+        }
+        // she holds it herself in the wind: off she goes, a little
+        g.jobs.trigger('blownAway');
+        g.ev('wrong', 'blownAway');
+        return true;
+      }
+      if (tent && !this._storm(g)) {
+        g.say('w4_calm', 'reply', 'S');
+        return true;
+      }
+      // her plants to the shelf, in either order
+      const j22 = g.jobs.get('j22');
+      const c = m.stefy.carrying;
+      if (t?.type === 'obj' && t.id === 'shelf' && j22?.state === 'open' && (c === 'flytrap' || c === 'rose')) {
+        if (g.jobs.isBlocked(j22)) {
+          g.say('w_blocked', 'reply', 'M');
+          return true;
+        }
+        const step = j22.steps.find(s => s.thing === c && !s.done);
+        if (!step) return false;
+        placeThing(g, c, t);
+        const o = m.objects.get(c);
+        const shelf = m.objects.get('shelf');
+        o.x = Math.round(shelf.x + (c === 'flytrap' ? 1 : shelf.w - o.w - 1));
+        o.y = Math.round(shelf.y + shelf.h - o.h);
+        o.carry = false;
+        g.jobs.completeStep(j22, step);
+        if (j22.state === 'done' && j22.done) g.say(j22.done, 'reply', 'S');
+        g.sfx('place');
+        g.ev('step', 'j22');
+        return true;
+      }
+      return false;
+    },
+
+    _peg(g, tent) {
+      const m = g.m;
+      const j = g.jobs.get('j19');
+      this.holding = null;
+      m.mikkel.order = null;
+      this.sway[tent] = 0;
+      g.sfx('hammer');
+      g.jobs.completeStep(j, j.steps[TENTS.indexOf(tent)]);
+      // the last tent pegged: his done line is the answer (said now, not queued behind the thunder)
+      if (j.state === 'done' && j.done) g.say(j.done, 'reply', 'M');
+      else g.say('w4_peg', 'reply', 'S');
+      g.ev('step', 'j19');
+      this._sync(g);
+    },
+
+    onE(g, t) {
+      const m = g.m;
+      const k = m.mikkel;
+      const tent = this._tentRef(t);
+      if (!tent || !this._tentOpen(g, tent)) return false;
+      if (g.jobs.isBlocked(g.jobs.get('j19'))) {
+        g.say('w_blocked', 'reply', 'M');
+        return true;
+      }
+      if (this.holding === tent || (k.order?.kind === 'hold' && k.order.tent === tent)) return true;
+      clearHeld(g);
+      if (k.carrying) dropAt(g, k.carrying, k.x, k.y);
+      this.holding = null;
+      g.there();
+      k.orderSeq++;
+      k.order = { kind: 'hold', tent, phase: 'go', together: true, seq: k.orderSeq, place: t };
+      k.path = null;
+      g.ev('youDo', tent);
+      return true;
+    },
+
+    drivesMikkel(g, dt) {
+      const k = g.m.mikkel;
+      const o = k.order;
+      if (!o || o.kind !== 'hold') return false;
+      if (o.phase === 'go') {
+        const goal = standPoint(g.m, { type: 'obj', id: o.tent });
+        if (!goal || walkMikkel(g, goal, dt) !== 'moving') {
+          o.phase = 'hold';
+          this.holding = o.tent;
+          this.sway[o.tent] = 0;
+          const b = boxOf(g.m, { type: 'obj', id: o.tent });
+          if (b) {
+            const dx = b.x + b.w / 2 - k.x;
+            const dy = b.y + b.h / 2 - k.y;
+            const l = Math.hypot(dx, dy) || 1;
+            k.fx = dx / l;
+            k.fy = dy / l;
+          }
+          g.say('w4_hold', 'work', 'M');
+          this._sync(g);
+        }
+      }
+      return true;
+    },
+
+    onDisaster(g, d) {
+      // the nest, the pillow or the flytrap he carried into the mess is set down where it goes back from
+      const id = CARRIED_MESS[d.id];
+      const o = id && g.m.objects.get(id);
+      if (o?.heldBy === 'M') d.carried = id;
+    },
+
+    onUndo(g, d) {
+      const id = d.carried;
+      const o = id && g.m.objects.get(id);
+      const k = g.m.mikkel;
+      if (o?.heldBy === 'M') dropAt(g, id, k.x + 10, k.y + 4);
+    },
+
+    onJobDone(g, job) {
+      if (job.id === 'j18') this._sync(g);
+      if (job.id === 'j20') {
+        const p = g.m.objects.get('pillow');
+        if (p) p.carry = false;
+      }
+      if (job.id === 'j21') {
+        const lamp = g.m.objects.get('stormLamp');
+        const rock = g.m.objects.get('lighthouseRock');
+        if (lamp && rock) {
+          lamp.x = Math.round(rock.x + rock.w / 2 - lamp.w / 2);
+          lamp.y = Math.round(rock.y - 4);
+          lamp.carry = false;
+        }
+      }
+      this._sync(g);
+    },
+
+    /** The lift's end: she sets the nest in the pine's branches (job 17). */
+    onLift(g, thing, place) {
+      const m = g.m;
+      const j = g.jobs.get('j17');
+      const step = j?.state === 'open' ? g.jobs.nextStep(j) : null;
+      if (!step || step.thing !== thing || place.id !== step.place) {
+        dropAt(g, thing, m.stefy.x, m.stefy.y + 6);
+        return;
+      }
+      placeThing(g, thing, place);
+      const o = m.objects.get(thing);
+      const pine = m.objects.get('pine');
+      o.x = Math.round(pine.x + pine.w / 2 - o.w / 2 + 2);
+      o.y = Math.round(pine.y + 6);
+      o.carry = false;
+      o.foot = 0;
+      g.jobs.completeStep(j, step);
+      if (j.state === 'done' && j.done) g.say(j.done, 'reply', 'S');
+      g.ev('step', 'j17');
+      rebuildMask(m);
+    },
+
+    update(g, dt) {
+      const m = g.m;
+      const k = m.mikkel;
+      // Q (or a new order) took him off the tent: it goes with the wind again
+      if (this.holding && !(k.order?.kind === 'hold' && k.order.tent === this.holding)) {
+        this.holding = null;
+        g.say('w4_letgo', 'work', 'M');
+      }
+      if (this._storm(g) && g.jobs.get('j19')?.state === 'open' && !g.modal) {
+        this.gust += dt;
+        if (this.gust >= GUST_S) {
+          this.gust = 0;
+          for (const id of TENTS) {
+            if (this._pegged(g, id) || this.holding === id) continue;
+            this.sway[id] += GUST_PX * this.dir[id];
+            if (Math.abs(this.sway[id]) >= TENT_SWAY_PX) this.dir[id] = -this.dir[id];
+          }
+          g.ev('gust');
+        }
+      }
+      // lightning: two frames at a safe brightness, at most one in LIGHTNING_S, only while the storm blows (before dusk)
+      this.flash = this._storm(g) && !g.dusk.phase && !g.modal && (g.t % LIGHTNING_S) < FLASH_S;
+      walkWithGuests(g);
+      if (this.socialWait && !g.bub.talking && !g.modal && !g.dusk.phase) {
+        const t = this.socialWait;
+        this.socialWait = null;
+        g.special(t);
+      }
+      this._sync(g);
+      // the check-in key hint stands over Liiv while she waits at the desk
+      const h = g.keyHints.active.get('checkin');
+      if (h && isWaiting(g, 'liiv')) h.on = 'liiv';
+    },
+
+    keybar(g, t) {
+      const ci = checkinKeys(g, t);
+      if (ci) return ci;
+      const tent = this._tentRef(t);
+      if (!tent || !this._tentOpen(g, tent) || g.m.stefy.carrying) return null;
+      if (this.holding === tent) return [{ key: 'Space', text: 'peg it' }];
+      return [{ key: 'E', text: 'Mikkel, hold it!' }, { key: 'Space', text: 'hold it yourself (windy!)', short: 'hold it' }];
+    },
+
+    /** A tent flaps in the wind (its art frame), unless pegged or held. */
+    flapping(g, id) {
+      return this._storm(g) && !this._pegged(g, id) && this.holding !== id && Math.floor(g.t * 4) % 2 === 0;
+    },
+
+    renderWorld(ctx, g, tx, ty) {
+      // the porch candle's flame
+      if (!this._candle(g)) return;
+      const p = g.m.objects.get('porch');
+      const x = tx(p.x + p.w - 4);
+      const y = ty(p.y - 2);
+      ctx.fillStyle = '#f0e8d0';
+      ctx.fillRect(x, y, 2, 4);
+      ctx.fillStyle = Math.floor(g.t * 6) % 2 ? '#ffd070' : '#ffb040';
+      ctx.fillRect(x, y - 3, 2, 3);
+    },
+
+    renderOver(ctx, g) {
+      if (!this._storm(g)) return;
+      const n = g.dusk.phase ? RAIN_DUSK_N : RAIN_N;
+      ctx.fillStyle = '#c0d0e8';
+      ctx.globalAlpha = 0.55;
+      for (let i = 0; i < n; i++) {
+        // fixed lanes, each its own speed; no randomness (plan 2.3): x and y from the index and the clock
+        const sp = 170 + (i * 37) % 90;
+        const x = Math.floor((i * 53 + g.t * 30) % 328) - 4;
+        const y = Math.floor((i * 97 + g.t * sp) % 196) - 8;
+        ctx.fillRect(x, y, 1, 4);
+        ctx.fillRect(x - 1, y + 4, 1, 2);
+      }
+      ctx.globalAlpha = 1;
+      if (this.flash) {
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(0, 0, 320, 180);
+        ctx.globalAlpha = 1;
+      }
+    },
+  };
+}
+
+/** Day 4's features: the lift (E with the nest at the pine), then the day's own mechanics. */
+export function day4Features() {
+  const day = day4Feature();
+  return [
+    carryFeature({ tooHigh: 'w4_toohigh', lifted: 'w4_lifted', onLift: (g, thing, place) => day.onLift(g, thing, place) }),
+    day,
+  ];
+}

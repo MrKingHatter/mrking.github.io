@@ -20,6 +20,8 @@ import {
   makePlanks, makeNest, makeFlytrap, makeRoseVase, makeDriftwood, makeStormMess, makeLanternPost, makeHammock, makeCrates, makeStash,
   makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
+import { DAY2 } from '../../data/days/day2.js';
+import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 
 const T = 16;
@@ -109,10 +111,11 @@ function pitchFrames(n) {
 
 /** The day 2 layer's art under the ids its objects and zones use (core/day2.js shows them by the day's state). */
 function registerDay2(registerArt) {
-  for (const n of [3, 4, 5, 6, 7]) {
+  for (const n of [3, 4, 5, 6, 7, 8, 9]) {
     registerArt('obj:pitch' + n, { frames: pitchFrames(n), bake: true, frame: (g, z) => {
       const guest = Object.keys(g.checkins || {}).find((k) => g.checkins[k] === z.id);
-      const tent = guest ? g.day.checkins?.[guest]?.tent : undefined;
+      // a guest checked in on an earlier day keeps that day's tent (day 3 on)
+      const tent = guest ? (g.day.checkins?.[guest] || DAY2.checkins[guest])?.tent : undefined;
       return tent === undefined || tent < 0 ? 0 : tent + 1;
     } });
   }
@@ -167,6 +170,23 @@ function registerDay3(registerArt) {
   registerArt('obj:basil', { frames: [makeBasil()] });
 }
 
+/** The day 4 layer's art (core/day4.js shows each by the day's state; a storm tent flaps while the wind has it). */
+function registerDay4(registerArt) {
+  const tents = makeTents();
+  const flap = (g, o) => (g.features.find((f) => f.id === 'day4')?.flapping(g, o.id) ? 1 : 0);
+  registerArt('obj:stormTentA', { frames: [tents[6], tents[7]], frame: flap });
+  registerArt('obj:stormTentB', { frames: [tents[3], tents[4]], frame: flap });
+  registerArt('obj:birdNest', { frames: [makeNest()] });
+  registerArt('obj:pillow', { frames: [makePillow()] });
+  registerArt('obj:stormLamp', { frames: [makeStormLamp(false), makeStormLamp(true)], frame: (g) => (g.m.done.has('j21') ? 1 : 0) });
+  registerArt('obj:lighthouseRock', { frames: [makeRock()], bake: true });
+  registerArt('obj:shelf', { frames: [makeShelf()], bake: true });
+  registerArt('obj:rose', { frames: [makeRose()] });
+  for (const ch of ['M', 'P', 'G']) registerArt('obj:fallen' + ch, { frames: [makeLetter(ch)] });
+  const mess = makeStormMess();
+  for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [mess[i - 1]], bake: true });
+}
+
 /** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
   for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
@@ -175,8 +195,8 @@ export function register(registerArt) {
     registerArt('ground:' + kind, def);
   }
   // 1 the gate
-  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true),   makeSign(true, true), makeSign(true, true, true)], bake: true,
-      frame: (g) => (g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
+  registerArt('obj:sign', { frames: [makeSign(false), makeSign(true), makeSign(true, true), makeSign(true, true, true), makeSign(true, true, true, true)],
+    bake: true, frame: (g) => (g.m.built.has('signStorm') ? 4 : g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
   registerArt('obj:letterC', { frames: [LETTER_C] });
   registerArt('obj:postbox', { frames: [makePostbox()], bake: true });
   registerArt('obj:arch', { frames: [makeArch()], bake: true });
@@ -253,4 +273,5 @@ export function register(registerArt) {
   // day 2's objects and pitches (after the layers above: the flower box's frame follows its job)
   registerDay2(registerArt);
   registerDay3(registerArt);
+  registerDay4(registerArt);
 }

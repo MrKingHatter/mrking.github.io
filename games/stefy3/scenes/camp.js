@@ -86,7 +86,7 @@ function campLights(g) {
   if (g.time === 'noon' || g.time === 'morning') return out;
   const k = g.time === 'dusk' ? 0.42 : 0.3;
   const r = g.time === 'dusk' ? 12 : 15;
-  if (g.m.built.has('lightsUp')) {
+  if (g.m.built.has('lightsUp') && !g.powerOut) {
     const pts = [[37 * T, 4.4 * T], [33.5 * T, 7.4 * T], [19 * T, 11.2 * T]];
     for (let s = 0; s < pts.length - 1; s++) {
       const [ax, ay] = pts[s];
@@ -95,7 +95,9 @@ function campLights(g) {
       for (let i = 0; i < n; i++) out.push([ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n + 4 * Math.sin((i / n) * Math.PI), r, LIGHT_BULB, k]);
     }
   }
-  out.push([40 * T, 4.2 * T, g.time === 'dusk' ? 26 : 34, [255, 200, 120], g.time === 'dusk' ? 0.16 : 0.4]);
+  // the reception window; out with the power (day 4), when only the day's own lights shine (the lamp, the candle)
+  if (!g.powerOut) out.push([40 * T, 4.2 * T, g.time === 'dusk' ? 26 : 34, [255, 200, 120], g.time === 'dusk' ? 0.16 : 0.4]);
+  for (const l of g.extraLights || []) out.push(l);
   return out;
 }
 
@@ -245,7 +247,7 @@ export class CampScene extends Scene {
   _bake(g) {
     const baked = this._bakedArt(g);
     this._baked = baked;
-    const key = g.time + '|' + [...g.m.built].join(',') + '|' + baked.map(b => b.o.id + '@' + b.f.i).join(',');
+    const key = g.time + '|' + [...g.m.built].join(',') + '|' + baked.map(b => b.o.id + '@' + b.f.i).join(',') + '|' + !!g.powerOut + JSON.stringify(g.extraLights || []);
     if (key === this._bakeKey) return;
     this._overArt = new Map();
     // a new time of day: the layer graded for the old one is kept and fades out over the new one
@@ -507,7 +509,7 @@ export class CampScene extends Scene {
     const ding = g.toyAt && g.t - g.toyAt.t < 0.7 ? m.objects.get(g.toyAt.id) : null;
     if (ding) drawText(ctx, 'Ding!', Math.max(2, tx(ding.x + ding.w / 2) - 12), Math.max(20, ty(ding.y) - 12 - Math.floor((g.t - g.toyAt.t) * 8)), '#ffffff');
     // the moon's disc at night, screen-anchored (plan 2.3)
-    const moon = time === 'night' ? getArt('scene:moon') : null;
+    const moon = time === 'night' && !g.clouded ? getArt('scene:moon') : null;
     const moonCanvas = moon && spriteCanvas(moon.frames[0]);
     if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
     for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
@@ -722,7 +724,9 @@ export class CampScene extends Scene {
       return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
-    const text = thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${key}: ${place}` : `${key}: ${place}${way(placeRef)}`;
+    const text = ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
+      : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
+        : `${ic.step?.lift ? 'E' : key}: ${place}${way(placeRef)}`;
     const w = textWidth(text) + 6;
     const at = k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));

@@ -84,5 +84,7 @@ export const FACES2 = {
   germanKid: ['..yyyyyy..', '.yyyyyyyy.', '.yYssssYy.', '.ssssssss.', '.sesssses.', '.ssssssss.', '.sssmmsss.', '..ssssss..', '...ssss...', '..........'],
   dutchWoman: ['....yy....', '...yYYy...', '..yyyyyy..', '.yYssssYy.', '.ssssssss.', '.sesssses.', '.ssssssss.', '.sssmmsss.', '..ssssss..', '...ssss...'],
   // day 3's Tom (Hey! Your bridge is gone): brown hair and a beard
+  // day 4's Charmie (Liiv's little white dog): floppy ears, black eyes and nose
+  charmie: ['..........', '.vv....vv.', '.vVvvvvVv.', '..vvvvvv..', '..vevvev..', '..vvvvvv..', '..vvOOvv..', '...vvvv...', '..........', '..........'],
   tom: ['..hhhhhh..', '.hHHHHHHh.', '.hHHHHHHh.', '.hHssssHh.', '.hesssseh.', '.hssssssh.', '.hhhmmhhh.', '..hhhhhh..', '...hhhh...', '..........'],
 };

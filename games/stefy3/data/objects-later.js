@@ -9,6 +9,8 @@ const H = { from: 'art' };
 const D2 = { from: 'day2' };
 // shown by day 3's own rules (core/day3.js): hidden before it
 const D3 = { from: 'day3' };
+// shown by day 4's own rules (core/day4.js): hidden before it
+const D4 = { from: 'day4' };
 const place = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'place', area, at, size, foot: 0, ...H, ...o });
 const thing = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'thing', area, at, size, ...H, ...o });
 
@@ -74,7 +76,25 @@ export const LATER = [
   ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', pool: 'plank', ...D3 })),
   place('letterI', 'something shiny', 'upper', [18.9, 17], [8, 10], { foot: 0, icon: 'I', ...D3 }),
   place('jam', 'the jam table', 'bar', [40.6, 24.2], [14, 10], { foot: 0, icon: 'Wasp', ...D3 }),
-  thing('basil', 'a basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', hidden: true, ...D3 }),  // 9 Stream, bridge and the pine wood
+  thing('basil', 'a basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', hidden: true, ...D3 }),
+  // day 4's things and places (core/day4.js shows them by the day's state)
+  thing('birdNest', 'the bird\'s nest', 'upper', [18.4, 13.5], [10, 8], { icon: 'nest', ...D4 }),
+  thing('pillow', 'the pillow', 'reception', [41.4, 9.7], [10, 6], { icon: 'pillow', ...D4 }),
+  thing('stormLamp', 'the storm lamp', 'reception', [36.6, 9.2], [6, 10], { icon: 'lamp', ...D4 }),
+  place('lighthouseRock', 'the rock by the cove', 'cove', [37.1, 26.4], [18, 12], { foot: 8, icon: 'Rock', ...D4 }),
+  thing('flytrap', 'the flytrap', 'reception', [45.9, 9.4], [8, 10], { icon: 'flytrap', ...D4 }),
+  thing('rose', 'the rose', 'bar', [42.6, 24.6], [8, 10], { icon: 'rose', ...D4 }),
+  place('shelf', 'the reception shelf', 'reception', [45.8, 5.1], [14, 8], { foot: 0, icon: 'Box', ...D4 }),
+  place('roseVase', 'the rose in the vase', 'bar', [36.5, 16.7], [10, 12], { foot: 0, ...D4 }),
+  place('stormTentA', 'Liiv\'s tent', 'lower', [0, 0], [30, 16], { foot: 0, icon: 'Tent', ...D4 }),
+  place('stormTentB', 'Charmie\'s tent', 'lower', [0, 0], [30, 16], { foot: 0, icon: 'Tent', ...D4 }),
+  place('fallenM', 'a fallen letter', 'gate', [27.6, 5.4], [8, 8], { foot: 0, icon: 'M', ...D4 }),
+  place('fallenP', 'a fallen letter', 'upper', [24.2, 12.6], [8, 8], { foot: 0, icon: 'P', ...D4 }),
+  place('fallenG', 'a fallen letter', 'reception', [34.4, 10.0], [8, 8], { foot: 0, icon: 'G', ...D4 }),
+  place('driftwood', 'the driftwood', 'beach', [8.6, 33.2], [30, 10], { foot: 0, ...D4 }),
+  ...[[15.0, 12.2], [30.4, 14.6], [38.6, 23.2], [47.6, 14.4]].map(([x, y], i) => place('mess' + (i + 1), 'a storm branch', 'upper', [x, y], [16, 8],
+    { foot: 0, ...D4 })),
+  thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', hidden: true, ...D4 }),  // 9 Stream, bridge and the pine wood
   place('stream', 'the stream', 'stream', [7, 10], [20, 60]),
   place('bridge', 'the bridge', 'stream', [6, 14], [48, 32], { icon: 'Bridge', ...D3 }),
   place('mushrooms', 'the mushrooms', 'wood', [2.4, 18], [10, 8]),

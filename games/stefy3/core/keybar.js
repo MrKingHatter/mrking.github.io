@@ -60,7 +60,8 @@ export function keybarModel(g, target) {
   if (s.sit) return [{ key: 'Space', text: 'stand up' }];
   const name = target ? short(refName(m, target)) : '';
   // Space
-  if (s.pose) items.push({ key: 'Q', text: 'undo the mess' });
+  // a pose of a mess (not the lift: he holds her up on purpose)
+  if (s.pose && s.pose !== 'lifted') items.push({ key: 'Q', text: 'undo the mess' });
   else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
