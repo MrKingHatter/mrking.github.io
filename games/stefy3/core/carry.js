@@ -5,7 +5,12 @@ import { walkMikkel } from './walk.js';
 
 const CARRY_REACH = 24;
 
-export function carryFeature() {
+/**
+ * o (the days use it; the yard keeps the defaults): { tooHigh, lifted, done } line ids, and onLift(g, thing, place) to do
+ * the lift's end (a job step) instead of the yard's.
+ */
+export function carryFeature(o = {}) {
+  const L = { tooHigh: 'y_toohigh', lifted: 'y_lifted', done: 'y_nest', ...o };
   return {
     id: 'carry',
     lifting: null,
@@ -50,7 +55,7 @@ export function carryFeature() {
     onSpace(g, t) {
       if (this.carrying) return this._putDown(g, t);
       if (this._tooHigh(g, t)) {
-        g.say('y_toohigh', 'reply', 'S');
+        g.say(L.tooHigh, 'reply', 'S');
         return true;
       }
       // her solo try on a big thing: too heavy alone (a joke), and once the hint that E carries it with him
@@ -115,22 +120,26 @@ export function carryFeature() {
         return true;
       }
       if (!this.lifting) return false;
-      const L = this.lifting;
-      if (L.phase === 'come') {
+      const lf = this.lifting;
+      if (lf.phase === 'come') {
         if (walkMikkel(g, { x: s.x - 6, y: s.y + 2 }, dt) !== 'moving') {
-          L.phase = 'up';
-          L.t = 1.2;
+          lf.phase = 'up';
+          lf.t = 1.2;
           s.pose = 'lifted';
-          g.say('y_lifted', 'work', 'M');
+          g.say(L.lifted, 'work', 'M');
         }
-      } else if (L.phase === 'up' && (L.t -= dt) <= 0) {
+      } else if (lf.phase === 'up' && (lf.t -= dt) <= 0) {
         const thing = s.carrying;
         s.pose = null;
-        placeThing(g, thing, L.place);
         this.liftDone = true;
         this.lifting = null;
         k.order = null;
-        g.say('y_nest', 'reply', 'S');
+        if (L.onLift) {
+          L.onLift(g, thing, lf.place);
+          return true;
+        }
+        placeThing(g, thing, lf.place);
+        g.say(L.done, 'reply', 'S');
         g.ev('yard', 'lift');
       }
       return true;

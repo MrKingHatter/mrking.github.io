@@ -61,7 +61,7 @@ export function weekOf(g) {
 /** The week a finished day's save leaves the next day (its save point is the porch's end). */
 export function weekOfSave(d) {
   if (!d || d.dusk !== 'end') return null;
-  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album, checkins: d.feat?.day2?.checkins || d.prev?.checkins || {},
+  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album, checkins: Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || d.prev?.checkins || {},
     people: d.people || null };
 }
 
