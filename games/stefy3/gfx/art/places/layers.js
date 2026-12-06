@@ -286,6 +286,29 @@ export function makeStormMess() {
   return out;
 }
 
+/**
+ * A heap of storm leaves (day 5, her sweeping; blind d5-1a: the branch art on her heaps read as his branches): a low
+ * mound of green, gold and orange leaves, no wood in it.
+ */
+export function makeLeafHeap(k = 0) {
+  const s = spr(30, 14);
+  const TONES = [P.G1, P.GOLD, P.CHAR_O, P.G2, P.GOLD_D, P.T2];
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 30; x++) if (inEllipse(x, y, 15, 9, 13, 4)) s.set(x, y, y < 8 ? P.G2 : P.G3);
+  for (let i = 0; i < 34; i++) {
+    const x = 3 + Math.floor(hsh(i, k, 77) * 23);
+    const y = 5 + Math.floor(hsh(i, k + 5, 77) * 7);
+    if (!inEllipse(x, y, 15, 9, 13, 5)) continue;
+    const c = TONES[(i + k) % TONES.length];
+    s.set(x, y, c);
+    s.set(x + 1, y, c);
+    s.set(x, y + 1, c);
+  }
+  // a few leaves blown loose beside the heap
+  for (const [x, y, c] of [[1, 12, P.GOLD], [28, 11, P.CHAR_O], [26, 4, P.G1]]) s.set(x + (k % 2), y, c);
+  s.outline();
+  return s;
+}
+
 /** A lantern post along the beach (day 5): unlit (frame 0) and lit (frame 1). */
 export function makeLanternPost(lit) {
   const s = spr(10, 30);

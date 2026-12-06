@@ -6,7 +6,8 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord, areaAt, areaName } from '../core/model.js';
+import { boxOf, refName, dirWord, areaAt, areaName, standPoint } from '../core/model.js';
+import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
 import { ALBUM_TOTAL } from '../core/jobs.js';
@@ -724,9 +725,15 @@ export class CampScene extends Scene {
       // off screen: the true way from her, by the nearest of eight directions (blind d3-3: due west read "up-left"), and
       // the area it lies in (blind d4-1: a compass word alone sent her round in circles)
       const where = areaAt(g.m, b.x + b.w / 2, b.y + b.h - 1);
+      const route = g.day.day >= 5 ? this._hintRoute(g, ref, b) : null;
+      if (route) return ` (${route.dir}${route.via ? `, via ${route.via}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
       return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
+    // day 5 on: a place on screen with nothing to fetch first carries the banner itself (blind d5-1b: "E: Liiv's tent"
+    // hung over Mikkel, nowhere near the tent)
+    const pb = g.day.day >= 5 && !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
+    const over = pb && way(placeRef) === '' ? pb : null;
     const text = ic.porch ? 'Space: sit on the glowing bench' : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
       // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
       : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing })}, then Space: ${place}`
@@ -735,7 +742,8 @@ export class CampScene extends Scene {
     const w = Math.min(312, textWidth(text) + 6);
     // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
     const bench = ic.porch ? g.m.objects.get('porch') : null;
-    const at = bench ? { x: bench.x + bench.w / 2, y: bench.y, h: -10 } : k.present ? k : g.m.stefy;
+    const at = bench ? { x: bench.x + bench.w / 2, y: bench.y, h: -10 } : over ? { x: over.x + over.w / 2, y: over.y, h: -10 }
+      : k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
     // the banner keeps off the bubble up now (blind d4-1: Mikkel's line covered it): higher, else below him
     const bub = this.bubbleBox;
@@ -745,6 +753,41 @@ export class CampScene extends Scene {
     uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
     drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
+  }
+
+  /**
+   * The walk to a hint's place (day 5 on): the way of its first leg and the first other area it crosses, or null (blind
+   * d5-1a: "up-right" from the bar was the straight way, into a walled corner; the walk goes up, via reception). Cached
+   * per place, her 16 px cell and the mask.
+   */
+  _hintRoute(g, ref, b) {
+    const m = g.m;
+    const s = m.stefy;
+    const key = `${ref.type}:${ref.id}:${Math.floor(s.x / 16)}:${Math.floor(s.y / 16)}:${m.maskVersion}`;
+    if (this._route?.key === key) return this._route.val;
+    let val = null;
+    const goal = standPoint(m, ref, false);
+    const path = goal && findPath(m.mask, s, goal);
+    if (path?.length) {
+      const first = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
+      const skip = [areaAt(m, s.x, s.y), areaAt(m, b.x + b.w / 2, b.y + b.h - 1)];
+      let via = null;
+      let px = s.x;
+      let py = s.y;
+      for (const p of path) {
+        const n = Math.max(1, Math.ceil(Math.hypot(p.x - px, p.y - py) / 8));
+        for (let i = 1; i <= n && !via; i++) {
+          const a = areaAt(m, px + ((p.x - px) * i) / n, py + ((p.y - py) * i) / n);
+          if (a && !skip.includes(a)) via = a;
+        }
+        if (via) break;
+        px = p.x;
+        py = p.y;
+      }
+      val = { dir: dirWord(first.x - s.x, first.y - s.y), via: via ? areaName(m, via).replace(/^the /, '') : null };
+    }
+    this._route = { key, val };
+    return val;
   }
 
   /**

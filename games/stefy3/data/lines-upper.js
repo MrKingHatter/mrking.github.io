@@ -63,7 +63,7 @@ export const UPPER_LINES = [
       ['The bench is dark and soft.', 'A night bench for two. Hmm.']],
     [['Sit, boss. I\'ll guard.', 'I\'d sit. But I\'m staff. Staff stand.', 'A bench. For the boss. Right there.'],
       ['A guest sat here. I stood. Politely.', 'Bees. Boss, they were here first.', 'It\'s wet, boss. I\'ll wipe it. Sit.',
-        'Dry now. Sit, boss. Sit, I said.', 'Nice bench. I\'ll fix the leg. Eventually.', 'Last day. Sit. I\'ll hold the world.'],
+        'The bench dried off. Sit if you like, boss.', 'Nice bench. I\'ll fix the leg. Eventually.', 'Last day. Sit. I\'ll hold the world.'],
       ['I\'ll watch the bench. Sleep.', 'Night bench. Quiet.']]),
   ...pools('hedge', 'oleander',
     [['Oleander. Pretty, but poison. Like me.', 'Pink and mean. My kind of flower.', 'Bees love it. Bees are brave.'],

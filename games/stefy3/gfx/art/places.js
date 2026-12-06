@@ -17,7 +17,7 @@ import {
 } from './places/areas.js';
 import {
   makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
-  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeDriftwood, makeStormMess, makeLanternPost, makeHammock, makeCrates, makeStash,
+  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeHammock, makeCrates, makeStash,
   makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
 import { DAY2 } from '../../data/days/day2.js';
@@ -174,7 +174,8 @@ function registerDay3(registerArt) {
 /** The day 4 layer's art (core/day4.js shows each by the day's state; a storm tent flaps while the wind has it). */
 function registerDay4(registerArt) {
   const tents = makeTents();
-  const flap = (g, o) => (g.features.find((f) => f.id === 'day4')?.flapping(g, o.id) ? 1 : 0);
+  // day 4: flaps while the wind has it; day 5: flaps (saggy) until he pitches it again (blind d5-1b: it looked done)
+  const flap = (g, o) => (g.features.find((f) => f.id === 'day4' || f.id === 'day5')?.flapping?.(g, o.id) ? 1 : 0);
   registerArt('obj:stormTentA', { frames: [tents[6], tents[7]], frame: flap });
   registerArt('obj:stormTentB', { frames: [tents[3], tents[4]], frame: flap });
   registerArt('obj:birdNest', { frames: [makeNest()] });
@@ -184,8 +185,9 @@ function registerDay4(registerArt) {
   registerArt('obj:shelf', { frames: [makeShelf()], bake: true });
   registerArt('obj:rose', { frames: [makeRose()] });
   for (const ch of ['M', 'P', 'G']) registerArt('obj:fallen' + ch, { frames: [makeLetter(ch)] });
+  // his branches (1, 3) are wood; her leaf heaps (2, 4) are leaves (blind d5-1a: all four read as branches)
   const mess = makeStormMess();
-  for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [mess[i - 1]], bake: true });
+  for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [i % 2 ? mess[i - 1] : makeLeafHeap(i)], bake: true });
 }
 
 /** The day 5 layer's art (core/day5.js shows each by the day's state): the pier by its job, the carried things, the cliff path. */

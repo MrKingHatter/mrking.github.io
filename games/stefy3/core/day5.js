@@ -105,6 +105,14 @@ function day5Feature() {
       if (changed) rebuildMask(m);
     },
 
+    /** A storm tent still saggy from the storm (his pitching not done yet): the art flaps it (gfx/art/places.js). */
+    flapping(g, id) {
+      if (!TENTS.includes(id)) return false;
+      const def = g.day.jobs.find(j => j.steps[0]?.place === id);
+      const job = def && g.jobs.get(def.id);
+      return !!job && job.state !== 'done' && !job.steps[0].done;
+    },
+
     /** An open any-order job's undone step on this place (the mess, the letters, the cliff path), or null. */
     _anyStep(g, t) {
       if (!t || t.type !== 'obj') return null;

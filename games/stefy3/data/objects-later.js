@@ -95,7 +95,7 @@ export const LATER = [
   place('fallenP', 'a fallen letter', 'upper', [24.2, 12.6], [8, 8], { foot: 0, icon: 'P', ...D4 }),
   place('fallenG', 'a fallen letter', 'reception', [34.4, 10.0], [8, 8], { foot: 0, icon: 'G', ...D4 }),
   place('driftwood', 'the driftwood', 'beach', [8.6, 33.2], [30, 10], { foot: 0, ...D4 }),
-  ...[[15.0, 12.2], [30.4, 14.6], [38.6, 23.2], [47.6, 14.4]].map(([x, y], i) => place('mess' + (i + 1), 'a storm branch', 'upper', [x, y], [16, 8],
+  ...[[15.0, 12.2], [30.4, 14.6], [38.6, 23.2], [47.6, 14.4]].map(([x, y], i) => place('mess' + (i + 1), i % 2 ? 'storm leaves' : 'a storm branch', 'upper', [x, y], [16, 8],
     { foot: 0, ...D4 })),
   thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', hidden: true, ...D4 }),
   // day 5's things and places (core/day5.js shows them by the day's state)
