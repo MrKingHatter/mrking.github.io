@@ -142,8 +142,8 @@ export function fightFeature(opts = {}) {
     /** The fight's goal while it is new (until the first stamp), then a quiet count; the beat cues only the first time. */
     renderOver(ctx, g, tx, ty) {
       if (!this.active) return;
-      const goal = this.stamps === 0 ? `: stamp it 3 times (${this.stamps}/3) and let Mikkel block once (${this.blocked ? 'done' : 'not yet'})` :
-        ` ${this.stamps}/3 · block ${this.blocked ? 'done' : 'not yet'}`;
+      const goal = this.stamps === 0 ? `${o.name}: stamp 3 times (${this.stamps}/3) and let Mikkel block once (${this.blocked ? 'done' : 'not yet'})` :
+        `${o.name} ${this.stamps}/3 · block ${this.blocked ? 'done' : 'not yet'}`;
       const w = textWidth(goal) + 6;
       drawBox(ctx, 160 - w / 2, 18, w, 12, COLORS.ui, COLORS.uiDark);
       drawText(ctx, goal, 163 - w / 2, 19, COLORS.text);

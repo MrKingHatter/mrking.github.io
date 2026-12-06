@@ -2,6 +2,7 @@
 import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfActors, onActor } from './model.js';
 import { walkMikkel, followStefy, inBody, clearOfBodies } from './walk.js';
 import { refOfPlace } from './jobs.js';
+import { heldPlaceNear } from './keybar.js';
 
 const DO_S = 1.2;
 // day 2 on: an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
@@ -127,6 +128,8 @@ export function pressE(g, target) {
   }
   // a "this?" is held; E on that same thing does nothing (forgetting it is Q's alone, as the key bar says)
   const thing = k.held;
+  // a guest or a finished job's thing outlined beside the held thing's place: it goes on that place (the key bar says so)
+  target = heldPlaceNear(g, target) || target;
   if (target && target.type === 'obj' && target.id === thing) return true;
   if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') {
     k.held = target.id;

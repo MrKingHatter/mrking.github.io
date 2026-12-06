@@ -3,7 +3,7 @@
  * Space/E press the key bar only draws her eye to H (no spoken hint), once per job; Space on Mikkel gets the same hint in
  * a line of his own (talk), and R says what the open job was (recall)
  */
-import { boxOf, areaAt } from './model.js';
+import { boxOf, areaAt, dirWord } from './model.js';
 import { refOfPlace } from './jobs.js';
 
 // time to figure it out first (Mikkel, 3 Dec: 45 s was too short), then the key bar's H pulses
@@ -12,6 +12,15 @@ export const NUDGE_AFTER_S = 90;
 export const FIRST_NUDGE_AFTER_S = 40;
 const STEPS_PX = 48;
 const ICONS_S = 5;
+
+/**
+ * A job's held line (`hintHeld`, `recallHeld`) names the thing of its first carried step: it fits only that step (blind
+ * d3-3: "that guanciale, to the stove?" came with the plates in hand).
+ */
+export function heldLine(job, step, key) {
+  if (!job[key] || !step?.thing) return null;
+  return job.steps.find(s => s.thing)?.thing === step.thing ? job[key] : null;
+}
 
 export class Hints {
   constructor() {
@@ -39,7 +48,8 @@ export class Hints {
     const n = this.nearest(g) || this.nearest(g, true);
     if (!n) {
       this.idle = 0;
-      g.say(g.dusk?.hintLine() || 'h_none', 'reply', 'M');
+      g.say(this.porchWay(g, g.dusk?.hintLine() || 'h_none'), 'reply', 'M');
+      if (g.dusk?.phase === 'toPorch') this.showPorch(g);
       return true;
     }
     const id = n.job.id;
@@ -63,7 +73,8 @@ export class Hints {
     if (!open.length) {
       if (g.dusk?.phase === 'toPorch' && g.lines.get('r_porch')) {
         g.keyHints.use('r');
-        return g.say('r_porch', 'reply', 'S');
+        this.showPorch(g);
+        return g.say(this.porchWay(g, 'r_porch'), 'reply', 'S');
       }
       return g.bub.repeat();
     }
@@ -76,7 +87,8 @@ export class Hints {
     const k = g.m.mikkel;
     const inHand = st?.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(st.thing);
     g.ev('recall', j.id);
-    const id = inHand && (j.recallHeld || j.hintHeld) ? j.recallHeld || j.hintHeld : last ? j.recallLast : st?.recall || j.recall;
+    const held = inHand && (heldLine(j, st, 'recallHeld') || heldLine(j, st, 'hintHeld'));
+    const id = held || (last ? j.recallLast : st?.recall || j.recall);
     return later ? g.bub.sayAfter(id, 'reply', 'S') : g.say(id, 'reply', 'S');
   }
 
@@ -89,10 +101,30 @@ export class Hints {
   /** The banner names a step that is no longer the job's next one, or a thing other than the one he now holds (blind d3-2). */
   _iconsStale(g) {
     const ic = this.icons;
+    // the porch at night: up until she sits down
+    if (ic.porch) return g.dusk?.phase !== 'toPorch';
     const job = g.jobs.get(ic.job);
     if (!job || job.state !== 'open' || g.jobs.nextStep(job) !== ic.step) return true;
     const held = g.m.mikkel.held;
     return !!(ic.thing && held && held !== ic.thing);
+  }
+
+  /** A porch line at night with the way to the porch bench from her added (blind d3-3: nothing pointed to it). */
+  porchWay(g, id) {
+    const l = g.lines.get(id);
+    const o = g.m.objects.get('porch');
+    if (!l || !o || (id !== 'h_porch' && id !== 'r_porch')) return id;
+    const s = g.m.stefy;
+    const dx = o.x + o.w / 2 - s.x;
+    const dy = o.y + o.h - s.y;
+    const near = Math.hypot(dx, dy) < 48;
+    return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(dx, dy)}, by reception.`}` };
+  }
+
+  /** Night: the day's last step is the porch bench; its banner (with the way to it) stays up until she sits (blind d3-3). */
+  showPorch(g) {
+    if (!g.m.objects.get('porch')) return;
+    this.icons = { thing: null, place: 'porch', who: 'S', job: null, step: null, porch: true, until: Infinity };
   }
 
   /** The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`). */
@@ -140,15 +172,16 @@ export class Hints {
     const n = ready || this.nearest(g, true);
     if (!n) {
       const noneId = g.dusk?.hintLine() || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
-      g.say(noneId, 'hint', k.present ? 'M' : 'S');
+      g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
       if (why === 'key') g.bub.markHint(noneId);
+      if (g.dusk?.phase === 'toPorch') this.showPorch(g);
       return null;
     }
     const id = n.job.id;
     this.count[id] = (this.count[id] || 0) + 1;
     // the thing already in someone's hands: the hint names where it goes, not where it lies
     const inHand = n.step.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(n.step.thing);
-    const hintId = lineId || (inHand && n.job.hintHeld) || n.step.hint || n.job.hint;
+    const hintId = lineId || (inHand && heldLine(n.job, n.step, 'hintHeld')) || n.step.hint || n.job.hint;
     if (ready) g.say(hintId, 'reply', k.present ? 'M' : 'S');
     else g.bub.sayAfter(hintId, 'reply', k.present ? 'M' : 'S');
     // H's answer is drawn as a hint, not as one of his lines (Space on him, `talk`, stays his own words)

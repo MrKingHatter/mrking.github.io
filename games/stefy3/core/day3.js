@@ -105,10 +105,42 @@ function day3Feature() {
       if (changed) rebuildMask(m);
     },
 
-    /** Once the dish is plated the stove is done: it never takes the outline from the plate beside it. */
+    /** Once the dish is plated the stove is done: it never takes the outline from the plate beside it; at night the jam table is done too. */
     limit(g, ref) {
       const j13 = g.jobs.get('j13');
+      if (ref.type === 'obj' && ref.id === 'jam' && g.m.done.has('j16') && g.dusk?.phase) return false;
       return !(ref.type === 'obj' && ref.id === 'stove' && j13?.steps[1].done);
+    },
+
+    /** Planks still missing for the bridge (0 once all are in the bag or it is built). */
+    _missing(g) {
+      const j15 = g.jobs.get('j15');
+      if (j15?.state !== 'open' || j15.steps[2].done) return 0;
+      return Math.max(0, PLANKS - (g.bag?.plank || 0));
+    },
+
+    /** The bridge without all its planks offers no action: it says how many are missing (blind d3-3: E floated them). */
+    keybar(g, t) {
+      if (!t || t.type !== 'obj' || t.id !== 'bridge' || !this._missing(g)) return null;
+      const j15 = g.jobs.get('j15');
+      const items = [];
+      if (g.m.stefy.carrying === 'rope' && !j15.steps[1].done) items.push({ key: 'Space', text: 'put rope on bridge', short: 'put rope' });
+      const n = this._missing(g);
+      items.push({ key: 'Bridge', text: `needs ${n} more plank${n === 1 ? '' : 's'}` });
+      return items;
+    },
+
+    onE(g, t) {
+      if (!t || t.type !== 'obj' || t.id !== 'bridge' || !this._missing(g) || g.m.mikkel.held) return false;
+      g.say(this._planksLine(g), 'reply', 'S');
+      return true;
+    },
+
+    /** Her "six planks first", with the number still missing. */
+    _planksLine(g) {
+      const l = g.lines.get('w3_planks');
+      const n = this._missing(g);
+      return l ? { ...l, text: `Six planks first. ${n === 1 ? 'One more' : `${n} more`}.` } : 'w3_planks';
     },
 
     onSpace(g, t) {
@@ -116,8 +148,8 @@ function day3Feature() {
       const m = g.m;
       const j15 = g.jobs.get('j15');
       // the bridge wants all six planks before she builds
-      if (t.id === 'bridge' && j15?.state === 'open' && j15.steps[1].done && !j15.steps[2].done && (g.bag?.plank || 0) < PLANKS && !m.stefy.carrying) {
-        g.say('w3_planks', 'reply', 'S');
+      if (t.id === 'bridge' && j15?.state === 'open' && j15.steps[1].done && !j15.steps[2].done && this._missing(g) && !m.stefy.carrying) {
+        g.say(this._planksLine(g), 'reply', 'S');
         return true;
       }
       if (t.id === 'sign' && g.bag?.[BAG_I] && !m.stefy.carrying && g.lines.get('w3_sign_i')) {

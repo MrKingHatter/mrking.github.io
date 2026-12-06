@@ -76,6 +76,8 @@ export const DAY3 = {
   ],
 
   instead: {},
+  // her line on picking up a thing: where it goes (blind d3-3: the rope in hand, nothing said where)
+  pickLines: { rope: 'w3_rope_pick' },
 
   moments: {
     b3_open: { underWay: 'j12' },
@@ -113,7 +115,7 @@ export const DAY3 = {
 
   lines: [
     line('b3_open', 'S', 'Day three. The bar opens tonight.', STORY),
-    line('b3_open_m', 'M', 'Stools first, boss. Then your menu board.', STORY),
+    line('b3_open_m', 'M', 'Stools first, boss: to the bar counter. Then your menu board.', STORY),
     line('b3_ricky', 'ricky', 'A bar? Finally. I have opinions.', STORY),
     line('b3_ricky_s', 'S', 'Carbonara for the nice man. Mikkel, guanciale.', STORY),
     line('b3_pizza', 'S', 'Pizza next. The oven is yours, Mikkel.', STORY),
@@ -154,10 +156,10 @@ export const DAY3 = {
     line('h3_j15r', 'M', '...a rope? In the cove south of the bar, by the rowing boat.', WORK),
     line('h3_j15b', 'M', '...the bridge, boss? Six planks, then Space.', WORK),
     line('h3_j15_held', 'M', '...that rope, to the bridge?', WORK),
-    line('h3_j15a', 'M', 'Something shiny where the bridge ends, boss.', WORK),
+    line('h3_j15a', 'M', 'Something shiny by the fallen pine, boss.', WORK),
     line('h3_j16', 'M', '...the jam table, at the bar?', WORK),
     // R: what was the job again
-    line('r3_j12', 'S', 'The bar opens. Stools, then my menu board.', WORK),
+    line('r3_j12', 'S', 'The bar opens. Stools to the bar counter, then my menu board.', WORK),
     line('r3_j12m', 'S', 'My menu board: the NO CREAM sign right of the bar.', WORK),
     line('r3_j15r', 'S', 'A rope, in the cove south of the bar, by the rowing boat.', WORK),
     line('r3_j12_held', 'S', 'The stools go to the bar. His job.', WORK),
@@ -167,8 +169,8 @@ export const DAY3 = {
     line('r3_j14', 'S', 'Pizza. The oven. His job, not mine.', WORK),
     line('r3_j15', 'S', 'The bridge: planks, rope, then me.', WORK),
     line('r3_j15_held', 'S', 'The rope goes to the bridge.', WORK),
-    line('r3_j15a', 'S', 'Something shiny by the bridge.', WORK),
-    line('r3_j16', 'S', 'Wasps at the jam. Stamp them.', WORK),
+    line('r3_j15a', 'S', 'Something shiny by the fallen pine.', WORK),
+    line('r3_j16', 'S', 'Wasps at the jam table, by the stove. Stamp them.', WORK),
     // Space on Mikkel
     line('t3_j12', 'M', 'Stools are heavy. Stools are mine. Menu board: yours.', WORK),
     line('t3_j13', 'M', 'Guanciale, plates, I carry. The pan is yours, boss.', WORK),
@@ -177,13 +179,14 @@ export const DAY3 = {
     line('t3_j15_2', 'M', 'Six planks. Rope from the cove. Then you build.', WORK),
     line('t3_j16', 'M', 'Wasps hate me. Stamp them, boss. I block.', WORK),
     // refusals and small answers
-    line('w3_sign_i', 'S', 'The I is in my bag. It goes back up at dusk.', WORK),
+    line('w3_sign_i', 'S', 'The I is in my bag. It goes up on the sign at dusk.', WORK),
     line('w3_planks', 'S', 'Six planks first. One more.', WORK),
     line('w3_plank', 'S', 'One more for the bridge.', WORK),
     line('w_carry_stools', 'M', 'Stools. Four legs each. I counted.', WORK),
     line('w_carry_guanciale', 'M', 'Guanciale! I did not taste it. Much.', WORK),
     line('w_carry_plates', 'M', 'Plates. Slow. Careful. Very careful.', WORK),
     line('w_carry_rope', 'S', 'Rope. Heavy. Strong. Like me.', WORK),
+    line('w3_rope_pick', 'S', 'A rope! It goes to the bridge, at the stream west of the upper pitches.', WORK),
     line('w3_wasp_start', 'S', 'Wasps! Off my jam. Now.', WORK),
     line('w3_wasp_won', 'S', 'Out. All of you. !ban.', { kind: 'work', day: 3, tags: ['joke:ban'] }),
     line('w3_wasp_block', 'M', 'Blocked! The tray works.', WORK),
@@ -213,11 +216,12 @@ export const DAY3 = {
     line('o_plates_m', 'M', 'Plates. Round. I can do round.', OBJ('plates')),
     line('o_rope_s', 'S', 'A rope. By the boat. Strong.', OBJ('rope')),
     line('o_rope_m', 'M', 'Rope. I know a knot. One.', OBJ('rope')),
-    line('o_fallenPine_s', 'S', 'A fallen pine. Planks, if you chop.', OBJ('fallenPine')),
+    line('o_fallenPine_s', 'S', 'A fallen pine. Planks, if you chop.', { ...OBJ('fallenPine'), until: 'j15.0' }),
+    line('o_fallenPine_s2', 'S', 'Chopped. The planks lie right beside it.', { ...OBJ('fallenPine'), since: 'j15.0' }),
     line('o_fallenPine_m', 'M', 'A tree on the ground. My favourite.', OBJ('fallenPine')),
     line('o_plank_s', 'S', 'A plank. Five more.', OBJ('plank')),
     line('o_plank_m', 'M', 'Plank. Yours to carry, boss.', OBJ('plank')),
-    line('o_letterI_s', 'S', 'Something shiny. By the water.', OBJ('letterI')),
+    line('o_letterI_s', 'S', 'Something shiny. By the fallen pine.', OBJ('letterI')),
     line('o_letterI_m', 'M', 'A letter! Yours, boss.', OBJ('letterI')),
     line('o_jam_s', 'S', 'Jam. With wasps. Of course.', OBJ('jam')),
     line('o_jam_m', 'M', 'Wasps. I am going to stand back.', OBJ('jam')),

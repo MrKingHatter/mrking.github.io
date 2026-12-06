@@ -72,9 +72,26 @@ export class CampGame {
     // a job's hint, talk and recall lines are over once that job is done
     const jobOfLine = new Map();
     const doneLine = new Map();
+    const stepsOfLine = new Map();
     for (const j of this.day.jobs || []) {
       for (const id of [j.hint, j.hintHeld, j.recall, j.recallLast, ...(j.talk || []), ...j.steps.flatMap(s => [s.hint, s.recall])]) if (id) jobOfLine.set(id, j.id);
       if (j.done) doneLine.set(j.done, j.id);
+      // a hint or recall line is about the steps that use it: once those steps are done it is not said (or repeated) any
+      // more, though the job is still open (blind d3-3: "that guanciale, to the stove?" after the cooking)
+      const firstThing = j.steps.find(s => s.thing)?.thing;
+      const use = (id, i) => {
+        if (!id) return;
+        if (!stepsOfLine.has(id)) stepsOfLine.set(id, []);
+        stepsOfLine.get(id).push([j.id, i]);
+      };
+      j.steps.forEach((st, i) => {
+        use(st.hint || j.hint, i);
+        use(st.recall || j.recall, i);
+        if (st.thing && st.thing === firstThing) {
+          use(j.hintHeld, i);
+          use(j.recallHeld, i);
+        }
+      });
     }
     // a mess's reaction and why it went wrong end with its undo (jobs.js cancels them); its undo line lives until its
     // job is done, and the mess's own `moment`
@@ -96,9 +113,12 @@ export class CampGame {
       if (!r || this.bub.records.some(x => x.id === l.id) || this.momentOver(this.day.moments?.[r])) return null;
       return r;
     };
+    // a job's hint, talk and recall line is spent once its job is done, or the steps it is about are
+    this.bub.spent = (l) => (jobOfLine.has(l.id) && this.m.done.has(jobOfLine.get(l.id))) ||
+      (stepsOfLine.has(l.id) && stepsOfLine.get(l.id).every(([id, i]) => !!this.jobs.get(id)?.steps[i]?.done));
     this.bub.over = (l, item) => {
       const m = this.m;
-      if (jobOfLine.has(l.id) && m.done.has(jobOfLine.get(l.id))) return true;
+      if (this.bub.spent(l)) return true;
       if (this.momentOver(this.day.moments?.[l.id])) return true;
       if (messOf.has(l.id)) {
         const d = DISASTERS[messOf.get(l.id)];
@@ -229,11 +249,18 @@ export class CampGame {
   pool(obj, who) {
     // things of one kind share their lines (the hedge's flowers)
     obj = this.m.objects.get(obj)?.pool || obj;
-    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this.m.done, this.day.day);
+    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this._doneSteps(), this.day.day);
+  }
+
+  /** The jobs done, and each done step of an open job as '<job>.<step index>' (a line's `until: 'j15.0'`: before the chopping). */
+  _doneSteps() {
+    const done = new Set(this.m.done);
+    for (const j of this.jobs.list) j.steps.forEach((s, i) => s.done && done.add(j.id + '.' + i));
+    return done;
   }
 
   pickLine(obj) {
-    return obj === 'letterC' ? 'j1_pick' : null;
+    return obj === 'letterC' ? 'j1_pick' : this.day.pickLines?.[obj] || null;
   }
 
   /** His word on the way with a thing for a job (`w_carry_<thing>` in the day's lines), once per thing. */
@@ -730,6 +757,8 @@ export class CampGame {
 
   /** The places an open step wants the thing in Mikkel's hand at: they win the outline over what lies beside them (the tent under the pine), whatever way she faces. */
   _wantedPlaces() {
+    // night: the porch bench is the one place left (blind d3-3: the finished jam table kept the outline)
+    if (this.dusk.phase === 'toPorch') return new Set(['porch']);
     const held = this.m.mikkel.held;
     if (!held) return null;
     const ids = new Set();
@@ -889,6 +918,7 @@ export class CampGame {
     if (d.point === 'dusk' || d.point === 'porch') {
       this.setTime('night', true);
       this.dusk.phase = 'toPorch';
+      this.hints.showPorch(this);
     }
     const k = m.mikkel;
     if (k.present) {

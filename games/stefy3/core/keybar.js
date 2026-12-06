@@ -1,10 +1,41 @@
 /** keybar.js - what each key does on the outlined target right now ("Space: pick up the C · E: Mikkel, this!") */
-import { refName } from './model.js';
+import { refName, boxOf, distToBox } from './model.js';
+import { refOfPlace } from './jobs.js';
 
 const short = (name) => name.replace(/^the /, '');
+const NEAR_PLACE_PX = 40;
 
 /** She can hand what she carries to Mikkel (it becomes his "this?"): he is here and not on an order. */
 export const canGive = (g) => g.m.mikkel.present && !g.m.mikkel.order && !g.m.mikkel.held;
+
+/** The place an open step wants this thing at, by name (null when none does). */
+export function placeFor(g, thing) {
+  for (const j of g.jobs.openJobs()) {
+    const st = j.steps.find(x => !x.done && x.thing === thing && x.place);
+    if (st) return short(refName(g.m, refOfPlace(st.place, g.m)));
+  }
+  return null;
+}
+
+/**
+ * Mikkel holds a thing whose place is near her (within NEAR_PLACE_PX) while a guest or a thing whose job is done has the
+ * outline: E puts it on that place (blind d3-3: "Mikkel, put plates on Ricky", "move stools" in front of the bar).
+ * Returns the place's ref or null.
+ */
+export function heldPlaceNear(g, target) {
+  const m = g.m;
+  const held = m.mikkel.held;
+  const spent = target?.type === 'obj' && g.jobs.list.some(j => j.state === 'done' && j.steps.some(s => s.thing === target.id));
+  if (!held || (target?.type !== 'person' && !spent)) return null;
+  for (const j of g.jobs.openJobs()) {
+    const st = g.jobs.nextStep(j);
+    if (!st || st.thing !== held || !st.place) continue;
+    const ref = refOfPlace(st.place, m);
+    const b = boxOf(m, ref);
+    if (b && distToBox(m.stefy.x, m.stefy.y, b) <= NEAR_PLACE_PX) return ref;
+  }
+  return null;
+}
 
 /** The key bar model: [{ key, text, short? }] (short: the same without the target's name, used when the bar is full). */
 export function keybarModel(g, target) {
@@ -38,7 +69,11 @@ export function keybarModel(g, target) {
       const out = g.jobs.evaluate('S', s.carrying, target);
       const t = short(refName(m, { type: 'obj', id: s.carrying }));
       if (target.type === 'mikkel' && canGive(g)) items.push({ key: 'Space', text: `give ${t} to Mikkel`, short: 'give' });
-      else if (out.type === 'none' && target.type !== 'zone') items.push({ key: 'Space', text: `put ${t} here (it won't fit)`, short: `put ${t} (no)` });
+      else if (out.type === 'none' && target.type !== 'zone') {
+        // never an action that fails: where it does go instead, which R says (blind d3-3: "put rope here (it won't fit)")
+        const goes = placeFor(g, s.carrying);
+        if (goes) items.push({ key: 'R', text: `${t} goes to ${goes}`, short: `${t}: ${goes}` });
+      }
       // her wrong try says so, like "do the shower yourself" with empty hands
       else items.push({ key: 'Space', text: `put ${t} on ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: `put ${t}` });
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
@@ -46,7 +81,11 @@ export function keybarModel(g, target) {
     else if (o?.id === 'porch' && g.dusk?.phase === 'toPorch') items.push({ key: 'Space', text: 'sit with Mikkel (end the day)', short: 'sit down' });
     else if (o?.sit) items.push({ key: 'Space', text: 'sit down' });
     else if (o?.toy) items.push({ key: 'Space', text: `ring ${name}`, short: 'ring' });
-    else if (g.jobs.evaluate('S', null, target).type === 'step') items.push({ key: 'Space', text: `use ${name}`, short: 'use' });
+    else if (g.jobs.evaluate('S', null, target).type === 'step') {
+      // a pick-up step (the I, the A) reads as one
+      const now = g.jobs.evaluate('S', null, target).step?.now;
+      items.push(now ? { key: 'Space', text: `pick up ${name}`, short: 'pick up' } : { key: 'Space', text: `use ${name}`, short: 'use' });
+    }
     else if (g.jobs.evaluate('S', null, target).type === 'disaster') items.push({ key: 'Space', text: `do ${name} yourself`, short: 'do it yourself' });
     else items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
   } else if (s.carrying) items.push({ key: 'Space', text: 'put down' });
@@ -65,7 +104,9 @@ export function keybarModel(g, target) {
     } else if (!(target && target.type === 'obj' && target.id === k.held)) {
       // (on the thing he holds, forgetting it is Q's alone: one key for it)
       const held = short(refName(m, { type: 'obj', id: k.held }));
-      if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
+      const near = heldPlaceNear(g, target);
+      if (near) items.push({ key: 'E', text: `Mikkel, put ${held} on ${short(refName(m, near))}`, short: `Mikkel, put ${held} there` });
+      else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
       else if (target) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
       else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }

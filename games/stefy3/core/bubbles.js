@@ -258,7 +258,8 @@ export class Bubbles {
   /** R: the last line again, as her own reply (not counted as a re-show); one still up stays up, its reading time restarted. */
   repeat() {
     const last = this.lastShown;
-    if (!last) return false;
+    // a line whose moment is over (its job or step done) is not said again (blind d3-3: "Wasps at the jam" after the jam)
+    if (!last || this.spent?.(last.line)) return false;
     const cur = this.current;
     if (cur && cur === last) {
       // never cut: R on the line that is up (a done line just shown) keeps it, read again from now

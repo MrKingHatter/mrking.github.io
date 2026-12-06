@@ -6,7 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName } from '../core/model.js';
+import { boxOf, refName, dirWord } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
 import { ALBUM_TOTAL } from '../core/jobs.js';
@@ -717,8 +717,9 @@ export class CampScene extends Scene {
       if (!b) return '';
       const sx = tx(b.x + b.w / 2);
       const sy = ty(b.y + b.h / 2);
-      const dir = [sy < 20 ? 'up' : sy > 176 ? 'down' : '', sx < 4 ? 'left' : sx > 316 ? 'right' : ''].filter(Boolean).join('-');
-      return dir ? ` (${dir})` : '';
+      if (sx >= 4 && sx <= 316 && sy >= 20 && sy <= 176) return '';
+      // off screen: the true way from her, by the nearest of eight directions (blind d3-3: due west read "up-left")
+      return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
     const text = thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${key}: ${place}` : `${key}: ${place}${way(placeRef)}`;
@@ -750,7 +751,14 @@ export class CampScene extends Scene {
     // the speaker's face at the bubble's left edge (Round 16 E: who is speaking), when there is art for it
     const faceId = FACE_OF[cur.line.who] || cur.line.who;
     const face = getArt('icon:face-' + faceId) ? faceId : null;
-    const { w, h } = bubbleSize(cur.line.text, face);
+    // every line names its speaker: a guest always (blind d3-3: Ricky's and Tom's first lines read as nobody's), Stefy and
+    // Mikkel when they speak from out of view
+    const offView = !cur.at && sp && (tx(anchor.x) < 0 || tx(anchor.x) > 320 || ty(anchor.y) < 0 || ty(anchor.y) > 180);
+    const who = cur.line.who === 'S' ? 'Stefy' : cur.line.who === 'M' ? 'Mikkel' : m.people.get(cur.line.who)?.name;
+    const named = who && !cur.hint && (offView || (cur.line.who !== 'S' && cur.line.who !== 'M'));
+    const text = cur.line.text;
+    const nameTag = named ? who.replace(/^the /, 'The ') : null;
+    const { w, h } = bubbleSize(text, face);
     const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, ...m.people.values()].filter(a => a && a.visible !== false)
       .map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
     const tb = tgt ? boxOf(m, tgt) : null;
@@ -785,7 +793,8 @@ export class CampScene extends Scene {
       const c = keep || cands.find(k => !covers(k) && !tipOf(k).chips) || cands.find(k => !covers(k)) || cands.reduce((b, k) => (covers(k) < covers(b) ? k : b));
       this._edgeAt = { item: cur, c };
       this._bubPin = null;
-      this.bubbleBox = bubble(ctx, cur.line.text, c.x, c.y, undefined, undefined, face, !!cur.hint);
+      this.bubbleBox = bubble(ctx, text, c.x, c.y, undefined, undefined, face, !!cur.hint);
+      this._nameTag(ctx, nameTag, this.bubbleBox);
       this.bubbleEdge = true;
       this.bubbleHits = avoid.filter(a => overOf(c, a) > 0).map(a => a.what || 'head');
       const { ang, px, py, chips } = tipOf(c);
@@ -864,7 +873,17 @@ export class CampScene extends Scene {
     } else pin.homeAt = null;
     pin.at = pick;
     this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
-    this.bubbleBox = bubble(ctx, cur.line.text, pick.x, pick.y, ax, ay, face, !!cur.hint);
+    this.bubbleBox = bubble(ctx, text, pick.x, pick.y, ax, ay, face, !!cur.hint);
+    this._nameTag(ctx, nameTag, this.bubbleBox);
+  }
+
+  /** The speaker's name on a small tag at the bubble's top-left corner (above it, or below when there is no room). */
+  _nameTag(ctx, name, box) {
+    if (!name || !box) return;
+    const w = textWidth(name) + 6;
+    const y = box.y - 11 >= 18 ? box.y - 11 : box.y + box.h - 1;
+    uiBox(ctx, 'chip', box.x + 2, y, w, 12, '#ffe9a8', COLORS.uiDark);
+    drawText(ctx, name, box.x + 5, y + 1, inkOf('chip').text);
   }
 
   _hud(ctx, g) {
@@ -928,6 +947,14 @@ export class CampScene extends Scene {
       const bagText = iconArt('bag') ? held : 'bag: ' + held;
       rx -= textWidth(bagText) + 6 + (iconArt('bag') ? iconArt('bag').w + 2 : 0) + 2;
       chip(ctx, rx, 3, bagText, COLORS.ui, 'bag', 'bag');
+    }
+    // what she carries in her hands, beside the bag (blind d3-3: the rope in hand, the HUD still read "plank 2")
+    const carried = g.m.stefy.carrying && g.m.objects.get(g.m.stefy.carrying);
+    if (carried) {
+      const name = carried.name.replace(/^(the|a|an) /, '');
+      const ic = carried.icon || carried.id;
+      rx -= textWidth('in hand: ' + name) + 6 + (iconArt(ic) ? iconArt(ic).w + 2 : 0) + 2;
+      chip(ctx, rx, 3, 'in hand: ' + name, COLORS.ui, ic, 'bag');
     }
     this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'board'), -1, 'Stars: happy guests, a hidden flower, together');
     // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows

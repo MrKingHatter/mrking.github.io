@@ -38,7 +38,7 @@ export const LATER = [
   place('stove', 'the stove', 'bar', [40.4, 21.4], [14, 12], { foot: 6, ...D3 }),
   place('pizzaOven', 'the pizza oven', 'bar', [46.2, 22.2], [28, 24], { foot: 8, ...D3 }),
   place('radio', 'the radio', 'bar', [38.4, 17.1], [8, 6], { ...D3 }),
-  thing('guanciale', 'the guanciale', 'bar', [37.2, 21.2], [8, 6], { icon: 'Guanc', ...D3 }),
+  thing('guanciale', 'the guanciale', 'bar', [37.2, 21.2], [8, 6], { icon: 'Guanciale', ...D3 }),
   place('vase', 'the vase', 'bar', [36.6, 17.1], [8, 6], { ...D3 }),
   place('sunrise', 'the sunrise', 'bar', [37, 16], [60, 10]),
   place('stool', 'the bar stool', 'bar', [43.6, 20.2], [10, 12], { foot: 4, sit: true }),

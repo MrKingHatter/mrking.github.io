@@ -270,6 +270,7 @@ export class Dusk {
       this.phase = 'toPorch';
       g.setTime('night');
       g.say(this.day.duskLine, 'needed', 'M');
+      g.hints?.showPorch?.(g);
       g.ev('book-closed');
       return true;
     }
@@ -292,6 +293,11 @@ export class Dusk {
   }
 
   _nextStop(g) {
+    // a stop passed by with Space before the camera got there still puts its thing up (blind d3-3: the I stayed in her
+    // bag), and the caption of the stop left behind closes, never riding along over the next place
+    if (this.pending) this._build(g, this.pending);
+    const cur = g.bub.current;
+    if (cur && this.day.pan.some(p => p.say === cur.line.id)) g.bub._close(true);
     this.stop++;
     this.t = 0;
     if (this.stop >= this.day.pan.length) {
@@ -307,10 +313,14 @@ export class Dusk {
   _sayStop(g, s) {
     this.pending = null;
     this.t = 0;
-    // a stop that puts something up (the sign's letter) does it as the camera arrives, out of her bag
+    this._build(g, s);
+    g.say(s.say, 'needed', 'S', { ...this.cam, about: s.obj ? { type: 'obj', id: s.obj } : { type: 'zone', id: s.zone } });
+  }
+
+  /** A stop that puts something up (the sign's letter) does it as the camera arrives, out of her bag. */
+  _build(g, s) {
     if (s.build) g.m.built.add(s.build);
     if (s.spend && g.bag?.[s.spend]) g.bag[s.spend] = 0;
-    g.say(s.say, 'needed', 'S', { ...this.cam, about: s.obj ? { type: 'obj', id: s.obj } : { type: 'zone', id: s.zone } });
   }
 
   _endPan(g) {
