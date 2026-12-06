@@ -57,6 +57,10 @@ export class Beats {
     const on = b.on;
     if (on.unless && this.fired.has(on.unless)) return false;
     if (on.napped && !g.nap?.done) return false;
+    // `settled`: those guests have stopped walking (day 4: the nap waits until Liiv and her company stand at their pitch)
+    if (on.settled && on.settled.some(id => { const p = g.m.people.get(id); return p?.visible && (p.goal || p.next); })) return false;
+    // `quiet`: no panel open and no needed line up or waiting (day 4: the storm's exchange never cuts into a talk)
+    if (on.quiet && (g.modal || g.bub.talking)) return false;
     if (on.start) return true;
     if (on.job) return g.m.done.has(on.job) && !(on.notUnderWay && g.jobUnderWay?.(on.notUnderWay));
     if (on.jobs) return on.jobs.every(j => g.m.done.has(j));

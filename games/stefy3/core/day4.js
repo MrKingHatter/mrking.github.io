@@ -161,7 +161,7 @@ function day4Feature() {
         const ci = g.day.checkins[t.id];
         const job = g.jobs.get(ci.job);
         if (g.jobs.isBlocked(job) || m.stefy.busy || m.stefy.pose) return false;
-        openCheckin(g, t.id, ci, job, () => this._sync(g));
+        openCheckin(g, t.id, ci, job, () => this._sync(g), true);
         return true;
       }
       const tent = this._tentRef(t);
@@ -215,10 +215,11 @@ function day4Feature() {
       this.holding = null;
       m.mikkel.order = null;
       this.sway[tent] = 0;
-      g.say('w4_peg', 'reply', 'S');
       g.sfx('hammer');
       g.jobs.completeStep(j, j.steps[TENTS.indexOf(tent)]);
-      if (j.state === 'done' && j.done) g.say(j.done, 'needed', 'M');
+      // the last tent pegged: his done line is the answer (said now, not queued behind the thunder)
+      if (j.state === 'done' && j.done) g.say(j.done, 'reply', 'M');
+      else g.say('w4_peg', 'reply', 'S');
       g.ev('step', 'j19');
       this._sync(g);
     },

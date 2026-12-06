@@ -1,7 +1,7 @@
 /** day2.js - day 2's own mechanics: the check-ins on the picture map, the guests walking to their pitches, the gull's nest, the boulder and the A, the bag */
 import { openPitchMap } from './checkin.js';
 import { gatherFeature } from './gather.js';
-import { nearestWalkable } from './nav.js';
+import { nearestWalkable, findPath } from './nav.js';
 import { standPoint, rebuildMask } from './model.js';
 import { walkMikkel } from './walk.js';
 import { placeThing } from './orders.js';
@@ -50,9 +50,9 @@ export function pitchSpot(g, zoneId, dx = 0) {
 
 /**
  * The picture map for one guest (the day's `checkins` and `pitches`); her pick is her check-in talk (a step, so his work
- * at the same time counts), then the guest walks to the pitch. `picked` runs after the pick (the day's sync).
+ * at the same time counts), then the guest walks to the pitch (`around`: see toPitch). `picked` runs after the pick (the day's sync).
  */
-export function openCheckin(g, guest, ci, job, picked) {
+export function openCheckin(g, guest, ci, job, picked, around = false) {
   const m = g.m;
   const p = m.people.get(guest);
   const ask = g.lines.get(ci.ask);
@@ -68,7 +68,7 @@ export function openCheckin(g, guest, ci, job, picked) {
       const step = job.steps[0];
       const s = m.stefy;
       s.busy = { kind: 'talk', job: job.id, until: g.t + (step.dur || 1), key: 'step:' + job.id + ':' + g.t.toFixed(2), step, still: true,
-        after: () => toPitch(g, guest) };
+        after: () => toPitch(g, guest, around) };
       const undo = g.jobs.flushUndo(job.id);
       if (undo) s.busy.until += g.bub.current?.min || 0;
       g.say(pitch.say, undo ? 'needed' : 'reply', 'S', null, s.busy.key);
@@ -80,14 +80,41 @@ export function openCheckin(g, guest, ci, job, picked) {
   });
 }
 
-/** A checked-in guest (and who came with them) walks to their pitch. */
-export function toPitch(g, guest) {
+/**
+ * A checked-in guest (and who came with them) walks to their pitch. `around` (day 4): when the pitch lies past her, the
+ * first step goes round her on the guest's own side, not straight away from her and then back through her.
+ */
+export function toPitch(g, guest, around = false) {
   const p = g.m.people.get(guest);
   const at = p && pitchSpot(g, g.checkins[guest]);
   if (!at) return;
   // standing at her side after the talk: a step away from her first, so the way to the pitch never cuts through her
   const s = g.m.stefy;
   const d = Math.hypot(p.x - s.x, p.y - s.y);
+  if (around && d < 40) {
+    // the step round her whose way on (her walk to it, then its planned path to the pitch) keeps furthest from her body
+    const segDist = (a, b) => {
+      const lx = b.x - a.x;
+      const ly = b.y - a.y;
+      const t = Math.max(0, Math.min(1, ((s.x - a.x) * lx + (s.y - a.y) * ly) / ((lx * lx + ly * ly) || 1)));
+      return Math.hypot(a.x + lx * t - s.x, (a.y + ly * t - s.y) * 16 / 20);
+    };
+    let best = null;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const off = nearestWalkable(g.m.mask, s.x + Math.cos(ang) * 36, s.y + Math.sin(ang) * 30, 12);
+      if (!off) continue;
+      const way = [p, off, ...(findPath(g.m.mask, off, at) || [at])];
+      let clear = Infinity;
+      for (let k = 1; k < way.length; k++) clear = Math.min(clear, segDist(way[k - 1], way[k]));
+      if (!best || clear > best.clear) best = { off, clear };
+    }
+    if (best) {
+      p.goal = { x: best.off.x, y: best.off.y };
+      p.next = { x: at.x, y: at.y };
+      return;
+    }
+  }
   if (d < 40) {
     const k = 40 / (d || 1);
     const off = nearestWalkable(g.m.mask, s.x + (p.x - s.x) * k + (d ? 0 : 20), s.y + (p.y - s.y) * k + 6, 16);

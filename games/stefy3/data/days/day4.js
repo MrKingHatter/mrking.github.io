@@ -57,7 +57,7 @@ export const DAY4 = {
       hint: 'h4_j20', hintHeld: 'h4_j20_held', recall: 'r4_j20', recallHeld: 'r4_j20_held', talk: ['t4_j20'] },
     // the power is out: his lamp on the rock by the cove (he is the lighthouse); her there is too short to be seen
     { id: 'j21', area: 'cove', need: 'Lamp', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'pair', thing: 'stormLamp', place: 'lighthouseRock', dur: 1.5 }], wrong: { S: 'tooShort' }, builds: ['lighthouse'], done: 'j21_done',
+      steps: [{ who: 'M', kind: 'pair', thing: 'stormLamp', place: 'lighthouseRock', dur: 1.5 }], wrong: { S: 'tooShort' }, builds: ['lighthouse'],
       hint: 'h4_j21', hintHeld: 'h4_j21_held', recall: 'r4_j21', recallHeld: 'r4_j21_held', talk: ['t4_j21'] },
     // her flytrap and the rose into reception (either first: core/day4.js); him at it brings the cactus
     { id: 'j22', area: 'reception', need: 'flytrap', clue: 'hand', owner: 'S',
@@ -76,9 +76,9 @@ export const DAY4 = {
   beats: [
     { id: 'morning', on: { start: true }, say: ['b4_open', 'b4_open_m'], exchange: true, open: ['j17'] },
     { id: 'guests', on: { job: 'j17' }, spawn: ['liiv', 'brambuska', 'charmie'], say: ['b4_guests', 'b4_guests_s'], exchange: true, open: ['j18'] },
-    { id: 'nap', on: { job: 'j18' }, nap: 'dream4' },
+    { id: 'nap', on: { job: 'j18', settled: ['liiv', 'brambuska', 'charmie'] }, nap: 'dream4' },
     // the twist: the storm (core/day4.js starts the wind and the rain on this beat)
-    { id: 'storm', on: { after: 'nap', napped: true }, time: 'storm', say: ['b4_storm', 'b4_storm_m'], exchange: true, open: ['j19'] },
+    { id: 'storm', on: { after: 'nap', napped: true, quiet: true }, time: 'storm', say: ['b4_storm', 'b4_storm_m'], exchange: true, open: ['j19'] },
     { id: 'thunder', on: { job: 'j19' }, sfx: 'splash', say: ['b4_thunder', 'b4_dark'], open: ['j20', 'j21'] },
     { id: 'plants', on: { after: 'thunder', read: true }, say: ['b4_plants'], open: ['j22'] },
     { id: 'dusk', on: { jobs: ['j17', 'j18', 'j19', 'j20', 'j21', 'j22'] }, dusk: true },
@@ -89,6 +89,8 @@ export const DAY4 = {
   moments: {
     b4_open: { underWay: 'j17' },
     b4_open_m: { underWay: 'j17' },
+    b4_guests: { underWay: 'j18' },
+    b4_guests_s: { underWay: 'j18' },
     b4_storm: { underWay: 'j19' },
     b4_storm_m: { underWay: 'j19' },
     b4_plants: { done: 'j22' },
@@ -132,7 +134,6 @@ export const DAY4 = {
     line('j17_done', 'S', 'Back home, little eggs. Stay up there.', REACT),
     line('j19_done', 'M', 'Pegged. Both. The wind lost.', REACT),
     line('j20_done', 'liiv', 'She stopped shaking. Thank you, Stefy.', REACT),
-    line('j21_done', 'M', 'Boats, look here. Tall man, bright lamp.', REACT),
     line('j22_done', 'S', 'Safe and dry. The rose goes in the bar vase.', REACT),
     line('w4_lifted', 'M', 'Up you go, boss. Gently.', WORK),
     line('w4_toohigh', 'S', 'Too high. Mikkel, lift me up?', WORK),
