@@ -144,6 +144,15 @@ const PRESSED = {
     bloom(ctx, cx + 7, cy - 8, 4, P.OL_LIGHT, P.OL_PINK, P.OL_DARK, 1.1);
     bloom(ctx, cx, cy - 18, 3, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.7);
   },
+  // day 4's storm-saved rose: one bloom on a long stem with two leaves and a thorn
+  rose(ctx, cx, cy) {
+    px(ctx, cx, cy - 8, P.G3, 1, 28);
+    leaf(ctx, cx, cy + 4, -1, 0.8, 13);
+    leaf(ctx, cx + 1, cy + 10, 1, 0.7, 13);
+    px(ctx, cx + 1, cy + 1, P.G2);
+    bloom(ctx, cx, cy - 13, 6, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.5);
+    bloom(ctx, cx, cy - 13, 3, P.OL_DARK, P.OL_PINK, P.OL_LIGHT, 1.3);
+  },
   generic(ctx, cx, cy) {
     px(ctx, cx, cy - 4, P.G3, 1, 24);
     leaf(ctx, cx, cy + 8, -1, 0.6, 11);

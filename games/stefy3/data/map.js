@@ -101,6 +101,14 @@ export const DAY3_ADDS = {
   },
 };
 
+// Day 4 on (boot.js mapFor): Liiv, brambuska and Charmie walk in from the gate to the desk.
+export const DAY4_ADDS = {
+  SPOTS: {
+    liivFrom: [30.4, 2.6], brambuskaFrom: [29.2, 2.4], charmieFrom: [28.4, 2.8],
+    liiv: [38.4, 9.9], brambuska: [37.0, 10.2], charmie: [35.9, 10.4],
+  },
+};
+
 // Beat barriers: bushes on the path that clear when the job is done ("only the path to reception is open").
 export const BARRIERS = [
   { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },

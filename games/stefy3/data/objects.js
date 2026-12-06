@@ -56,4 +56,8 @@ export const PEOPLE = [
   // day 3's guest, and Tom at the shed
   { id: 'ricky', name: 'Ricky', tag: 'place', area: 'bar', size: [12, 22], color: '#8a8a98', from: 'day3' },
   { id: 'tom', name: 'Tom', tag: 'place', area: 'showers', size: [12, 22], color: '#6a8a4a', from: 'day3' },
+  // day 4's guests: Liiv, brambuska with her, and Charmie (Liiv's little dog)
+  { id: 'liiv', name: 'Liiv', tag: 'place', area: 'reception', size: [12, 22], color: '#a0d0b0', from: 'day4' },
+  { id: 'brambuska', name: 'brambuska', tag: 'place', area: 'reception', size: [12, 22], color: '#3a8a8a', from: 'day4', follows: 'liiv', side: -1 },
+  { id: 'charmie', name: 'Charmie', tag: 'place', area: 'reception', size: [10, 10], color: '#f0f0f0', from: 'day4' },
 ];

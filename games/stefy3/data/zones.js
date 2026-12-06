@@ -17,6 +17,12 @@ export const ZONES_D2 = [
   { id: 'beachSea', name: 'the sea', rect: [1, 36, 29, 3], kind: 'sea', area: 'beach' },
 ];
 
+// Day 4's two new pitches on the lower lawn (job 18: Liiv's, and one more for Charmie); only day 4 on loads them (boot.js)
+export const ZONES_D4 = [
+  { id: 'pitch8', name: 'pitch 8', rect: [15.6, 25.2, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower' },
+];
+
 export const LOCKED = [
   { id: 'longBeach', opensBy: 'j8' },
   { id: 'lowerPitches', opensBy: 'j8' },
