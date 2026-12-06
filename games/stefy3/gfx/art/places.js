@@ -23,6 +23,7 @@ import {
 import { DAY2 } from '../../data/days/day2.js';
 import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
+import { makeBeam, makePierPosts } from './places/day5.js';
 
 const T = 16;
 /** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
@@ -111,7 +112,7 @@ function pitchFrames(n) {
 
 /** The day 2 layer's art under the ids its objects and zones use (core/day2.js shows them by the day's state). */
 function registerDay2(registerArt) {
-  for (const n of [3, 4, 5, 6, 7, 8, 9]) {
+  for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 11]) {
     registerArt('obj:pitch' + n, { frames: pitchFrames(n), bake: true, frame: (g, z) => {
       const guest = Object.keys(g.checkins || {}).find((k) => g.checkins[k] === z.id);
       // a guest checked in on an earlier day keeps that day's tent (day 3 on)
@@ -187,6 +188,21 @@ function registerDay4(registerArt) {
   for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [mess[i - 1]], bake: true });
 }
 
+/** The day 5 layer's art (core/day5.js shows each by the day's state): the pier by its job, the carried things, the cliff path. */
+function registerDay5(registerArt) {
+  registerArt('obj:pier', { frames: [makePierPosts(), makePier(true), makePier(false)], bake: true,
+    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'pierWobbly') ? 1 : g.m.built.has('pier') ? 2 : 0) });
+  registerArt('obj:beam', { frames: [makeBeam()] });
+  registerArt('obj:lanternCrates', { frames: [makeCrates()] });
+  registerArt('obj:lanterns', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true,
+    frame: (g) => (LIT_TIMES.has(g.time) ? 1 : 0) });
+  registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
+  registerArt('obj:cliffRocks', { frames: [makeRocks()], bake: true });
+  registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
+  registerArt('obj:lookoutBench', { frames: [makeLookout()], bake: true });
+  registerArt('obj:cyclamen', { frames: [BLOOM] });
+}
+
 /** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
   for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
@@ -196,7 +212,7 @@ export function register(registerArt) {
   }
   // 1 the gate
   registerArt('obj:sign', { frames: [makeSign(false), makeSign(true), makeSign(true, true), makeSign(true, true, true), makeSign(true, true, true, true)],
-    bake: true, frame: (g) => (g.m.built.has('signStorm') ? 4 : g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
+    bake: true, frame: (g) => (g.m.built.has('signStorm') && !g.m.built.has('signMPG') ? 4 : g.m.built.has('signMPG') ? 3 : g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
   registerArt('obj:letterC', { frames: [LETTER_C] });
   registerArt('obj:postbox', { frames: [makePostbox()], bake: true });
   registerArt('obj:arch', { frames: [makeArch()], bake: true });
@@ -237,7 +253,7 @@ export function register(registerArt) {
   registerArt('obj:boulder', { frames: [makeBoulder(false), makeBoulder(true)], bake: true });
   registerArt('obj:cairn', { frames: [makeCairn()], bake: true });
   registerArt('obj:pier', { frames: [makePier(false), makePier(true)], bake: true });
-  registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true, frame: (g) => (g.jobs.get('j15')?.steps[2]?.done ? 1 : 0) });
+  registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true, frame: (g) => (g.jobs.get('j15')?.steps[2]?.done || g.m.done.has('j15') ? 1 : 0) });
   registerArt('obj:lookout', { frames: [makeLookout()], bake: true });
   registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
   registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
@@ -274,4 +290,5 @@ export function register(registerArt) {
   registerDay2(registerArt);
   registerDay3(registerArt);
   registerDay4(registerArt);
+  registerDay5(registerArt);
 }

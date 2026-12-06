@@ -11,6 +11,8 @@ const D2 = { from: 'day2' };
 const D3 = { from: 'day3' };
 // shown by day 4's own rules (core/day4.js): hidden before it
 const D4 = { from: 'day4' };
+// shown by day 5's own rules (core/day5.js): hidden before it
+const D5 = { from: 'day5' };
 const place = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'place', area, at, size, foot: 0, ...H, ...o });
 const thing = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'thing', area, at, size, ...H, ...o });
 
@@ -51,10 +53,11 @@ export const LATER = [
   place('crab', 'the crab', 'beach', [10, 34], [8, 6]),
   place('shells', 'the shells', 'beach', [12.5, 33.5], [8, 6]),
   place('stones', 'the skipping stones', 'beach', [18, 35.2], [10, 6], { toy: true, sfx: 'splash' }),
-  place('pier', 'the pier', 'beach', [22, 34], [64, 24]),
-  place('pierEnd', 'the end of the pier', 'beach', [25.6, 35.4], [14, 8], { sit: true }),
-  place('lanterns', 'the lanterns', 'beach', [24, 33], [8, 14]),
-  place('stash', 'the seagull\'s stash', 'beach', [31.2, 29.4], [10, 8], { gull: true, sfx: 'quack' }),
+  // the pier (day 5, job 24): its old posts stand in the water from the morning; the walk onto it opens with the job
+  place('pier', 'the pier', 'beach', [21.9, 34.6], [36, 70], { icon: 'driftwood', standAbove: true, ...D5 }),
+  place('pierEnd', 'the end of the pier', 'beach', [22.1, 37.4], [32, 8], { sit: true, ...D5 }),
+  place('lanterns', 'the lanterns', 'beach', [20.6, 32.9], [10, 30], { foot: 4, ...D5 }),
+  place('stash', 'the seagull\'s stash', 'beach', [25.4, 31.9], [30, 14], { gull: true, sfx: 'quack', ...D5 }),
   place('seagull', 'the seagull', 'beach', [32.4, 28.4], [10, 8], { gull: true, sfx: 'quack' }),
   // day 2's new things and places (core/day2.js shows them by the day's state; their spots move with the check-ins)
   thing('parasol', 'the parasol', 'showers', [47.4, 13.6], [14, 24], { icon: 'Parasol', his: true, ...D2 }),
@@ -94,13 +97,20 @@ export const LATER = [
   place('driftwood', 'the driftwood', 'beach', [8.6, 33.2], [30, 10], { foot: 0, ...D4 }),
   ...[[15.0, 12.2], [30.4, 14.6], [38.6, 23.2], [47.6, 14.4]].map(([x, y], i) => place('mess' + (i + 1), 'a storm branch', 'upper', [x, y], [16, 8],
     { foot: 0, ...D4 })),
-  thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', hidden: true, ...D4 }),  // 9 Stream, bridge and the pine wood
+  thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', hidden: true, ...D4 }),
+  // day 5's things and places (core/day5.js shows them by the day's state)
+  thing('beam', 'the driftwood beam', 'beach', [11.6, 32.6], [28, 8], { icon: 'driftwood', big: true, ...D5 }),
+  thing('lanternCrates', 'the lantern crates', 'beach', [3.6, 31.4], [30, 18], { icon: 'crate', big: true, ...D5 }),
+  place('bramble', 'the bramble', 'upper', [14.1, 6.0], [26, 16], { foot: 0, icon: 'Flower', ...D5 }),
+  place('cliffRocks', 'the rocks on the path', 'upper', [12.6, 7.3], [26, 14], { foot: 0, icon: 'Rock', ...D5 }),
+  place('cliffSteps', 'the cliff steps', 'cliff', [10.4, 2.2], [30, 44], { foot: 0, ...D5 }),
+  thing('cyclamen', 'a little cyclamen', 'wood', [3.6, 16.6], [6, 6], { icon: 'Flower', hidden: true, ...D5 }),  // 9 Stream, bridge and the pine wood
   place('stream', 'the stream', 'stream', [7, 10], [20, 60]),
   place('bridge', 'the bridge', 'stream', [6, 14], [48, 32], { icon: 'Bridge', ...D3 }),
   place('mushrooms', 'the mushrooms', 'wood', [2.4, 18], [10, 8]),
-  place('hammock', 'the hammock', 'wood', [2, 20], [40, 20], { foot: 6, sit: true }),
+  place('hammock', 'the hammock', 'wood', [1.4, 12.6], [46, 22], { foot: 6, sit: true, ...D5 }),
   place('nest', 'the bird\'s nest', 'wood', [3.2, 9], [10, 8]),
   // 10 Cliff
-  place('lookoutBench', 'the lookout bench', 'cliff', [4, 2.4], [28, 12], { foot: 6, sit: true, sitKey: 'lookout' }),
+  place('lookoutBench', 'the lookout bench', 'cliff', [3.4, 1.4], [48, 26], { foot: 6, sit: true, sitKey: 'lookout', ...D5 }),
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
 ];

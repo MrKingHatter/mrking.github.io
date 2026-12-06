@@ -60,4 +60,7 @@ export const PEOPLE = [
   { id: 'liiv', name: 'Liiv', tag: 'place', area: 'reception', size: [12, 22], color: '#a0d0b0', from: 'day4' },
   { id: 'brambuska', name: 'brambuska', tag: 'place', area: 'reception', size: [12, 22], color: '#3a8a8a', from: 'day4', follows: 'liiv', side: -1 },
   { id: 'charmie', name: 'Charmie', tag: 'place', area: 'reception', size: [10, 10], color: '#f0f0f0', from: 'day4' },
+  // day 5's guests: the French guest (a baguette under the arm) and Ju, who came on the same train
+  { id: 'frenchGuest', name: 'the French guest', tag: 'place', area: 'reception', size: [12, 22], color: '#3050a0', from: 'day5' },
+  { id: 'ju', name: 'Ju', tag: 'place', area: 'reception', size: [12, 22], color: '#b06030', from: 'day5', follows: 'frenchGuest', side: -1 },
 ];

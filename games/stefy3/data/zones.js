@@ -23,6 +23,13 @@ export const ZONES_D4 = [
   { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower' },
 ];
 
+// Day 5's two new pitches (job 26: the French guest's, and one more): on the lower lawn's east end and the lawn by the
+// sign; only day 5 on loads them (boot.js)
+export const ZONES_D5 = [
+  { id: 'pitch10', name: 'pitch 10', rect: [25.6, 22.6, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper' },
+];
+
 export const LOCKED = [
   { id: 'longBeach', opensBy: 'j8' },
   { id: 'lowerPitches', opensBy: 'j8' },
@@ -30,6 +37,6 @@ export const LOCKED = [
   { id: 'stream', opensBy: 'j15' },
   { id: 'pineWood', opensBy: 'j15' },
   { id: 'pier', opensBy: 'j24' },
-  { id: 'cliffSteps', opensBy: 'q5-cliff' },
+  { id: 'cliffSteps', opensBy: 'q5cliff' },
   { id: 'firstAidShed', opensBy: 'j31' },
 ];

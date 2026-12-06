@@ -153,6 +153,20 @@ const PRESSED = {
     bloom(ctx, cx, cy - 13, 6, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.5);
     bloom(ctx, cx, cy - 13, 3, P.OL_DARK, P.OL_PINK, P.OL_LIGHT, 1.3);
   },
+  // day 5's sea lavender: a forked stem with small violet heads along each branch
+  seaLavender(ctx, cx, cy) {
+    px(ctx, cx, cy - 4, P.G3, 1, 26);
+    px(ctx, cx - 6, cy - 14, P.G3, 1, 10);
+    px(ctx, cx + 6, cy - 12, P.G3, 1, 8);
+    px(ctx, cx - 6, cy - 4, P.G3, 6, 1);
+    px(ctx, cx + 1, cy - 4, P.G3, 6, 1);
+    leaf(ctx, cx, cy + 12, -1, 0.5, 10);
+    for (let i = 0; i < 4; i++) {
+      bloom(ctx, cx - 6, cy - 16 + i * 3, 1, P.CHAR_L, P.CHAR_X, P.CHAR_L, i);
+      bloom(ctx, cx + 6, cy - 14 + i * 3, 1, P.CHAR_L, P.CHAR_X, P.CHAR_L, i + 1);
+      bloom(ctx, cx, cy - 8 + i * 3, 1, P.CHAR_L, P.CHAR_X, P.CHAR_L, i + 2);
+    }
+  },
   generic(ctx, cx, cy) {
     px(ctx, cx, cy - 4, P.G3, 1, 24);
     leaf(ctx, cx, cy + 8, -1, 0.6, 11);

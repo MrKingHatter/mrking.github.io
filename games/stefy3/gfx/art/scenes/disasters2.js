@@ -218,6 +218,8 @@ export function registerDisasters2(registerArt) {
   registerArt('scene:underPillow', { on: 'M', fps: 6, frames: range(2, underPillow), anchor: [11, 39] });
   registerArt('scene:cactus', { on: 'M', fps: 4, frames: range(2, cactus), anchor: [12, 39] });
   registerArt('scene:gullBad', { on: 'M', fps: 6, frames: range(4, gullBad), anchor: [18, 39] });
+  // day 5's boss fight given to him: the same feathers
+  registerArt('scene:gullBoss', { on: 'M', fps: 6, frames: range(4, gullBad), anchor: [18, 39] });
   registerArt('scene:towelFace', { on: 'S', fps: 3, frames: range(2, towelFace), anchor: [10, 29] });
   registerArt('scene:tomHiss', { on: 'tom', fps: 6, frames: range(2, tomHiss), anchor: [12, 15] });
 }

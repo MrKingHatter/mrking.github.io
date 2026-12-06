@@ -6,6 +6,7 @@
 import { P, hsh, spr, inEllipse, grid, font3, font3Width } from './kit.js';
 
 const DIGITS = {
+  0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'],
   3: ['##.', '..#', '.#.', '..#', '##.'], 4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '##.', '..#', '##.'],
   6: ['.##', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'], 8: ['###', '#.#', '###', '#.#', '###'],
   9: ['###', '#.#', '###', '..#', '##.'],
@@ -17,7 +18,11 @@ export function makePitchPost(n) {
   s.rect(1, 1, 9, 8, P.W1);
   s.rect(1, 1, 9, 1, P.W0);
   s.rect(5, 9, 1, 5, P.W2);
-  DIGITS[n].forEach((r, y) => { for (let x = 0; x < 3; x++) if (r[x] === '#') s.set(4 + x, 3 + y, P.P0); });
+  // a two-digit number (day 5's pitches 10 and 11) sits as two narrow digits side by side
+  const ds = String(n).split('').map(Number);
+  ds.forEach((d, i) => DIGITS[d].forEach((r, y) => {
+    for (let x = 0; x < 3; x++) if (r[x] === '#') s.set((ds.length > 1 ? 2 + i * 4 : 4) + x, 3 + y, P.P0);
+  }));
   s.outline();
   return s;
 }
