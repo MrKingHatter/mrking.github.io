@@ -726,11 +726,13 @@ export class CampScene extends Scene {
       return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
-    const text = ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
+    const text = ic.porch ? 'Space: sit on the glowing bench' : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
       : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
         : `${ic.step?.lift ? 'E' : key}: ${place}${way(placeRef)}`;
     const w = Math.min(312, textWidth(text) + 6);
-    const at = k.present ? k : g.m.stefy;
+    // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
+    const bench = ic.porch ? g.m.objects.get('porch') : null;
+    const at = bench ? { x: bench.x + bench.w / 2, y: bench.y, h: -10 } : k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
     // the banner keeps off the bubble up now (blind d4-1: Mikkel's line covered it): higher, else below him
     const bub = this.bubbleBox;

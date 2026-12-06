@@ -64,8 +64,9 @@ export const DAY2_ADDS = {
   // where an edge of the walkable ground looks open but is not (grass that reads as lawn): only here does pushing into it
   // say "no way through" (blind d2-2: the chip on every hedge, sea and rock edge was noise)
   OPEN_EDGES: [
-    // the shower yard's west edge
+    // the shower yard's west edge, and its east edge (blind d4-2b: it read as the way east to the cove; the hedge wall is solid)
     [43.5, 9.6, 1.4, 6.6],
+    [54.6, 9.6, 1.4, 6.6],
   ],
   SPOTS: {
     // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)

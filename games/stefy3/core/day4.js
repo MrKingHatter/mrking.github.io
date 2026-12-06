@@ -150,7 +150,14 @@ function day4Feature() {
     },
 
     /** A plant set on the shelf (and the nest back in the pine) is done: it never takes the outline from the shelf or the pine. */
-    limit(g, ref) {
+    limit(g, ref, b) {
+      // while a tent is still to peg, a guest standing on it does not take the outline from it (blind d4-2a: "talk to Liiv")
+      if (ref.type === 'person' && b) {
+        return !TENTS.some(id => {
+          const o = g.m.objects.get(id);
+          return o?.visible && g.jobs.get('j19')?.state === 'open' && !g.jobs.get('j19').steps[TENTS.indexOf(id)].done && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h;
+        });
+      }
       if (ref.type !== 'obj') return true;
       const o = g.m.objects.get(ref.id);
       return !(o && o.carry === false && (o.placed === 'shelf' || o.placed === 'pine'));

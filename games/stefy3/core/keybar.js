@@ -108,7 +108,7 @@ export function keybarModel(g, target) {
       const near = heldPlaceNear(g, target);
       if (near) items.push({ key: 'E', text: `Mikkel, put ${held} on ${short(refName(m, near))}`, short: `Mikkel, put ${held} there` });
       else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
-      else if (target) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
+      else if (target && (g.day?.day !== 4 || (target.type !== 'person' && target.type !== 'mikkel'))) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
       else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }
   }
