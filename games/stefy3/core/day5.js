@@ -18,6 +18,8 @@ const KEEP_D4 = ['lighthouseRock', 'shelf'];
 const PIER_REACH = 34;
 // where the storm's letters lie on day 5: the M up in the washing-line pine, the P on the reception roof, the G by the bench
 const LETTER_AT = { fallenM: [19.3, 11.7], fallenP: [35.2, 4.9], fallenG: [26.4, 18.6] };
+// the pine and its washing line stand where the M hangs: while the M is to fetch, a key on them is a key on the M
+const M_HOLDERS = ['pine', 'washingLine'];
 // the key bar's words for each of the day's any-order steps, by place
 const VERB = {
   mess1: 'haul the branch', mess2: 'sweep the leaves', mess3: 'haul the branch', mess4: 'sweep the leaves',
@@ -124,6 +126,13 @@ function day5Feature() {
       return null;
     },
 
+    /** The pine (or its line) while the M still hangs in it is the M (blind d5-1c: E on the pine only chatted). */
+    _mFor(g, t) {
+      if (!t || t.type !== 'obj' || !M_HOLDERS.includes(t.id)) return t;
+      const ref = { type: 'obj', id: 'fallenM' };
+      return g.m.objects.get('fallenM')?.visible && this._anyStep(g, ref) ? ref : t;
+    },
+
     /** A job that says whose step is next (the tents): the next step on this place is the other one's. */
     _notYours(g, t, who) {
       if (!t || t.type !== 'obj') return null;
@@ -192,7 +201,7 @@ function day5Feature() {
         return true;
       }
       if (s.busy || s.pose) return false;
-      const any = this._anyStep(g, t);
+      const any = this._anyStep(g, this._mFor(g, t));
       if (any) {
         const { job, step } = any;
         if (g.jobs.isBlocked(job)) {
@@ -222,9 +231,10 @@ function day5Feature() {
       return false;
     },
 
-    onE(g, t) {
+    onE(g, target) {
       const m = g.m;
       const k = m.mikkel;
+      const t = this._mFor(g, target);
       const any = this._anyStep(g, t);
       if (any) {
         const { job, step } = any;
@@ -328,7 +338,7 @@ function day5Feature() {
       if (ci) return ci;
       const m = g.m;
       if (m.stefy.carrying) return null;
-      const any = this._anyStep(g, t);
+      const any = this._anyStep(g, this._mFor(g, t));
       if (any) {
         const v = VERB[any.step.place] || 'do it';
         if (any.early) {

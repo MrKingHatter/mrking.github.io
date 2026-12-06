@@ -131,7 +131,8 @@ export function fightFeature(opts = {}) {
     // of the landing, E blocks while the shadow grows; three stamps and his block win).
     keybar() {
       if (!this.active) return null;
-      if (this.offered) return [{ key: 'E', text: 'yes, you do it (photo)' }, { key: 'Q/Space', text: 'no, I\'ll stamp it' }];
+      // his offer: the bar says who asks (blind d5-1c: "who asked what?")
+      if (this.offered) return [{ key: 'E', text: 'yes, Mikkel takes it (photo)', short: 'yes, Mikkel' }, { key: 'Q/Space', text: 'no, I stamp it myself', short: 'no, I stamp' }];
       if (this.state === 'telegraph') {
         return this.diveBlocked ? [{ key: 'Q', text: 'wait: Mikkel blocks this one' }] :
           [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: 'step out of the shadow' }];

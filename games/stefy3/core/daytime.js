@@ -17,8 +17,9 @@ export const TIME_FADE_S = 4;
 // the porch: she sits left of the bench's middle, he walks over and sits right of it (px from the middle)
 const SEAT_DX = 6;
 // he gets this long to walk to the bench before he is put on it; then both sit a moment before the first porch line
-const JOIN_MAX_S = 6;
-const JOIN_SETTLE_S = 1.2;
+// (blind d5-1d: 6 s and 1.2 s read as nothing happening after Space)
+const JOIN_MAX_S = 3;
+const JOIN_SETTLE_S = 0.6;
 const PAN_ARRIVE_MAX_S = 3;
 // the end card darkens in over this long
 export const END_FADE_S = 1.5;

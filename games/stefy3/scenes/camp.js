@@ -734,16 +734,19 @@ export class CampScene extends Scene {
     // hung over Mikkel, nowhere near the tent)
     const pb = g.day.day >= 5 && !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
     const over = pb && way(placeRef) === '' ? pb : null;
-    const text = ic.porch ? 'Space: sit on the glowing bench' : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
+    const benchWay = ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: 'porch' }) : '';
+    // day 5 on, the bench off screen: the banner says the walk there and is no Space prompt of its own (blind d5-1d: it
+    // stood beside "Space: look at sign" with no bench in view)
+    const text = ic.porch ? (benchWay ? `Walk to the glowing bench${benchWay}` : 'Space: sit on the glowing bench') : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
       // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
       : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing })}, then Space: ${place}`
       : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
         : `${ic.step?.lift ? 'E' : key}: ${place}${way(placeRef)}`;
     const w = Math.min(312, textWidth(text) + 6);
     // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
-    const bench = ic.porch ? g.m.objects.get('porch') : null;
+    const bench = ic.porch && !benchWay ? g.m.objects.get('porch') : null;
     const at = bench ? { x: bench.x + bench.w / 2, y: bench.y, h: -10 } : over ? { x: over.x + over.w / 2, y: over.y, h: -10 }
-      : k.present ? k : g.m.stefy;
+      : benchWay ? g.m.stefy : k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
     // the banner keeps off the bubble up now (blind d4-1: Mikkel's line covered it): higher, else below him
     const bub = this.bubbleBox;
@@ -1167,13 +1170,25 @@ export class CampScene extends Scene {
     }
     if (md.kind === 'box') {
       const ink = this._panel(ctx, 40, 128, 240, 34);
-      drawText(ctx, (md.line.who === 'M' ? 'Mikkel: ' : 'Stefy: ') + md.line.text, 46, 133, ink.text);
+      // two lines at most: a long porch line wraps inside the box (blind d5-1d: it ran over the right border), the
+      // second line short of the Space key
+      const words = ((md.line.who === 'M' ? 'Mikkel: ' : 'Stefy: ') + md.line.text).split(' ');
+      const rows = [''];
+      for (const wd of words) {
+        const row = rows[rows.length - 1];
+        const next = row ? row + ' ' + wd : wd;
+        if (row && textWidth(next) > (rows.length === 1 ? 228 : 198)) rows.push(wd);
+        else rows[rows.length - 1] = next;
+      }
+      rows.slice(0, 2).forEach((r, i) => drawText(ctx, r, 46, (rows.length > 1 ? 131 : 133) + i * 10, ink.text));
       drawText(ctx, 'Space', 250, 149, ink.key);
     } else if (md.kind === 'card') {
-      const ink = this._panel(ctx, 110, 60, 100, 50);
-      label(ctx, 'Nickname card', 160, 66, ink.text);
-      label(ctx, md.card, 160, 82, ink.key);
-      label(ctx, 'Space', 160, 98, ink.key);
+      const ink = this._panel(ctx, 90, 56, 140, 58);
+      label(ctx, 'Nickname card', 160, 62, ink.text);
+      label(ctx, md.card, 160, 76, ink.key);
+      // what the card is: his Danish name for her tonight, kept (blind d5-1d: "pusling" came unexplained)
+      label(ctx, 'his Danish word for you', 160, 88, ink.text);
+      label(ctx, 'Space', 160, 102, ink.key);
     } else if (md.kind === 'social') {
       // her question stays up with the choices (its bubble lasts only a moment); the panel sits above the actors, who
       // stand around the middle of the view, so Stefy and Emma stay visible
