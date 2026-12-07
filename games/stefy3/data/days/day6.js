@@ -23,6 +23,9 @@ export const DAY6 = {
   guests: ['tom'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'dusk',
+  nightShift: true,
+  // the sand gap in the south hedge (tiles x, y, w, h): Mikkel never stands in or by it, he blocked it on the way to the key
+  keepClear: [[15, 27, 6, 5]],
   taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin', 'both'],
 
   jobs: [
@@ -32,9 +35,9 @@ export const DAY6 = {
       wrong: {}, notYours: { S: 'w6_torch_s' }, builds: [], done: 'j30_done', hint: 'h6_j30', recall: 'r6_j30', talk: ['t6_j30'] },
     // the first-aid shed: the key the seagull stashed on the rocks, the lock, and the sign's E inside
     { id: 'j31', area: 'beach', need: 'key', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'use', place: 'keyStash', dur: 1, hint: 'h6_j31k', recall: 'r6_j31k' },
-        { who: 'S', kind: 'use', place: 'firstaid', dur: 1.5, hint: 'h6_j31s', recall: 'r6_j31s' },
-        { who: 'S', kind: 'use', place: 'letterE', dur: 0.6, hint: 'h6_j31e', recall: 'r6_j31e' }],
+      steps: [{ who: 'S', kind: 'use', place: 'keyStash', dur: 1, say: ['j31_key'], hint: 'h6_j31k', recall: 'r6_j31k' },
+        { who: 'S', kind: 'use', place: 'firstaid', dur: 1.5, say: ['j31_open'], hint: 'h6_j31s', recall: 'r6_j31s' },
+        { who: 'S', kind: 'use', place: 'firstaid', dur: 0.8, say: ['j31_e'], hint: 'h6_j31e', recall: 'r6_j31e' }],
       wrong: {}, notYours: { M: 'w6_key_m' }, builds: ['shed', 'signE'], done: 'j31_done', hint: 'h6_j31', recall: 'r6_j31', talk: ['t6_j31'] },
     // the towel to the mannequin's face (hers); him with it is the towel on her face
     { id: 'j32', area: 'showers', need: 'towel', clue: 'hand', owner: 'S',
@@ -116,6 +119,9 @@ export const DAY6 = {
     // the jobs' done lines
     line('j30_done', 'M', 'Torch on. Say where, boss. I come.', REACT),
     line('j31_done', 'S', 'The shed is open. And the sign gets its E!', REACT),
+    line('j31_key', 'S', 'Got the key! Cold and shiny. The shed next.', REACT),
+    line('j31_open', 'S', 'Click! The shed is open. Something shiny inside.', REACT),
+    line('j31_e', 'S', 'The sign\'s E! It was hiding in the shed.', REACT),
     line('j32_done', 'S', 'A dummy with a towel face. Perfect.', REACT),
     line('j33_done', 'S', 'The boar is gone. Bins up high. Good.', REACT),
     line('j34_done', 'S', 'Tom is asleep on Duckie. Shh.', REACT),
@@ -123,6 +129,7 @@ export const DAY6 = {
     // the dark, the not-yours lines, the fight
     line('w6_torch_s', 'S', 'The torch is his. E on it: Mikkel takes it.', WORK),
     line('w6_key_m', 'M', 'The shed is yours, boss. I hold the light.', WORK),
+    line('w6_light_m', 'M', 'Here, boss. My light is on you.', WORK),
     line('w6_bin_m', 'M', 'The boar first. You stamp, I lift. E.', WORK),
     line('w6_fluff_m', 'M', 'Duckie is yours. I only hold the light.', WORK),
     line('w6_stage_s', 'S', 'Planks first, and they are Mikkel\'s. E.', WORK),
@@ -154,11 +161,11 @@ export const DAY6 = {
     line('h6_none', 'M', 'Nothing open, boss. Nap? Dark is nice.', WORK),
     line('r6_none', 'S', 'Nothing open right now. Later: the stage.', WORK),
     // Hints: Mikkel names the place and the next open step
-    line('h6_j30', 'M', '...the torch, by reception? E on it: I take it.', WORK),
-    line('h6_j31', 'M', '...the first-aid shed? Its key is on the rocks.', WORK),
-    line('h6_j31k', 'M', '...a shiny key on the rocks, by the beach? Space.', WORK),
+    line('h6_j30', 'M', '...the torch on its stand by reception? E on it: I take it.', WORK),
+    line('h6_j31', 'M', '...the first-aid shed? Its key is on the beach rocks.', WORK),
+    line('h6_j31k', 'M', '...a shiny key on the beach rocks, down the sand gap? Space.', WORK),
     line('h6_j31s', 'M', '...the first-aid shed, by the showers? Space: the lock.', WORK),
-    line('h6_j31e', 'M', '...something shiny inside the shed? Space.', WORK),
+    line('h6_j31e', 'M', '...something shiny in the open shed? Space on the shed.', WORK),
     line('h6_j32', 'M', '...the towel by the showers, for the dummy? Space.', WORK),
     line('h6_j32_held', 'M', '...that towel, onto the mannequin? Space on it.', WORK),
     line('h6_j33', 'M', '...the boar, at the bins by the bar? Space, boss.', WORK),

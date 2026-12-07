@@ -210,7 +210,7 @@ function registerDay5(registerArt) {
 
 /** The day 6 layer's art (core/day6.js shows each by the day's state): the shed, the mannequin, the bin, Tom's basket, the stage. */
 function registerDay6(registerArt) {
-  registerArt('obj:firstaid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true, frame: (g) => (g.m.built.has('shed') ? 1 : 0) });
+  registerArt('obj:firstaid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true, frame: (g) => (g.m.built.has('shed') || g.jobs.get('j31')?.steps[1]?.done ? 1 : 0) });
   registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true, frame: (g) => (g.m.built.has('towelMannequin') ? 1 : 0) });
   registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true, frame: (g) => (g.m.built.has('binProof') ? 1 : 0) });
   registerArt('obj:tomBasket', { frames: [makeBasket(false), makeBasket(true)], bake: true, frame: (g) => (g.m.built.has('tomBasket') ? 1 : 0) });

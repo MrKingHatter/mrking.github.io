@@ -741,7 +741,7 @@ export class CampScene extends Scene {
       // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
       : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing })}, then Space: ${place}`
       : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
-        : `${ic.step?.lift ? 'E' : key}: ${place}${way(placeRef)}`;
+        : `${ic.step?.lift ? 'E' : key}: ${g.day.nightShift && ic.who === 'M' ? 'Mikkel, ' : ''}${place}${way(placeRef)}`;
     const w = Math.min(312, textWidth(text) + 6);
     // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
     const bench = ic.porch && !benchWay ? g.m.objects.get('porch') : null;

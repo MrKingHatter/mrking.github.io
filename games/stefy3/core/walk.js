@@ -209,10 +209,15 @@ const FOLLOW_GAP = 14;
 // she turned or stepped this little since he settled: he stays where he is (no orbiting her on each tap of a key)
 const FOLLOW_STAY_PX = 6;
 
+/** A day's `keepClear` tile rects (a hedge gap she must pass): he never settles in one. */
+function inKeepClear(g, x, y) {
+  return (g.day?.keepClear || []).some(([rx, ry, rw, rh]) => x >= rx * 16 && x < (rx + rw) * 16 && y >= ry * 16 && y < (ry + rh) * 16);
+}
+
 /** His feet at (x, y) keep clear of her and of every guest: outside the 16 x 20 body ellipse they are drawn in. */
 function clearOfOthers(g, x, y) {
   const s = g.m.stefy;
-  if (Math.hypot(x - s.x, y - s.y) < FOLLOW_GAP || inBody(s, x, y)) return false;
+  if (inKeepClear(g, x, y) || Math.hypot(x - s.x, y - s.y) < FOLLOW_GAP || inBody(s, x, y)) return false;
   for (const p of g.m.people.values()) if (p.visible && (Math.hypot(x - p.x, y - p.y) < FOLLOW_GAP || inBody(p, x, y))) return false;
   return true;
 }
@@ -363,7 +368,7 @@ export function followStefy(g, dt) {
   const d = Math.hypot(spot.x - k.x, spot.y - k.y);
   // hysteresis: at rest he stays put until the spot is 14 px away (her small turns and steps), and once walking he
   // stops within 4 px, so he does not start and stop every frame
-  if (d < (k.following ? 4 : 14)) {
+  if (d < (k.following ? 4 : 14) && !inKeepClear(g, k.x, k.y)) {
     k.following = false;
     k.followFrom = { x: s.x, y: s.y };
     k.path = null;

@@ -67,7 +67,12 @@ export class Hints {
   recall(g) {
     // a job whose opener is still being said is recalled only after it (Round 16: R cut Emma's request with "her tent by
     // the sea"): the line waits behind what is up and waiting
-    const ready = g.jobs.openJobs().filter(j => j.recall && !g.openerPending?.(j.id));
+    // (a job whose thing is already in hand is answered at once: its held line is about what she is doing now)
+    const inHands = (j) => {
+      const th = g.jobs.nextStep(j)?.thing;
+      return !!th && [g.m.mikkel.held, g.m.mikkel.carrying, g.m.stefy.carrying].includes(th);
+    };
+    const ready = g.jobs.openJobs().filter(j => j.recall && (!g.openerPending?.(j.id) || inHands(j)));
     const later = !ready.length;
     const open = later ? g.jobs.openJobs().filter(j => j.recall) : ready;
     if (!open.length) {

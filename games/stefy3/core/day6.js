@@ -2,20 +2,30 @@
 import { torchFeature } from './torch.js';
 import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
-import { rebuildMask } from './model.js';
+import { rebuildMask, besideActor, distToBox } from './model.js';
 
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
 // where Tom sleeps: the basket's middle, feet on its rim (tile coords)
 const TOM_AT = [41.1, 8.0];
 // the key bar's words for each of the day's steps, by place
 const VERB = {
-  torchStand: 'take the torch', keyStash: 'take the key', firstaid: 'open the shed', letterE: 'take the E',
+  torchStand: 'take the torch', keyStash: 'take the shiny key', firstaid: 'open the shed',
   fluff1: 'follow the fluff', fluff2: 'follow the fluff', fluff3: 'follow the fluff', tomBasket: 'look in, quietly',
   stagePlanks: 'lay the planks', stage: 'hang the bunting',
 };
 
+/** The key bar's words for a step: the shed has two (the lock, then what is inside). */
+const verbOf = (job, st) => {
+  if (st.place === 'firstaid') return job.steps[1].done ? 'take the shiny E' : 'open the shed with the key';
+  return VERB[st.place];
+};
+
 /** The dark is on from the torch to the dusk pan (the pan, the book and the porch are lit). */
 const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
+// how far from her a step's place is "here" for the dark's key bar line
+const NEAR_PX = 110;
+// his torch's reach (torchFeature's radius below)
+const LIGHT_PX = 60;
 
 function day6Feature() {
   return {
@@ -62,7 +72,7 @@ function day6Feature() {
         torchStand: !m.done.has('j30'),
         keyStash: !this._stepDone(g, 'j31', 'keyStash'),
         firstaid: m.done.has('j30'),
-        letterE: this._stepDone(g, 'j31', 'firstaid') && !this._stepDone(g, 'j31', 'letterE'),
+        letterE: false,
         towel: g.jobs.get('j32')?.state === 'open',
         mannequin: this._shown(g, 'j32'),
         bin: this._shown(g, 'j33'),
@@ -74,6 +84,11 @@ function day6Feature() {
         cyclamen: false,
       };
       for (const id of FLUFF) want[id] = this._shown(g, 'j34') && !this._stepDone(g, 'j34', id);
+      const j31 = g.jobs.get('j31');
+      g.bag ||= {};
+      // the key is in her bag from the stash until the shed's lock takes it
+      if (j31 && j31.steps[0].done && !j31.steps[1].done) g.bag['shed key'] = 1;
+      else delete g.bag['shed key'];
       let changed = false;
       for (const [id, v] of Object.entries(want)) {
         const o = m.objects.get(id);
@@ -114,12 +129,20 @@ function day6Feature() {
         g.say(not, 'reply', 'M');
         return true;
       }
+      // E on nothing in the dark: he comes to her, so her work is in his light
+      const k = g.m.mikkel;
+      if (darkNow(g) && !t && !k.held && !k.order && k.present) {
+        const spot = besideActor(g.m, g.m.stefy, k);
+        if (spot) k.talkTo = spot;
+        g.say('w6_light_m', 'reply', 'M');
+        return true;
+      }
       return false;
     },
 
     onStepDone(g, job, step) {
       g.bag ||= {};
-      if (job.id === 'j31' && step.place === 'letterE') g.bag['letter E'] = 1;
+      if (job.id === 'j31' && step === job.steps[2]) g.bag['letter E'] = 1;
       this._sync(g);
     },
 
@@ -132,11 +155,24 @@ function day6Feature() {
     },
 
     keybar(g, t) {
-      if (t?.type !== 'obj' || g.m.stefy.carrying) return null;
+      if (g.m.stefy.carrying) return null;
+      if (t?.type !== 'obj') {
+        // dark and her next place is near but outside his light (it cannot be picked): say how to bring the light
+        if (t || !darkNow(g) || !g.m.mikkel.present) return null;
+        const s = g.m.stefy;
+        for (const job of g.jobs.openJobs()) {
+          const st = g.jobs.nextStep(job);
+          const o = st && st.who === 'S' && st.kind === 'use' && g.m.objects.get(st.place);
+          if (!o || !o.visible || Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) > NEAR_PX) continue;
+          if (distToBox(g.m.mikkel.x, g.m.mikkel.y - 8, o) > LIGHT_PX) return [{ key: 'E', text: 'call Mikkel: she works in his light' }];
+        }
+        return null;
+      }
       for (const job of g.jobs.openJobs()) {
         const st = g.jobs.nextStep(job);
         if (!st || st.place !== t.id || st.kind !== 'use' || !VERB[t.id]) continue;
-        return st.who === 'S' ? [{ key: 'Space', text: VERB[t.id] }] : [{ key: 'E', text: 'Mikkel, ' + VERB[t.id] }];
+        const verb = verbOf(job, st);
+        return st.who === 'S' ? [{ key: 'Space', text: verb }] : [{ key: 'E', text: 'Mikkel, ' + verb }];
       }
       return null;
     },
@@ -146,7 +182,7 @@ function day6Feature() {
 /** Day 6's features: the torch's dark first (the only one that vetoes targets), the boar's fight, then the day's own mechanics. */
 export function day6Features() {
   return [
-    torchFeature(null, { on: darkNow, alpha: 0.92, radius: 60 }),
+    torchFeature(null, { on: darkNow, alpha: 0.92, radius: LIGHT_PX }),
     fightFeature({
       perch: 'bin', name: 'Boar', color: '#6b4a2a', startLine: 'w6_boar_start', wonLine: 'w6_boar_won', badId: 'boarBoss',
       block: 'w6_boar_block', stamp: 'w6_boar_stamp', hit: 'w6_boar_hit', letme: 'w6_boar_letme', mine: 'w6_boar_mine',

@@ -249,7 +249,9 @@ export class CampGame {
   pool(obj, who) {
     // things of one kind share their lines (the hedge's flowers)
     obj = this.m.objects.get(obj)?.pool || obj;
-    return this.lines.next(obj, who, this.time === 'dusk' || this.time === 'night' ? 'eve' : 'day', this._doneSteps(), this.day.day);
+    // day 6 starts at dusk with the camp dark: its own lines, not the evening's "lights on" ones, until the dusk pan
+    const eve = (this.time === 'dusk' || this.time === 'night') && !(this.day.nightShift && !this.dusk?.phase);
+    return this.lines.next(obj, who, eve ? 'eve' : 'day', this._doneSteps(), this.day.day);
   }
 
   /** The jobs done, and each done step of an open job as '<job>.<step index>' (a line's `until: 'j15.0'`: before the chopping). */
