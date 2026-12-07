@@ -76,6 +76,8 @@ export function keybarModel(g, target) {
         const goes = placeFor(g, s.carrying);
         if (goes) items.push({ key: t, text: `Space on ${goes}` });
       }
+      // the sea takes nothing: it is set down at her feet, and the bar says so (blind L1-b3-1c: "put rope" on the sea)
+      else if (out.type === 'none' && target.type === 'zone' && m.zones.get(target.id)?.kind === 'sea') items.push({ key: 'Space', text: `put ${t} down` });
       // her wrong try says so, like "do the shower yourself" with empty hands
       else items.push({ key: 'Space', text: `put ${t} on ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: `put ${t}` });
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });

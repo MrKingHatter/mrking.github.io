@@ -32,6 +32,13 @@ export function placeThing(g, thingId, placeRef) {
   const m = g.m;
   const o = m.objects.get(thingId);
   if (!o) return;
+  // never into the water: put "on the sea", it lands at the feet of whoever held it, where it can be picked up again
+  // (blind L1-b3-1c: Space put the rope on the sea and it was gone for good)
+  const holder = o.heldBy === 'S' ? m.stefy : o.heldBy === 'M' ? m.mikkel : null;
+  if (holder && placeRef.type === 'zone' && m.zones.get(placeRef.id)?.kind === 'sea') {
+    dropAt(g, thingId, holder.x, holder.y + 6);
+    return;
+  }
   if (o.heldBy === 'M') m.mikkel.carrying = null;
   if (o.heldBy === 'S') m.stefy.carrying = null;
   o.heldBy = null;
