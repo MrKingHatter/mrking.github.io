@@ -4,6 +4,7 @@ import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
 import { rebuildMask, besideActor, distToBox, REACH } from './model.js';
 import { pressE } from './orders.js';
+import { pressSpace } from './actions.js';
 
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
 // where Tom sleeps: the basket's middle, feet on its rim (tile coords)
@@ -31,6 +32,8 @@ const LIGHT_PX = 60;
 const IN_LIGHT_PX = LIGHT_PX - 4;
 // his step on a place this near her (a place outside her reach) is done by E in one go
 const HIS_STEP_PX = 220;
+// in his light, the stage (its bunting hangs over it) is hung from this much past her reach
+const CLOSE_PX = 28;
 
 /** She stands inside his drawn circle: what she can reach from there is lit. */
 const herLight = (g) => {
@@ -140,6 +143,18 @@ function day6Feature() {
       return null;
     },
 
+    /** In his light, the stage just out of her reach (within CLOSE_PX more) while its bunting is next: the stage, or null. */
+    _nearWork(g) {
+      if (!herLight(g)) return null;
+      const s = g.m.stefy;
+      for (const job of g.jobs.openJobs()) {
+        const st = g.jobs.nextStep(job);
+        const o = st && st.who === 'S' && st.kind === 'use' && st.place === 'stage' && g.m.objects.get(st.place);
+        if (o && o.visible && distToBox(s.x, s.y, o) <= REACH + CLOSE_PX) return o;
+      }
+      return null;
+    },
+
     /** His step on a place near her that she cannot reach (the planks): the place's object, or null. */
     _hisPlace(g) {
       if (!darkNow(g) || !g.m.mikkel.present) return null;
@@ -162,6 +177,10 @@ function day6Feature() {
       }
       // Space on nothing where her work is outside his light: he comes, and she hears why (blind d6-1c: the bunting did nothing)
       const k = g.m.mikkel;
+      // in his light and a step short of her next place (the bunting from beside the stage): Space does it (blind
+      // L1-b6-1c: Space did nothing, then "A bit closer." with no way that read as closer)
+      const near = !t && !k.held && !k.order && this._nearWork(g);
+      if (near) return pressSpace(g, { type: 'obj', id: near.id });
       if (!t && !k.held && !k.order && this._outsideLight(g)) {
         if (herLight(g)) {
           g.say('w6_closer_s', 'reply', 'S');
@@ -241,6 +260,9 @@ function day6Feature() {
         if (t) return null;
         const his = this._hisPlace(g);
         if (his) return [{ key: 'E', text: 'Mikkel, ' + VERB[his.id] }];
+        const near = this._nearWork(g);
+        const nearJob = near && g.jobs.openJobs().find(j => g.jobs.nextStep(j)?.place === near.id);
+        if (nearJob) return [{ key: 'Space', text: verbOf(nearJob, g.jobs.nextStep(nearJob)) }];
         if (herLight(g) || !this._outsideLight(g)) return null;
         return [{ key: 'E', text: 'call Mikkel: she works in his light' }];
       }
