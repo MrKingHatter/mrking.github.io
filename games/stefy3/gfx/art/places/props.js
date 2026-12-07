@@ -15,7 +15,7 @@ const SIGN_GONE = [1, 7, 12];
 const SIGN_BLOWN = [2, 3, 5];
 
 /** The camp sign on two posts: "C_MPEGGIO GA_A", the C back on it when withC. */
-export function makeSign(withC, withA = false, withI = false, blown = false) {
+export function makeSign(withC, withA = false, withI = false, blown = false, withR = false, lit = false) {
   const s = spr(70, 22);
   const bw = 66;
   s.rect(9, 12, 3, 9, P.W1);
@@ -28,7 +28,7 @@ export function makeSign(withC, withA = false, withI = false, blown = false) {
   for (let x = 4; x < bw; x += 13) s.rect(x, 6, 1, 1, P.W2);
   // a gone letter: the C until day 1's job 1, the A until day 2's dusk, the I until day 3's, the R still lost
   // day 4's storm blows off the M, the P and the first G (lown)
-  const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA) && !(i === 7 && withI)) || (i === 0 && !withC) || (blown && SIGN_BLOWN.includes(i));
+  const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA) && !(i === 7 && withI) && !(i === 12 && withR)) || (i === 0 && !withC) || (blown && SIGN_BLOWN.includes(i));
   const tx = 2 + Math.floor((bw - font3Width(SIGN_TEXT)) / 2);
   font3(s, SIGN_TEXT, tx, 5, P.TEXT_SHADOW, gone);
   font3(s, SIGN_TEXT, tx, 4, P.P0, gone);
@@ -42,6 +42,8 @@ export function makeSign(withC, withA = false, withI = false, blown = false) {
     }
     x += gw + 1;
   });
+  // lit (day 7's festa): a row of warm bulbs along the board's top edge
+  if (lit) for (let bx = 4; bx < bw; bx += 4) s.set(bx, 0, P.BULB);
   s.outline();
   return s;
 }

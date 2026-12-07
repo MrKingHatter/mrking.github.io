@@ -177,6 +177,26 @@ const PRESSED = {
     bloom(ctx, cx, cy - 10, 2, P.GOLD, P.CHAR_L, P.GOLD, 0);
     bloom(ctx, cx + 8, cy + 2, 2, P.CHAR_L, P.CHAR_X, P.GOLD, 0.9);
   },
+  // day 7's forget-me-not: a slim stem with a cluster of tiny light-blue five-petal flowers
+  forgetmenot(ctx, cx, cy) {
+    px(ctx, cx, cy - 6, P.G3, 1, 26);
+    leaf(ctx, cx, cy + 8, -1, 0.6, 10);
+    leaf(ctx, cx + 1, cy + 12, 1, 0.5, 9);
+    for (const [dx, dy] of [[0, -10], [-5, -7], [5, -6], [-2, -14], [3, -13]]) bloom(ctx, cx + dx, cy + dy, 2, P.CHAR_L_LC, P.CHAR_L, P.GOLD, dx);
+  },
+  // the last page (day 7): the week's seven pressed flowers tied in one small bunch, the stems crossed under a ribbon
+  seven(ctx, cx, cy) {
+    const heads = [[-12, -14], [-6, -19], [0, -22], [6, -19], [12, -14], [-4, -10], [5, -9]];
+    const cols = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_L_LC];
+    heads.forEach(([dx, dy]) => {
+      const n = Math.max(Math.abs(dx), Math.abs(14 + dy)) || 1;
+      for (let k = 0; k <= n; k++) px(ctx, Math.round(cx + dx * (1 - k / n)), Math.round(cy + dy + (14 - dy) * (k / n) * 0.9), P.G3);
+    });
+    leaf(ctx, cx, cy + 6, -1, 0.7, 11);
+    leaf(ctx, cx + 1, cy + 8, 1, 0.6, 11);
+    heads.forEach(([dx, dy], i) => bloom(ctx, cx + dx, cy + dy, 3, cols[i], P.OL_DARK, P.GOLD, i * 0.7));
+    px(ctx, cx - 3, cy + 4, P.OL_PINK, 7, 2);
+  },
   generic(ctx, cx, cy) {
     px(ctx, cx, cy - 4, P.G3, 1, 24);
     leaf(ctx, cx, cy + 8, -1, 0.6, 11);

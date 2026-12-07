@@ -15,6 +15,8 @@ const D4 = { from: 'day4' };
 const D5 = { from: 'day5' };
 // shown by day 6's own rules (core/day6.js): hidden before it
 const D6 = { from: 'day6' };
+// shown by day 7's own rules (core/day7.js): hidden before it
+const D7 = { from: 'day7' };
 const place = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'place', area, at, size, foot: 0, ...H, ...o });
 const thing = (id, name, area, at, size, o = {}) => ({ id, name, tag: 'thing', area, at, size, ...H, ...o });
 
@@ -126,4 +128,11 @@ export const LATER = [
   place('stagePlanks', 'the festa stage planks', 'oleander', [25.2, 19.6], [24, 10], { ...D6 }),
   place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { ...D6 }),
   place('bunting', 'the bunting', 'oleander', [24.8, 18.0], [60, 10], { ...D6 }),
+  // day 7's things and places (core/day7.js shows them by the day's state)
+  thing('festaLights', 'the festa lights', 'reception', [34.4, 9.8], [10, 8], { icon: 'lights', his: true, ...D7 }),
+  place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, icon: 'plate', ...D7 }),
+  thing('festaPot', 'the festa pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
+  thing('cake', 'the cake', 'bar', [37.4, 24.2], [16, 14], { icon: 'cake', big: true, ...D7 }),
+  place('fireworks', 'the fireworks', 'cove', [37.3, 29.0], [12, 10], { icon: 'firework', ...D7 }),
+  thing('forgetmenot', 'a forget-me-not', 'cliff', [8.4, 2.4], [6, 6], { icon: 'Flower', hidden: true, ...D7 }),
 ];

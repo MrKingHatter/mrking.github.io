@@ -1,0 +1,91 @@
+/** day7.js - the day 7 pieces drawn in the places style: the festa lights, the festa table (bare, with dinner, with the cake), the pot, the cake, the fireworks box, the forget-me-not */
+import { P, spr } from './kit.js';
+
+/** The festa lights, coiled on the ground by reception: a loop of wire with bulbs. */
+export function makeFestaLights() {
+  const s = spr(10, 8);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    s.set(5 + Math.round(Math.cos(a) * 4), 4 + Math.round(Math.sin(a) * 2.5), P.WIRE);
+  }
+  for (const [x, y] of [[1, 4], [5, 1], [9, 4], [5, 7], [3, 2], [7, 6]]) s.set(x, y, P.BULB);
+  s.outline();
+  return s;
+}
+
+/** The festa table: a trestle with a flowered cloth; `dinner` puts the pot on it, `cake` the cake beside it. */
+export function makeFestaTable(dinner, cake) {
+  const s = spr(32, 26);
+  s.rect(2, 16, 28, 4, P.P0);
+  s.rect(2, 19, 28, 1, P.P2);
+  for (let x = 4; x < 30; x += 5) s.set(x, 17, (x / 5) % 2 ? P.OL_PINK : P.GOLD);
+  s.rect(4, 20, 2, 6, P.W2);
+  s.rect(26, 20, 2, 6, P.W2);
+  if (dinner) {
+    s.rect(5, 11, 9, 5, P.ST2);
+    s.rect(5, 11, 9, 1, P.ST1);
+    s.rect(7, 9, 5, 2, P.GOLD);
+    s.set(9, 7, P.P2);
+    s.set(10, 6, P.P2);
+  }
+  if (cake) {
+    s.rect(18, 11, 10, 5, P.P0);
+    s.rect(19, 7, 8, 4, P.OL_LIGHT);
+    s.rect(21, 4, 4, 3, P.P0);
+    s.rect(18, 13, 10, 1, P.OL_PINK);
+    s.set(23, 2, P.BULB);
+    s.set(23, 3, P.GOLD);
+  }
+  s.outline();
+  return s;
+}
+
+/** The festa pot: her carbonara in a big pot with two handles. */
+export function makeFestaPot() {
+  const s = spr(10, 8);
+  s.rect(1, 2, 8, 6, P.ST2);
+  s.rect(1, 2, 8, 1, P.ST1);
+  s.rect(0, 3, 1, 2, P.ST2);
+  s.rect(9, 3, 1, 2, P.ST2);
+  s.rect(2, 1, 6, 1, P.GOLD);
+  s.outline();
+  return s;
+}
+
+/** The cake: three wobbly floors, pink icing and a candle. */
+export function makeCake() {
+  const s = spr(16, 14);
+  s.rect(1, 9, 14, 5, P.P0);
+  s.rect(1, 9, 14, 1, P.OL_PINK);
+  s.rect(3, 5, 10, 4, P.OL_LIGHT);
+  s.rect(3, 5, 10, 1, P.OL_PINK);
+  s.rect(5, 2, 6, 3, P.P0);
+  s.set(8, 0, P.BULB);
+  s.set(8, 1, P.GOLD);
+  for (const x of [3, 7, 11]) s.set(x, 11, P.OL_DARK);
+  s.outline();
+  return s;
+}
+
+/** The fireworks: a wooden box with three rockets in it, fuses up. */
+export function makeFireworksBox(lit) {
+  const s = spr(12, 12);
+  s.rect(1, 6, 10, 6, P.W1);
+  s.rect(1, 6, 10, 1, P.W0);
+  for (const [x, c] of [[3, P.OL_PINK], [6, P.GOLD], [9, P.CHAR_D]]) {
+    s.rect(x - 1, 1, 2, 5, c);
+    s.set(x - 1, 0, lit ? P.BULB : P.GUY_LINE);
+  }
+  s.outline();
+  return s;
+}
+
+/** Day 7's hidden flower: a tiny forget-me-not, five light-blue petals and a gold eye. */
+export function makeForgetMeNot() {
+  const s = spr(6, 6);
+  s.rect(2, 3, 1, 3, P.G2);
+  for (const [x, y] of [[2, 0], [1, 1], [3, 1], [1, 2], [3, 2]]) s.set(x, y, P.CHAR_L_LC);
+  s.set(2, 1, P.GOLD);
+  s.outline();
+  return s;
+}

@@ -222,4 +222,8 @@ export function registerDisasters2(registerArt) {
   registerArt('scene:gullBoss', { on: 'M', fps: 6, frames: range(4, gullBad), anchor: [18, 39] });
   registerArt('scene:towelFace', { on: 'S', fps: 3, frames: range(2, towelFace), anchor: [10, 29] });
   registerArt('scene:tomHiss', { on: 'tom', fps: 6, frames: range(2, tomHiss), anchor: [12, 15] });
+  // day 7's mix-ups are the week's own again: the cream on fire, the feathers, him under the dog's pillow
+  registerArt('scene:festaCream', { on: 'M', fps: 8, frames: range(4, creamFire), anchor: [12, 39] });
+  registerArt('scene:gullBoss7', { on: 'M', fps: 6, frames: range(4, gullBad), anchor: [18, 39] });
+  registerArt('scene:pillowAgain', { on: 'M', fps: 6, frames: range(2, underPillow), anchor: [11, 39] });
 }
