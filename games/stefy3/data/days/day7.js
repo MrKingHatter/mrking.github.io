@@ -85,7 +85,7 @@ export const DAY7 = {
     { id: 'j36', area: 'oleander', need: 'lights', clue: 'up', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stage', dur: 2, hint: 'h7_j36p', recall: 'r7_j36p' },
         { who: 'S', kind: 'use', place: 'stage', dur: 1.5, say: ['j36_f'], hint: 'h7_j36f', recall: 'r7_j36f' },
-        { who: 'M', kind: 'pair', thing: 'festaLights', place: 'stage', dur: 1.6, hint: 'h7_j36l', recall: 'r7_j36l' }],
+        { who: 'M', kind: 'pair', thing: 'festaLights', place: 'stage', dur: 3, hint: 'h7_j36l', recall: 'r7_j36l' }],
       wrong: {}, notYours: { S: 'w7_stage_s', M: 'w7_stage_m' }, builds: ['stageFull'], done: 'j36_done', hint: 'h7_j36', recall: 'r7_j36', talk: ['t7_j36'] },
     // the festa dinner: she cooks (him at the stove is the cream again), he carries the pot to the festa table
     { id: 'j37', area: 'bar', need: 'pot', clue: 'hand', owner: 'T',
@@ -110,9 +110,9 @@ export const DAY7 = {
 
   beats: [
     { id: 'morning', on: { start: true }, say: ['b7_open', 'b7_open_m'], exchange: true, open: ['j36a', 'j36', 'j37'] },
-    { id: 'cake', on: { jobs: ['j36', 'j37'] }, say: ['b7_cake', 'b7_cake_m'], exchange: true, open: ['j38'], keyHint: 'eCarry' },
+    { id: 'cake', on: { jobs: ['j36', 'j37'], quiet: true }, say: ['b7_cake', 'b7_cake_m'], exchange: true, open: ['j38'], keyHint: 'eCarry' },
     { id: 'nap', on: { jobs: ['j36a', 'j36', 'j37', 'j38'] }, say: ['b7_nap_m'], nap: 'dream7' },
-    { id: 'gull', on: { after: 'nap', napped: true, quiet: true }, sfx: 'quack', say: ['b7_gull', 'b7_gull_m'], exchange: true, open: ['j39'] },
+    { id: 'gull', on: { after: 'nap', napped: true, quiet: true }, sfx: 'quack', say: ['b7_gull', 'b7_gull_2'], exchange: true, open: ['j39'] },
     // the festa: the evening comes, everyone is at their spot, the music; then his fireworks
     { id: 'festa', on: { job: 'j39' }, time: 'dusk', festa: true, say: ['b7_festa', 'b7_festa_m'], exchange: true, open: ['j40'] },
     { id: 'dusk', on: { jobs: ['j36a', 'j36', 'j37', 'j38', 'j39', 'j40'] }, dusk: true },
@@ -126,7 +126,7 @@ export const DAY7 = {
     b7_cake: { underWay: 'j38' },
     b7_cake_m: { underWay: 'j38' },
     b7_gull: { underWay: 'j39' },
-    b7_gull_m: { underWay: 'j39' },
+    b7_gull_2: { underWay: 'j39' },
     b7_festa: { underWay: 'j40' },
     b7_festa_m: { underWay: 'j40' },
   },
@@ -162,7 +162,7 @@ export const DAY7 = {
     line('b7_cake_m', 'M', 'Too big for one. We carry it together: E.', STORY),
     line('b7_nap_m', 'M', 'Stand still, boss. One last nap before the party.', STORY),
     line('b7_gull', 'S', 'The seagull. On its nest. With everything.', STORY),
-    line('b7_gull_m', 'M', 'Rematch. You stamp, I block. Then ban it.', STORY),
+    line('b7_gull_2', 'S', 'Rematch. I stamp, Mikkel blocks. Then: banned.', STORY),
     line('b7_festa', 'S', 'Festa! The music, the lights, everyone.', STORY),
     line('b7_festa_m', 'M', 'Fireworks at the cove, boss. E: I light them.', STORY),
     // the jobs' lines

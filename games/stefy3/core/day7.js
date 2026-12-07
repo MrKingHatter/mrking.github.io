@@ -4,6 +4,7 @@ import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
 import { pitchSpot } from './day2.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
+import { dropAt } from './orders.js';
 
 const T = 16;
 // who walks beside whom at their pitch (px from the guest)
@@ -239,7 +240,15 @@ function day7Feature() {
       this._sync(g);
     },
 
+    onDisaster(g, d) {
+      // the pillow he carried into his mess is set down by him on the undo (day 4's rule)
+      const o = d.id === 'pillowAgain' && g.m.objects.get('pillow');
+      if (o?.heldBy === 'M') d.carried = 'pillow';
+    },
+
     onUndo(g, d) {
+      const k = g.m.mikkel;
+      if (d.carried && g.m.objects.get(d.carried)?.heldBy === 'M') dropAt(g, d.carried, k.x + 10, k.y + 4);
       // the rematch he ended badly can be fought again once the feathers are undone
       if (d.id !== 'gullBoss7') return;
       const f = g.features.find(x => x.id === 'fight');
