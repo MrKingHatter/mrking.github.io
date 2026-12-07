@@ -28,6 +28,7 @@ export function snapshot(g, point) {
     point,
     seed: g.seed,
     rng: g.rng.state,
+    walktalk: g.walktalk?.save() || null,
     day: g.day.day,
     beat: g.beats?.fired ? [...g.beats.fired] : [],
     jobs: g.jobs.list.map(j => ({ id: j.id, state: j.state, steps: j.steps.map(s => s.done) })),

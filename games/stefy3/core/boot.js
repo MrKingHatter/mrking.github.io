@@ -27,6 +27,10 @@ import { WOOD_LINES } from '../data/lines-wood.js';
 import { SIT_LINES } from '../data/sitspots.js';
 import { TOY_LINES } from '../data/toys.js';
 import { SEAGULL_LINES } from '../data/seagull.js';
+import { CHATTER_LINES } from '../data/chatter.js';
+import { WALKTALK_LINES } from '../data/walktalk.js';
+import { POSTCARD_LINES } from '../data/postcards.js';
+import { OVERHEARD_LINES } from '../data/overheard.js';
 import { YARD } from '../data/yard.js';
 import { SFX } from '../data/sfx.js';
 import { TRACKS } from '../data/music.js';
@@ -39,7 +43,7 @@ import { day6Features } from './day6.js';
 import { day7Features } from './day7.js';
 
 const LINES = [OBJECT_LINES, GATE_LINES, RECEPTION_LINES, SHOWERS_LINES, UPPER_LINES, BAR_LINES, BEACH_LINES, WOOD_LINES,
-  SIT_LINES, TOY_LINES, SEAGULL_LINES];
+  SIT_LINES, TOY_LINES, SEAGULL_LINES, WALKTALK_LINES, CHATTER_LINES, POSTCARD_LINES, OVERHEARD_LINES];
 
 export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: LINES };
 

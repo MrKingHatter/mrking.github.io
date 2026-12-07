@@ -1,5 +1,6 @@
 /** day7.js - day 7 (Festa, about 10 min with the ending): the stage finished, the festa dinner, the cake carried together, the seagull rematch and the last letter, Charmie and the fireworks, the lookout bench */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 7 };
 const STORY = { kind: 'story', needed: true, day: 7 };
@@ -151,6 +152,7 @@ export const DAY7 = {
   ambient: [
     { id: 'amb7_music', since: 'j36' },
     { id: 'amb7_ricky', area: 'bar' },
+    ...OVERHEARD_AMBIENT[7],
   ],
 
   recalls: GUEST_RECALLS.map(([who]) => who),

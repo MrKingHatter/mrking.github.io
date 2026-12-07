@@ -1,5 +1,6 @@
 /** day5.js - day 5 (Game night, about 7 min): the storm's mess, the pier carried together, two tents at once, the letters, the seagull boss */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 5 };
 const STORY = { kind: 'story', needed: true, day: 5 };
@@ -139,6 +140,7 @@ export const DAY5 = {
     { id: 'amb5_ju', since: 'j26', reply: 'amb5_ju_s' },
     { id: 'amb5_emma', area: 'cove' },
     { id: 'amb5_sand', since: 'j28' },
+    ...OVERHEARD_AMBIENT[5],
   ],
 
   lines: [

@@ -1,5 +1,6 @@
 /** day6.js - day 6 (Night shift, about 7 min): the dark and his torch, the shed's key from the seagull's stash, the mannequin's towel, the boar at the bins, Tom asleep on Duckie, half a stage */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 6 };
 const STORY = { kind: 'story', needed: true, day: 6 };
@@ -104,6 +105,7 @@ export const DAY6 = {
   ambient: [
     { id: 'amb6_emma', area: 'cove' },
     { id: 'amb6_sand', since: 'j35' },
+    ...OVERHEARD_AMBIENT[6],
   ],
 
   lines: [

@@ -1,5 +1,6 @@
 /** day2.js - day 2 (Check-in rush, about 7 min): five guests in five languages, the boulder and the beach, the dusk and the porch */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 2 };
 const STORY = { kind: 'story', needed: true, day: 2 };
@@ -145,6 +146,7 @@ export const DAY2 = {
     { id: 'amb2_emma', area: 'cove' },
     { id: 'amb2_gull', area: 'beach', since: 'j8' },
     { id: 'amb2_ollie', since: 'j10', reply: 'amb2_ollie_s' },
+    ...OVERHEARD_AMBIENT[2],
   ],
 
   lines: [

@@ -4,6 +4,7 @@ import { Bubbles } from './bubbles.js';
 import { Jobs } from './jobs.js';
 import { Lines } from './lines.js';
 import { Rng } from './rng.js';
+import { WalkTalk } from './walktalk.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
@@ -15,6 +16,7 @@ import { Beats, Dusk, Nap, timeFade } from './daytime.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { DISASTER_LINES, DISASTERS } from '../data/disasters.js';
+import { BUDGET } from '../data/pacing.js';
 
 const T = 16;
 const VIEW_W = 320;
@@ -164,6 +166,7 @@ export class CampGame {
     this.timeChanges = 0;
     this._carried = new Set();
     this._ambientUsed = new Set();
+    this.walktalk = new WalkTalk([...this.lines.byId.values()].filter(l => l.kind === 'walktalk'), this.seed + this.day.day);
     const s = this.m.stefy;
     const start = this.data.map.SPOTS.start;
     s.x = start[0] * T;
@@ -304,6 +307,8 @@ export class CampGame {
     const a = list.find(x => !this._ambientUsed.has(x.id) && this._ambientArmed[x.id] !== undefined &&
       this.t - this._ambientArmed[x.id] <= AMBIENT_WINDOW_S && this._canSpeak(this.lineWho(x.id)));
     if (!a) return;
+    // ambient talk needs room under the new-bubbles budget (an exchange also for its reply)
+    if (this.bub.records.filter(r => r.start > this.t - 60).length > BUDGET.newBubblesPer60s - 3) return;
     delete this._ambientArmed[a.id];
     const conv = 'amb:' + a.id;
     if (!this.say(a.id, 'overheard', this.lineWho(a.id), null, conv)) return;
@@ -737,6 +742,7 @@ export class CampGame {
     this.hints.update(this, dt, paused);
     this._ambient(dt, paused || !!this.m.mikkel.order || this.nap.phase !== null);
     if (this.jobs.progressT === this.t) this.hints.reset();
+    this.walktalk.update(this, dt, moved);
     this.bub.update(dt, moved);
     this._camera(dt);
   }
@@ -863,6 +869,7 @@ export class CampGame {
   _restore(d) {
     const m = this.m;
     this.rng.state = d.rng >>> 0;
+    this.walktalk.restore(d.walktalk);
     for (const b of d.beat) {
       const beat = this.day.beats.find(x => x.id === b);
       // a beat since removed (emmaSea, 4 Dec) still counts as fired: a beat that waits `unless` it stays shut

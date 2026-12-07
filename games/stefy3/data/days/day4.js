@@ -1,5 +1,6 @@
 /** day4.js - day 4 (The storm, about 8 min): a fallen nest, Liiv and brambuska with Charmie, then wind, rain and the power out */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 4 };
 const STORY = { kind: 'story', needed: true, day: 4 };
@@ -122,6 +123,7 @@ export const DAY4 = {
     { id: 'amb4_bram', since: 'j18', reply: 'amb4_bram_s' },
     { id: 'amb4_emma', area: 'cove' },
     { id: 'amb4_cyc', since: 'j19' },
+    ...OVERHEARD_AMBIENT[4],
   ],
 
   lines: [

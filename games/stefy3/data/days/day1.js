@@ -1,5 +1,6 @@
 /** day1.js - day 1 (Opening, about 8 min): the script beat by beat (gate 2 §3), its 6 jobs (gate 4b), the dusk and the porch */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 1 };
 const STORY = { kind: 'story', needed: true, day: 1 };
@@ -133,6 +134,7 @@ export const DAY1 = {
     { id: 'amb_first', after: 'free', reply: 'amb_first_s' },
     { id: 'amb_emma', area: 'cove', since: 'j4' },
     { id: 'amb_cyc', since: 'j5' },
+    ...OVERHEARD_AMBIENT[1],
   ],
 
   lines: [

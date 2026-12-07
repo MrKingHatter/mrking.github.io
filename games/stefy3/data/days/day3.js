@@ -1,5 +1,6 @@
 /** day3.js - day 3 (Carbonara night, about 7 min): the bar opens, Ricky and his opinions, a pizza, the bridge over the stream, the wasps */
 import { line } from '../line.js';
+import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 3 };
 const STORY = { kind: 'story', needed: true, day: 3 };
@@ -111,6 +112,7 @@ export const DAY3 = {
     { id: 'amb3_cyc', since: 'j13' },
     { id: 'amb3_emma', area: 'cove' },
     { id: 'amb3_tom', since: 'j15', reply: 'amb3_tom_s' },
+    ...OVERHEARD_AMBIENT[3],
   ],
 
   lines: [
