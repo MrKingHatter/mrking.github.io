@@ -146,7 +146,7 @@ export const DAY1 = {
     line('b_mikkel', 'M', 'Your new staff! I work for carbonara.', STORY),
     line('b_rules', 'S', 'Rules, staff. You do tall and heavy. I do the guests and the small stuff.', STORY),
     line('b_boss', 'M', 'And you\'re the boss?', STORY),
-    line('b_lights', 'S', 'And I\'m the boss. Those lights go up there.', STORY),
+    line('b_lights', 'S', 'And I\'m the boss. Those lights: up the pole.', STORY),
     line('j2_undo', 'M', 'Let me. I\'m taller than 170.', { ...JOB, tags: ['joke:height'] }),
     line('j2_done', 'M', 'There. Being tall is finally useful.', REACT),
     line('b_emma', 'emma', 'Hi Stefy! My pole is stuck in the pine.', STORY),
@@ -183,7 +183,7 @@ export const DAY1 = {
     line('po_s', 'S', 'Don\'t \'smukke\' me. I\'m your boss. ...Godnat.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
     // Hints: Mikkel names the area (not needed: optional help).
     line('h_j1', 'M', '...the C. Somewhere by the gate?', { kind: 'work', day: 1 }),
-    line('h_j2', 'M', '...the lights, by reception?', { kind: 'work', day: 1 }),
+    line('h_j2', 'M', '...the lights pole, left of reception?', { kind: 'work', day: 1 }),
     line('h_j3', 'M', '...the ladder, by the shed?', { kind: 'work', day: 1 }),
     line('h_chair', 'M', '...Emma\'s chair, to Emma?', { kind: 'work', day: 1 }),
     line('h_j4', 'M', '...Emma\'s tent, to the cove?', { kind: 'work', day: 1 }),
@@ -196,7 +196,7 @@ export const DAY1 = {
     line('h_j6_held', 'M', '...that wrench, to the shower?', { kind: 'work', day: 1 }),
     // R: what was the job again (her own words; the last one says it is the last)
     line('r_j1', 'S', 'My sign lost its C. Where did it go?', { kind: 'work', day: 1 }),
-    line('r_j2', 'S', 'The lights go up over reception. Mikkel\'s job.', { kind: 'work', day: 1 }),
+    line('r_j2', 'S', 'The lights, up the pole left of reception. Mikkel\'s job.', { kind: 'work', day: 1 }),
     line('r_j3', 'S', 'Emma\'s tent pole is stuck in the pine.', { kind: 'work', day: 1 }),
     line('r_chair', 'S', 'Emma wants her chair, right next to her.', { kind: 'work', day: 1 }),
     // R with the job's thing already in hand: where it goes, in her words

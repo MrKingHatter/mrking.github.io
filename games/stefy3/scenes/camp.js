@@ -768,9 +768,9 @@ export class CampScene extends Scene {
       return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
-    // day 5 on: a place on screen with nothing to fetch first carries the banner itself (blind d5-1b: "E: Liiv's tent"
-    // hung over Mikkel, nowhere near the tent)
-    const pb = g.day.day >= 5 && !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
+    // a place on screen with nothing to fetch first carries the banner itself (blind d5-1b: "E: Liiv's tent" hung over
+    // Mikkel, nowhere near the tent; L1-b1-1b: "E: string lights" over him at the counter, not over the lights' pole)
+    const pb = !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
     const over = pb && way(placeRef) === '' ? pb : null;
     const benchWayN = (nv) => (ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: g.porchId }, nv) : '');
     const benchWay = benchWayN(3);
