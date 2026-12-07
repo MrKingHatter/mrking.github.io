@@ -311,13 +311,18 @@ export function register(registerArt) {
   registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });
   registerArt('obj:hammock', { frames: [makeHammock()], bake: true });
   registerArt('obj:crates', { frames: [makeCrates()] });
-  registerArt('obj:stash', { frames: [makeStash(false), makeStash(true)], bake: true });
+  // day 7: the stash given back is an empty mat (blind d7-1d: "the stash is empty" over a full one)
+  registerArt('obj:stash', { frames: [makeStash(false), makeStash(true), makeStash(false, true)], bake: true,
+    frame: (g) => (g.m.built.has('stashBack') ? 2 : 0) });
   registerArt('obj:firstAid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true });
   registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true });
   registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true });
   registerArt('obj:basket', { frames: [makeBasket(false), makeBasket(true)], bake: true });
-  registerArt('obj:stage', { frames: [makeStage(0), makeStage(1), makeStage(2)], bake: true,
-    frame: (g) => (g.m.built.has('stageFull') ? 2 : g.jobs.get('j36')?.steps[0]?.done ? 1 : 0) });
+  registerArt('obj:stage', { frames: [makeStage(0), makeStage(1), makeStage(1, true), makeStage(2, true)], bake: true,
+    frame: (g) => {
+      const st = g.jobs.get('j36')?.steps;
+      return g.m.built.has('stageFull') ? 3 : st?.[1]?.done ? 2 : st?.[0]?.done ? 1 : 0;
+    } });
   registerArt('obj:bunting', { frames: [makeBunting()], bake: true, overhead: true });
   // day 2's objects and pitches (after the layers above: the flower box's frame follows its job)
   registerDay2(registerArt);

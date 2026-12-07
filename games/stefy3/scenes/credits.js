@@ -10,6 +10,8 @@ const TOP = 32;
 const BOTTOM = 124;
 const ROLL_PX_S = 9;
 const ROW = 11;
+// the album's caption strip sits this far below the roll's bottom edge (blind d7-1d: the names ran into it)
+const ALBUM_Y = BOTTOM + 14;
 // each album photo stays this long; the title comes this long after the last name has rolled off
 const PHOTO_S = 3.2;
 const AFTER_S = 3;
@@ -79,14 +81,14 @@ export class CreditsScene extends Scene {
       drawText(ctx, r, 160 - textWidth(r) / 2, y, i === 0 ? '#ffe9a8' : '#f6ecd8', '#120c18');
     });
     ctx.restore();
-    // the album under the names: one photo's caption at a time on a polaroid strip
+    // the album under the names, clear of their roll: one photo's caption at a time on a polaroid strip
     {
       const a = this._album.length ? this._album[Math.floor(this._t / PHOTO_S) % this._album.length] : null;
       // a week with no mix-ups keeps an empty album: the strip says so
-      const text = a ? `Day ${a.day}: ${a.caption}` : 'The album: no mix-ups all week. Suspicious.';
+      const text = a ? `From the album, day ${a.day}: ${a.caption}` : 'The album: no mix-ups all week. Suspicious.';
       const w = Math.min(300, textWidth(text) + 10);
-      uiBox(ctx, 'polaroid', 160 - w / 2, 130, w, 14, '#ffffff', COLORS.uiDark);
-      drawText(ctx, text, 165 - w / 2, 132, COLORS.text);
+      uiBox(ctx, 'polaroid', 160 - w / 2, ALBUM_Y, w, 14, '#ffffff', COLORS.uiDark);
+      drawText(ctx, text, 165 - w / 2, ALBUM_Y + 2, COLORS.text);
     }
     if (this._t >= DEAF_S) {
       const ink = inkOf('keybar');

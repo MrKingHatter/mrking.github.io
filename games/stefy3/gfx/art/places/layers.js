@@ -359,11 +359,11 @@ export function makeCrates() {
 }
 
 /** The seagull's stash on the roof: a sock, a sun hat, a spoon, a penguin wing, a flip-flop; half (frame 0) or all. */
-export function makeStash(all) {
+export function makeStash(all, empty = false) {
   const s = spr(30, 14);
   for (let y = 0; y < 14; y++) for (let x = 0; x < 30; x++) if (inEllipse(x, y, 15, 10, 13, 3.5)) s.set(x, y, (x + y) % 3 ? P.W1 : P.W2);
   const things = [[4, 4, 5, 3, P.GOLD], [11, 5, 3, 4, P.OL_PINK], [17, 4, 6, 2, P.CHAR_V], [24, 5, 3, 3, P.CHAR_D], [8, 2, 4, 2, P.CHAR_X_LC]];
-  for (const [x, y, w, h, c] of all ? things : things.slice(0, 3)) s.rect(x, y, w, h, c);
+  for (const [x, y, w, h, c] of empty ? [] : all ? things : things.slice(0, 3)) s.rect(x, y, w, h, c);
   s.outline();
   return s;
 }
@@ -450,8 +450,11 @@ export function makeBasket(tom) {
   return s;
 }
 
-/** The festa stage (days 6-7): half built (frame 0), built and decorated (1), lit for the festa (2). */
-export function makeStage(stage) {
+/**
+ * The festa stage (days 6-7): half built (stage 0), built and decorated (1), lit for the festa (2): a second string of
+ * big coloured bulbs under the flags; `flowers` puts her flowers along its front (day 7's step 2).
+ */
+export function makeStage(stage, flowers = false) {
   const w = 72;
   const s = spr(w, 40);
   const planks = stage === 0 ? 4 : 8;
@@ -470,7 +473,23 @@ export function makeStage(stage) {
         s.rect(x - 1, y + 1, 3, 1, c);
         s.set(x, y + 2, c);
       }
-      if (stage === 2 && x % 7 === 3) s.set(x, y + 1, P.BULB);
+    }
+  }
+  if (stage === 2) {
+    // the festa lights: a lower loop, one big bulb every 6 px, in turn gold, pink, blue and warm white
+    const cols = [P.GOLD, P.OL_PINK, P.CHAR_D, P.BULB];
+    for (let x = 5; x < 67; x++) {
+      const y = 11 + Math.round(4 * Math.sin(((x - 5) / 61) * Math.PI));
+      s.set(x, y, P.WIRE);
+      if (x % 6 === 2) s.rect(x - 1, y + 1, 2, 2, cols[Math.floor(x / 6) % 4]);
+    }
+  }
+  if (flowers) {
+    const cols = [P.OL_PINK, P.GOLD, P.CHAR_L, P.CHAR_D, P.CHAR_E];
+    for (let i = 0; i < 9; i++) {
+      const x = 5 + i * 7;
+      s.set(x, 23, P.G2);
+      s.rect(x - 1, 21, 2, 2, cols[i % cols.length]);
     }
   }
   s.outline();

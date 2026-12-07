@@ -57,10 +57,7 @@ export function makeCookingCard() {
 export function makeCredits() {
   const s = canvas(W, H);
   rect(s, 0, 0, W, H, P.UI_PANEL);
-  for (const [x, y] of [[20, 20], [292, 20], [20, 152], [292, 152]]) {
-    rect(s, x, y, 8, 8, P.CHIP_BORDER);
-    rect(s, x + (x < 100 ? 2 : 0), y + (y < 100 ? 2 : 0), 6, 6, P.UI_PANEL);
-  }
+  // no corner marks: they framed the whole screen like an empty photo (blind d7-1d)
   const flowers = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_D];
   for (let x = 40; x < 280; x++) {
     const y = 18 + Math.round(4 * Math.sin(((x - 40) / 240) * Math.PI));

@@ -1,14 +1,15 @@
 /** day7.js - the day 7 pieces drawn in the places style: the festa lights, the festa table (bare, with dinner, with the cake), the pot, the cake, the fireworks box, the forget-me-not */
 import { P, spr } from './kit.js';
 
-/** The festa lights, coiled on the ground by reception: a loop of wire with bulbs. */
+/** The festa lights, coiled on the ground by reception: a loop of wire with big coloured bulbs (blind d7-1a: read as dirt). */
 export function makeFestaLights() {
   const s = spr(10, 8);
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
-    s.set(5 + Math.round(Math.cos(a) * 4), 4 + Math.round(Math.sin(a) * 2.5), P.WIRE);
+    s.set(5 + Math.round(Math.cos(a) * 4), 4 + Math.round(Math.sin(a) * 2.5), P.G3);
   }
-  for (const [x, y] of [[1, 4], [5, 1], [9, 4], [5, 7], [3, 2], [7, 6]]) s.set(x, y, P.BULB);
+  const cols = [P.GOLD, P.OL_PINK, P.CHAR_D, P.BULB, P.CHAR_O, P.OL_LIGHT];
+  [[0, 3], [4, 0], [8, 3], [4, 6], [2, 1], [6, 5]].forEach(([x, y], i) => s.rect(x, y, 2, 2, cols[i]));
   s.outline();
   return s;
 }
