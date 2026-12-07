@@ -50,6 +50,8 @@ const HARM = {
 const HAT = { off: () => [0, 96, 0, 96, 0, 96, 0, 96], soft: () => [0, 0, 0, 96, 0, 0, 0, 96] };
 const KICK = { two: () => [36, 0, 0, 0, 36, 0, 0, 0] };
 
+// hold: the section's last bass note rings through its final step, so the loop seam is not a bare rest
+const held = (steps, hold) => (hold ? [...steps.slice(0, -2), [steps[steps.length - 2], 2]] : steps);
 const bars = (chords, make) => chords.flatMap(c => make(CHORD[c]));
 const lift = (steps, k) => steps.map(s => (Array.isArray(s) ? [s[0] + k, s[1]] : s ? s + k : 0));
 const late = (steps, n) => steps.map((_, i) => steps[(i - n + steps.length) % steps.length]);
@@ -63,7 +65,7 @@ function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1 }) {
   const section = (mel, chords) => {
     const out = { steps: mel.length };
     for (const [name, p] of Object.entries(parts)) {
-      let steps = p.melody ? mel : p.echo ? late(mel, p.echo) : p.bass ? bars(chords, BASS[p.bass]) :
+      let steps = p.melody ? mel : p.echo ? late(mel, p.echo) : p.bass ? held(bars(chords, BASS[p.bass]), p.hold) :
         p.harm ? bars(chords, HARM[p.harm]) : p.hat ? bars(chords, HAT[p.hat]) : bars(chords, KICK[p.kick]);
       if (p.lift) steps = lift(steps, p.lift);
       out[name] = steps;
@@ -115,7 +117,7 @@ export const TRACKS = {
       bass: V('triangle', 0.28, 0.9, 0.003, 0.08, 0.7, 0.04), harm: V('triangle', 0.07, 0.6, 0.003, 0.06, 0.5, 0.04),
       hat: V('noise', 0.025, 0.25, 0.002, 0.03, 0, 0.02),
     },
-    parts: { lead: { melody: true }, echo: { echo: 2, lift: 12 }, bass: { bass: 'bounce' }, harm: { harm: 'offbeat' }, hat: { hat: 'off' } },
+    parts: { lead: { melody: true }, echo: { echo: 2, lift: 12 }, bass: { bass: 'bounce', hold: true }, harm: { harm: 'offbeat' }, hat: { hat: 'off' } },
   }),
   // Day 3, carbonara night: the working tune at a kitchen pace, a softer echo a fifth up, the bass still bouncing.
   cook: variant({
@@ -125,7 +127,7 @@ export const TRACKS = {
       bass: V('triangle', 0.28, 0.9, 0.003, 0.08, 0.7, 0.04), harm: V('triangle', 0.07, 0.6, 0.003, 0.06, 0.5, 0.04),
       hat: V('noise', 0.02, 0.25, 0.002, 0.03, 0, 0.02),
     },
-    parts: { lead: { melody: true }, echo: { echo: 2, lift: 7 }, bass: { bass: 'bounce' }, harm: { harm: 'offbeat' }, hat: { hat: 'soft' } },
+    parts: { lead: { melody: true }, echo: { echo: 2, lift: 7 }, bass: { bass: 'bounce', hold: true }, harm: { harm: 'offbeat' }, hat: { hat: 'soft' } },
   }),
   // Dusk: slower and warmer; the lights come on.
   dusk: variant({
