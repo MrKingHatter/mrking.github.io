@@ -64,6 +64,14 @@ export function torchFeature(dark, opts = {}) {
           ctx.beginPath();
           ctx.arc(lx, ly, l.r, 0, Math.PI * 2);
           ctx.fill();
+          // a pulsing warm core: the glow reads in the dark (blind d6-1e: the first tuft was invisible)
+          const core = ctx.createRadialGradient(lx, ly, 0, lx, ly, l.r * 0.7);
+          core.addColorStop(0, `rgba(255,228,150,${0.45 + 0.2 * Math.sin(g.t * 5)})`);
+          core.addColorStop(1, 'rgba(255,228,150,0)');
+          ctx.fillStyle = core;
+          ctx.beginPath();
+          ctx.arc(lx, ly, l.r * 0.7, 0, Math.PI * 2);
+          ctx.fill();
         }
         return;
       }

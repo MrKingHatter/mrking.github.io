@@ -725,7 +725,10 @@ export class CampScene extends Scene {
       // off screen: the true way from her, by the nearest of eight directions (blind d3-3: due west read "up-left"), and
       // the area it lies in (blind d4-1: a compass word alone sent her round in circles)
       const where = areaAt(g.m, b.x + b.w / 2, b.y + b.h - 1);
-      const route = g.day.day >= 5 ? this._hintRoute(g, ref, b) : null;
+      const trail = g.day.nightShift && /^(fluff|tomBasket)/.test(ic.place);
+      const route = g.day.day >= 5 && !trail ? this._hintRoute(g, ref, b) : null;
+      // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
+      if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
       if (route) return ` (${route.dir}${route.via ? `, via ${route.via}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
       return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };

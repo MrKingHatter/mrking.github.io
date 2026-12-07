@@ -2,7 +2,8 @@
 import { torchFeature } from './torch.js';
 import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
-import { rebuildMask, besideActor, distToBox } from './model.js';
+import { rebuildMask, besideActor, distToBox, REACH } from './model.js';
+import { pressE } from './orders.js';
 
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
 // where Tom sleeps: the basket's middle, feet on its rim (tile coords)
@@ -26,6 +27,17 @@ const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
 const NEAR_PX = 110;
 // his torch's reach (torchFeature's radius below)
 const LIGHT_PX = 60;
+// she stands in his light when she is this close to its centre (a little inside the drawn edge)
+const IN_LIGHT_PX = LIGHT_PX - 4;
+// his step on a place this near her (a place outside her reach) is done by E in one go
+const HIS_STEP_PX = 220;
+
+/** She stands inside his drawn circle: what she can reach from there is lit. */
+const herLight = (g) => {
+  const k = g.m.mikkel;
+  const s = g.m.stefy;
+  return darkNow(g) && k.present && Math.hypot(s.x - k.x, s.y - (k.y - 8)) <= IN_LIGHT_PX;
+};
 
 function day6Feature() {
   return {
@@ -121,7 +133,21 @@ function day6Feature() {
         const st = g.jobs.nextStep(job);
         const o = st && st.who === 'S' && st.kind === 'use' && g.m.objects.get(st.place);
         if (!o || !o.visible || Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) > NEAR_PX) continue;
-        if (distToBox(g.m.mikkel.x, g.m.mikkel.y - 8, o) > LIGHT_PX) return o;
+        // in his drawn circle and within reach is lit (blind d6-1e: "too dark" beside him, inside the light)
+        if (herLight(g) && distToBox(s.x, s.y, o) <= REACH + 4) continue;
+        if (distToBox(g.m.mikkel.x, g.m.mikkel.y - 8, o) > LIGHT_PX + 8) return o;
+      }
+      return null;
+    },
+
+    /** His step on a place near her that she cannot reach (the planks): the place's object, or null. */
+    _hisPlace(g) {
+      if (!darkNow(g) || !g.m.mikkel.present) return null;
+      const s = g.m.stefy;
+      for (const job of g.jobs.openJobs()) {
+        const st = g.jobs.nextStep(job);
+        const o = st && st.who === 'M' && st.kind === 'use' && VERB[st.place] && g.m.objects.get(st.place);
+        if (o && o.visible && Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) <= HIS_STEP_PX) return o;
       }
       return null;
     },
@@ -137,6 +163,10 @@ function day6Feature() {
       // Space on nothing where her work is outside his light: he comes, and she hears why (blind d6-1c: the bunting did nothing)
       const k = g.m.mikkel;
       if (!t && !k.held && !k.order && this._outsideLight(g)) {
+        if (herLight(g)) {
+          g.say('w6_closer_s', 'reply', 'S');
+          return true;
+        }
         const spot = besideActor(g.m, s, k);
         if (spot) k.talkTo = spot;
         g.say('w6_dark_s', 'reply', 'S');
@@ -152,8 +182,11 @@ function day6Feature() {
         g.say(not, 'reply', 'M');
         return true;
       }
-      // E on nothing in the dark: he comes to her, so her work is in his light
       const k = g.m.mikkel;
+      // E on nothing with his step (the planks) in sight: he does it, as the banner says (blind d6-1e: it only called him)
+      const his = !t && !k.held && this._hisPlace(g);
+      if (his) return pressE(g, { type: 'obj', id: his.id });
+      // E on nothing in the dark: he comes to her, so her work is in his light
       if (darkNow(g) && !t && !k.held && !k.order && k.present) {
         const spot = besideActor(g.m, g.m.stefy, k);
         if (spot) k.talkTo = spot;
@@ -166,7 +199,29 @@ function day6Feature() {
     onStepDone(g, job, step) {
       g.bag ||= {};
       if (job.id === 'j31' && step === job.steps[2]) g.bag['letter E'] = 1;
+      // a tuft picked up: a sound and a rising sparkle where it was (blind d6-1e: it just vanished)
+      const o = FLUFF.includes(step.place) && g.m.objects.get(step.place);
+      if (o) {
+        g.sfx('pickup');
+        this.spark = { x: o.x + o.w / 2, y: o.y + o.h / 2, t: g.t };
+      }
+      if (step.place === 'stagePlanks') g.say('j35_p', 'reply', 'M');
       this._sync(g);
+    },
+
+    renderOver(ctx, g, tx, ty) {
+      const sp = this.spark;
+      if (!sp) return;
+      const a = (g.t - sp.t) / 0.8;
+      if (a >= 1) {
+        this.spark = null;
+        return;
+      }
+      ctx.fillStyle = `rgba(255,236,170,${1 - a})`;
+      for (let i = 0; i < 6; i++) {
+        const ang = i * 1.05;
+        ctx.fillRect(Math.round(tx(sp.x) + Math.cos(ang) * (3 + a * 9)), Math.round(ty(sp.y) - 2 - a * 8 + Math.sin(ang) * 4), 2, 2);
+      }
     },
 
     onJobDone(g) {
@@ -183,7 +238,10 @@ function day6Feature() {
       if (g.nap.phase === 'settle' && !g.m.stefy.busy) return [{ key: 'Wait', text: 'stand still: a short nap comes' }];
       if (t?.type !== 'obj') {
         // dark and her next place is near but outside his light (it cannot be picked): say how to bring the light
-        if (t || !this._outsideLight(g)) return null;
+        if (t) return null;
+        const his = this._hisPlace(g);
+        if (his) return [{ key: 'E', text: 'Mikkel, ' + VERB[his.id] }];
+        if (herLight(g) || !this._outsideLight(g)) return null;
         return [{ key: 'E', text: 'call Mikkel: she works in his light' }];
       }
       for (const job of g.jobs.openJobs()) {
@@ -215,6 +273,8 @@ export function day6Features() {
         if (!darkNow(g)) return undefined;
         // Tom asleep never takes the outline from his basket (blind d6-1d: "talk to Tom" did nothing)
         if (ref.type === 'person' && ref.id === 'tom' && g.jobs.get('j34')?.state === 'open') return false;
+        // she stands in his drawn circle: what is in her reach is lit
+        if (herLight(g)) return true;
         if (ref.type !== 'obj') return undefined;
         if (glowing(g)?.id === ref.id) return true;
         return hisStep(g, ref.id) ? true : undefined;
