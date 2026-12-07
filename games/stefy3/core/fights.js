@@ -8,10 +8,33 @@ const TELEGRAPH_S = 1;
 const WINDOW_S = 1.5;
 const HIT_PX = 14;
 const STAMP_PX = 40;
+const RUNOFF_S = 2;
+
+/** A small boar at screen (x, y) = the middle of its body: body, head, snout, tusk, ear, tail, legs trotting with `phase`; d = 1 faces right. */
+function drawBoar(ctx, x, y, d, phase, color) {
+  const px = (dx, w) => Math.round(d > 0 ? x + dx : x - dx - w);
+  const bob = Math.round(Math.sin(phase));
+  ctx.fillStyle = '#2a1a0e';
+  ctx.fillRect(px(-4, 2), Math.round(y + 3 + (bob > 0 ? 1 : 0)), 2, 3);
+  ctx.fillRect(px(-1, 2), Math.round(y + 3 + (bob > 0 ? 0 : 1)), 2, 3);
+  ctx.fillRect(px(2, 2), Math.round(y + 3 + (bob > 0 ? 1 : 0)), 2, 3);
+  ctx.fillRect(px(5, 2), Math.round(y + 3 + (bob > 0 ? 0 : 1)), 2, 3);
+  ctx.fillStyle = color;
+  ctx.fillRect(px(-6, 12), Math.round(y - 3), 12, 7);
+  ctx.fillRect(px(5, 5), Math.round(y - 2), 5, 6);
+  ctx.fillStyle = '#3a2814';
+  ctx.fillRect(px(-6, 3), Math.round(y - 4), 3, 2);
+  ctx.fillRect(px(6, 2), Math.round(y - 4), 2, 2);
+  ctx.fillRect(px(9, 3), Math.round(y), 3, 3);
+  ctx.fillStyle = '#f4ecd8';
+  ctx.fillRect(px(9, 2), Math.round(y + 3), 1, 2);
+  ctx.fillStyle = '#05040a';
+  ctx.fillRect(px(8, 1), Math.round(y - 1), 1, 1);
+}
 
 /** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g), offer (false: he never offers to take over) }. */
 export function fightFeature(opts = {}) {
-  const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', ...opts };
+  const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', dodge: 'step out of the shadow', ...opts };
   return {
     id: 'fight',
     state: 'idle',
@@ -87,6 +110,7 @@ export function fightFeature(opts = {}) {
       if (this.stamps >= 3 && this.blocked) {
         this.state = 'won';
         this.won = true;
+        this.wonAt = g.t;
         g.m.stefy.pose = null;
         g.say(o.wonLine, 'reply', 'S');
         g.ev('yard', 'fight');
@@ -135,7 +159,7 @@ export function fightFeature(opts = {}) {
       if (this.offered) return [{ key: 'E', text: 'yes, Mikkel takes it (photo)', short: 'yes, Mikkel' }, { key: 'Q/Space', text: 'no, I stamp it myself', short: 'no, I stamp' }];
       if (this.state === 'telegraph') {
         return this.diveBlocked ? [{ key: 'Q', text: 'wait: Mikkel blocks this one' }] :
-          [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: 'step out of the shadow' }];
+          [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: o.dodge }];
       }
       if (this.state === 'landed') return [{ key: 'Q', text: `stamp on it now! (${this.stamps}/3)` }];
       if (this.stamps >= 3) return [{ key: 'E', text: 'when the shadow grows: Mikkel, block!' }];
@@ -161,6 +185,12 @@ export function fightFeature(opts = {}) {
       drawText(ctx, cue, x + 3, y + 1, COLORS.key);
     },
     renderWorld(ctx, g, tx, ty) {
+      // the boar's run-off: it dashes away from where the last stamp landed
+      if (o.shape === 'boar' && this.state === 'won' && this.spot && g.t - this.wonAt < RUNOFF_S) {
+        const dt = g.t - this.wonAt;
+        drawBoar(ctx, tx(this.spot.x + dt * 80), ty(this.spot.y - 8 - Math.abs(Math.sin(dt * 18)) * 2), 1, dt * 18, o.color);
+        return;
+      }
       if (!this.active || !this.spot) return;
       const p = g.m.objects.get(o.perch);
       let gx = p.x + 8 + Math.cos(g.t * 2) * 30;
@@ -173,6 +203,11 @@ export function fightFeature(opts = {}) {
       if (this.state === 'landed') {
         gx = this.spot.x;
         gy = this.spot.y - 8;
+      }
+      if (o.shape === 'boar') {
+        // it faces the way it circles (the cosine's slope), trotting
+        drawBoar(ctx, tx(gx), ty(gy), -Math.sin(g.t * 2) >= 0 ? 1 : -1, g.t * 10, o.color);
+        return;
       }
       ctx.fillStyle = o.color;
       ctx.fillRect(tx(gx - 5), ty(gy - 3), 10, 6);

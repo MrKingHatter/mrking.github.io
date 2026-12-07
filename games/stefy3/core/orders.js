@@ -331,7 +331,8 @@ function finishOrder(g, o) {
   }
   if (o.thing && k.carrying) dropAt(g, o.thing, k.x, k.y);
   if (out.type === 'blocked') g.say('w_blocked', 'work', 'M');
-  else {
+  // a place he was sent to whose step is done meanwhile (the planks laid twice) is no refusal: nothing is said
+  else if (o.kind !== 'use') {
     faceStefy(g);
     g.say(g.jobs.elsewhere('M', o.thing) || g.refusal(), 'work', 'M');
   }

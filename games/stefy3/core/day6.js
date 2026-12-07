@@ -76,14 +76,16 @@ function day6Feature() {
         towel: g.jobs.get('j32')?.state === 'open',
         mannequin: this._shown(g, 'j32'),
         bin: this._shown(g, 'j33'),
-        tomBasket: this._shown(g, 'j34'),
         stagePlanks: this._shown(g, 'j35') && !this._stepDone(g, 'j35', 'stagePlanks'),
         stage: this._stepDone(g, 'j35', 'stagePlanks'),
         bunting: m.done.has('j35'),
         duckie: false,
         cyclamen: false,
       };
-      for (const id of FLUFF) want[id] = this._shown(g, 'j34') && !this._stepDone(g, 'j34', id);
+      // only the next tuft shows (and glows): a tuft out of order is a look, not a step (blind d6-1d)
+      const next = this._shown(g, 'j34') && g.jobs.get('j34').state === 'open' ? g.jobs.nextStep(g.jobs.get('j34'))?.place : null;
+      for (const id of FLUFF) want[id] = id === next;
+      want.tomBasket = this._shown(g, 'j34') && (next === 'tomBasket' || m.done.has('j34'));
       const j31 = g.jobs.get('j31');
       g.bag ||= {};
       // the key is in her bag from the stash until the shed's lock takes it
@@ -97,7 +99,7 @@ function day6Feature() {
         changed = true;
       }
       const tom = m.people.get('tom');
-      const here = this._shown(g, 'j34') && !m.done.has('j34');
+      const here = want.tomBasket && !m.done.has('j34');
       if (tom && tom.visible !== here) {
         tom.visible = here;
         changed = true;
@@ -111,12 +113,33 @@ function day6Feature() {
       return notYours(g, t, who);
     },
 
+    /** In the dark: her next place is near but outside his light (it cannot be picked); null otherwise. */
+    _outsideLight(g) {
+      if (!darkNow(g) || !g.m.mikkel.present) return null;
+      const s = g.m.stefy;
+      for (const job of g.jobs.openJobs()) {
+        const st = g.jobs.nextStep(job);
+        const o = st && st.who === 'S' && st.kind === 'use' && g.m.objects.get(st.place);
+        if (!o || !o.visible || Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) > NEAR_PX) continue;
+        if (distToBox(g.m.mikkel.x, g.m.mikkel.y - 8, o) > LIGHT_PX) return o;
+      }
+      return null;
+    },
+
     onSpace(g, t) {
       const s = g.m.stefy;
       if (s.busy || s.pose) return false;
       const not = this._notYours(g, t, 'S');
       if (not) {
         g.say(not, 'reply', 'S');
+        return true;
+      }
+      // Space on nothing where her work is outside his light: he comes, and she hears why (blind d6-1c: the bunting did nothing)
+      const k = g.m.mikkel;
+      if (!t && !k.held && !k.order && this._outsideLight(g)) {
+        const spot = besideActor(g.m, s, k);
+        if (spot) k.talkTo = spot;
+        g.say('w6_dark_s', 'reply', 'S');
         return true;
       }
       return false;
@@ -156,17 +179,12 @@ function day6Feature() {
 
     keybar(g, t) {
       if (g.m.stefy.carrying) return null;
+      // the nap is coming by itself: say so (blind d6-1c: a 15 s wait with no cue)
+      if (g.nap.phase === 'settle' && !g.m.stefy.busy) return [{ key: 'Wait', text: 'stand still: a short nap comes' }];
       if (t?.type !== 'obj') {
         // dark and her next place is near but outside his light (it cannot be picked): say how to bring the light
-        if (t || !darkNow(g) || !g.m.mikkel.present) return null;
-        const s = g.m.stefy;
-        for (const job of g.jobs.openJobs()) {
-          const st = g.jobs.nextStep(job);
-          const o = st && st.who === 'S' && st.kind === 'use' && g.m.objects.get(st.place);
-          if (!o || !o.visible || Math.hypot(o.x + o.w / 2 - s.x, o.y + o.h / 2 - s.y) > NEAR_PX) continue;
-          if (distToBox(g.m.mikkel.x, g.m.mikkel.y - 8, o) > LIGHT_PX) return [{ key: 'E', text: 'call Mikkel: she works in his light' }];
-        }
-        return null;
+        if (t || !this._outsideLight(g)) return null;
+        return [{ key: 'E', text: 'call Mikkel: she works in his light' }];
       }
       for (const job of g.jobs.openJobs()) {
         const st = g.jobs.nextStep(job);
@@ -181,11 +199,34 @@ function day6Feature() {
 
 /** Day 6's features: the torch's dark first (the only one that vetoes targets), the boar's fight, then the day's own mechanics. */
 export function day6Features() {
+  // the next tuft, the basket and his planks work outside his light: they glow, or the step is his
+  const hisStep = (g, id) => g.jobs.openJobs().some(job => {
+    const st = g.jobs.nextStep(job);
+    return st && st.who === 'M' && st.place === id;
+  });
+  const glowing = (g) => {
+    const st = g.jobs.get('j34')?.state === 'open' && g.jobs.nextStep(g.jobs.get('j34'));
+    return st && st.who === 'S' ? g.m.objects.get(st.place) : null;
+  };
   return [
-    torchFeature(null, { on: darkNow, alpha: 0.92, radius: LIGHT_PX }),
+    torchFeature(null, {
+      on: darkNow, alpha: 0.92, radius: LIGHT_PX,
+      rule: (g, ref) => {
+        if (!darkNow(g)) return undefined;
+        // Tom asleep never takes the outline from his basket (blind d6-1d: "talk to Tom" did nothing)
+        if (ref.type === 'person' && ref.id === 'tom' && g.jobs.get('j34')?.state === 'open') return false;
+        if (ref.type !== 'obj') return undefined;
+        if (glowing(g)?.id === ref.id) return true;
+        return hisStep(g, ref.id) ? true : undefined;
+      },
+      lights: (g) => {
+        const o = glowing(g);
+        return o && o.visible ? [{ x: o.x + o.w / 2, y: o.y + o.h / 2, r: 22 }] : [];
+      },
+    }),
     fightFeature({
       perch: 'bin', name: 'Boar', color: '#6b4a2a', startLine: 'w6_boar_start', wonLine: 'w6_boar_won', badId: 'boarBoss',
-      block: 'w6_boar_block', stamp: 'w6_boar_stamp', hit: 'w6_boar_hit', letme: 'w6_boar_letme', mine: 'w6_boar_mine',
+      block: 'w6_boar_block', stamp: 'w6_boar_stamp', hit: 'w6_boar_hit', letme: 'w6_boar_letme', mine: 'w6_boar_mine', shape: 'boar', dodge: 'step off the dark mark',
       ready: (g) => g.jobs.get('j33')?.state === 'open',
       onWin: (g) => {
         const job = g.jobs.get('j33');
