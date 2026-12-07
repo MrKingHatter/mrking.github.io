@@ -112,6 +112,11 @@ export function fightFeature(opts = {}) {
         this.won = true;
         this.wonAt = g.t;
         g.m.stefy.pose = null;
+        // won after he had botched it: the mess is over, so Q no longer offers to undo it all night (blind L1-b5-1c)
+        for (const d of g.jobs.disasters.filter(x => x.id === o.badId)) {
+          g.bub?.cancel(d.conv, true);
+          g.jobs.disasters = g.jobs.disasters.filter(x => x !== d);
+        }
         g.say(o.wonLine, 'reply', 'S');
         g.ev('yard', 'fight');
         o.onWin?.(g);
