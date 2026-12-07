@@ -8,7 +8,7 @@ export const MIKKEL_SPEED = 84;
 
 const T = 16;
 
-const DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+export const DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
 
 /** The way from one point to another (dx, dy in px, y down) as the nearest of eight screen directions. */
 export function dirWord(dx, dy) {

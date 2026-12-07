@@ -18,6 +18,7 @@ export const WORK_LINES = [
   line('w_his', 'S', 'That\'s Mikkel\'s job.', W),
   line('w_his_none', 'S', 'I can\'t lift that. I need tall staff.', W),
   line('w_his_here', 'M', 'Here. I hold it, you point, boss.', W),
+  line('w_his_walk', 'M', 'I carry it. Walk me to its place, boss. E on that.', W),
   line('w_heavy_his', 'M', 'Too heavy for you. I move it, not you.', W),
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),

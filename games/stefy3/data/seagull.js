@@ -7,7 +7,7 @@ const STASH = [
   [4, 'The storm blew the nest apart. Stash too.', 'Rain. Wind. Seagull. Boss, I\'m not fond of it.'],
   [5, 'Half the stash! Look, a lot of treasure.', 'It dives. I block. Boss, stamp!'],
   [6, 'The shed key is in there. Clever bird.', 'The key shines in the nest. Boss, I\'ll climb.'],
-  [7, 'Everything is back! Look at the stash. It\'s empty.', 'No more thief. Boss, it was good to see it go.'],
+  [7, 'The stash. A whole week of stolen things. Not for long.', 'One last fight, boss. Then it all goes back.'],
 ];
 const STEAL = [
   [2, 'Hey! Not my penguin! Come back!', 'It flew off with the plush. Boss, run.'],

@@ -6,7 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord, areaAt, areaName, standPoint } from '../core/model.js';
+import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS } from '../core/model.js';
 import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
@@ -53,8 +53,10 @@ const FACE_OF = { S: 'stefy', M: 'mikkel' };
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
 // the festa's fireworks: [world tile x, y over the cove's water] and [screen x, y in the sky seen from the lookout]
-const FIREWORKS = [[41, 35.5, 236, 70], [45, 34.5, 280, 58], [38.5, 36.5, 200, 80]];
+const FIREWORKS = [[41, 35.5, 236, 70], [45, 34.5, 280, 58], [38.5, 36.5, 200, 80], [43, 33.5, 256, 48], [36.5, 34.8, 216, 62]];
 const FIREWORK_GAP_S = 2.4;
+// over the cove the bursts are drawn this many times their art (blind d7-1c: a few tiny sparks, easy to miss)
+const FIREWORK_NEAR_SCALE = 2;
 
 /** The part of rect a inside rect b, or null. */
 /** A solid arrowhead with a dark rim: base centred on (px, py), tip toward ang; `k` scales it (1 = 8 long, 10 wide). */
@@ -681,7 +683,10 @@ export class CampScene extends Scene {
       if (!c) return;
       const [ax, ay] = anchorOf(art, art.frames[k]);
       if (far) ctx.drawImage(c, sx - ax, sy - ay);
-      else ctx.drawImage(c, Math.round(tx(wx * T)) - ax, Math.round(ty(wy * T)) - ay);
+      else {
+        const k2 = FIREWORK_NEAR_SCALE;
+        ctx.drawImage(c, Math.round(tx(wx * T)) - ax * k2, Math.round(ty(wy * T)) - ay * k2, c.width * k2, c.height * k2);
+      }
     });
   }
 
@@ -746,7 +751,7 @@ export class CampScene extends Scene {
     const key = ic.who === 'S' ? 'Space' : 'E';
     // a thing already in someone's hands is not named again; what is off screen says which way it lies
     const inHand = !!ic.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(ic.thing);
-    const way = (ref) => {
+    const way = (ref, nv = 3) => {
       const b = boxOf(g.m, ref);
       if (!b) return '';
       const sx = tx(b.x + b.w / 2);
@@ -759,7 +764,7 @@ export class CampScene extends Scene {
       const route = g.day.day >= 5 && !trail ? this._hintRoute(g, ref, b) : null;
       // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
       if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
-      if (route) return ` (${route.dir}${route.via ? `, via ${route.via}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
+      if (route) return ` (${route.dir}${route.vias.length ? `, via ${route.vias.slice(0, nv).join(', ')}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
       return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
@@ -767,14 +772,20 @@ export class CampScene extends Scene {
     // hung over Mikkel, nowhere near the tent)
     const pb = g.day.day >= 5 && !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
     const over = pb && way(placeRef) === '' ? pb : null;
-    const benchWay = ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: g.porchId }) : '';
+    const benchWayN = (nv) => (ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: g.porchId }, nv) : '');
+    const benchWay = benchWayN(3);
     // day 5 on, the bench off screen: the banner says the walk there and is no Space prompt of its own (blind d5-1d: it
     // stood beside "Space: look at sign" with no bench in view)
-    const text = ic.porch ? (benchWay ? `Walk to the glowing bench${benchWay}` : 'Space: sit on the glowing bench') : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
-      // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
-      : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing })}, then Space: ${place}`
-      : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing })}, then ${ic.step?.lift ? 'E' : key}: ${place}`
-        : `${ic.step?.lift ? 'E' : key}: ${g.day.nightShift && ic.who === 'M' ? 'Mikkel, ' : ''}${place}${way(placeRef)}`;
+    const build = (nv) => {
+      const bw = benchWayN(nv);
+      return ic.porch ? (bw ? `Walk to the glowing bench${bw}` : 'Space: sit on the glowing bench') : ic.step?.hold ? `E: ${place}${way(placeRef, nv)}, then Space: peg it`
+        // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
+        : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing }, nv)}, then Space: ${place}`
+        : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing }, nv)}, then ${ic.step?.lift ? 'E' : key}: ${place}`
+          : `${ic.step?.lift ? 'E' : key}: ${g.day.nightShift && ic.who === 'M' ? 'Mikkel, ' : ''}${place}${way(placeRef, nv)}`;
+    };
+    // the whole way when it fits, else fewer of the areas it crosses
+    const text = [3, 2].map(build).find(tx0 => textWidth(tx0) + 6 <= 312) ?? build(1);
     const w = Math.min(312, textWidth(text) + 6);
     // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
     const bench = ic.porch && !benchWay ? g.m.objects.get(g.porchId) : null;
@@ -807,20 +818,26 @@ export class CampScene extends Scene {
     if (path?.length) {
       const first = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
       const skip = [areaAt(m, s.x, s.y), areaAt(m, b.x + b.w / 2, b.y + b.h - 1)];
-      let via = null;
+      // every area the walk crosses, in order (blind d7-1c: the first one alone, "via lower pitches", led to a dead end)
+      const vias = [];
       let px = s.x;
       let py = s.y;
       for (const p of path) {
         const n = Math.max(1, Math.ceil(Math.hypot(p.x - px, p.y - py) / 8));
-        for (let i = 1; i <= n && !via; i++) {
+        for (let i = 1; i <= n; i++) {
           const a = areaAt(m, px + ((p.x - px) * i) / n, py + ((p.y - py) * i) / n);
-          if (a && !skip.includes(a)) via = a;
+          if (a && !skip.includes(a) && !vias.includes(a)) vias.push(a);
         }
-        if (via) break;
         px = p.x;
         py = p.y;
       }
-      val = { dir: dirWord(first.x - s.x, first.y - s.y), via: via ? areaName(m, via).replace(/^the /, '') : null };
+      // the word keeps while the way turns by one step (blind d7-1d: up, up-right, up-left, left on one walk; d6 alike)
+      const ix = DIRS.indexOf(dirWord(first.x - s.x, first.y - s.y));
+      const was = this._routeDir?.ref === `${ref.type}:${ref.id}` ? this._routeDir.ix : -1;
+      const keep = was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
+      const dix = keep ? was : ix;
+      this._routeDir = { ref: `${ref.type}:${ref.id}`, ix: dix };
+      val = { dir: DIRS[dix], via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
     }
     this._route = { key, val };
     return val;

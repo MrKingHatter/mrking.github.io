@@ -2,7 +2,7 @@
 import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfActors, onActor } from './model.js';
 import { walkMikkel, followStefy, inBody, clearOfBodies } from './walk.js';
 import { refOfPlace } from './jobs.js';
-import { heldPlaceNear } from './keybar.js';
+import { heldPlaceNear, placeFor } from './keybar.js';
 
 const DO_S = 1.2;
 // day 2 on: an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
@@ -144,6 +144,12 @@ export function pressE(g, target) {
     if (m.objects.get(thing)?.heavy) {
       k.held = null;
       g.say('w_heavy_his', 'reply', 'M');
+      return true;
+    }
+    // his thing with a place waiting for it stays his "this?": he says to walk him there (blind d7-1a: he set the festa
+    // lights down at her feet, the pick looked dropped)
+    if (m.objects.get(thing)?.his && placeFor(g, thing)) {
+      g.say('w_his_walk', 'reply', 'M');
       return true;
     }
     k.held = null;

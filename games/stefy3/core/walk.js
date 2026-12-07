@@ -8,6 +8,32 @@ const FOLLOW_SIDE = 16;
 const FOLLOW_EASE = 5;
 const REPLAN_PX = 8;
 const STUCK_S = 2;
+// a corner she walks straight into is slipped round when the way is open within this many px to one side
+const SLIP_PX = 6;
+
+/**
+ * Blocked head-on (ux, uy: a unit axis): if the way ahead is free a few px to one side only (the nearer side when both),
+ * she sidesteps toward it by up to `step`, so the next frames carry her round the corner.
+ */
+function slipCorner(m, s, ux, uy, step) {
+  const px = -uy;
+  const py = ux;
+  for (let k = 1; k <= SLIP_PX; k++) {
+    for (const sg of [1, -1]) {
+      const ax = s.x + px * k * sg;
+      const ay = s.y + py * k * sg;
+      if (!m.mask.fits(ax + ux * step, ay + uy * step)) continue;
+      // the sidestep itself must be walkable all the way
+      let ok = true;
+      for (let j = 1; j <= k && ok; j++) ok = m.mask.fits(s.x + px * j * sg, s.y + py * j * sg);
+      if (!ok) continue;
+      const d = Math.min(step, k);
+      s.x += px * d * sg;
+      s.y += py * d * sg;
+      return;
+    }
+  }
+}
 
 /** Moves Stefy by input (dx, dy in -1..1) with axis-separated collision; returns the pixels moved. */
 export function walkStefy(m, dx, dy, dt) {
@@ -25,6 +51,9 @@ export function walkStefy(m, dx, dy, dt) {
   const free = !m.mask.fits(s.x, s.y);
   if (free || m.mask.fits(nx, s.y)) s.x = nx;
   if (free || m.mask.fits(s.x, ny)) s.y = ny;
+  // walking straight into a corner (a stove's edge, a table's end) slips round it when it is open just to one side
+  // (blind d7-1c: she snagged on the bar's stove twice on the way to the cove)
+  if (s.x === ox && s.y === oy && (!dx || !dy)) slipCorner(m, s, dx / l, dy / l, step);
   if (Math.abs(dx) === Math.abs(dy) && s.x !== ox && s.y !== oy) alignDiagonal(m, s, Math.sign(dx) * Math.sign(dy));
   const moved = Math.hypot(s.x - ox, s.y - oy);
   s.moved += moved;

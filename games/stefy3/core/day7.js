@@ -269,6 +269,23 @@ function day7Feature() {
       if (c) c.on = 'cake';
     },
 
+    /** The coil of festa lights twinkles where it lies (blind d7-1a: a dark coil on the sand read as dirt). */
+    renderWorld(ctx, g, tx, ty) {
+      const o = g.m.objects.get('festaLights');
+      if (!o?.visible || o.heldBy) return;
+      const cx = tx(o.x + o.w / 2);
+      const cy = ty(o.y + o.h / 2);
+      const a = 0.35 + 0.25 * Math.sin(g.t * 4);
+      ctx.fillStyle = `rgba(255,226,150,${a.toFixed(2)})`;
+      ctx.fillRect(Math.round(cx - 8), Math.round(cy - 1), 16, 2);
+      ctx.fillRect(Math.round(cx - 1), Math.round(cy - 6), 2, 12);
+      for (let i = 0; i < 4; i++) {
+        const k = (g.t * 0.9 + i / 4) % 1;
+        ctx.fillStyle = `rgba(${['255,214,90', '236,118,166', '90,170,230', '255,240,200'][i]},${(1 - k).toFixed(2)})`;
+        ctx.fillRect(Math.round(cx - 6 + i * 4), Math.round(cy - 4 - k * 10), 2, 2);
+      }
+    },
+
     keybar(g, t) {
       if (g.m.stefy.carrying || t?.type !== 'obj') return null;
       for (const job of g.jobs.openJobs()) {
@@ -292,6 +309,9 @@ export function day7Features() {
     fightFeature({
       perch: 'gullNest', name: 'Seagull, rematch', startLine: 'w7_gull_start', wonLine: 'w7_gull_won', badId: 'gullBoss7',
       block: 'w7_gull_block', stamp: 'w7_gull_stamp', hit: 'w7_gull_hit', letme: 'w7_gull_letme', mine: 'w7_gull_mine',
+      // her rematch: he never offers to take it mid-fight (blind d7-1b: his "E: yes" read as the block and ended it);
+      // E on the nest before the fight is still his way in (gullBoss7)
+      offer: false,
       ready: (g) => g.jobs.get('j39')?.state === 'open',
       onWin: (g) => {
         const job = g.jobs.get('j39');

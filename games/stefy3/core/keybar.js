@@ -50,8 +50,9 @@ export function keybarModel(g, target) {
   if (g.modal) return g.modal.keybar?.() || [];
   // the open guest book takes Space only to close it
   if (g.dusk?.phase === 'book') return [{ key: 'Space', text: 'close' }];
-  // the rest of the dusk runs itself; on its camera tour Space only steps on (blind pilot 1: "look at the shower" stayed up)
-  if (g.dusk?.active) return g.dusk.phase === 'pan' ? [{ key: 'Space', text: 'next' }] : [];
+  // the rest of the dusk runs itself; on its camera tour Space only steps on (blind pilot 1: "look at the shower" stayed up),
+  // and while the evening falls Space moves it on (blind d7-1d: 6 s with no key that did anything)
+  if (g.dusk?.active) return g.dusk.phase === 'pan' || g.dusk.phase === 'lightsOn' ? [{ key: 'Space', text: 'next' }] : [];
   for (const f of g.features) {
     const r = f.keybar?.(g, target);
     if (r) return r;
@@ -73,7 +74,7 @@ export function keybarModel(g, target) {
       else if (out.type === 'none' && target.type !== 'zone') {
         // never an action that fails: where it does go instead, which R says (blind d3-3: "put rope here (it won't fit)")
         const goes = placeFor(g, s.carrying);
-        if (goes) items.push({ key: 'R', text: `${t} goes to ${goes}`, short: `${t}: ${goes}` });
+        if (goes) items.push({ key: t, text: `Space on ${goes}` });
       }
       // her wrong try says so, like "do the shower yourself" with empty hands
       else items.push({ key: 'Space', text: `put ${t} on ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: `put ${t}` });
@@ -109,6 +110,7 @@ export function keybarModel(g, target) {
       if (near) items.push({ key: 'E', text: `Mikkel, put ${held} on ${short(refName(m, near))}`, short: `Mikkel, put ${held} there` });
       else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
       else if (target && (g.day?.day !== 4 || (target.type !== 'person' && target.type !== 'mikkel'))) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
+      else if (m.objects.get(k.held)?.his && placeFor(g, k.held)) items.push({ key: 'E', text: `${held} > ${placeFor(g, k.held)}: walk there first`, short: `walk to ${placeFor(g, k.held)}` });
       else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }
   }

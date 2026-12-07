@@ -21,6 +21,8 @@ const SEAT_DX = 6;
 const JOIN_MAX_S = 3;
 const JOIN_SETTLE_S = 0.6;
 const PAN_ARRIVE_MAX_S = 3;
+// Space starts the pan before the evening's fade is over, but not in its first moment
+const LIGHTS_MIN_S = 1;
 // the end card darkens in over this long
 export const END_FADE_S = 1.5;
 
@@ -267,6 +269,17 @@ export class Dusk {
 
   /** Space while the dusk runs (Esc is the pause menu, game.js); returns true when it used the key. */
   key(g, key) {
+    // the evening falling: Space closes the line up once half read, then starts the pan (blind d7-1d: it waited 6 s, deaf)
+    if (this.phase === 'lightsOn' && key === 'space') {
+      const cur = g.bub.current;
+      if (cur && g.bub.t - cur.start >= cur.min / 2) g.bub._close(true);
+      if (!g.bub.current && !g.bub.queue.some(q => q.keep) && this.t >= LIGHTS_MIN_S) {
+        this.phase = 'pan';
+        this.stop = -1;
+        this._nextStop(g);
+      }
+      return true;
+    }
     if (this.phase === 'pan' && key === 'space') {
       this._nextStop(g);
       return true;

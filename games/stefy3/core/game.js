@@ -1,5 +1,5 @@
 /** game.js - one camp (day 1 or the controls yard): the state, the order of updates and the hooks every module calls */
-import { createModel, rebuildMask, areaAt, standPoint, sameRef, boxOf } from './model.js';
+import { createModel, rebuildMask, areaAt, standPoint, sameRef, boxOf, distToBox, REACH } from './model.js';
 import { Bubbles } from './bubbles.js';
 import { Jobs } from './jobs.js';
 import { Lines } from './lines.js';
@@ -34,6 +34,8 @@ const GATE_WAIT = [32, 5.5];
 // pushing into the edge of the walkable ground this long shows "no way through" over her, for EDGE_SHOW_S (day 2 on)
 const EDGE_PUSH_S = 0.4;
 export const EDGE_SHOW_S = 1.5;
+// night, the walk to the porch bench: it takes the outline this far past her reach
+const PORCH_GIVE_PX = 12;
 
 export class CampGame {
   /**
@@ -729,6 +731,7 @@ export class CampGame {
     this.dusk.update(this, dt);
     const limit = this.features.find(f => f.limit)?.limit;
     this.targeting.update(this.m, dt, limit ? (ref, b) => limit(this, ref, b) : null, this._wantedPlaces());
+    this._porchWins();
     if (this.targeting.target?.id === 'letterC') this.keyHints.show('space');
     const paused = s.sit || !!this.modal || this.dusk.active || !!s.busy;
     this.hints.update(this, dt, paused);
@@ -760,6 +763,19 @@ export class CampGame {
   starsEarned() {
     const st = this.jobs.stars;
     return { guests: this.jobs.guestsHappy(), flower: !!st.flower, together: st.combo >= this.day.combo };
+  }
+
+  /**
+   * Night, the walk to the porch bench: beside the bench Space sits, never talks (blind d7-1d: Mikkel stood nearer and
+   * took the outline); within PORCH_GIVE_PX past her reach the bench takes it from him or from nothing.
+   */
+  _porchWins() {
+    if (this.dusk.phase !== 'toPorch') return;
+    const t = this.targeting.target;
+    if (t && t.type !== 'mikkel') return;
+    const ref = { type: 'obj', id: this.porchId };
+    const b = boxOf(this.m, ref);
+    if (b && distToBox(this.m.stefy.x, this.m.stefy.y, b) <= REACH + PORCH_GIVE_PX) this.targeting._set(ref);
   }
 
   /** The places an open step wants the thing in Mikkel's hand at: they win the outline over what lies beside them (the tent under the pine), whatever way she faces. */
