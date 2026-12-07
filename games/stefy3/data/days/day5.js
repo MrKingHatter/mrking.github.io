@@ -166,7 +166,7 @@ export const DAY5 = {
     // the carry, her solo try, his far end
     line('w5_solo', 'S', 'Too heavy alone. E: Mikkel, carry it with me.', WORK),
     line('w5_far', 'S', 'Mikkel! Other end, please.', WORK),
-    line('w5_down', 'S', 'Down for a rest. It goes to the pier.', WORK),
+    line('w5_down', 'S', 'Down for a rest. Then we carry it to the pier.', WORK),
     line('w5_beam_first', 'S', 'The beam first. E on it: we carry it together.', WORK),
     line('w5_beam_down', 'S', 'The beam is at the pier. Now my planks, in order.', WORK),
     line('w5_crates_down', 'M', 'Crates down. Posts up. Lanterns on.', WORK),
@@ -219,7 +219,7 @@ export const DAY5 = {
     line('h5_j23c', 'M', '...the branch by the bar? E on it: I haul it.', WORK),
     line('h5_j23d', 'M', '...leaves by the showers? Space: you sweep them.', WORK),
     line('h5_j24', 'M', '...the driftwood beam, on the beach? E: we carry it.', WORK),
-    line('h5_j24c', 'M', '...the beam, on the beach? E, then steer to the pier.', WORK),
+    line('h5_j24c', 'M', '...the beam, on the beach? E: we carry it to the pier.', WORK),
     line('h5_j24l', 'M', '...the pier, on the beach? Space: your planks first.', WORK),
     line('h5_j24n', 'M', '...the pier? Planks laid. E: I nail them.', WORK),
     line('h5_j25a', 'M', '...Liiv\'s tent, the green one? E on it: I pitch it.', WORK),
