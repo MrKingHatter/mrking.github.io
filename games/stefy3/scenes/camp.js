@@ -52,6 +52,9 @@ const STAR_ICONS = [['guests', 'heart'], ['flower', 'flower'], ['together', 'tog
 const FACE_OF = { S: 'stefy', M: 'mikkel' };
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
+// the festa's fireworks: [world tile x, y over the cove's water] and [screen x, y in the sky seen from the lookout]
+const FIREWORKS = [[40.5, 31.5, 236, 70], [44.5, 30.5, 280, 58], [37.5, 32.5, 200, 80]];
+const FIREWORK_GAP_S = 2.4;
 
 /** The part of rect a inside rect b, or null. */
 /** A solid arrowhead with a dark rim: base centred on (px, py), tip toward ang; `k` scales it (1 = 8 long, 10 wide). */
@@ -179,6 +182,7 @@ export class CampScene extends Scene {
       this._leaving = true;
       // a day with a next one built goes on to its morning, carrying what the week built; the last one ends on the title
       if (hasDay(g.day.day + 1)) this.manager.transitionTo('camp', { day: g.day.day + 1, prev: weekOf(g), seed: g.seed });
+      else if (g.day.ending) this.manager.transitionTo('credits', { album: g.jobs.album.slice(), done: g.day.day });
       else this.manager.transitionTo('title', { done: g.day.day });
     }
   }
@@ -499,7 +503,7 @@ export class CampScene extends Scene {
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
-    if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get('porch'), tx, ty, g.t);
+    if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get(g.porchId), tx, ty, g.t);
     // the held "this?": its icon over his head with an empty, pulsing slot; while he talks it rides on top of his bubble,
     // so the bubble can keep to his head (drawn after the bubble then)
     this.iconBoxes = [];
@@ -515,6 +519,8 @@ export class CampScene extends Scene {
     const moonCanvas = moon && spriteCanvas(moon.frames[0]);
     if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
     for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
+    // the festa (day 7) is a mode of the camp, not a scene: his fireworks over the cove once lit, the sky's over the lookout
+    if (g.festa) this._festa(ctx, g, tx, ty);
     // the speech bubble first, as before: it keeps to its speaker. Then the in-world key hints (none once the day winds
     // down: dusk, the porch and the end card), newest first, each shifted off the bubble, the icons and one another or
     // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
@@ -655,6 +661,30 @@ export class CampScene extends Scene {
     this._sprite(ctx, s, x, y, tx, ty);
   }
 
+  /**
+   * The festa's fireworks (day 7): from his light (day7 feature's fireworksT) a burst every FIREWORK_GAP_S over the cove;
+   * on the lookout bench at night, smaller ones far off in the sky (screen-anchored). Bubbles and boxes draw after them.
+   */
+  _festa(ctx, g, tx, ty) {
+    const ft = g.features.find(f => f.id === 'day7')?.fireworksT?.(g);
+    const art = ft !== null && ft !== undefined ? getArt('scene:fireworks') : null;
+    if (!art?.frames?.length) return;
+    const ph = g.dusk.phase;
+    const far = ph === 'toPorch' || ph === 'join' || ph === 'porch' || ph === 'card' || ph === 'end';
+    const n = art.frames.length;
+    FIREWORKS.forEach(([wx, wy, sx, sy], i) => {
+      const t = ft - i * FIREWORK_GAP_S * 0.37;
+      if (t < 0) return;
+      const k = Math.floor(((t % FIREWORK_GAP_S) / FIREWORK_GAP_S) * n * 1.6);
+      if (k >= n) return;
+      const c = spriteCanvas(art.frames[k]);
+      if (!c) return;
+      const [ax, ay] = anchorOf(art, art.frames[k]);
+      if (far) ctx.drawImage(c, sx - ax, sy - ay);
+      else ctx.drawImage(c, Math.round(tx(wx * T)) - ax, Math.round(ty(wy * T)) - ay);
+    });
+  }
+
   _glow(ctx, o, tx, ty, t) {
     if (!o) return;
     const art = getArt('scene:glow');
@@ -737,7 +767,7 @@ export class CampScene extends Scene {
     // hung over Mikkel, nowhere near the tent)
     const pb = g.day.day >= 5 && !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
     const over = pb && way(placeRef) === '' ? pb : null;
-    const benchWay = ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: 'porch' }) : '';
+    const benchWay = ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: g.porchId }) : '';
     // day 5 on, the bench off screen: the banner says the walk there and is no Space prompt of its own (blind d5-1d: it
     // stood beside "Space: look at sign" with no bench in view)
     const text = ic.porch ? (benchWay ? `Walk to the glowing bench${benchWay}` : 'Space: sit on the glowing bench') : ic.step?.hold ? `E: ${place}${way(placeRef)}, then Space: peg it`
@@ -747,7 +777,7 @@ export class CampScene extends Scene {
         : `${ic.step?.lift ? 'E' : key}: ${g.day.nightShift && ic.who === 'M' ? 'Mikkel, ' : ''}${place}${way(placeRef)}`;
     const w = Math.min(312, textWidth(text) + 6);
     // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
-    const bench = ic.porch && !benchWay ? g.m.objects.get('porch') : null;
+    const bench = ic.porch && !benchWay ? g.m.objects.get(g.porchId) : null;
     const at = bench ? { x: bench.x + bench.w / 2, y: bench.y, h: -10 } : over ? { x: over.x + over.w / 2, y: over.y, h: -10 }
       : benchWay ? g.m.stefy : k.present ? k : g.m.stefy;
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
@@ -1158,7 +1188,11 @@ export class CampScene extends Scene {
       ctx.globalAlpha = k;
       label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 72, '#ffffff');
       if (hasDay(g.day.day + 1)) label(ctx, 'Space: on to day ' + (g.day.day + 1), 160, 96, '#ffe9a8');
-      else {
+      else if (g.day.ending) {
+        // the last day: the week is over, the credits come next (scenes/credits.js)
+        label(ctx, 'The end of the week. Grazie, boss.', 160, 88, '#ffffff');
+        label(ctx, 'Space: the credits', 160, 104, '#ffe9a8');
+      } else {
         label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
         label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
       }

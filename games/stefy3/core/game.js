@@ -246,6 +246,11 @@ export class CampGame {
     return this.lines.get(id)?.who || 'S';
   }
 
+  /** The bench the day ends on: the reception porch, or the day's own (day 7: the lookout bench). */
+  get porchId() {
+    return this.day.porchObj || 'porch';
+  }
+
   pool(obj, who) {
     // things of one kind share their lines (the hedge's flowers)
     obj = this.m.objects.get(obj)?.pool || obj;
@@ -513,7 +518,7 @@ export class CampGame {
     if (areaAt(m, m.stefy.x, m.stefy.y) === 'reception' && target.type === 'obj') this.touched.add(target.id);
     if (target.type === 'obj') {
       const o = m.objects.get(target.id);
-      if (o.id === 'porch' && this.dusk.phase === 'toPorch') {
+      if (o.id === this.porchId && this.dusk.phase === 'toPorch') {
         this._sitAt(o, this.dusk.seat(this, 'S').x - (o.x + o.w / 2));
         this.dusk.sit(this);
         return true;
@@ -760,7 +765,7 @@ export class CampGame {
   /** The places an open step wants the thing in Mikkel's hand at: they win the outline over what lies beside them (the tent under the pine), whatever way she faces. */
   _wantedPlaces() {
     // night: the porch bench is the one place left (blind d3-3: the finished jam table kept the outline)
-    if (this.dusk.phase === 'toPorch') return new Set(['porch']);
+    if (this.dusk.phase === 'toPorch') return new Set([this.porchId]);
     const held = this.m.mikkel.held;
     if (!held) return null;
     const ids = new Set();

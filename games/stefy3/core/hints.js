@@ -118,19 +118,19 @@ export class Hints {
   /** A porch line at night with the way to the porch bench from her added (blind d3-3: nothing pointed to it). */
   porchWay(g, id) {
     const l = g.lines.get(id);
-    const o = g.m.objects.get('porch');
+    const o = g.m.objects.get(g.porchId);
     if (!l || !o || (id !== 'h_porch' && id !== 'r_porch')) return id;
     const s = g.m.stefy;
     const dx = o.x + o.w / 2 - s.x;
     const dy = o.y + o.h - s.y;
     const near = Math.hypot(dx, dy) < 48;
-    return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(dx, dy)}, by reception.`}` };
+    return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(dx, dy)}, .`}` };
   }
 
   /** Night: the day's last step is the porch bench; its banner (with the way to it) stays up until she sits (blind d3-3). */
   showPorch(g) {
-    if (!g.m.objects.get('porch')) return;
-    this.icons = { thing: null, place: 'porch', who: 'S', job: null, step: null, porch: true, until: Infinity };
+    if (!g.m.objects.get(g.porchId)) return;
+    this.icons = { thing: null, place: g.porchId, who: 'S', job: null, step: null, porch: true, until: Infinity };
   }
 
   /** The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`). */

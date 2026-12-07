@@ -1,0 +1,98 @@
+/** credits.js - the credits after the ending, over the album (plan 2.1): the week's photos one by one under the rolling names, then the title */
+import { Scene } from '../engine.js';
+import { drawText, textWidth } from '../core/font.js';
+import { ALBUM_TOTAL } from '../core/jobs.js';
+import { uiBox, inkOf, COLORS } from '../gfx/greybox.js';
+import { getArt } from '../gfx/art.js';
+
+// the names roll up between the garland and the album strip, this fast
+const TOP = 32;
+const BOTTOM = 124;
+const ROLL_PX_S = 9;
+const ROW = 11;
+// each album photo stays this long; the title comes this long after the last name has rolled off
+const PHOTO_S = 3.2;
+const AFTER_S = 3;
+// keys do nothing for this long (a Space tapped through the end card must not skip the credits)
+const DEAF_S = 1.2;
+const KEYS = 'Space: back to the title';
+
+/** The credits' rows (an empty string is a gap). */
+function creditRows(album) {
+  return [
+    'Campeggio Gara', '', 'A camp for Stefy,', 'built by Mikkel.', '',
+    'The boss: Stefy', 'Staff, fired every day: Mikkel', '',
+    'Guests: Emma, Joel and Ollie, Andri,', 'Ricky (behind the rope), Liiv,', 'brambuska, Charmie, Ju, Tom', 'and Duckie, of course.', '',
+    `The week in photos: ${album.length} of ${ALBUM_TOTAL}`, '',
+    'Seven flowers for Stefy.', 'Thank you for playing.', 'See u next summer.',
+  ];
+}
+
+export class CreditsScene extends Scene {
+  constructor() {
+    super('credits');
+  }
+
+  /** @param {{ album?: { caption: string, day: number }[], done?: number }} params - the week's album, the last day played */
+  enter(params = {}) {
+    this._album = params.album || [];
+    this._done = params.done || 7;
+    this._rows = creditRows(this._album);
+    this._t = 0;
+    this._leaving = false;
+    this.world.globals.audio?.play?.('ending');
+  }
+
+  _end() {
+    if (this._leaving) return;
+    this._leaving = true;
+    this.manager.transitionTo('title', { done: this._done });
+  }
+
+  update(dt) {
+    this._t += dt;
+    const inp = this.world.globals.input;
+    if (inp.actionPressed('m')) this.world.globals.volume?.toggleMute();
+    const rolled = BOTTOM + this._rows.length * ROW - TOP;
+    if (this._t > rolled / ROLL_PX_S + AFTER_S) this._end();
+    if (this._t < DEAF_S) return;
+    if (inp.actionPressed('space') || inp.actionPressed('esc')) this._end();
+  }
+
+  render() {
+    const ctx = this.world.globals.renderer?.ctx;
+    if (!ctx) return;
+    const art = getArt('scene:credits');
+    if (art?.draw) art.draw(ctx);
+    else {
+      ctx.fillStyle = '#2a2440';
+      ctx.fillRect(0, 0, 320, 180);
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, TOP, 320, BOTTOM - TOP);
+    ctx.clip();
+    const y0 = BOTTOM - this._t * ROLL_PX_S;
+    this._rows.forEach((r, i) => {
+      const y = Math.round(y0 + i * ROW);
+      if (!r || y < TOP - ROW || y > BOTTOM) return;
+      drawText(ctx, r, 160 - textWidth(r) / 2, y, i === 0 ? '#ffe9a8' : '#f6ecd8', '#120c18');
+    });
+    ctx.restore();
+    // the album under the names: one photo's caption at a time on a polaroid strip
+    if (this._album.length) {
+      const i = Math.floor(this._t / PHOTO_S) % this._album.length;
+      const a = this._album[i];
+      const text = `Day ${a.day}: ${a.caption}`;
+      const w = Math.min(300, textWidth(text) + 10);
+      uiBox(ctx, 'polaroid', 160 - w / 2, 130, w, 14, '#ffffff', COLORS.uiDark);
+      drawText(ctx, text, 165 - w / 2, 132, COLORS.text);
+    }
+    if (this._t >= DEAF_S) {
+      const ink = inkOf('keybar');
+      const w = textWidth(KEYS) + 8;
+      uiBox(ctx, 'keybar', 318 - w, 165, w, 13, COLORS.ui, COLORS.uiDark);
+      drawText(ctx, KEYS, 322 - w, 166, ink.text);
+    }
+  }
+}

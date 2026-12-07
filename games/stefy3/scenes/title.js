@@ -2,7 +2,7 @@
 import { Scene } from '../engine.js';
 import { drawText, textWidth } from '../core/font.js';
 import { readSave, clearSave, weekOfSave } from '../core/save.js';
-import { hasDay } from '../data/days/index.js';
+import { DAYS, hasDay } from '../data/days/index.js';
 import { drawBox, uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
 
@@ -75,7 +75,8 @@ export class TitleScene extends Scene {
     const title = 'Flowers for Stefy 3: Campeggio Gara';
     drawText(ctx, title, 160 - textWidth(title) / 2, 34, '#ffe9a8', '#120c18');
     if (this._done) {
-      const d = hasDay(this._done + 1) ? 'Day ' + this._done + ' done.' : 'Day ' + this._done + ' done. Day ' + (this._done + 1) + ' comes later.';
+      // the last day's end (after the credits): the week is done, nothing comes later
+      const d = DAYS[this._done]?.ending ? 'The week is done. Grazie, Stefy.' : hasDay(this._done + 1) ? 'Day ' + this._done + ' done.' : 'Day ' + this._done + ' done. Day ' + (this._done + 1) + ' comes later.';
       drawText(ctx, d, 160 - textWidth(d) / 2, 62, '#ffd36a');
     }
     this._items.forEach((it, i) => {

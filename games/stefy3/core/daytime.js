@@ -339,7 +339,7 @@ export class Dusk {
 
   /** Where each of them sits on the porch bench: her left of its middle, him right of it (feet on its foot line). */
   seat(g, who) {
-    const o = g.m.objects.get('porch');
+    const o = g.m.objects.get(g.porchId);
     return { x: o.x + o.w / 2 + (who === 'M' ? SEAT_DX : -SEAT_DX), y: o.y + o.h };
   }
 
@@ -389,7 +389,7 @@ export class Dusk {
       g.box(this.day.porch[this.porchIx]);
       return;
     }
-    if (this.phase === 'porch') {
+    if (this.phase === 'porch' && this.day.nickname) {
       this.phase = 'card';
       g.box(null, { card: this.day.nickname });
       return;
@@ -434,7 +434,7 @@ export class Dusk {
   }
 
   porchSpot(g) {
-    const o = g.m.objects.get('porch');
+    const o = g.m.objects.get(g.porchId);
     return { x: o.x + o.w / 2, y: o.y + o.h + 4 * T / 16 };
   }
 }

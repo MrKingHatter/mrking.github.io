@@ -145,6 +145,25 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
   }),
+  // Day 7, the festa: the day tune at a party pace, a bright echo an octave up, kick and hat on every beat.
+  festa: variant({
+    bpm: 120, level: 0.82,
+    voices: {
+      lead: V('square', 0.11, 0.7, 0.004, 0.1, 0.6, 0.05), echo: V('triangle', 0.06, 0.6, 0.004, 0.1, 0.5, 0.05),
+      bass: V('triangle', 0.28, 0.9, 0.003, 0.08, 0.7, 0.04), harm: V('square', 0.04, 0.6, 0.003, 0.05, 0.4, 0.03),
+      hat: V('noise', 0.03, 0.25, 0.002, 0.03, 0, 0.02), kick: V('kick', 0.22, 0.5, 0.002, 0.08, 0, 0.04),
+    },
+    parts: { lead: { melody: true }, echo: { echo: 2, lift: 12 }, bass: { bass: 'bounce' }, harm: { harm: 'arp' }, hat: { hat: 'off' }, kick: { kick: 'two' } },
+  }),
+  // The ending, under the credits: the hook slow and warm, the dusk's voices with the dream's echo.
+  ending: variant({
+    bpm: 80, level: 0.68,
+    voices: {
+      lead: V('triangle', 0.22, 1.4, 0.01, 0.15, 0.6, 0.12), echo: V('sine', 0.07, 0.5, 0.003, 0.2, 0.2, 0.3),
+      bass: V('triangle', 0.24, 3.8, 0.01, 0.3, 0.5, 0.15), harm: V('sine', 0.08, 1.6, 0.008, 0.1, 0.5, 0.1),
+    },
+    parts: { lead: { melody: true }, echo: { echo: 3, lift: 12 }, bass: { bass: 'half' }, harm: { harm: 'slow' } },
+  }),
   // The nap dream: a music box an octave up with its own echo, over a soft floor.
   dream: variant({
     bpm: 84, order: ['A'], level: 0.93,
