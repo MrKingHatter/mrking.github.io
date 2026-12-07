@@ -10,6 +10,8 @@ const T = 16;
 // who walks beside whom at their pitch (px from the guest)
 const WITH = { joel: 'ollie', dutchWoman: 'dutchMan', liiv: 'brambuska', frenchGuest: 'ju' };
 const SIDE = [-14, 4];
+// a pitch whose east side is the lane from the main path down into the lower pitches: its guests stand on the tent's west side
+const WEST_OF = ['pitch6'];
 // Charmie sits at Liiv's feet, the other side
 const CHARMIE_DX = 20;
 // a carried cake goes down on the festa table from this far
@@ -73,7 +75,8 @@ function day7Feature() {
       };
       for (const [guest, pitch] of Object.entries(g.checkins)) {
         const p = m.people.get(guest);
-        const at = p && pitchSpot(g, pitch);
+        const z = WEST_OF.includes(pitch) && m.zones.get(pitch);
+        const at = p && pitchSpot(g, pitch, z ? -(z.w + 16) : 0);
         if (!at) continue;
         put(p, at.x, at.y);
         const f = WITH[guest] && m.people.get(WITH[guest]);
@@ -194,7 +197,11 @@ function day7Feature() {
       const id = 'fr7_' + t.id;
       if (!g.lines.get(id) || g.jobs.evaluate('S', g.m.stefy.carrying, t).type !== 'none') return false;
       this.recalled.add(t.id);
-      g.say(id, 'reply', t.id);
+      // a needed line still being read (the gull's exchange after the nap) is not cut by a recall: it waits its turn
+      const b = g.bub;
+      const reading = (b.current?.needed && b.t - b.current.start < b.current.min) || b.queue.some(q => q.needed);
+      if (reading) b.sayAfter(id, 'reply', t.id);
+      else g.say(id, 'reply', t.id);
       g.ev('recall', t.id);
       return true;
     },

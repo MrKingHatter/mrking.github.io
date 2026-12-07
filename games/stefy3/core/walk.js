@@ -78,11 +78,11 @@ function bodiesOf(m, self) {
 }
 
 /** The walk mask with the cells under the others' bodies blocked, so the planned route goes round them (never the walker's own cell: a route starts there). */
-function maskAround(m, list, self) {
+function maskAround(m, list, self, pad = BODY_PAD) {
   const c = new WalkMask(m.mask.w, m.mask.h);
   c.cells = m.mask.cells.slice();
-  const rx = BODY_RX + BODY_PAD;
-  const ry = BODY_RY + BODY_PAD;
+  const rx = BODY_RX + pad;
+  const ry = BODY_RY + pad;
   for (const p of list) {
     for (let cy = Math.max(0, Math.floor((p.y - ry) / CELL)); cy <= Math.min(c.h - 1, Math.floor((p.y + ry) / CELL)); cy++) {
       for (let cx = Math.max(0, Math.floor((p.x - rx) / CELL)); cx <= Math.min(c.w - 1, Math.floor((p.x + rx) / CELL)); cx++) {
@@ -131,7 +131,8 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
     a.avoidIn = AVOID_REPLAN_S;
   }
   if (stale) {
-    a.path = (list && findPath(maskAround(m, list, a), a, goal)) || findPath(m.mask, a, goal);
+    // round the bodies with a margin; in a narrow way (the strip between the cove and its pitch) without it; else straight
+    a.path = (list && (findPath(maskAround(m, list, a), a, goal) || findPath(maskAround(m, list, a, 0), a, goal))) || findPath(m.mask, a, goal);
     a.pathGoal = { x: goal.x, y: goal.y };
     a.pathVersion = m.maskVersion;
     if (!a.path) return 'nopath';
