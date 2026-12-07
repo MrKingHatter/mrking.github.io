@@ -80,10 +80,10 @@ export class CreditsScene extends Scene {
     });
     ctx.restore();
     // the album under the names: one photo's caption at a time on a polaroid strip
-    if (this._album.length) {
-      const i = Math.floor(this._t / PHOTO_S) % this._album.length;
-      const a = this._album[i];
-      const text = `Day ${a.day}: ${a.caption}`;
+    {
+      const a = this._album.length ? this._album[Math.floor(this._t / PHOTO_S) % this._album.length] : null;
+      // a week with no mix-ups keeps an empty album: the strip says so
+      const text = a ? `Day ${a.day}: ${a.caption}` : 'The album: no mix-ups all week. Suspicious.';
       const w = Math.min(300, textWidth(text) + 10);
       uiBox(ctx, 'polaroid', 160 - w / 2, 130, w, 14, '#ffffff', COLORS.uiDark);
       drawText(ctx, text, 165 - w / 2, 132, COLORS.text);

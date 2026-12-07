@@ -53,7 +53,7 @@ const FACE_OF = { S: 'stefy', M: 'mikkel' };
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
 // the festa's fireworks: [world tile x, y over the cove's water] and [screen x, y in the sky seen from the lookout]
-const FIREWORKS = [[40.5, 31.5, 236, 70], [44.5, 30.5, 280, 58], [37.5, 32.5, 200, 80]];
+const FIREWORKS = [[41, 35.5, 236, 70], [45, 34.5, 280, 58], [38.5, 36.5, 200, 80]];
 const FIREWORK_GAP_S = 2.4;
 
 /** The part of rect a inside rect b, or null. */

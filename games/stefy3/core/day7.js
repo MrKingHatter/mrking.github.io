@@ -123,7 +123,7 @@ function day7Feature() {
         festaPot: this._stepDone(g, 'j37', 0) && !m.done.has('j37'),
         cake: !m.done.has('j38'),
         fireworks: this._shown(g, 'j40'),
-        pillow: !m.done.has('j40') && m.objects.get('pillow')?.placed !== 'charmie',
+        pillow: !m.done.has('j40'),
       };
       for (const id of HIDE) want[id] = false;
       for (const id of SHOW) want[id] = true;

@@ -186,6 +186,8 @@ const PRESSED = {
   },
   // the last page (day 7): the week's seven pressed flowers tied in one small bunch, the stems crossed under a ribbon
   seven(ctx, cx, cy) {
+    // a taller bunch than one flower: set lower, under the page's heading
+    cy += 10;
     const heads = [[-12, -14], [-6, -19], [0, -22], [6, -19], [12, -14], [-4, -10], [5, -9]];
     const cols = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_L_LC];
     heads.forEach(([dx, dy]) => {
