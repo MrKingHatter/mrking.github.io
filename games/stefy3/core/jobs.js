@@ -66,7 +66,8 @@ export class Jobs {
   evaluate(who, thing, placeRef) {
     const m = this.g.m;
     for (const job of this.openJobs()) {
-      const step = this.nextStep(job);
+      // a job of either order: the step that wants this thing (blind L1-10: his rose for the small table found the flytrap's step)
+      const step = (job.anyOrder && thing && job.steps.find(s => !s.done && s.thing === thing)) || this.nextStep(job);
       if (!step) continue;
       const stepRef = refOfPlace(step.place, m);
       const placeMatch = sameRef(stepRef, placeRef);

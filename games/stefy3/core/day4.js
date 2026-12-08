@@ -18,7 +18,7 @@ const RAIN_DUSK_N = 34;
 const LIGHTNING_S = 9;
 const FLASH_S = 0.034;
 // his things in a mess (the nest held up alone, the pillow, the cactus instead of the flytrap) go down by him on the undo
-const CARRIED_MESS = { eggsWobble: 'birdNest', underPillow: 'pillow', cactus: 'flytrap' };
+const CARRIED_MESS = { eggsWobble: ['birdNest'], underPillow: ['pillow'], cactus: ['flytrap', 'rose'] };
 // what day 3 left out that day 4 does not show
 const HIDE_D3 = ['guanciale', 'rope', 'letterI', 'fallenPine'];
 const LETTERS = ['fallenM', 'fallenP', 'fallenG'];
@@ -292,9 +292,8 @@ function day4Feature() {
 
     onDisaster(g, d) {
       // the nest, the pillow or the flytrap he carried into the mess is set down where it goes back from
-      const id = CARRIED_MESS[d.id];
-      const o = id && g.m.objects.get(id);
-      if (o?.heldBy === 'M') d.carried = id;
+      const id = (CARRIED_MESS[d.id] || []).find(x => g.m.objects.get(x)?.heldBy === 'M');
+      if (id) d.carried = id;
     },
 
     onUndo(g, d) {
