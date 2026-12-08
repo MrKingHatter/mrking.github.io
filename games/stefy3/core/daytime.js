@@ -314,6 +314,8 @@ export class Dusk {
     // a stop passed by with Space before the camera got there still puts its thing up (blind d3-3: the I stayed in her
     // bag), and the caption of the stop left behind closes, never riding along over the next place
     if (this.pending) this._build(g, this.pending);
+    // the tour starts: nothing said before it rides along over its places (blind L1-10: leftover lines over the tour)
+    if (this.stop < 0) g.bub.clear?.();
     const cur = g.bub.current;
     if (cur && this.day.pan.some(p => p.say === cur.line.id)) g.bub._close(true);
     this.stop++;
@@ -346,6 +348,8 @@ export class Dusk {
     this.cam = null;
     this.pending = null;
     this.t = 0;
+    // a new scene: the tour's last caption never lingers over the book or the walk to the bench (blind L1-16)
+    g.bub.clear?.();
     g.sfx?.('stamp');
     g.ev('pan-done');
   }
@@ -362,6 +366,8 @@ export class Dusk {
     this.phase = 'join';
     this.t = 0;
     this.joined = null;
+    // the bench scene: the walk's lines ("Go right") never stay over it or the cards after (blind L1-13, L1-16)
+    g.bub.clear?.();
     const k = g.m.mikkel;
     if (k.present) {
       const at = this.seat(g, 'M');
@@ -392,6 +398,7 @@ export class Dusk {
   _openPorch(g) {
     this.phase = 'porch';
     this.porchIx = 0;
+    g.bub.clear?.();
     g.box(this.day.porch[0]);
     g.save('porch');
   }

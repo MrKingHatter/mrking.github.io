@@ -250,6 +250,13 @@ export class Bubbles {
     this.queue = this.queue.filter(q => !ids.includes(q.line.id));
   }
 
+  /** A new scene of the day (the tour ends, the porch opens): what is up or waiting from the last one is let go, never lingering over it. */
+  clear() {
+    if (this.current) this._close(true);
+    this.queue = [];
+    this.held = null;
+  }
+
   /** She acted (Space, E, Q): a lingering needed bubble that was read may go. */
   acted() {
     if (this.current) this.current.acted = true;
