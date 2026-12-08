@@ -175,4 +175,14 @@ line('d6_hiss', 'M', 'Duckie! Come here, little... Ow. Tom hissed.', D),
   line('d_gull', 'M', 'It took my hat. And my dignity.', D),
   line('d_gull_u', 'S', 'Fine. Next time, I stamp.', { ...D, needed: true }),
   line('d_short', 'S', 'Again? No.', D),
+  // the running jokes (core/jobs.js trigger, Mikkel 8 Dec): the game's first mix-up names the album of his disasters; each
+  // day's first fires him (day 1 he was hired on those terms); `sure`: never dropped as a later beat passes it
+  line('d_album_first', 'S', 'Photo. For the album of your disasters. And you\'re fired.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_1', 'S', 'Fired. That was quick.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_2', 'S', 'Fired. Again.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_3', 'S', 'Fired. Third day running.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_4', 'S', 'Storm or no storm: fired.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_5', 'S', 'Fired. I keep count, you know.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_6', 'S', 'Fired. Even in the dark.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
+  line('d_fired_7', 'S', 'Fired. On festa day. Impressive.', { ...D, needed: true, tags: ['sure', 'joke:fired'] }),
 ];

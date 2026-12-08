@@ -1,17 +1,20 @@
-/** credits.js - the credits after the ending, over the album (plan 2.1): the week's photos one by one under the rolling names, then the title */
+/** credits.js - the credits after the ending (plan 2.1): the week's mix-ups one by one in a polaroid under the rolling names, then the title */
 import { Scene } from '../engine.js';
-import { drawText, textWidth } from '../core/font.js';
-import { ALBUM_TOTAL } from '../core/jobs.js';
+import { drawText, textWidth, wrap, LINE_HEIGHT } from '../core/font.js';
 import { uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
 
-// the names roll up between the garland and the album strip, this fast
+// the names roll up between the garland and the album's polaroid, this fast
 const TOP = 32;
-const BOTTOM = 124;
+const BOTTOM = 106;
 const ROLL_PX_S = 9;
 const ROW = 11;
-// the album's caption strip sits this far below the roll's bottom edge (blind d7-1d: the names ran into it)
-const ALBUM_Y = BOTTOM + 14;
+// the week's mix-ups: one framed polaroid at a time, bottom left (clear of Duckie at the foot), its title just above it
+const PHOTO_X = 10;
+const PHOTO_W = 136;
+const PHOTO_BOTTOM = 161;
+const PHOTO_LINES = 2;
+const ALBUM_TITLE = 'The week\'s mix-ups';
 // each album photo stays this long; the title comes this long after the last name has rolled off
 const PHOTO_S = 3.2;
 const AFTER_S = 3;
@@ -20,12 +23,11 @@ const DEAF_S = 1.2;
 const KEYS = 'Space: back to the title';
 
 /** The credits' rows (an empty string is a gap). */
-function creditRows(album) {
+function creditRows() {
   return [
     'Campeggio Gara', '', 'A camp for Stefy,', 'built by Mikkel.', '',
     'The boss: Stefy', 'Staff, fired every day: Mikkel', '',
     'Guests: Emma, Joel and Ollie, Andri,', 'Ricky (behind the rope), Liiv,', 'brambuska, Charmie, Ju, Tom', 'and Duckie, of course.', '',
-    `The week in photos: ${album.length} of ${ALBUM_TOTAL}`, '',
     'Seven flowers for Stefy.', 'Thank you for playing.', 'See u next summer.',
   ];
 }
@@ -39,7 +41,7 @@ export class CreditsScene extends Scene {
   enter(params = {}) {
     this._album = params.album || [];
     this._done = params.done || 7;
-    this._rows = creditRows(this._album);
+    this._rows = creditRows();
     this._t = 0;
     this._leaving = false;
     this.world.globals.audio?.play?.('ending');
@@ -81,14 +83,23 @@ export class CreditsScene extends Scene {
       drawText(ctx, r, 160 - textWidth(r) / 2, y, i === 0 ? '#ffe9a8' : '#f6ecd8', '#120c18');
     });
     ctx.restore();
-    // the album under the names, clear of their roll: one photo's caption at a time on a polaroid strip
+    // the week's mix-ups under the names, clear of their roll: one caption at a time in a framed polaroid's photo window
     {
       const a = this._album.length ? this._album[Math.floor(this._t / PHOTO_S) % this._album.length] : null;
-      // a week with no mix-ups keeps an empty album: the strip says so
-      const text = a ? `From the album, day ${a.day}: ${a.caption}` : 'The album: no mix-ups all week. Suspicious.';
-      const w = Math.min(300, textWidth(text) + 10);
-      uiBox(ctx, 'polaroid', 160 - w / 2, ALBUM_Y, w, 14, '#ffffff', COLORS.uiDark);
-      drawText(ctx, text, 165 - w / 2, ALBUM_Y + 2, COLORS.text);
+      // a week with no mix-ups keeps an empty album: the polaroid says so
+      const text = a ? a.caption : 'The album: no mix-ups all week. Suspicious.';
+      const rows = wrap(text, PHOTO_W - 10).slice(0, PHOTO_LINES);
+      const ph = PHOTO_LINES * LINE_HEIGHT + 4;
+      const h = ph + 14;
+      const y = PHOTO_BOTTOM - h;
+      drawText(ctx, ALBUM_TITLE, PHOTO_X + PHOTO_W / 2 - textWidth(ALBUM_TITLE) / 2, y - 13, '#ffe9a8', '#120c18');
+      uiBox(ctx, 'polaroid', PHOTO_X, y, PHOTO_W, h, '#ffffff', COLORS.uiDark);
+      const top = y + 3 + Math.floor((ph - rows.length * LINE_HEIGHT) / 2);
+      rows.forEach((r, i) => drawText(ctx, r, PHOTO_X + PHOTO_W / 2 - textWidth(r) / 2, top + i * LINE_HEIGHT, COLORS.text));
+      if (a) {
+        const day = `day ${a.day}`;
+        drawText(ctx, day, PHOTO_X + PHOTO_W / 2 - textWidth(day) / 2, y + ph + 4, COLORS.text);
+      }
     }
     if (this._t >= DEAF_S) {
       const ink = inkOf('keybar');

@@ -62,7 +62,7 @@ export const DAY1 = {
     { id: 'reception', on: { job: 'j1' } },
     // on events, not timers (Mikkel, 3 Dec): the phone rings as she walks into reception; he turns up once she said it
     { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
-    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_rules', 'b_boss', 'b_lights'], exchange: true, open: ['j2'] },
+    { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_hired', 'b_rules', 'b_boss', 'b_lights'], exchange: true, open: ['j2'] },
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
@@ -144,6 +144,8 @@ export const DAY1 = {
     line('j1_done', 'S', 'Better. Reception next.', JOB),
     line('b_phone', 'S', 'Pronto? ...Staff? Since when?', STORY),
     line('b_mikkel', 'M', 'Your new staff! I work for carbonara.', STORY),
+    // the running joke starts here: he is fired at each day's first mix-up (core/jobs.js), and on the bench on day 7
+    line('b_hired', 'S', 'Hired. You\'re fired the first time you mess up.', { ...STORY, tags: ['sure', 'joke:fired'] }),
     line('b_rules', 'S', 'Rules, staff. You do tall and heavy. I do the guests and the small stuff.', STORY),
     line('b_boss', 'M', 'And you\'re the boss?', STORY),
     line('b_lights', 'S', 'And I\'m the boss. Those lights: up the pole.', STORY),

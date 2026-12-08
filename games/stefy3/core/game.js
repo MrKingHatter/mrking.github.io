@@ -62,7 +62,7 @@ export class CampGame {
       (l.id.startsWith('w_carry_') && this.m.mikkel.carrying !== l.id.slice(8)) ||
       // its moment passed: she brought on a later beat since it was said (a job's done line belongs to the next one),
       // or, still waiting, its beat's jobs are already under way (a rushed opening)
-      (!!item && !item.keep && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
+      (!!item && !item.keep && !l.tags?.includes('sure') && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
       (!!item && !up && this._beatJobsUnderWay(l.id));
     // her own line, a line at a point, and anyone's line while they are in view can show; Mikkel's and the guests' wait.
     // `start`: a flavour line starts only once its speaker is well inside the view, room above the head for the bubble

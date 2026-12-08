@@ -10,7 +10,6 @@ import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS } from '../
 import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
-import { ALBUM_TOTAL } from '../core/jobs.js';
 import { clearSave, weekOf } from '../core/save.js';
 import { hasDay } from '../data/days/index.js';
 import { readTime } from '../data/pacing.js';
@@ -1108,7 +1107,8 @@ export class CampScene extends Scene {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 320, 180);
       }
-      const text = `${fl.caption} · Album ${fl.n}/${ALBUM_TOTAL}`;
+      // the album is a blooper reel: no count of a total (Mikkel, 8 Dec)
+      const text = `${fl.caption} · for the album`;
       const w = textWidth(text) + 10;
       // the banner keeps off the bubble and the actors (heads, bodies and feet): it stays on its row while that is free,
       // else takes the first free one, else the row that covers least

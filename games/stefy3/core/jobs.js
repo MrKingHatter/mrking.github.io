@@ -2,6 +2,7 @@
 import { DISASTERS } from '../data/disasters.js';
 import { rebuildMask, boxOf, sameRef } from './model.js';
 
+// not shown to the player any more (the album is a blooper reel, Mikkel 8 Dec); kept for the dev overlap monitor
 export const ALBUM_TOTAL = 45;
 const FULL_DISASTER_S = 2.5;
 const SHORT_DISASTER_S = 1;
@@ -160,12 +161,17 @@ export class Jobs {
     this.progressT = g.t;
     if (def.sfx) g.sfx?.(def.sfx);
     if (!repeat) {
+      const firstEver = !this.album.length;
+      const firstToday = !this.album.some(a => a.day === this.day.day);
       this.album.push({ id: disasterId, caption: def.caption, day: this.day.day });
       g.flash?.(def.caption, this.album.length);
       // its reaction and why it went wrong are one exchange, in order, and only while the mess is open
       g.say(def.react, 'work', def.who, null, d.conv);
       for (const id of def.why || []) g.say(id, 'needed', g.lineWho(id), null, d.conv);
       if (def.joke === 'chair') g.say('d_chair', 'work', 'M', null, d.conv);
+      // the running jokes, said for sure: the game's first mix-up names the album (a blooper reel), each day's first fires him
+      const fired = firstEver ? 'd_album_first' : firstToday ? 'd_fired_' + this.day.day : null;
+      if (fired && this.day.day >= 1 && g.lines?.get(fired)) g.say(fired, 'needed', 'S');
     } else {
       g.say('d_short', 'chatter', 'S', null, d.conv);
     }
