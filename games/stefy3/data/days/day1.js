@@ -145,7 +145,7 @@ export const DAY1 = {
     line('b_phone', 'S', 'Pronto? ...Staff? Since when?', STORY),
     line('b_mikkel', 'M', 'Your new staff! I work for carbonara.', STORY),
     // the running joke starts here: he is fired at each day's first mix-up (core/jobs.js), and on the bench on day 7
-    line('b_hired', 'S', 'Hired. You\'re fired the first time you mess up.', { ...STORY, tags: ['sure', 'joke:fired'] }),
+    line('b_hired', 'S', 'Hired. You\'re fired the first time you mess up.', { ...STORY, needed: false, tags: ['sure', 'joke:fired'] }),
     line('b_rules', 'S', 'Rules, staff. You do tall and heavy. I do the guests and the small stuff.', STORY),
     line('b_boss', 'M', 'And you\'re the boss?', STORY),
     line('b_lights', 'S', 'And I\'m the boss. Those lights: up the pole.', STORY),

@@ -364,9 +364,9 @@ export class Bubbles {
         break;
       }
       const next = this.queue.shift();
-      // only a flavour line that needed lines went ahead of, and that has gone stale meanwhile, is dropped;
-      // at a reading pace nothing passes it, so nothing is dropped
-      if (!next.needed && !next.keep && next.passed && this.t > next.staleAt) {
+      // only a flavour line that needed lines went ahead of, and that has gone stale meanwhile, is dropped (never a `sure`
+      // one: the running jokes); at a reading pace nothing passes it, so nothing is dropped
+      if (!next.needed && !next.keep && next.passed && this.t > next.staleAt && !next.line.tags?.includes('sure')) {
         this.staleDropped++;
         this.cancel(next.conv);
         continue;

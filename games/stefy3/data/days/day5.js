@@ -189,7 +189,7 @@ export const DAY5 = {
     line('w5_gull_letme', 'M', 'Let me, boss?', WORK),
     line('w5_gull_mine', 'S', 'No. This bird is mine.', WORK),
     // won: the R glints in the half of the stash the bird kept (core/day5.js); day 7's rematch gets it back
-    line('w5_gull_r', 'S', 'My R! In the half it kept. Rematch, bird.', { kind: 'work', needed: true, day: 5, tags: ['sure'] }),
+    line('w5_gull_r', 'S', 'My R! In the half it kept. Rematch, bird.', { kind: 'work', day: 5, tags: ['sure'] }),
     // the dusk, the pan, the book, the stars, the porch
     line('b5_dusk', 'S', 'Lanterns lit. Let\'s see what we built.', STORY),
     line('p5_sign', 'S', 'My sign. M, P, G: home. No R yet.', { kind: 'story', ...N }),

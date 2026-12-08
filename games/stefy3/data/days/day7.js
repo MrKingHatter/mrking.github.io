@@ -178,7 +178,7 @@ export const DAY7 = {
     line('j37_done', 'S', 'Dinner on the festa table! Ricky wants a plate. From behind his rope.', REACT),
     line('j38_done', 'S', 'The cake made it. Mostly. It wobbles.', REACT),
     line('j39_done', 'S', '!permaban. Everything back to the guests.', REACT),
-    line('j39_r', 'S', 'And my R! Told you, bird. It goes up on the sign at dusk.', { ...REACT, needed: true, tags: ['sure'] }),
+    line('j39_r', 'S', 'And my R! Told you, bird. It goes up on the sign at dusk.', { ...REACT, tags: ['sure'] }),
     line('j40_bang', 'S', 'Charmie, at Liiv\'s tent! The bangs scare her. Her pillow!', REACT),
     line('j40_done', 'S', 'Charmie under her pillow. Safe. Again.', REACT),
     // not yours, the fight, the carry

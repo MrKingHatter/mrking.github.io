@@ -138,8 +138,8 @@ export const DAY4 = {
     line('b4_thunder', 'liiv', 'Thunder! Charmie is shaking.', STORY),
     line('b4_dark', 'M', 'And the power is out. I will be the lighthouse.', STORY),
     line('b4_plants', 'S', 'My flytrap! And the rose. Inside, now.', STORY),
-    line('b4_gullR', 'S', 'The seagull! Flying off with something red. My R?!', { ...STORY, tags: ['sure'] }),
-    line('b4_gullR_m', 'M', 'So that\'s who took it. Rude bird.', { ...STORY, tags: ['sure'] }),
+    line('b4_gullR', 'S', 'The seagull! Flying off with something red. My R?!', { ...STORY, needed: false, tags: ['sure'] }),
+    line('b4_gullR_m', 'M', 'So that\'s who took it. Rude bird.', { ...STORY, needed: false, tags: ['sure'] }),
     // the jobs' done lines
     line('j17_done', 'S', 'Back home, little eggs. Stay up there.', REACT),
     line('j19_done', 'M', 'Pegged. Both. The wind lost.', REACT),
