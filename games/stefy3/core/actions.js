@@ -47,7 +47,8 @@ export function pressSpace(g, target) {
         if (first && g.day.day === 1) g.say('flower_tulip', 'reply', 'S');
         else {
           g.say(g.day.flowerPick || 'flower_pick', 'reply', 'S');
-          if (first) g.say('flower_tulip_n', 'needed', 'S');
+          // joined to her pick line where it fits (one bubble, not two: the day's bubble budget)
+          if (first && !g.bub.merge('flower_tulip_n', 'S')) g.say('flower_tulip_n', 'needed', 'S');
         }
         g.ev('flower');
         g.sfx('pickup');

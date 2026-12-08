@@ -86,5 +86,5 @@ export const BAR_LINES = [
       ['The vase and I. Quiet.', 'I won\'t touch. Goodnight, vase.']]),
   // the week's first hidden flower (core/actions.js): her blue tulip, for the bar vase (it stands there from day 3)
   line('flower_tulip', 'S', 'A blue tulip. Goes in the bar vase.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
-  line('flower_tulip_n', 'S', 'For the bar vase. Next to my blue tulip.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
+  line('flower_tulip_n', 'S', 'For the bar vase, by my blue tulip.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
 ];
