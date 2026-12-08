@@ -84,6 +84,7 @@ export class CreditsScene extends Scene {
     });
     ctx.restore();
     // the week's mix-ups under the names, clear of their roll: one caption at a time in a framed polaroid's photo window
+    // (the window is dark, a photo: its caption in light ink)
     {
       const a = this._album.length ? this._album[Math.floor(this._t / PHOTO_S) % this._album.length] : null;
       // a week with no mix-ups keeps an empty album: the polaroid says so
@@ -95,7 +96,7 @@ export class CreditsScene extends Scene {
       drawText(ctx, ALBUM_TITLE, PHOTO_X + PHOTO_W / 2 - textWidth(ALBUM_TITLE) / 2, y - 13, '#ffe9a8', '#120c18');
       uiBox(ctx, 'polaroid', PHOTO_X, y, PHOTO_W, h, '#ffffff', COLORS.uiDark);
       const top = y + 3 + Math.floor((ph - rows.length * LINE_HEIGHT) / 2);
-      rows.forEach((r, i) => drawText(ctx, r, PHOTO_X + PHOTO_W / 2 - textWidth(r) / 2, top + i * LINE_HEIGHT, COLORS.text));
+      rows.forEach((r, i) => drawText(ctx, r, PHOTO_X + PHOTO_W / 2 - textWidth(r) / 2, top + i * LINE_HEIGHT, '#f6ecd8'));
       if (a) {
         const day = `day ${a.day}`;
         drawText(ctx, day, PHOTO_X + PHOTO_W / 2 - textWidth(day) / 2, y + ph + 4, COLORS.text);

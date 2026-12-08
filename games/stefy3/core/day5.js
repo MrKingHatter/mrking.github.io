@@ -38,7 +38,10 @@ export function drawStashR(ctx, g, tx, ty) {
   if (!o?.visible || g.m.built.has('stashBack')) return;
   const x = tx(o.x + 22);
   const y = ty(o.y + 2);
-  ctx.fillStyle = '#c45c30';
+  // a cream tile behind the red letter, so it reads on the brown stash
+  ctx.fillStyle = '#f6ecd8';
+  ctx.fillRect(x - 1, y - 1, 5, 7);
+  ctx.fillStyle = '#d0302a';
   R_GLYPH.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) if (row[i] === 'X') ctx.fillRect(x + i, y + j, 1, 1);
   });
