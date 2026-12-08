@@ -403,6 +403,9 @@ export function day5Features() {
     fightFeature({
       perch: 'gullNest', name: 'Seagull boss', startLine: 'w5_gull_start', wonLine: 'w5_gull_won', badId: 'gullBoss',
       block: 'w5_gull_block', stamp: 'w5_gull_stamp', hit: 'w5_gull_hit', letme: 'w5_gull_letme', mine: 'w5_gull_mine',
+      // her fight: he never offers to take it mid-fight (blind L1-13: his "E: yes" read as the block and ended it; day 7's
+      // fix); E on the nest before the fight is still his way in (gullBoss)
+      offer: false,
       ready: (g) => g.jobs.get('j29')?.state === 'open',
       onWin: (g) => {
         const job = g.jobs.get('j29');
