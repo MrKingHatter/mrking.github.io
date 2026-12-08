@@ -5,6 +5,8 @@ import { NAP_KEYS } from '../core/daytime.js';
 import { uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
 
+const DREAM_NOTE = 'A dream. Just watch. Space: wake up';
+
 export class NapScene extends Scene {
   constructor() {
     super('nap');
@@ -55,6 +57,12 @@ export class NapScene extends Scene {
       ctx.fillStyle = '#2a2440';
       ctx.fillRect(0, 0, 320, 180);
       drawText(ctx, 'Zzz', 160 - textWidth('Zzz') / 2, 80, '#f6ecd8');
+    }
+    // a picture to watch, not to play (blind L1-17: she waited and walked in dream 7): it says so at the top
+    {
+      const w = textWidth(DREAM_NOTE) + 8;
+      uiBox(ctx, 'keybar', 160 - w / 2, 3, w, 13, COLORS.ui, COLORS.uiDark);
+      drawText(ctx, DREAM_NOTE, 164 - w / 2, 4, inkOf('keybar').text);
     }
     // the key hint, drawn like the camp's key bar (bottom right)
     const ink = inkOf('keybar');
