@@ -86,6 +86,8 @@ export const DAY4 = {
     { id: 'storm', on: { after: 'nap', napped: true, quiet: true }, time: 'storm', say: ['b4_storm', 'b4_storm_m'], exchange: true, open: ['j19'] },
     { id: 'thunder', on: { job: 'j19' }, sfx: 'splash', say: ['b4_thunder', 'b4_dark'], open: ['j20', 'j21'] },
     { id: 'plants', on: { after: 'thunder', read: true }, say: ['b4_plants'], open: ['j22'] },
+    // the lost R seeded (Mikkel 8 Dec): his lamp lit by the cove, the seagull flies off over it with something red (core/day4.js draws it)
+    { id: 'gullR', on: { job: 'j21', unless: 'dusk' }, sfx: 'quack', say: ['b4_gullR', 'b4_gullR_m'], exchange: true },
     { id: 'dusk', on: { jobs: ['j17', 'j18', 'j19', 'j20', 'j21', 'j22'] }, dusk: true },
   ],
 
@@ -136,6 +138,8 @@ export const DAY4 = {
     line('b4_thunder', 'liiv', 'Thunder! Charmie is shaking.', STORY),
     line('b4_dark', 'M', 'And the power is out. I will be the lighthouse.', STORY),
     line('b4_plants', 'S', 'My flytrap! And the rose. Inside, now.', STORY),
+    line('b4_gullR', 'S', 'The seagull! Flying off with something red. My R?!', { ...STORY, tags: ['sure'] }),
+    line('b4_gullR_m', 'M', 'So that\'s who took it. Rude bird.', { ...STORY, tags: ['sure'] }),
     // the jobs' done lines
     line('j17_done', 'S', 'Back home, little eggs. Stay up there.', REACT),
     line('j19_done', 'M', 'Pegged. Both. The wind lost.', REACT),

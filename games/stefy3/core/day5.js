@@ -27,6 +27,27 @@ const VERB = {
   bramble: 'cut the bramble', cliffRocks: 'lift the rocks',
 };
 
+const R_GLYPH = ['XX.', 'X.X', 'XX.', 'X.X', 'X.X'];
+
+/**
+ * The sign's lost R in the half of the stash the seagull kept (day 5 on, until day 7's rematch gives it all back): a red
+ * R with a glint, so "every letter" on day 7 is earned.
+ */
+export function drawStashR(ctx, g, tx, ty) {
+  const o = g.m.objects.get('stash');
+  if (!o?.visible || g.m.built.has('stashBack')) return;
+  const x = tx(o.x + 22);
+  const y = ty(o.y + 2);
+  ctx.fillStyle = '#c45c30';
+  R_GLYPH.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) if (row[i] === 'X') ctx.fillRect(x + i, y + j, 1, 1);
+  });
+  if (Math.floor(g.t * 3) % 3) return;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 3, y - 2, 1, 3);
+  ctx.fillRect(x + 2, y - 1, 3, 1);
+}
+
 /** A job that says whose step is next (the tents, day 6's torch and stage): the next step on this place is the other one's; its line, or null. */
 export function notYours(g, t, who) {
   if (!t || t.type !== 'obj') return null;
@@ -315,6 +336,10 @@ function day5Feature() {
       this._sync(g);
     },
 
+    renderWorld(ctx, g, tx, ty) {
+      drawStashR(ctx, g, tx, ty);
+    },
+
     onUndo(g, d) {
       // the boss fight he ended badly can be fought again once the feathers are undone
       if (d.id !== 'gullBoss') return;
@@ -382,6 +407,8 @@ export function day5Features() {
       onWin: (g) => {
         const job = g.jobs.get('j29');
         if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);
+        // the R glints in the half of the stash it kept (the seed of day 7's payoff)
+        g.say('w5_gull_r', 'needed', 'S');
       },
     }),
     day,

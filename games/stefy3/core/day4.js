@@ -10,6 +10,8 @@ const TENTS = ['stormTentA', 'stormTentB'];
 const GUST_S = 2.2;
 const GUST_PX = 6;
 const TENT_SWAY_PX = 12;
+// the seagull with the R flies across the view for this long (the beat gullR)
+const GULL_R_S = 3;
 // the rain: streaks over the view (fewer once the storm tires at dusk); lightning at most once in LIGHTNING_S, 2 frames
 const RAIN_N = 70;
 const RAIN_DUSK_N = 34;
@@ -390,7 +392,26 @@ function day4Feature() {
       return this._storm(g) && !this._pegged(g, id) && this.holding !== id && Math.floor(g.t * 4) % 2 === 0;
     },
 
+    /** The seagull flying off over the view with something red in its beak (the lost R), GULL_R_S after its beat. */
+    _gullR(ctx, g, tx, ty) {
+      const at = g.beats.firedAt.gullR;
+      const dt = at === undefined ? Infinity : g.t - at;
+      if (!(dt >= 0 && dt < GULL_R_S)) return;
+      const c = g.cam;
+      const x = tx(c.x - 14 + (dt / GULL_R_S) * (c.w + 28));
+      const y = ty(c.y + 34 - dt * 6 + Math.sin(dt * 7) * 3);
+      const up = Math.floor(dt * 8) % 2;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 5, y - 2, 10, 4);
+      ctx.fillRect(x - 3, up ? y - 5 : y + 2, 6, 3);
+      ctx.fillStyle = '#e0a040';
+      ctx.fillRect(x + 5, y - 1, 2, 2);
+      ctx.fillStyle = '#c45c30';
+      ctx.fillRect(x + 6, y + 1, 3, 4);
+    },
+
     renderWorld(ctx, g, tx, ty) {
+      this._gullR(ctx, g, tx, ty);
       // the porch candle's flame
       if (!this._candle(g)) return;
       const p = g.m.objects.get('porch');

@@ -160,7 +160,7 @@ export const DAY5 = {
     line('j23_done', 'S', 'Clean. Cleaner than before the storm.', REACT),
     line('j24_done', 'M', 'A pier. Straight. Mostly. We built a pier!', REACT),
     line('j25b_done', 'M', 'Charmie\'s tent: done. The spare canvas? A hammock.', REACT),
-    line('j27_done', 'S', 'M, P, G: back. The R? Still lost. Hi, sign.', REACT),
+    line('j27_done', 'S', 'M, P, G: back. The R? The seagull has it. Hi, sign.', REACT),
     line('j28_done', 'S', 'The lanterns are up. The beach glows tonight.', REACT),
     line('q5_done', 'S', 'The path is open. Steps to the lookout!', REACT),
     // the carry, her solo try, his far end
@@ -188,6 +188,8 @@ export const DAY5 = {
     line('w5_gull_hit', 'S', 'Ow. It has a beak. Rude.', WORK),
     line('w5_gull_letme', 'M', 'Let me, boss?', WORK),
     line('w5_gull_mine', 'S', 'No. This bird is mine.', WORK),
+    // won: the R glints in the half of the stash the bird kept (core/day5.js); day 7's rematch gets it back
+    line('w5_gull_r', 'S', 'My R! In the half it kept. Rematch, bird.', { kind: 'work', needed: true, day: 5, tags: ['sure'] }),
     // the dusk, the pan, the book, the stars, the porch
     line('b5_dusk', 'S', 'Lanterns lit. Let\'s see what we built.', STORY),
     line('p5_sign', 'S', 'My sign. M, P, G: home. No R yet.', { kind: 'story', ...N }),
@@ -297,7 +299,7 @@ export const DAY5 = {
     line('o5_lanterns_s', 'S', 'Lanterns on the beach. Cosy.', OBJ('lanterns')),
     line('o5_lanterns_m', 'M', 'Lanterns. Moths will love us.', OBJ('lanterns')),
     line('o5_stash_s', 'S', 'A sock, a sun hat, a spoon. The bird\'s loot.', OBJ('stash')),
-    line('o5_stash_m', 'M', 'The other half? Next time.', OBJ('stash')),
+    line('o5_stash_m', 'M', 'Your R is in the half it kept. Next time.', OBJ('stash')),
     line('o5_gullNest_s', 'S', 'The seagull\'s nest. Full of our stuff.', OBJ('gullNest')),
     line('o5_gullNest_m', 'M', 'That bird has my sock. I know it.', OBJ('gullNest')),
     line('o5_bramble_s', 'S', 'Brambles. And blackberries. Shears, please.', OBJ('bramble')),

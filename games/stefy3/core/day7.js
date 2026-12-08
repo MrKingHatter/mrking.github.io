@@ -1,7 +1,7 @@
 /** day7.js - day 7's own mechanics: the festa (everyone at their spot), the cliff path if day 5 left it, the stage, the dinner, the cake carried together, the seagull rematch and the R, Charmie and the fireworks */
 import { carryFeature } from './carry.js';
 import { fightFeature } from './fights.js';
-import { notYours } from './day5.js';
+import { notYours, drawStashR } from './day5.js';
 import { pitchSpot } from './day2.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
 import { dropAt } from './orders.js';
@@ -271,6 +271,8 @@ function day7Feature() {
 
     /** The coil of festa lights twinkles where it lies (blind d7-1a: a dark coil on the sand read as dirt). */
     renderWorld(ctx, g, tx, ty) {
+      // the R glints in the stash until the rematch gives it back (seeded on day 5)
+      drawStashR(ctx, g, tx, ty);
       const o = g.m.objects.get('festaLights');
       if (!o?.visible || o.heldBy) return;
       const cx = tx(o.x + o.w / 2);

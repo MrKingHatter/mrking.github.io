@@ -26,7 +26,7 @@ export function makeSign(withC, withA = false, withI = false, blown = false, wit
   s.rect(2, 1, bw, 1, P.W0);
   s.rect(2, 12, bw, 1, P.W2);
   for (let x = 4; x < bw; x += 13) s.rect(x, 6, 1, 1, P.W2);
-  // a gone letter: the C until day 1's job 1, the A until day 2's dusk, the I until day 3's, the R still lost
+  // a gone letter: the C until day 1's job 1, the A until day 2's dusk, the I until day 3's, the R until day 7's (the seagull's stash)
   // day 4's storm blows off the M, the P and the first G (lown)
   const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA) && !(i === 7 && withI) && !(i === 12 && withR)) || (i === 0 && !withC) || (blown && SIGN_BLOWN.includes(i));
   const tx = 2 + Math.floor((bw - font3Width(SIGN_TEXT)) / 2);
