@@ -12,6 +12,8 @@ export const NUDGE_AFTER_S = 90;
 export const FIRST_NUDGE_AFTER_S = 40;
 const STEPS_PX = 48;
 const ICONS_S = 5;
+// R pressed again within this long names the next open job; later, it starts again at the one H names
+const RECALL_AGAIN_S = 8;
 
 /**
  * A job's held line (`hintHeld`, `recallHeld`) names the thing of its first carried step: it fits only that step (blind
@@ -30,6 +32,7 @@ export class Hints {
     this.fired = [];
     this.talks = {};
     this.recallIx = -1;
+    this.recallAt = -Infinity;
     // the key bar's nudge: { job, teach } while it pulses; `teach` (the words "stuck?") only the first time ever
     this.nudge = null;
     this.nudged = new Set();
@@ -74,7 +77,7 @@ export class Hints {
     };
     const ready = g.jobs.openJobs().filter(j => j.recall && (!g.openerPending?.(j.id) || inHands(j)));
     const later = !ready.length;
-    const open = later ? g.jobs.openJobs().filter(j => j.recall) : ready;
+    let open = later ? g.jobs.openJobs().filter(j => j.recall) : ready;
     if (!open.length) {
       if (g.dusk?.phase === 'toPorch' && g.lines.get('r_porch')) {
         g.keyHints.use('r');
@@ -85,11 +88,17 @@ export class Hints {
       return g.bub.repeat();
     }
     g.keyHints.use('r');
+    // R names first the job (and step) H names, the nearest one (blind L1-16: R said the lights while H said the pot);
+    // R again soon after names the next open job
+    const n = this.nearest(g, later);
+    if (n && open.includes(n.job)) open = [n.job, ...open.filter(x => x !== n.job)];
+    if (g.t - this.recallAt > RECALL_AGAIN_S) this.recallIx = -1;
+    this.recallAt = g.t;
     this.recallIx = (this.recallIx + 1) % open.length;
     const j = open[this.recallIx];
     const last = j.recallLast && g.jobs.list.every(x => x === j || x.state === 'done');
     // its thing already in someone's hands: not "where did it go?", but where it goes (the held line)
-    const st = g.jobs.nextStep(j);
+    const st = this.stepOf(g, j);
     const k = g.m.mikkel;
     const inHand = st?.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(st.thing);
     g.ev('recall', j.id);
@@ -133,6 +142,12 @@ export class Hints {
     this.icons = { thing: null, place: g.porchId, who: 'S', job: null, step: null, porch: true, until: Infinity };
   }
 
+  /** The step of an open job H and R are about: of a job of either order, the one for the thing she holds, else the next. */
+  stepOf(g, j) {
+    const c = g.m.stefy.carrying;
+    return (j.anyOrder && c && j.steps.find(x => !x.done && x.thing === c)) || g.jobs.nextStep(j);
+  }
+
   /** The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`). */
   nearest(g, pending = false) {
     const s = g.m.stefy;
@@ -140,7 +155,7 @@ export class Hints {
     for (const j of g.jobs.openJobs()) {
       if (!pending && g.openerPending?.(j.id)) continue;
       // a job of either order: the plant she holds is its step now (blind d4-1b: "pillow" while she held the rose)
-      const st = (j.anyOrder && s.carrying && j.steps.find(x => !x.done && x.thing === s.carrying)) || g.jobs.nextStep(j);
+      const st = this.stepOf(g, j);
       if (!st) continue;
       const firstRef = st.thing && !(g.m.objects.get(st.thing)?.heldBy) ? { type: 'obj', id: st.thing } : refOfPlace(st.place, g.m);
       const b = boxOf(g.m, firstRef);
