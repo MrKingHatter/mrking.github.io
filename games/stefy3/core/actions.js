@@ -41,15 +41,12 @@ export function pressSpace(g, target) {
       if (o.hidden && target.id === g.day.hiddenFlower) {
         o.visible = false;
         g.jobs.stars.flower = true;
-        // the first hidden flower of the week: her blue tulip, said for sure; it goes in the bar vase (core/game.js)
+        // the first hidden flower of the week: her blue tulip, said for sure in place of the pick line (the same length: the
+        // day's reading pace holds); it goes in the bar vase (core/game.js)
         const first = !m.built.has('tulipFound') && !!g.lines.get('flower_tulip');
         m.built.add('tulipFound');
-        if (first && g.day.day === 1) g.say('flower_tulip', 'reply', 'S');
-        else {
-          g.say(g.day.flowerPick || 'flower_pick', 'reply', 'S');
-          // joined to her pick line where it fits (one bubble, not two: the day's bubble budget)
-          if (first && !g.bub.merge('flower_tulip_n', 'S')) g.say('flower_tulip_n', 'needed', 'S');
-        }
+        const tulip = g.day.day === 1 ? 'flower_tulip' : 'flower_tulip_n';
+        g.say(first ? tulip : g.day.flowerPick || 'flower_pick', 'reply', 'S');
         g.ev('flower');
         g.sfx('pickup');
         return true;
