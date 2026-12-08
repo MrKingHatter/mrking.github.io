@@ -17,7 +17,7 @@ import {
 } from './places/areas.js';
 import {
   makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
-  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeHammock, makeCrates, makeStash,
+  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeHammock, makeCrates, makeStash,
   makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
 import { DAY2 } from '../../data/days/day2.js';
@@ -306,6 +306,7 @@ export function register(registerArt) {
   registerArt('obj:nest', { frames: [makeNest()] });
   registerArt('obj:flytrap', { frames: [makeFlytrap()] });
   registerArt('obj:roseVase', { frames: [makeRoseVase()], bake: true });
+  registerArt('obj:tulipVase', { frames: [makeTulipVase()], bake: true });
   registerArt('obj:driftwood', { frames: [makeDriftwood()] });
   registerArt('obj:stormMess', { frames: makeStormMess() });
   registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });

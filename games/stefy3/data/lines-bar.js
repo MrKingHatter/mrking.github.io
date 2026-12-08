@@ -1,5 +1,6 @@
 /** lines-bar.js - the bar, the kitchen and the pizza oven (area 5): any-day pools, per-day lines and evening pools (L0) */
 import { pools } from './lines-pools.js';
+import { line } from './line.js';
 
 export const BAR_LINES = [
   ...pools('bar', 'bar',
@@ -83,4 +84,7 @@ export const BAR_LINES = [
       ['I carried the vase. Not a drop. Okay, a drop.', 'Hibiscus? Boss, look: it\'s pink.', 'The vase fell. I caught it. With my face.',
         'The rose is saved. Look at the rose. Boss.', 'A full vase. Pink and red. Cozy.', 'Lavender. It smells. In a vase. Magic.', 'The tulip. For me? Wait. For me?'],
       ['The vase and I. Quiet.', 'I won\'t touch. Goodnight, vase.']]),
+  // the week's first hidden flower (core/actions.js): her blue tulip, for the bar vase (it stands there from day 3)
+  line('flower_tulip', 'S', 'A blue tulip. Goes in the bar vase.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
+  line('flower_tulip_n', 'S', 'For the bar vase. Next to my blue tulip.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
 ];

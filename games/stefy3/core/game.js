@@ -174,6 +174,12 @@ export class CampGame {
     // the days before this one: what they built stays (a day 2 save carries them too)
     this.prev = o.prev || o.save?.prev || null;
     if (this.prev) this._applyPrev(this.prev);
+    // from day 3 the bar vase holds her blue tulip (the bench's "blue tulip from the bar", Mikkel 8 Dec)
+    const tulip = this.m.objects.get('tulipVase');
+    if (tulip && this.day.day >= 3) {
+      tulip.visible = true;
+      rebuildMask(this.m);
+    }
     for (const f of this.features) f.init?.(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);

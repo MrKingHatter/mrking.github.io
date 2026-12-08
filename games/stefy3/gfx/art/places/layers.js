@@ -219,6 +219,23 @@ export function makeRoseVase() {
   return s;
 }
 
+/** Her blue tulip in a little glass vase on the bar (from day 3; the bench's "blue tulip from the bar"). */
+export function makeTulipVase() {
+  const s = spr(10, 18);
+  s.rect(3, 1, 4, 3, P.CHAR_D);
+  s.set(3, 0, P.CHAR_D);
+  s.set(6, 0, P.CHAR_D);
+  s.set(4, 1, P.CHAR_L_LC);
+  s.rect(6, 2, 1, 2, P.CHAR_D_LC);
+  s.rect(5, 4, 1, 6, P.G3);
+  s.set(4, 7, P.G2);
+  s.rect(3, 10, 5, 6, P.TAP_WATER_LIGHT);
+  s.rect(6, 10, 1, 6, P.TAP_WATER);
+  s.rect(3, 10, 5, 1, P.CHAR_V_LC);
+  s.outline();
+  return s;
+}
+
 /** Driftwood on the beach after the storm (day 4; it becomes the pier on day 5). */
 export function makeDriftwood() {
   const s = spr(40, 14);

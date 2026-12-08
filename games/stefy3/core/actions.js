@@ -41,7 +41,14 @@ export function pressSpace(g, target) {
       if (o.hidden && target.id === g.day.hiddenFlower) {
         o.visible = false;
         g.jobs.stars.flower = true;
-        g.say(g.day.flowerPick || 'flower_pick', 'reply', 'S');
+        // the first hidden flower of the week: her blue tulip, said for sure; it goes in the bar vase (core/game.js)
+        const first = !m.built.has('tulipFound') && !!g.lines.get('flower_tulip');
+        m.built.add('tulipFound');
+        if (first && g.day.day === 1) g.say('flower_tulip', 'reply', 'S');
+        else {
+          g.say(g.day.flowerPick || 'flower_pick', 'reply', 'S');
+          if (first) g.say('flower_tulip_n', 'needed', 'S');
+        }
         g.ev('flower');
         g.sfx('pickup');
         return true;

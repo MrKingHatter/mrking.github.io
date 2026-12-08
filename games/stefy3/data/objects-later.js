@@ -93,6 +93,8 @@ export const LATER = [
   thing('rose', 'the rose', 'bar', [42.6, 24.6], [8, 10], { icon: 'rose', ...D4 }),
   place('shelf', 'the small table', 'reception', [47.0, 6.0], [16, 12], { foot: 0, icon: 'Box', ...D4 }),
   place('roseVase', 'the rose in the vase', 'bar', [36.5, 16.7], [10, 12], { foot: 0, ...D4 }),
+  // her blue tulip in the bar vase, from day 3 (core/game.js shows it; the bench gives it to him on day 7)
+  place('tulipVase', 'the blue tulip', 'bar', [35.8, 16.95], [8, 8], { foot: 0, pool: 'vase' }),
   place('stormTentA', 'Liiv\'s tent', 'lower', [0, 0], [30, 16], { foot: 0, icon: 'Tent', ...D4 }),
   place('stormTentB', 'Charmie\'s tent', 'lower', [0, 0], [30, 16], { foot: 0, icon: 'Tent', ...D4 }),
   place('fallenM', 'a fallen letter', 'gate', [27.6, 5.4], [8, 8], { foot: 0, icon: 'M', ...D4 }),
