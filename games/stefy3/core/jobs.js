@@ -24,6 +24,7 @@ export class Jobs {
     this.clueBack = new Set();
     this.disasters = [];
     this.pendingUndo = [];
+    this.pendingSure = null;
     this.stars = { happy: false, flower: false, combo: 0 };
     this.socialDone = false;
     this.progressT = 0;
@@ -170,9 +171,10 @@ export class Jobs {
       g.say(def.react, 'work', def.who, null, d.conv);
       for (const id of def.why || []) g.say(id, 'needed', g.lineWho(id), null, d.conv);
       if (def.joke === 'chair') g.say('d_chair', 'work', 'M', null, d.conv);
-      // the running jokes, said for sure: the game's first mix-up names the album (a blooper reel), each day's first fires him
+      // the running jokes, said for sure: the game's first mix-up names the album (a blooper reel), each day's first fires
+      // him; it waits for a quiet moment, so it never holds up the exchange of her next step (Round 13's quick check-in)
       const fired = firstEver ? 'd_album_first' : firstToday ? 'd_fired_' + this.day.day : null;
-      if (fired && this.day.day >= 1 && g.lines?.get(fired)) g.say(fired, 'needed', 'S');
+      if (fired && this.day.day >= 1 && g.lines?.get(fired)) this.pendingSure = fired;
     } else {
       g.say('d_short', 'chatter', 'S', null, d.conv);
     }
@@ -279,6 +281,10 @@ export class Jobs {
     for (const p of this.pendingUndo.filter(x => g.t >= x.at)) {
       this.pendingUndo = this.pendingUndo.filter(x => x !== p);
       g.say(p.id, 'reply', g.lineWho(p.id));
+    }
+    if (this.pendingSure && !g.bub?.busy && !g.modal && !g.dusk?.phase && !g.nap?.phase) {
+      g.say(this.pendingSure, 'needed', 'S');
+      this.pendingSure = null;
     }
     this._combo(dt);
   }
