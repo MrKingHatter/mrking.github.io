@@ -281,7 +281,50 @@ function day2Feature() {
         g.say('w2_sign_a', 'reply', 'S');
         return true;
       }
+      if (t.type === 'person' && this._movable(g, t.id)) {
+        this._move(g, t.id);
+        return true;
+      }
       return false;
+    },
+
+    /**
+     * A guest checked in to a pitch that is not their picture, standing at it, while another pitch is free: Space moves
+     * them (blind L1-03/04: the fisherman put on the sun pitch by a skipped arrow, no way to undo it, the Dutch couple's
+     * sun then taken).
+     */
+    _movable(g, guest) {
+      const m = g.m;
+      const ci = g.day.checkins[guest];
+      const p = m.people.get(guest);
+      const at = ci && g.checkins[guest] && g.day.pitches.find(x => x.id === g.checkins[guest]);
+      if (!at || at.pic === ci.wish || !p?.visible || p.goal || p.next || m.stefy.busy || m.stefy.pose || m.stefy.carrying) return false;
+      if (guest === 'joel' && this.joelAsked && !m.done.has('j10')) return false;
+      const taken = new Set(Object.values(g.checkins));
+      return g.day.pitches.some(x => !taken.has(x.id));
+    },
+
+    /** The picture map again for a checked-in guest: a free pitch moves them there, with her line and theirs. */
+    _move(g, guest) {
+      const m = g.m;
+      const ci = g.day.checkins[guest];
+      const p = m.people.get(guest);
+      const ask = g.lines.get(ci.ask);
+      const taken = new Set(Object.values(g.checkins));
+      g.ev('move-open', guest);
+      openPitchMap(g, {
+        guest, name: p.name.replace(/^the /, 'The '), ask: ask?.text || '', wish: ci.wish,
+        pitches: g.day.pitches.map(x => ({ ...x, taken: taken.has(x.id) })),
+        onPick: (pitch, best) => {
+          g.checkins[guest] = pitch.id;
+          g.say(pitch.say, 'reply', 'S');
+          g.say(best ? ci.best : ci.ok, 'needed', guest);
+          g.sfx('place');
+          g.ev('move', guest + '>' + pitch.id + (best ? ' best' : ''));
+          toPitch(g, guest);
+          this._sync(g);
+        },
+      });
     },
 
     /**
@@ -400,7 +443,13 @@ function day2Feature() {
     },
 
     keybar(g, t) {
-      return checkinKeys(g, t);
+      const ci = checkinKeys(g, t);
+      if (ci) return ci;
+      if (t?.type === 'person' && this._movable(g, t.id)) {
+        const name = g.m.people.get(t.id).name.replace(/^the /, '');
+        return [{ key: 'Space', text: `move ${name} to another pitch`, short: 'move pitch' }];
+      }
+      return null;
     },
 
     renderWorld(ctx, g, tx, ty) {
