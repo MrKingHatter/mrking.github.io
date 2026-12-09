@@ -96,7 +96,8 @@ const JOEL = chat('joel', { day: 2 },
     'Boss, a pitch? We walk very slowly. Penguins.',
     'Do you have a tree? A big one. Pingu is hot.',
   ]],
-  [{ since: 'j7a', until: 'j10' }, [
+  // Pingu's good mood ends before the gull takes him (the twist follows the nap, after j7c; blind D9-full-04)
+  [{ since: 'j7a', until: 'j7c' }, [
     'Shade! Thank you! Pingu is in a good mood.',
     'Pingu says the pitch is very good. I agree.',
     'Wait, where is Pingu? Ollie! Is he with you?',
