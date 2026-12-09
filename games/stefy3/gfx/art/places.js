@@ -200,8 +200,9 @@ function registerDay5(registerArt) {
   registerArt('obj:lanternCrates', { frames: [makeCrates()] });
   registerArt('obj:lanterns', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true,
     frame: (g) => (LIT_TIMES.has(g.time) ? 1 : 0) });
-  registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
-  registerArt('obj:cliffRocks', { frames: [makeRocks()], bake: true });
+  registerArt('obj:bramble', { frames: [makeBramble()] });
+  // the bramble and the rocks stand in the cliff path's barrier: drawn over its bushes, not baked under them (blind D8 18a)
+  registerArt('obj:cliffRocks', { frames: [makeRocks()] });
   registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
   registerArt('obj:lookoutBench', { frames: [makeLookout()], bake: true });
   registerArt('obj:cyclamen', { frames: [BLOOM] });
@@ -288,7 +289,7 @@ export function register(registerArt) {
   registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true, frame: (g) => (g.jobs.get('j15')?.steps[2]?.done || g.m.done.has('j15') ? 1 : 0) });
   registerArt('obj:lookout', { frames: [makeLookout()], bake: true });
   registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
-  registerArt('obj:bramble', { frames: [makeBramble()], bake: true });
+  registerArt('obj:bramble', { frames: [makeBramble()] });
   registerArt('obj:rocks', { frames: [makeRocks()] });
   registerArt('obj:reeds', { frames: [makeReeds(0), makeReeds(1)] });
   registerArt('obj:washing', { frames: [makeWashing(0), makeWashing(1)], bake: true });
