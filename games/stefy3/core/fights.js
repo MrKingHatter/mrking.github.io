@@ -2,6 +2,7 @@
  * once to take over, and the fight pauses until she answers (E: yes; Q or Space: no) */
 import { drawText, textWidth } from './font.js';
 import { drawBox, COLORS } from '../gfx/greybox.js';
+import { actorFrame, spriteCanvas } from '../gfx/art.js';
 
 const CIRCLE_S = 1.6;
 const TELEGRAPH_S = 1;
@@ -34,7 +35,7 @@ function drawBoar(ctx, x, y, d, phase, color) {
 
 /** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g), offer (false: he never offers to take over) }. */
 export function fightFeature(opts = {}) {
-  const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', dodge: 'step out of the shadow', ...opts };
+  const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', art: opts.color ? null : 'seagull', dodge: 'step out of the shadow', ...opts };
   return {
     id: 'fight',
     state: 'idle',
@@ -118,6 +119,8 @@ export function fightFeature(opts = {}) {
           g.jobs.disasters = g.jobs.disasters.filter(x => x !== d);
         }
         g.say(o.wonLine, 'reply', 'S');
+        // a short cue as it ends, heard over her last stamps (blind D8 18b: the rematch ended silently)
+        g.sfx?.('bell');
         g.ev('yard', 'fight');
         o.onWin?.(g);
       }
@@ -203,8 +206,11 @@ export function fightFeature(opts = {}) {
       let gy = p.y - 10 + Math.sin(g.t * 2) * 10;
       if (this.state === 'telegraph') {
         const r = 3 + (this.t / TELEGRAPH_S) * 7;
-        ctx.fillStyle = '#2a1f2a';
-        ctx.fillRect(tx(this.spot.x - r), ty(this.spot.y - r / 3), Math.round(r * 2), Math.max(1, Math.round((r * 2) / 3)));
+        // a soft oval shadow, not a box (blind D8 18b: a solid black rectangle)
+        ctx.fillStyle = 'rgba(42,31,42,0.5)';
+        ctx.beginPath();
+        ctx.ellipse(tx(this.spot.x), ty(this.spot.y), r, Math.max(1, r / 3), 0, 0, Math.PI * 2);
+        ctx.fill();
       }
       if (this.state === 'landed') {
         gx = this.spot.x;
@@ -213,6 +219,13 @@ export function fightFeature(opts = {}) {
       if (o.shape === 'boar') {
         // it faces the way it circles (the cosine's slope), trotting
         drawBoar(ctx, tx(gx), ty(gy), -Math.sin(g.t * 2) >= 0 ? 1 : -1, g.t * 10, o.color);
+        return;
+      }
+      // the seagull's own sprite: flying, diving at the mark, standing once landed (blind D8 18b: a white box)
+      const f = o.art && actorFrame(o.art, this.state === 'landed' ? 'stand' : this.state === 'telegraph' ? 'dive' : 'fly', this.state === 'landed' ? 'left' : 'front', g.t);
+      const c = f && spriteCanvas(f.sprite);
+      if (c) {
+        ctx.drawImage(c, tx(gx) - f.ax, ty(gy + 3) - f.ay);
         return;
       }
       ctx.fillStyle = o.color;
