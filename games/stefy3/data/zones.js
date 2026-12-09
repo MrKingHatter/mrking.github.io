@@ -1,33 +1,36 @@
 /** zones.js - target zones (a pitch, the sea) and the locked areas with the job that opens each (`opensBy`, plan 3.2) */
 
+// tent: [dx, dy, w, h] px in the pitch's box where its tent's dome is drawn once a guest has it (solid: core/pitches.js)
+const TENT = [8, 3, 38, 25];
+
 export const ZONES = [
   { id: 'covePitch', name: 'cove pitch', rect: [38, 27, 3, 2], kind: 'pitch', area: 'cove' },
   { id: 'sea', name: 'the sea', rect: [34, 30, 14, 4], kind: 'sea', area: 'cove' },
   { id: 'pitch1', name: 'pitch 1', rect: [15, 14, 3, 2], kind: 'pitch', area: 'upper' },
-  { id: 'pitch2', name: 'pitch 2', rect: [22, 15, 3, 2], kind: 'pitch', area: 'upper' },
+  { id: 'pitch2', name: 'pitch 2', rect: [22, 15, 3, 2], kind: 'pitch', area: 'upper', tent: [3, 3, 38, 25] },
 ];
 
 // Day 2's pitches (the check-ins pick them on the picture map) and the beach's sea; only day 2 on loads them (boot.js)
 export const ZONES_D2 = [
-  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper' },
-  { id: 'pitch4', name: 'pitch 4', rect: [12.4, 23.4, 3, 2], kind: 'pitch', area: 'lower' },
-  { id: 'pitch5', name: 'pitch 5', rect: [11.6, 26.6, 3, 2], kind: 'pitch', area: 'lower' },
-  { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower' },
-  { id: 'pitch7', name: 'pitch 7', rect: [24.6, 26.2, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper', tent: TENT },
+  { id: 'pitch4', name: 'pitch 4', rect: [12.4, 23.4, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  { id: 'pitch5', name: 'pitch 5', rect: [11.6, 26.6, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  { id: 'pitch7', name: 'pitch 7', rect: [24.6, 26.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'beachSea', name: 'the sea', rect: [1, 36, 29, 3], kind: 'sea', area: 'beach' },
 ];
 
 // Day 4's two new pitches on the lower lawn (job 18: Liiv's, and one more for Charmie); only day 4 on loads them (boot.js)
 export const ZONES_D4 = [
-  { id: 'pitch8', name: 'pitch 8', rect: [15.6, 25.2, 3, 2], kind: 'pitch', area: 'lower' },
-  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower' },
+  { id: 'pitch8', name: 'pitch 8', rect: [15.6, 25.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
 ];
 
 // Day 5's two new pitches (job 26: the French guest's, and one more): on the lower lawn's east end and the lawn by the
 // sign; only day 5 on loads them (boot.js)
 export const ZONES_D5 = [
-  { id: 'pitch10', name: 'pitch 10', rect: [25.6, 22.6, 3, 2], kind: 'pitch', area: 'lower' },
-  { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper' },
+  { id: 'pitch10', name: 'pitch 10', rect: [25.6, 22.6, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper', tent: TENT },
 ];
 
 export const LOCKED = [

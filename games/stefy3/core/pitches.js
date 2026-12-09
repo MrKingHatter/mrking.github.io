@@ -1,0 +1,20 @@
+/** pitches.js - which pitch has a tent up: read by the pitches' art and by the walk mask, so a drawn tent is solid */
+import { DAY2 } from '../data/days/day2.js';
+
+/**
+ * The tent standing on a pitch zone, as the index into the tent colours (the guest's from their check-in; a guest checked
+ * in on an earlier day keeps that day's), or -1 for none (the Dutch couple park a camper, a free pitch is bare).
+ */
+export function pitchTent(g, zoneId) {
+  if (zoneId === 'pitch2') return g.m.built.has('cyclistPitch') ? 0 : -1;
+  const guest = Object.keys(g.checkins || {}).find((k) => g.checkins[k] === zoneId);
+  const tent = guest ? (g.day.checkins?.[guest] || DAY2.checkins[guest])?.tent : undefined;
+  return tent === undefined || tent < 0 ? -1 : tent;
+}
+
+/** The pitch zones with a tent up now, as a key that changes when one goes up or comes down. */
+export function tentKey(g) {
+  const ids = [];
+  for (const z of g.m.zones.values()) if (z.tent && pitchTent(g, z.id) >= 0) ids.push(z.id);
+  return ids.join(',');
+}

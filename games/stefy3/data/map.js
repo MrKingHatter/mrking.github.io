@@ -136,6 +136,12 @@ export const BARRIERS = [
   { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },
 ];
 
+// Buildings drawn in the ground (gfx/art/places/ports.js RECEPTION): solid down to the walk in front of the counter
+// (blind D8 C9: the gate path's last column ran into the reception's left wall)
+export const SOLID = [
+  { id: 'reception', rect: [35.125, 0.75, 12.5, 5.25] },
+];
+
 // Where people stand at each beat (tile coords of the feet).
 export const SPOTS = {
   start: [30, 3],

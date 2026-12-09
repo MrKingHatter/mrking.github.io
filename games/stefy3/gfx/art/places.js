@@ -20,7 +20,7 @@ import {
   makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeHammock, makeCrates, makeStash,
   makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
-import { DAY2 } from '../../data/days/day2.js';
+import { pitchTent } from '../../core/pitches.js';
 import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 import { makeBeam, makePierPosts } from './places/day5.js';
@@ -115,12 +115,7 @@ function pitchFrames(n) {
 /** The day 2 layer's art under the ids its objects and zones use (core/day2.js shows them by the day's state). */
 function registerDay2(registerArt) {
   for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 11]) {
-    registerArt('obj:pitch' + n, { frames: pitchFrames(n), bake: true, frame: (g, z) => {
-      const guest = Object.keys(g.checkins || {}).find((k) => g.checkins[k] === z.id);
-      // a guest checked in on an earlier day keeps that day's tent (day 3 on)
-      const tent = guest ? (g.day.checkins?.[guest] || DAY2.checkins[guest])?.tent : undefined;
-      return tent === undefined || tent < 0 ? 0 : tent + 1;
-    } });
+    registerArt('obj:pitch' + n, { frames: pitchFrames(n), bake: true, frame: (g, z) => pitchTent(g, z.id) + 1 });
   }
   registerArt('obj:wordboard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true,
     frame: (g) => (Object.keys(g.checkins || {}).length >= 3 ? 1 : 0) });
@@ -276,7 +271,7 @@ export function register(registerArt) {
   // the day 1 layer: the pitches' markers (zones, baked by the scene like static places), the cyclist's tent on pitch 2
   registerArt('obj:pitch1', { frames: [makePitch(48, 32, 1, false)], bake: true });
   registerArt('obj:pitch2', { frames: [makePitch(48, 32, 2, false), makePitch(48, 32, 2, true)], bake: true,
-    frame: (g) => (g.m.built.has('cyclistPitch') ? 1 : 0) });
+    frame: (g) => (pitchTent(g, 'pitch2') >= 0 ? 1 : 0) });
   registerArt('obj:covePitch', { frames: [makePitch(48, 32, 0, false)], bake: true });
   // areas 7-10 (A2; no day 1 object uses these ids): the lower pitches, the beach and pier, the stream and pine wood, the cliff
   // the Dutch couple's camper parks on their pitch (day 2): drawn as a sprite, its spot set by the check-in
