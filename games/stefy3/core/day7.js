@@ -5,6 +5,7 @@ import { notYours, drawStashR } from './day5.js';
 import { pitchSpot } from './day2.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
 import { dropAt } from './orders.js';
+import { benchByStage } from './day6.js';
 
 const T = 16;
 // who walks beside whom at their pitch (px from the guest)
@@ -43,6 +44,8 @@ function day7Feature() {
         m.done.add('j36a');
       }
       this._placeGuests(g);
+      benchByStage(m);
+      rebuildMask(m);
       for (const id of ['forgetmenot', 'pillow']) {
         const o = m.objects.get(id);
         if (!o) continue;

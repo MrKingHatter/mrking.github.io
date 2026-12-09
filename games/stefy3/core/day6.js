@@ -34,6 +34,16 @@ const IN_LIGHT_PX = LIGHT_PX - 4;
 const HIS_STEP_PX = 220;
 // in his light, the stage (its bunting hangs over it) is hung from this much past her reach
 const CLOSE_PX = 28;
+// days 6-7: the oleander bench stands on the path in front of the festa stage, not inside its frame (tiles, box top left)
+const BENCH_FESTA_AT = [24.6, 20.6];
+
+/** Days 6-7: the oleander bench moves out of the stage's frame to the path in front of it (the caller rebuilds the mask). */
+export function benchByStage(m) {
+  const b = m.objects.get('bench');
+  if (!b) return;
+  b.x = b.home.x = Math.round(BENCH_FESTA_AT[0] * 16);
+  b.y = b.home.y = Math.round(BENCH_FESTA_AT[1] * 16);
+}
 
 /** She stands inside his drawn circle: what she can reach from there is lit. */
 const herLight = (g) => {
@@ -55,6 +65,8 @@ function day6Feature() {
       }
       const bud = g.m.objects.get('moonflower');
       if (bud) bud.visible = true;
+      benchByStage(g.m);
+      rebuildMask(g.m);
       this._sync(g);
     },
 
