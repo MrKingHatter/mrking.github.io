@@ -492,6 +492,7 @@ export class CampScene extends Scene {
       if (b) drawables.push({ y: (feetY ?? b.y + b.h) + 0.001, outline: true, draw: () => outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone') });
     }
     const bodies = Object.fromEntries(drawables.filter(d => d.id).map(d => [d.id, d.rect]));
+    this.bodyRects = Object.values(bodies);
     const over = this._overPlaces(g, ctx, drawables, tx, ty);
     this.overPlaces = over.map(d => ({ id: d.over, y: d.y, rects: d.rects }));
     drawables.push(...over);
@@ -808,7 +809,10 @@ export class CampScene extends Scene {
     const bub = this.bubbleBox;
     const clash = (y) => bub && hx < bub.x + bub.w && bub.x < hx + w && y < bub.y + bub.h && bub.y < y + 12;
     const hy0 = Math.max(20, ty(at.y - at.h - 40));
-    const hy = [hy0, hy0 - 14, ty(at.y) + 8, hy0 + 14].find(y => y >= 20 && y <= 160 && !clash(y)) ?? hy0;
+    // and off the actors (blind D8: on Stefy's or Mikkel's head)
+    const onBody = (y) => (this.bodyRects || []).some(r => hx < tx(r.x) + r.w && tx(r.x) < hx + w && y < ty(r.y) + r.h && ty(r.y) < y + 12);
+    const ys = [hy0, hy0 - 14, ty(at.y) + 8, hy0 + 14, hy0 - 28, hy0 + 28].filter(y => y >= 20 && y <= 160 && !clash(y));
+    const hy = ys.find(y => !onBody(y)) ?? ys[0] ?? hy0;
     uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
     drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
@@ -982,7 +986,9 @@ export class CampScene extends Scene {
       else {
         this.bubbleCovers = true;
         const covered = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
-        best = cands.reduce((b, k) => (covered(k.c) < covered(b.c) ? k : b));
+        // the least covering spot near the speaker (cover a little rather than drift: blind D8, tails across the screen)
+        const near = cands.filter(k => gap(k.c) <= BUBBLE_NEAR_PX);
+        best = (near.length ? near : cands).reduce((b, k) => (covered(k.c) < covered(b.c) ? k : b));
       }
       pin.off = best.off;
       pick = best.c;
