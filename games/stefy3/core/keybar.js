@@ -91,6 +91,8 @@ export function keybarModel(g, target) {
       }
       // the sea takes nothing: it is set down at her feet, and the bar says so (blind L1-b3-1c: "put rope" on the sea)
       else if (out.type === 'none' && target.type === 'zone' && m.zones.get(target.id)?.kind === 'sea') items.push({ key: 'Space', text: `put ${t} down` });
+      // to a guest it is a gift, not a put (blind D9-full-02: "put Emma's chair on Emma")
+      else if (target.type === 'person') items.push({ key: 'Space', text: `give ${t} to ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: 'give' });
       // her wrong try says so, like "do the shower yourself" with empty hands
       else items.push({ key: 'Space', text: `put ${t} on ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: `put ${t}` });
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
@@ -128,8 +130,12 @@ export function keybarModel(g, target) {
       else if (target && target.type !== 'mikkel') {
         const out = g.jobs.evaluate('M', k.held, target).type;
         const goes = placeFor(g, k.held);
-        if (out === 'step' || out === 'disaster') items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
-        else if (goes) items.push({ key: held, text: `goes on ${goes}` });
+        if (out === 'step' || out === 'disaster') {
+          items.push(target.type === 'person' ? { key: 'E', text: `Mikkel, give ${held} to ${name}`, short: `Mikkel, give ${held}` }
+            : { key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
+        }
+        // a reminder, not a key: it reads as the walk to take (blind D9-full-03 pressed E on "goes on boulder")
+        else if (goes) items.push({ key: held, text: `take it to ${goes}` });
       } else if (m.objects.get(k.held)?.his && placeFor(g, k.held)) items.push({ key: held, text: `walk him to ${placeFor(g, k.held)} first`, short: `walk to ${placeFor(g, k.held)}` });
       else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }
@@ -140,8 +146,8 @@ export function keybarModel(g, target) {
   } else if (k.held) {
     items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
   } else if (k.present && k.order) {
-    // day 2 on: plain words in the bar (blind d2-1 read "(!impissed)" as a leaked token); her stamp line still says it
-    items.push(g.day?.day >= 2 ? { key: 'Q', text: 'stop Mikkel' } : { key: 'Q', text: 'stop Mikkel (!impissed)', short: 'stop Mikkel' });
+    // plain words in the bar (blind d2-1 and D9-full-02 read "(!impissed)" as a typo); her stamp line still says it
+    items.push({ key: 'Q', text: 'stop Mikkel' });
   }
   // H, after a long while without progress: pulses once per job; the words only the first time (teach a mechanic once)
   const nudge = g.hints?.nudge;
