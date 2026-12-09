@@ -10,7 +10,7 @@ import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, wayTo } fr
 import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
-import { clearSave, weekOf } from '../core/save.js';
+import { clearSave, weekOf, flowersOf } from '../core/save.js';
 import { hasDay } from '../data/days/index.js';
 import { readTime } from '../data/pacing.js';
 import { CampSound } from '../core/sound.js';
@@ -185,7 +185,7 @@ export class CampScene extends Scene {
       this._leaving = true;
       // a day with a next one built goes on to its morning, carrying what the week built; the last one ends on the title
       if (hasDay(g.day.day + 1)) this.manager.transitionTo('camp', { day: g.day.day + 1, prev: weekOf(g), seed: g.seed });
-      else if (g.day.ending) this.manager.transitionTo('credits', { album: g.jobs.album.slice(), done: g.day.day });
+      else if (g.day.ending) this.manager.transitionTo('credits', { album: g.jobs.album.slice(), flowers: flowersOf(g), done: g.day.day });
       else this.manager.transitionTo('title', { done: g.day.day });
     }
   }

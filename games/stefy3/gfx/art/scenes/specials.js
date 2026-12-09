@@ -53,21 +53,27 @@ export function makeCookingCard() {
   return s;
 }
 
-/** The credits (after the ending, over the album): a dark page with the album's corners, a garland of the week's seven flowers. */
-export function makeCredits() {
+// the garland's flower colours, one per day (day 1 first); found flowers hang 36 px apart, centred on the string
+const GARLAND = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_D];
+const WEEK = [1, 2, 3, 4, 5, 6, 7];
+
+/**
+ * The credits (after the ending, over the album): a dark page with the album's corners, a garland of the flowers she
+ * found this week (days: the days whose hidden flower she found; all seven by default).
+ */
+export function makeCredits(days = WEEK) {
   const s = canvas(W, H);
   rect(s, 0, 0, W, H, P.UI_PANEL);
   // no corner marks: they framed the whole screen like an empty photo (blind d7-1d)
-  const flowers = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_D];
   for (let x = 40; x < 280; x++) {
     const y = 18 + Math.round(4 * Math.sin(((x - 40) / 240) * Math.PI));
     px(s, x, y, P.G3);
   }
-  flowers.forEach((c, i) => {
-    const x = 52 + i * 36;
+  days.forEach((day, i) => {
+    const x = 160 + Math.round((i - (days.length - 1) / 2) * 36);
     const y = 18 + Math.round(4 * Math.sin(((x - 40) / 240) * Math.PI));
     const f = canvas(9, 9);
-    for (const [dx, dy] of [[0, -2], [2, 0], [0, 2], [-2, 0]]) ellipse(f, 4 + dx, 4 + dy, 1.6, 1.6, c);
+    for (const [dx, dy] of [[0, -2], [2, 0], [0, 2], [-2, 0]]) ellipse(f, 4 + dx, 4 + dy, 1.6, 1.6, GARLAND[day - 1]);
     px(f, 4, 4, P.GOLD);
     outlined(f);
     blit(s, f, x - 4, y);
@@ -137,7 +143,15 @@ export function registerSpecials(registerArt, put) {
   const card = makeCookingCard();
   registerArt('scene:cooking', { frames: [card], anchor: [0, 0], draw: (ctx) => put(ctx, card, 0, 0) });
   const credits = makeCredits();
-  registerArt('scene:credits', { frames: [credits], anchor: [0, 0], draw: (ctx) => put(ctx, credits, 0, 0) });
+  // one page per set of found flowers, made the first time it is drawn (a run draws one)
+  const pages = new Map([[WEEK.join(), credits]]);
+  const page = (flowers) => {
+    const days = WEEK.filter(d => flowers.includes(d));
+    if (!pages.has(days.join())) pages.set(days.join(), makeCredits(days));
+    return pages.get(days.join());
+  };
+  registerArt('scene:credits', { frames: [credits], anchor: [0, 0],
+    draw: (ctx, opts = {}) => put(ctx, opts.flowers ? page(opts.flowers) : credits, 0, 0) });
   registerArt('scene:rain', { frames: [0, 1, 2, 3].map(makeRain), fps: 12, outline: null, anchor: [0, 0], tile: 64 });
   registerArt('scene:torch', { frames: [makeTorchPool(0), makeTorchPool(1)], fps: 6, on: 'M', anchor: [24, 12] });
   registerArt('scene:fireworks', { frames: makeFireworks(), fps: 6, anchor: [24, 63] });

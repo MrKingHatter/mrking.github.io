@@ -37,9 +37,13 @@ export class CreditsScene extends Scene {
     super('credits');
   }
 
-  /** @param {{ album?: { caption: string, day: number }[], done?: number }} params - the week's album, the last day played */
+  /**
+   * @param {{ album?: { caption: string, day: number }[], flowers?: number[], done?: number }} params - the week's album,
+   *   the days whose hidden flower she found (the garland; all seven when not given), the last day played
+   */
   enter(params = {}) {
     this._album = params.album || [];
+    this._flowers = params.flowers || null;
     this._done = params.done || 7;
     this._rows = creditRows();
     this._t = 0;
@@ -67,7 +71,7 @@ export class CreditsScene extends Scene {
     const ctx = this.world.globals.renderer?.ctx;
     if (!ctx) return;
     const art = getArt('scene:credits');
-    if (art?.draw) art.draw(ctx);
+    if (art?.draw) art.draw(ctx, { flowers: this._flowers });
     else {
       ctx.fillStyle = '#2a2440';
       ctx.fillRect(0, 0, 320, 180);

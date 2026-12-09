@@ -63,6 +63,10 @@ export const DAY1 = {
     // on events, not timers (Mikkel, 3 Dec): the phone rings as she walks into reception; he turns up once she said it
     { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
     { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], say: ['b_mikkel', 'b_hired', 'b_rules', 'b_boss', 'b_lights'], exchange: true, open: ['j2'] },
+    // the week's hidden flowers, set up before the first can be found (the bushes keep the showers shut until j2): one a
+    // day, seven for her, the credits' garland (Mikkel, 9 Dec). Its own beat, so the rush that drops the briefing never
+    // drops it; `sure`, so no later beat makes it stale
+    { id: 'flowers', on: { after: 'mikkel', read: true }, say: ['b_flowers'] },
     { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
@@ -149,6 +153,8 @@ export const DAY1 = {
     line('b_rules', 'S', 'Rules, staff. You do tall and heavy. I do the guests and the small stuff.', STORY),
     line('b_boss', 'M', 'And you\'re the boss?', STORY),
     line('b_lights', 'S', 'And I\'m the boss. Those lights: up the pole.', STORY),
+    // always said (`sure`), outside the day's needed-text budget like b_hired
+    line('b_flowers', 'S', 'And a flower hides in my camp each day. Seven for Stefy.', { ...STORY, needed: false, tags: ['sure', 'joke:flowers'] }),
     line('j2_undo', 'M', 'Let me. I\'m taller than 170.', { ...JOB, tags: ['joke:height'] }),
     line('j2_done', 'M', 'There. Being tall is finally useful.', REACT),
     line('b_emma', 'emma', 'Hi Stefy! My pole is stuck in the pine.', STORY),

@@ -51,10 +51,16 @@ export function snapshot(g, point) {
   };
 }
 
+/** The days whose hidden flower she found, this one's included (the flower star of each day; the credits' garland). */
+export function flowersOf(g) {
+  return [...(g.prev?.flowers || []), ...(g.jobs.stars.flower ? [g.day.day] : [])];
+}
+
 /** What a finished day leaves the next one: what is done and built, where its things stand, the album, the days played. */
 export function weekOf(g) {
   const s = snapshot(g, 'week');
   return { days: [...(g.prev?.days || []), g.day.day], done: s.done, built: s.built, things: s.things, album: s.album,
+    flowers: flowersOf(g),
     checkins: g.checkins || g.prev?.checkins || {},
     people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })) };
 }
@@ -62,7 +68,9 @@ export function weekOf(g) {
 /** The week a finished day's save leaves the next day (its save point is the porch's end). */
 export function weekOfSave(d) {
   if (!d || d.dusk !== 'end') return null;
-  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album, checkins: Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || d.prev?.checkins || {},
+  return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album,
+    flowers: [...(d.prev?.flowers || []), ...(d.stars?.flower ? [d.day] : [])],
+    checkins: Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || d.prev?.checkins || {},
     people: d.people || null };
 }
 
