@@ -108,12 +108,14 @@ function bodiesOf(m, self) {
 
 /**
  * Whoever stood on open ground in the mask `before` and now stands inside a footprint made solid since (a tent pitched by
- * a check-in) steps out, in one small nudge, to the nearest open ground clear of the others (else the nearest open cell).
+ * a check-in, Emma's tent put up round her) steps out, in one small nudge, to the nearest open ground clear of the others
+ * (else the nearest open cell). Every mask rebuild runs it (model.js `afterMask`, set by the game).
  */
 export function stepOutOfSolid(m, before) {
   if (!before) return;
   for (const a of bodiesOf(m, null)) {
-    if (a.sit || !before.fits(a.x, a.y) || m.mask.fits(a.x, a.y)) continue;
+    // a pose (Tom asleep in his basket, a nap, a seat) is a place on purpose, not a body caught by a new footprint
+    if (a.sit || a.pose || !before.fits(a.x, a.y) || m.mask.fits(a.x, a.y)) continue;
     const at = clearOfBodies(m, a) || nearestWalkable(m.mask, a.x, a.y, 8);
     if (!at) continue;
     a.x = at.x;

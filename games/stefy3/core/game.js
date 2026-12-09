@@ -55,6 +55,8 @@ export class CampGame {
     this.t = 0;
     this.dt = 0;
     this.m = createModel(o.data);
+    // a footprint made solid under a body (a tent, the stage) steps it out to open ground
+    this.m.afterMask = (before) => stepOutOfSolid(this.m, before);
     this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, REFUSALS, DISASTER_LINES);
     this.bub = new Bubbles(this.lines.byId);
     // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
@@ -831,10 +833,7 @@ export class CampGame {
     if (key === this._tentKey) return;
     this._tentKey = key;
     this.m.tents = new Set(key ? key.split(',') : []);
-    const before = this.m.mask;
     rebuildMask(this.m);
-    // a body standing on the pitch when its tent goes up steps out of the dome
-    stepOutOfSolid(this.m, before);
   }
 
   /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */

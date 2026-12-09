@@ -80,8 +80,11 @@ export function rebuildMask(m) {
     const z = m.zones.get(id);
     if (z?.tent) mask.fillPx(z.x + z.tent[0], z.y + z.tent[1], z.tent[2], z.tent[3], 0);
   }
+  const before = m.mask;
   m.mask = mask;
   m.maskVersion++;
+  // the game's hook: whoever a new footprint caught steps out of it (core/walk.js stepOutOfSolid)
+  m.afterMask?.(before);
 }
 
 export const feetOf = (a) => ({ x: a.x, y: a.y });
