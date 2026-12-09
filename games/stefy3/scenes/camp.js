@@ -35,6 +35,8 @@ const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: 
 const LIGHT_BULB = [255, 214, 140];
 // the bubble keeps its spot while the speaker wobbles this many px; further, it follows
 const BUBBLE_LEASH_PX = 3;
+// how long an area's name shows as she walks into it
+const AREA_SHOW_S = 2.5;
 // a bubble pushed further than this from its speaker's head goes back beside it once a near spot has stayed free this long
 const BUBBLE_NEAR_PX = 12;
 const BUBBLE_HOME_S = 0.8;
@@ -584,8 +586,27 @@ export class CampScene extends Scene {
       uiBox(ctx, 'key', box.x, box.y, w, 12, COLORS.key, COLORS.uiDark);
       drawText(ctx, h.text, box.x + 3, box.y + 1, getArt('ui:key') ? INK_LIGHT.text : '#ffffff');
     }
+    this._areaTag(ctx, g);
     this._hud(ctx, g);
     this._modal(ctx, g);
+  }
+
+  /** The area's name for a moment as she walks into it, so the hints' places can be found (blind D8: "main path", "gate"). */
+  _areaTag(ctx, g) {
+    const m = g.m;
+    const id = areaAt(m, m.stefy.x, m.stefy.y);
+    const a = id && m.map.AREAS.find(x => x.id === id);
+    const named = a && a.n !== undefined ? id : null;
+    if (named && named !== this._areaNow) {
+      // (not the area she starts the day in: only a walk into one names it)
+      this._areaShowAt = this._areaNow === undefined ? null : g.t;
+      this._areaNow = named;
+    }
+    if (this._areaShowAt === null || this._areaShowAt === undefined || g.t - this._areaShowAt > AREA_SHOW_S || g.dusk.active) return;
+    const text = areaName(m, this._areaNow).replace(/^the /, '');
+    const x = 318 - textWidth(text) - 4;
+    drawText(ctx, text, x + 1, 23, '#000000');
+    drawText(ctx, text, x, 22, '#ffe9a8');
   }
 
   /** A bush row over a barrier's tiles: round blobs of three greens with a dark foot, not a plain box. */
