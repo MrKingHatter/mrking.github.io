@@ -63,8 +63,9 @@ export function rebuildMask(m) {
   for (const o of m.objects.values()) {
     if (!o.visible || o.heldBy) continue;
     // `solid`: [dx, dy, w, h] px from the box's top left, the whole drawn base of a building, tent or stage (her feet
-    // never stand inside it); a thing (Emma's tent) only once it is put down where it stays
-    if (o.solid && (o.tag !== 'thing' || o.placed)) {
+    // never stand inside it); a thing (Emma's tent) only once it is pitched on a pitch: put down anywhere else it never
+    // covers a stand point or the only way past
+    if (o.solid && (o.tag !== 'thing' || m.zones.get(o.placed)?.kind === 'pitch')) {
       const [dx, dy, w, h] = o.solid;
       mask.fillPx(o.x + dx, o.y + dy, w, h, 0);
       continue;
