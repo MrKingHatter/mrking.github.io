@@ -167,12 +167,8 @@ export const DARKER = new Map([
   [C.OL_LIGHT, C.OL_PINK], [C.OL_PINK, C.OL_DARK], [C.OL_DARK, C.OL_DARK],
 ]);
 
-/**
- * Grass she cannot walk on reads as rough at a glance: one palette step darker, tall blades standing in it, and a jagged
- * fringe of dark tufts along the edge of the open ground. The edge follows the walkable tiles exactly (map.WALK, the
- * same rects as the walk mask), so the drawn border is where her feet stop.
- */
-function roughBlocked(map, kb, col, out, W, H) {
+/** 1 for each 16 px tile of the map's walkable ground (map.WALK: the same rects as the walk mask), else 0. */
+function walkTiles(map) {
   const tw = map.MAP_W;
   const th = map.MAP_H;
   const walkT = new Uint8Array(tw * th);
@@ -182,6 +178,17 @@ function roughBlocked(map, kb, col, out, W, H) {
       for (let tx = Math.max(0, rx); tx < Math.min(tw, rx + rw); tx++) walkT[ty * tw + tx] = 1;
     }
   }
+  return walkT;
+}
+
+/**
+ * Grass she cannot walk on reads as rough at a glance: one palette step darker, tall blades standing in it, and a jagged
+ * fringe of dark tufts along the edge of the open ground. The edge follows the walkable tiles exactly (map.WALK, the
+ * same rects as the walk mask), so the drawn border is where her feet stop.
+ */
+function roughBlocked(map, kb, col, out, W, H) {
+  const tw = map.MAP_W;
+  const walkT = walkTiles(map);
   const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && walkT[Math.floor(y / T) * tw + Math.floor(x / T)] === 1;
   const R = 3;
   const seed = (x, y) => y < H && walk(x, y) === false && GREEN.has(kb[y * W + x]) && hsh(x, y, 11) < 0.045;
@@ -211,6 +218,187 @@ function roughBlocked(map, kb, col, out, W, H) {
   }
 }
 
+// ---- the walk edges (blind D8 C16: thick grass, the rock band, hedge gaps and the shower yard read as open ground)
+
+// ground kinds that stand up from the open ground where she cannot walk (the sea, sand and paths stay flat)
+const HARD = new Set([K.grass, K.hedge, K.wood, K.rock, K.cliff]);
+const STONY = new Set([K.rock, K.cliff]);
+// the front face of blocked ground over the open ground below it: this many px tall (wobbled 3-5)
+const FACE_PX = 4;
+// a passage of open ground at most this many tiles wide between blocked ground (a hedge gap) shows a worn path
+const GAP_TILES = 3;
+
+/**
+ * The art stops where her feet stop: within 4 px of a walk edge, a hard kind wobbled onto the open ground is painted as
+ * that ground, and a flat kind wobbled onto blocked ground is painted as the blocked kind (the sample's noise border
+ * otherwise put hedge pixels where she walks and path pixels where she cannot).
+ */
+function snapKinds(map, tiles, walkT, kb, col, W, H) {
+  const tw = map.MAP_W;
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && walkT[Math.floor(y / T) * tw + Math.floor(x / T)] === 1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const ex = x % T;
+      const ey = y % T;
+      if (ex >= 4 && ex < T - 4 && ey >= 4 && ey < T - 4) continue;
+      const i = y * W + x;
+      const w = walk(x, y);
+      const tk = tiles[Math.floor(y / T) * tw + Math.floor(x / T)];
+      const k = kb[i];
+      if (k === tk) continue;
+      if (w ? HARD.has(k) && k !== K.grass : HARD.has(tk) && !HARD.has(k) && k !== K.water) {
+        const near = walk(x - 4, y) !== w || walk(x + 4, y) !== w || walk(x, y - 4) !== w || walk(x, y + 4) !== w;
+        if (!near) continue;
+        kb[i] = tk;
+        col[i] = PAINTS[tk](x, y);
+      }
+    }
+  }
+}
+
+/**
+ * Every edge of the walkable ground drawn as an edge: blocked ground over open ground below it shows a front face
+ * (thick blades, or a rock wall with its strata) and casts a 1-2 px shadow onto the open ground; open ground squeezed
+ * between blocked ground (a hedge gap) is worn to bare earth down its middle, so a way through reads as one.
+ */
+function walkEdges(map, tiles, walkT, out, W, H) {
+  const tw = map.MAP_W;
+  const th = map.MAP_H;
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && walkT[Math.floor(y / T) * tw + Math.floor(x / T)] === 1;
+  const hardAt = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !walk(x, y) && HARD.has(tiles[Math.floor(y / T) * tw + Math.floor(x / T)]);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (walk(x, y)) {
+        // the shadow it casts: 1 px under any blocked edge, a dithered second px
+        if (hardAt(x, y - 1) || (hardAt(x, y - 2) && (x + y) % 2 === 0)) out[i] = DARKER.get(out[i]) ?? out[i];
+        continue;
+      }
+      const tk = tiles[Math.floor(y / T) * tw + Math.floor(x / T)];
+      if (!HARD.has(tk)) continue;
+      // its other sides: a 2 px rim (a dark foot line, then a mid shade) where open ground is beside it or above it
+      const side = walk(x - 1, y) || walk(x + 1, y) || walk(x, y - 1) ? 1 : walk(x - 2, y) || walk(x + 2, y) || walk(x, y - 2) ? 2 : 0;
+      if (side) out[i] = STONY.has(tk) ? (side === 1 ? C.SSH : C.ST2) : side === 1 ? C.G4 : C.G3;
+      const faceH = FACE_PX - 1 + Math.floor(hsh(x >> 1, Math.floor(y / T), 13) * 3);
+      let d = 0;
+      for (let k = 1; k <= faceH; k++) {
+        if (walk(x, y + k)) {
+          d = k;
+          break;
+        }
+      }
+      if (!d) continue;
+      if (STONY.has(tk)) {
+        // a low rock wall: a dark foot, a lit top edge, strata between
+        out[i] = d === 1 ? C.SSH : d === faceH ? C.ST0 : (y + Math.floor(hsh(x >> 2, y, 14) * 2)) % 2 ? C.ST1 : C.ST2;
+      } else {
+        // a thick bank of blades: dark at the foot, blade tips catching the light at the top
+        const blade = (x + Math.floor(hsh(x >> 2, y >> 4, 15) * 3)) % 3 === 0;
+        out[i] = d === 1 ? C.G4 : d === faceH ? (blade ? C.G2 : C.G3) : blade ? C.G4 : C.G3;
+      }
+    }
+  }
+  // the hedge gaps: runs of open tiles at most GAP_TILES long with blocked ground at both ends, along x or along y; each
+  // tile keeps its run's centre and half width (px) across the way through
+  const cx = new Float32Array(tw * th).fill(-1);
+  const cy = new Float32Array(tw * th).fill(-1);
+  const half = new Float32Array(tw * th * 2);
+  const shut = (tx, ty) => walkT[ty * tw + tx] !== 1 && HARD.has(tiles[ty * tw + tx]);
+  const runs = (len, open, closed, mark) => {
+    let s = -1;
+    for (let k = 0; k <= len; k++) {
+      const o = k < len && open(k);
+      if (o && s < 0) s = k;
+      if (!o && s >= 0) {
+        if (s > 0 && k < len && k - s <= GAP_TILES && closed(s - 1) && closed(k)) for (let j = s; j < k; j++) mark(j, ((s + k) / 2) * T, ((k - s) * T) / 2);
+        s = -1;
+      }
+    }
+  };
+  for (let ty = 0; ty < th; ty++) {
+    runs(tw, (tx) => walkT[ty * tw + tx] === 1, (tx) => shut(tx, ty), (tx, c, h) => {
+      cx[ty * tw + tx] = c;
+      half[(ty * tw + tx) * 2] = h;
+    });
+  }
+  for (let tx = 0; tx < tw; tx++) {
+    runs(th, (ty) => walkT[ty * tw + tx] === 1, (ty) => shut(tx, ty), (ty, c, h) => {
+      cy[ty * tw + tx] = c;
+      half[(ty * tw + tx) * 2 + 1] = h;
+    });
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const t = Math.floor(y / T) * tw + Math.floor(x / T);
+      if ((cx[t] < 0 && cy[t] < 0) || !GREEN.has(tiles[t])) continue;
+      // worn down the middle of the way through: bare earth, lighter trodden grass at its sides
+      const ax = cx[t] >= 0 ? Math.abs(x + 0.5 - cx[t]) / half[t * 2] : Infinity;
+      const ay = cy[t] >= 0 ? Math.abs(y + 0.5 - cy[t]) / half[t * 2 + 1] : Infinity;
+      const across = Math.min(ax, ay);
+      const n = valueNoise(x, y, 4, 16);
+      if (across < 0.3 + n * 0.25) out[y * W + x] = n > 0.55 ? C.S1 : C.S2;
+      else if (across < 0.65 && n > 0.45) out[y * W + x] = C.G0;
+    }
+  }
+}
+
+/**
+ * A low wooden fence round a yard (map.FENCES rects in tiles): posts and two rails just outside the edge of its open
+ * ground wherever the ground beyond is blocked, a taller gate post at each end of a way in (the shower yard).
+ */
+function fences(map, walkT, out, W, H) {
+  const tw = map.MAP_W;
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && walkT[Math.floor(y / T) * tw + Math.floor(x / T)] === 1;
+  const set = (x, y, c) => {
+    if (x >= 0 && y >= 0 && x < W && y < H && !walk(x, y)) out[y * W + x] = c;
+  };
+  for (const f of map.FENCES || []) {
+    const [rx, ry, rw, rh] = f.rect.map((v) => v * T);
+    // each side: the line of px just outside the yard, its direction and which way is out
+    const sides = [
+      { x0: rx, y0: ry - 3, dx: 1, dy: 0, n: rw, ox: 0, oy: -1 },
+      { x0: rx, y0: ry + rh + 2, dx: 1, dy: 0, n: rw, ox: 0, oy: 1 },
+      { x0: rx - 3, y0: ry, dx: 0, dy: 1, n: rh, ox: -1, oy: 0 },
+      { x0: rx + rw + 2, y0: ry, dx: 0, dy: 1, n: rh, ox: 1, oy: 0 },
+    ];
+    for (const s of sides) {
+      let prev = false;
+      for (let k = 0; k <= s.n; k++) {
+        const x = s.x0 + s.dx * k;
+        const y = s.y0 + s.dy * k;
+        // fenced where the yard's ground inside is open and the ground just outside is not
+        const fenced = k < s.n && walk(x - s.ox * 4, y - s.oy * 4) && !walk(x, y) && !walk(x + s.ox, y + s.oy);
+        if (fenced !== prev && k > 0) {
+          // a gate post at each end of a way in (and at the corners): taller, with a lit cap
+          const gx = fenced ? x : x - s.dx;
+          const gy = fenced ? y : y - s.dy;
+          for (let h = 0; h < 7; h++) set(gx, gy - h, h === 6 ? C.W0 : C.W2);
+          set(gx + 1, gy, C.G4);
+        }
+        prev = fenced;
+        if (!fenced) continue;
+        if (s.dx) {
+          // a horizontal run: two rails, a post every 8 px, its shadow on the grass
+          set(x, y - 1, C.W1);
+          set(x, y - 3, C.W0);
+          if (k % 8 === 0) for (let h = 0; h < 5; h++) set(x, y - h, h === 4 ? C.W0 : C.W2);
+          set(x, y + 1, C.G4);
+        } else {
+          // a vertical run seen from above: the rail 2 px wide, a post (a lit top, its shadow) every 8 px
+          set(x, y, C.W1);
+          set(x + s.ox, y, C.W2);
+          if (k % 8 === 0) {
+            set(x, y - 1, C.W0);
+            set(x + s.ox, y - 1, C.W0);
+            set(x, y + 1, C.G4);
+            set(x + s.ox, y + 1, C.G4);
+          }
+        }
+      }
+    }
+  }
+}
+
 /** The kind of every 16 px tile, from the map's scenery, its walkable ground and the pitches on grass (later rects win). */
 export function kindTiles(map, zones = []) {
   const tw = map.MAP_W;
@@ -232,6 +420,7 @@ export function kindTiles(map, zones = []) {
  * The whole map's ground as RGBA (MAP_W x MAP_H tiles): every pixel's kind from its tile, looked up at a point wobbled
  * by value noise (so no border runs along a tile edge), painted by its kind, then the sample's edges (sand S2 against
  * grass G2, foam on the shore, dark rims under hedges and woods), grass tufts, the rough grass off the walkable ground,
+ * every walk edge drawn as an edge (walkEdges: faces, shadows, worn gaps), the yards' fences (map.FENCES),
  * and the ground shadows: shadows
  * [{ cx, cy, rx, ry }] darken one palette step. Deterministic; every pixel a palette colour.
  */
@@ -254,6 +443,8 @@ export function composeGround(map, zones = [], { shadows = [] } = {}) {
       col[y * W + x] = PAINTS[k](x, y);
     }
   }
+  const walkT = walkTiles(map);
+  snapKinds(map, tiles, walkT, kb, col, W, H);
   const at = (x, y) => kb[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
   const out = Uint32Array.from(col);
   for (let y = 0; y < H; y++) {
@@ -282,6 +473,8 @@ export function composeGround(map, zones = [], { shadows = [] } = {}) {
     }
   }
   roughBlocked(map, kb, col, out, W, H);
+  walkEdges(map, tiles, walkT, out, W, H);
+  fences(map, walkT, out, W, H);
   for (const s of shadows) {
     for (let y = Math.floor(s.cy - s.ry); y <= s.cy + s.ry; y++) {
       for (let x = Math.floor(s.cx - s.rx); x <= s.cx + s.rx; x++) {

@@ -32,6 +32,7 @@ export function createModel(data) {
       orderSeq: 0, pose: null, path: null, stuck: 0, stuckCount: 0, progressT: 0, w: 10, h: 24, lifted: false },
     done: new Set(),
     built: new Set(),
+    tents: new Set(),
     mask: null,
     maskVersion: 0,
   };
@@ -49,7 +50,7 @@ export function createModel(data) {
   return m;
 }
 
-/** Re-derives the walk mask from the map, solids, barriers and what is built. */
+/** Re-derives the walk mask from the map, solids, barriers, places' footprints and the pitched tents. */
 export function rebuildMask(m) {
   const { map } = m;
   const mask = new WalkMask(m.w / CELL, m.h / CELL);
@@ -57,11 +58,26 @@ export function rebuildMask(m) {
   for (const b of map.BARRIERS || []) {
     if (!m.done.has(b.until)) mask.fillPx(b.rect[0] * T, b.rect[1] * T, b.rect[2] * T, b.rect[3] * T, 0);
   }
+  // the buildings that stand in the ground (the reception): their drawn footprint (blind D8 C9: she stood in its wall)
+  for (const r of map.SOLID || []) mask.fillPx(r.rect[0] * T, r.rect[1] * T, r.rect[2] * T, r.rect[3] * T, 0);
   for (const o of m.objects.values()) {
-    if (!o.visible || !o.foot || o.heldBy) continue;
+    if (!o.visible || o.heldBy) continue;
+    // `solid`: [dx, dy, w, h] px from the box's top left, the whole drawn base of a building, tent or stage (her feet
+    // never stand inside it); a thing (Emma's tent) only once it is put down where it stays
+    if (o.solid && (o.tag !== 'thing' || o.placed)) {
+      const [dx, dy, w, h] = o.solid;
+      mask.fillPx(o.x + dx, o.y + dy, w, h, 0);
+      continue;
+    }
+    if (!o.foot) continue;
     // `feet`: [dx, w] spans along the bottom where it really stands (a board's two legs, a pole), else its full width
     if (o.feet) for (const [dx, w] of o.feet) mask.fillPx(o.x + dx, o.y + o.h - o.foot, w, o.foot, 0);
     else mask.fillPx(o.x, o.y + o.h - o.foot, o.w, o.foot, 0);
+  }
+  // a pitch with a tent up (m.tents, kept by the game from the check-ins): the tent's drawn dome
+  for (const id of m.tents || []) {
+    const z = m.zones.get(id);
+    if (z?.tent) mask.fillPx(z.x + z.tent[0], z.y + z.tent[1], z.tent[2], z.tent[3], 0);
   }
   m.mask = mask;
   m.maskVersion++;

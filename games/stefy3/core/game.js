@@ -10,6 +10,7 @@ import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
 import { walkStefy, walkPerson } from './walk.js';
 import { nearestWalkable } from './nav.js';
+import { tentKey } from './pitches.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, Nap, timeFade } from './daytime.js';
@@ -183,6 +184,7 @@ export class CampGame {
     for (const f of this.features) f.init?.(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
+    this._syncTents();
     this._camTo(s.x, s.y, true);
   }
 
@@ -727,6 +729,7 @@ export class CampGame {
     if (held === 'ladder' && !this.m.done.has('j3')) this.keyHints.show('eThere');
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
     this._followOwners();
+    this._syncTents();
     this.jobs.update(dt);
     this._starLine();
     this.beats.update(this);
@@ -823,6 +826,15 @@ export class CampGame {
   }
 
   /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */
+  /** The pitches with a tent up (a check-in, the cyclist's pitch) are solid in the walk mask from the frame it is drawn. */
+  _syncTents() {
+    const key = tentKey(this);
+    if (key === this._tentKey) return;
+    this._tentKey = key;
+    this.m.tents = new Set(key ? key.split(',') : []);
+    rebuildMask(this.m);
+  }
+
   _followOwners() {
     const m = this.m;
     let moved = false;

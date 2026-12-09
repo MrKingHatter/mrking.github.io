@@ -136,6 +136,18 @@ export const BARRIERS = [
   { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },
 ];
 
+// Buildings drawn in the ground (gfx/art/places/ports.js RECEPTION): solid down to the walk in front of the counter
+// (blind D8 C9: the gate path's last column ran into the reception's left wall)
+export const SOLID = [
+  { id: 'reception', rect: [35.125, 0.75, 12.5, 5.25] },
+];
+
+// A low fence round a yard's open ground (gfx/ground.js draws it where the ground beyond is blocked, gate posts at the way
+// in): the shower yard (blind D8 C16: its lawn edges read as open)
+export const FENCES = [
+  { id: 'showerYard', rect: [44, 10, 12, 6] },
+];
+
 // Where people stand at each beat (tile coords of the feet).
 export const SPOTS = {
   start: [30, 3],

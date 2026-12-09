@@ -19,21 +19,22 @@ export const OBJECTS = [
   { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },
   { id: 'lights', name: 'the string lights', tag: 'place', area: 'reception', at: [33.2, 7.3], size: [8, 28], foot: 6, feet: [[1.5, 2.4]], icon: 'Lights' },
   // 4 Showers and the shed
-  { id: 'shed', name: 'the shed', tag: 'place', area: 'showers', at: [48.5, 10], size: [56, 26], foot: 20 },
+  { id: 'shed', name: 'the shed', tag: 'place', area: 'showers', at: [48.5, 10], size: [56, 26], foot: 20, solid: [0, -20, 56, 46] },
   { id: 'ladder', name: 'the ladder', tag: 'thing', area: 'showers', at: [46.4, 12.2], size: [10, 20], icon: 'Ladder', his: true },
   { id: 'wrench', name: 'the wrench', tag: 'thing', area: 'reception', at: [35.2, 9.4], size: [10, 6], icon: 'Wrench' },
-  { id: 'shower', name: 'the shower', tag: 'place', area: 'showers', at: [53, 13], size: [36, 28], foot: 18, icon: 'Shower' },
+  { id: 'shower', name: 'the shower', tag: 'place', area: 'showers', at: [53, 13], size: [36, 28], foot: 18, solid: [0, -12, 36, 40], icon: 'Shower' },
   { id: 'demure', name: 'the shower sign', tag: 'place', area: 'showers', at: [50.4, 14.6], size: [14, 10], foot: 4 },
   // 3 Upper pitches
   { id: 'pine', name: 'the washing-line pine', tag: 'place', area: 'upper', at: [17.5, 11], size: [26, 36], foot: 10, icon: 'Pine' },
-  { id: 'tent', name: 'Emma\'s tent', tag: 'thing', area: 'upper', at: [19.1, 13.5], size: [16, 12], icon: 'Tent', from: 'j2', his: true, pitchable: true },
+  { id: 'tent', name: 'Emma\'s tent', tag: 'thing', area: 'upper', at: [19.1, 13.5], size: [16, 12], icon: 'Tent', from: 'j2', his: true, pitchable: true,
+    solid: [-11, -14, 38, 25] },
   { id: 'chair', name: 'Emma\'s chair', tag: 'thing', area: 'upper', at: [23.8, 13.4], size: [10, 8], icon: 'Chair', from: 'chair' },
   { id: 'tap', name: 'the tap', tag: 'place', area: 'upper', at: [26.3, 12], size: [8, 12], foot: 5 },
   // 6 Oleander path
   { id: 'bench', name: 'the bench', tag: 'place', area: 'oleander', at: [24.6, 18.1], size: [28, 10], foot: 6, sit: true, sitKey: 'hedgeBench' },
   { id: 'hedge', name: 'the oleander hedge', tag: 'place', area: 'oleander', at: [32.2, 17.2], size: [56, 12], foot: 12 },
   // 5 Bar
-  { id: 'bar', name: 'the bar', tag: 'place', area: 'bar', at: [38, 18], size: [96, 28], foot: 18 },
+  { id: 'bar', name: 'the bar', tag: 'place', area: 'bar', at: [38, 18], size: [96, 28], foot: 18, solid: [0, -22, 96, 50] },
   { id: 'umbrella', name: 'the bar umbrella', tag: 'place', area: 'bar', at: [44.2, 21.5], size: [14, 24], foot: 6 },
   // The cove
   { id: 'boat', name: 'the rowing boat', tag: 'place', area: 'cove', at: [42.8, 27.6], size: [30, 12], foot: 8 },

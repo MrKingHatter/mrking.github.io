@@ -480,6 +480,15 @@ export function makeStage(stage, flowers = false) {
     s.rect(2 + i * 8, 27, 8, 1, P.W2);
   }
   for (const x of [3, 33, 66]) if (stage > 0 || x < 40) s.rect(x, 28, 3, 10, P.W2);
+  if (stage === 0) {
+    // the half not built yet is staked out (a stake and a guide line round its deck): the whole stage stands there
+    s.rect(66, 28, 2, 10, P.W1);
+    for (let x = 34; x < 69; x++) {
+      s.set(x, 24, P.GUY_LINE);
+      s.set(x, 27, P.GUY_LINE);
+    }
+    s.rect(68, 24, 1, 4, P.GUY_LINE);
+  }
   if (stage > 0) {
     for (const x of [2, 67]) s.rect(x, 2, 3, 22, P.W1);
     for (let x = 4; x < 68; x++) {
