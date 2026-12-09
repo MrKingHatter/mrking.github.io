@@ -219,7 +219,7 @@ export const DAY3 = {
     line('o_rope_s', 'S', 'A rope. By the boat. Strong.', OBJ('rope')),
     line('o_rope_m', 'M', 'Rope. I know a knot. One.', OBJ('rope')),
     line('o_fallenPine_s', 'S', 'A fallen pine. Planks, if you chop.', { ...OBJ('fallenPine'), until: 'j15.0' }),
-    line('o_fallenPine_s2', 'S', 'Chopped. The planks lie right beside it.', { ...OBJ('fallenPine'), since: 'j15.0' }),
+    line('o_fallenPine_s2', 'S', 'Chopped. Planks came out of it.', { ...OBJ('fallenPine'), since: 'j15.0' }),
     line('o_fallenPine_m', 'M', 'A tree on the ground. My favourite.', OBJ('fallenPine')),
     line('o_plank_s', 'S', 'A plank. Five more.', OBJ('plank')),
     line('o_plank_m', 'M', 'Plank. Yours to carry, boss.', OBJ('plank')),

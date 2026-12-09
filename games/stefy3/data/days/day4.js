@@ -187,7 +187,7 @@ export const DAY4 = {
     line('h4_j22', 'M', '...your flytrap, by the porch? The small table by the door.', WORK),
     line('h4_j22_held', 'M', '...that flytrap, to the small table by the door.', WORK),
     line('h4_j22f', 'M', '...your flytrap, by the porch? The small table by the door.', WORK),
-    line('h4_j22r', 'M', '...the rose, on the bar terrace? To the small table by the door.', WORK),
+    line('h4_j22r', 'M', '...the rose, by the cove below the bar? To the small table at reception.', WORK),
     // R: what was the job again
     line('r4_j17', 'S', 'The nest goes back up the pine. I carry, he lifts.', WORK),
     line('r4_j17_held', 'S', 'The nest goes up the pine. With me. Lifted.', WORK),
@@ -198,7 +198,7 @@ export const DAY4 = {
     line('r4_j21', 'S', 'No power. His lamp goes to the cove rock.', WORK),
     line('r4_j21_held', 'S', 'The lamp goes to the cove rock.', WORK),
     line('r4_j22', 'S', 'My flytrap and the rose, to the small table by the door.', WORK),
-    line('r4_j22r', 'S', 'The rose, from the bar terrace, to the small table.', WORK),
+    line('r4_j22r', 'S', 'The rose, from the cove, to the small table at reception.', WORK),
     line('r4_j22_held', 'S', 'My plants go to the small table by the door.', WORK),
     // Space on Mikkel
     line('t4_j17', 'M', 'You carry the nest. At the pine, E: I lift you.', WORK),
@@ -235,7 +235,7 @@ export const DAY4 = {
     line('o_pillow_s', 'S', 'Soft. For someone small and scared.', OBJ('pillow')),
     line('o_pillow_m', 'M', 'A pillow. I could nap. Again.', OBJ('pillow')),
     line('o_stormLamp_s', 'S', 'A storm lamp. Heavy. Bright.', OBJ('stormLamp')),
-    line('o_stormLamp_m', 'M', 'My lamp. Put me somewhere high.', OBJ('stormLamp')),
+    line('o_stormLamp_m', 'M', 'My lamp. It goes somewhere high.', OBJ('stormLamp')),
     line('o_lighthouseRock_s', 'S', 'A rock. Boats see it. Maybe.', OBJ('lighthouseRock')),
     line('o_lighthouseRock_m', 'M', 'A rock by the sea. Lighthouse spot.', OBJ('lighthouseRock')),
     line('o_flytrap_s', 'S', 'My flytrap. I lost one in a storm once.', OBJ('flytrap')),

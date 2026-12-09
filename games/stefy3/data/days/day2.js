@@ -174,7 +174,7 @@ export const DAY2 = {
     line('ci_dutch', 'dutchWoman', 'Zon, alstublieft!', { ...GUEST, needed: true, tags: ['lang:nl'] }),
     line('ci_p3', 'S', 'Pitch 3. By the tap.', REACT),
     line('ci_p4', 'S', 'Pitch 4. Under the pines.', REACT),
-    line('ci_p5', 'S', 'Pitch 5. Right by the sea.', REACT),
+    line('ci_p5', 'S', 'Pitch 5. A quiet one.', REACT),
     line('ci_p6', 'S', 'Pitch 6. All the sun.', REACT),
     line('ci_p7', 'S', 'Pitch 7. With flowers.', REACT),
     line('ci_joel_best', 'joel', 'Shade! Perfect.', JOB),
@@ -250,7 +250,7 @@ export const DAY2 = {
     line('t2_j11', 'M', 'Flowers are yours. Five. I would pick the whole hedge.', WORK),
     line('w2_parasol_m', 'M', 'The parasol goes to the Dutch couple, boss.', WORK),
     line('w2_penguin_s', 'S', 'No, Pingu goes back to Joel.', WORK),
-    line('w2_flower', 'S', 'One more for the bag.', WORK),
+    line('w2_flower', 'S', 'Into the bag.', WORK),
     line('w2_scare', 'M', 'Hey, bird! Give that back!', WORK),
     line('w_carry_sledgehammer', 'M', 'Heavy. Good. Very good. Stand back.', WORK),
     // a long errand: his word as he sets off (core/orders.js), so he never walks off-screen without an answer
@@ -302,8 +302,8 @@ export const DAY2 = {
     line('o_gullNest_m', 'M', 'Is that my sock?', { kind: 'object', obj: 'gullNest', day: 2 }),
     line('o_letterA_s', 'S', 'Something shiny. Under the rock.', { kind: 'object', obj: 'letterA', day: 2 }),
     line('o_letterA_m', 'M', 'A letter! Yours, boss.', { kind: 'object', obj: 'letterA', day: 2 }),
-    line('o_flowerBox_s', 'S', 'An empty flower box. Not for long.', { kind: 'object', obj: 'flowerBox', day: 2 }),
-    line('o_flowerBox_m', 'M', 'Empty. Like my head, you would say.', { kind: 'object', obj: 'flowerBox', day: 2 }),
+    line('o_flowerBox_s', 'S', 'An empty flower box. Not for long.', { kind: 'object', obj: 'flowerBox', day: 2, until: 'j11' }),
+    line('o_flowerBox_m', 'M', 'Empty. Like my head, you would say.', { kind: 'object', obj: 'flowerBox', day: 2, until: 'j11' }),
     line('o_bloom_s', 'S', 'One for the box.', { kind: 'object', obj: 'bloom', day: 2 }),
     line('o_bloom_m', 'M', 'Pretty. Yours to pick, boss.', { kind: 'object', obj: 'bloom', day: 2 }),
     line('o_camper_s', 'S', 'A camper. Very Dutch. Very orange.', { kind: 'object', obj: 'camper', day: 2 }),
@@ -317,7 +317,7 @@ export const DAY2 = {
     // the camp's small moments
     line('amb2_hum', 'M', 'Bolle, bølle, boble... same word, no?', { kind: 'ambient', day: 2, tags: ['joke:bolle'] }),
     // 'be': her own grammar, on purpose
-    line('amb2_yoshi', 'S', 'A guest left a little plant. The next one be Yoshi.', { kind: 'ambient', day: 2, area: 'reception', tags: ['joke:peach'] }),
+    line('amb2_yoshi', 'S', 'A guest left a little plant. The next one will be Yoshi.', { kind: 'ambient', day: 2, area: 'reception', tags: ['joke:peach'] }),
     line('amb2_cyc', 'cyclist', 'Un altro italiano! Finalmente.', { kind: 'ambient', day: 2, tags: ['lang:it'] }),
     line('amb2_emma', 'emma', 'Mmh. More guests. More noise.', { kind: 'ambient', day: 2 }),
     line('amb2_gull', 'S', 'That seagull. I know where you live now.', { kind: 'ambient', day: 2, area: 'beach' }),
