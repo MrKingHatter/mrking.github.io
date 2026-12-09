@@ -547,8 +547,8 @@ export class CampScene extends Scene {
     const edge = g.edgeAt !== undefined && g.edgeAt !== null && g.t - g.edgeAt < EDGE_SHOW_S ? [{ id: 'edge', text: g.edgeText || 'no way through', on: 'S' }] : [];
     for (const h of (g.dusk.active || g.finished ? [] : [...g.keyHints.list(), ...edge]).reverse()) {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
-      // `Space: talk to Mikkel` would contradict the bar while Space does something else
-      if (h.id === 'talk' && tgt && tgt.type !== 'mikkel') continue;
+      // `Space: talk to Mikkel` would contradict the bar while Space does something else (blind D8: beside "Space: put down")
+      if (h.id === 'talk' && ((tgt && tgt.type !== 'mikkel') || keybarModel(g, tgt).some(i => i.key === 'Space' && i.text !== 'talk to Mikkel'))) continue;
       // the key bar already says Q
       if (h.id === 'q' && keybarModel(g, tgt).some(i => i.key === 'Q')) continue;
       // a hint that belongs to someone's spot (day 2's "both at once" by the guest waiting) only while she is near them
@@ -759,8 +759,8 @@ export class CampScene extends Scene {
     const ic = g.hints.icons;
     const thing = ic.thing ? (g.m.objects.get(ic.thing)?.icon || ic.thing) : '';
     const place = refName(g.m, g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place }).replace(/^the /, '');
-    // the hint's two icons say which key does it: Space for her step, E for his
-    const key = ic.who === 'S' ? 'Space' : 'E';
+    // the banner names the goal and who does it; the key bar alone names keys (blind D8: "E: boulder" beside "E: put here")
+    const next = ic.who === 'M' || ic.step?.lift ? 'Next for Mikkel: ' : 'Next: ';
     // a thing already in someone's hands is not named again; what is off screen says which way it lies
     const inHand = !!ic.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(ic.thing);
     const way = (ref, nv = 3) => {
@@ -790,11 +790,11 @@ export class CampScene extends Scene {
     // stood beside "Space: look at sign" with no bench in view)
     const build = (nv) => {
       const bw = benchWayN(nv);
-      return ic.porch ? (bw ? `Walk to the glowing bench${bw}` : 'Space: sit on the glowing bench') : ic.step?.hold ? `E: ${place}${way(placeRef, nv)}, then Space: peg it`
-        // day 5's carry together: E on the big thing (he takes one end), then Space where it goes
-        : ic.step?.kind === 'carry' && !inHand ? `E: ${thing}${way({ type: 'obj', id: ic.thing }, nv)}, then Space: ${place}`
-        : thing && !inHand ? `${key}: ${thing}${way({ type: 'obj', id: ic.thing }, nv)}, then ${ic.step?.lift ? 'E' : key}: ${place}`
-          : `${ic.step?.lift ? 'E' : key}: ${g.day.nightShift && ic.who === 'M' ? 'Mikkel, ' : ''}${place}${way(placeRef, nv)}`;
+      return ic.porch ? (bw ? `Walk to the glowing bench${bw}` : 'Next: sit on the glowing bench') : ic.step?.hold ? `Next for Mikkel: ${place}${way(placeRef, nv)}, then you peg it`
+        // day 5's carry together: he takes one end of the big thing, then it goes on its place
+        : ic.step?.kind === 'carry' && !inHand ? `Next: ${thing}${way({ type: 'obj', id: ic.thing }, nv)} together, then ${place}`
+        : thing && !inHand ? `${next}${thing}${way({ type: 'obj', id: ic.thing }, nv)}, then ${place}`
+          : `${next}${place}${way(placeRef, nv)}`;
     };
     // the whole way when it fits, else fewer of the areas it crosses
     const text = [3, 2].map(build).find(tx0 => textWidth(tx0) + 6 <= 312) ?? build(1);
