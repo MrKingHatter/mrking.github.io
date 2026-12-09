@@ -68,8 +68,15 @@ export function candidates(m, limit = null, wanted = null) {
     const still = !k.following && !k.order && !k.script && !k.path?.length;
     // beside is judged by his feet (his box's middle is a head higher, so beside her facing down read as behind)
     const cosFeet = ((k.x - s.x) * s.fx + (k.y - s.y) * s.fy) / ((Math.hypot(k.x - s.x, k.y - s.y) || 1) * fl);
-    if (cos >= CONE_COS) consider({ type: 'mikkel', id: 'M' }, kb);
-    else if (cos >= NEAR_CONE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS || c.d > dk)) {
+    // standing in front of a thing she faces (both in the cone, his box over its box), the thing keeps Space (blind
+    // D9-full-06: Space on the stove talked to him)
+    const overThing = out.some(c => c.ref.type === 'obj' && c.cos >= CONE_COS && (() => {
+      const b = boxOf(m, c.ref);
+      return b.x < kb.x + kb.w && kb.x < b.x + b.w && b.y < kb.y + kb.h && kb.y < b.y + b.h;
+    })());
+    if (cos >= CONE_COS) {
+      if (!overThing) consider({ type: 'mikkel', id: 'M' }, kb);
+    } else if (cos >= NEAR_CONE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS || c.d > dk)) {
       out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk, d: dk, cos });
     } else if (still && Math.max(cos, cosFeet) >= BESIDE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS)) {
       out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk + 3, d: dk, cos });
