@@ -437,6 +437,8 @@ const YIELD_SCALE = 1.15;
 const YIELD_HOLD_S = 3;
 const ASIDE_MAX_S = 5;
 const ASIDE_RADII = [20, 26, 32, 40];
+// a body standing on her, or in her way while she pushes at it stuck, steps aside after this long
+const ROOM_S = 0.5;
 
 /** `o` makes way for `p`: a later guest of the day (core/day2.js ranks them), walking. */
 const yieldsTo = (o, p) => !!o.yields && !!o.goal && o.yieldRank > p.yieldRank;
@@ -503,6 +505,33 @@ function clearOf(m, w, pt) {
     }
   }
   return pt;
+}
+
+/**
+ * A guest standing still where she stands, or Mikkel or a guest standing in her way while she pushes at them stuck, steps
+ * aside off her line after ROOM_S (blind D9-full-03: Stefy drawn on Andri; idle Mikkel in the shower yard's corridor).
+ * dx, dy: her walk keys; moved: the pixels she moved this frame.
+ */
+export function makeRoom(g, dt, dx, dy, moved) {
+  const m = g.m;
+  const s = m.stefy;
+  const k = m.mikkel;
+  if (s.pose || s.sit || s.busy || g.modal) return;
+  const kIdle = !!k.present && !k.order && !k.pending && !k.script && !k.pose && !k.following && !k.path?.length && !k.talkTo;
+  const still = [...m.people.values()].filter(p => p.visible && !p.goal && !p.next && !p.pose && !p.sit && !p.follows && !p.aside);
+  const push = (dx || dy) && !moved;
+  for (const p of kIdle ? [...still, k] : still) {
+    const nd = ndOf(p, s.x, s.y);
+    const ahead = push && (p.x - s.x) * dx + (p.y - s.y) * dy > 0;
+    p._roomT = nd < 0.8 || (ahead && nd < 1.5) ? (p._roomT || 0) + dt : 0;
+    if (p._roomT < ROOM_S) continue;
+    p._roomT = 0;
+    const l = Math.hypot(s.fx, s.fy) || 1;
+    const spot = asideSpot(m, p, s, { x: s.fx / l, y: s.fy / l });
+    if (!spot) continue;
+    if (p === k) k.script = spot;
+    else p.goal = spot;
+  }
 }
 
 /** The yield rule for this frame; true when it moved (or held) the guest itself. */

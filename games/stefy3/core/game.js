@@ -8,7 +8,7 @@ import { WalkTalk } from './walktalk.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
-import { walkStefy, walkPerson, stepOutOfSolid } from './walk.js';
+import { walkStefy, walkPerson, stepOutOfSolid, makeRoom } from './walk.js';
 import { nearestWalkable } from './nav.js';
 import { tentKey } from './pitches.js';
 import { Hints } from './hints.js';
@@ -733,6 +733,7 @@ export class CampGame {
     const held = this.m.mikkel.held;
     if (held === 'ladder' && !this.m.done.has('j3')) this.keyHints.show('eThere');
     for (const p of this.m.people.values()) if (p.visible) walkPerson(p, this.m, dt);
+    if (!this.modal && !this.dusk.active) makeRoom(this, dt, axes.dx, axes.dy, moved);
     this._followOwners();
     this._syncTents();
     this.jobs.update(dt);
