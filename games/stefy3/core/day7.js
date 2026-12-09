@@ -10,7 +10,7 @@ import { benchByStage } from './day6.js';
 const T = 16;
 // who walks beside whom at their pitch (px from the guest)
 const WITH = { joel: 'ollie', dutchWoman: 'dutchMan', liiv: 'brambuska', frenchGuest: 'ju' };
-const SIDE = [-14, 4];
+const SIDE = [-18, 4];
 // Charmie sits at Liiv's feet, the other side
 const CHARMIE_DX = 20;
 // Ricky's festa spot (tiles): at the bar's front, right of the stools. His days 3-6 spot at the yard's foot stood a body
