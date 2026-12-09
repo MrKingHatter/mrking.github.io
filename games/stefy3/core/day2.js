@@ -437,7 +437,8 @@ function day2Feature() {
       // the check-in key hint stands over the next guest waiting at the desk
       const h = g.keyHints.active.get('checkin');
       const next = Object.keys(g.day.checkins).find(id => this._waiting(g, id));
-      if (h && next) h.on = next;
+      // only while a guest waits at the desk: a chip over one still walking in floated over empty sand (blind D9-full-03)
+      if (h) h.on = next || null;
       // "E: send him · Space: you work" goes with the guest waiting for her (hidden once she walks off)
       const both = g.keyHints.active.get('both');
       if (both) both.near = next || null;

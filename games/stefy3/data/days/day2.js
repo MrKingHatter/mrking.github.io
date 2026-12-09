@@ -191,7 +191,7 @@ export const DAY2 = {
     line('ci_dutch_ok', 'dutchWoman', 'Prima. Dank je!', { ...JOB, tags: ['lang:nl'] }),
     line('ci_need', 'S', 'Five flowers first. The hedge has them.', { kind: 'work', day: 2 }),
     // the A under the boulder, and the other jobs' done lines
-    line('j8_pick', 'S', 'An A! My sign was robbed.', JOB),
+    line('j8_pick', 'S', 'An A! Robbed from my sign. Up at dusk.', JOB),
     line('j10_done', 'joel', 'PINGU! Stefy, you hero. Ollie, look!', REACT),
     line('j11_done', 'S', 'My first flower box. Pretty. Like me.', REACT),
     line('b2_dusk', 'S', 'Lights on. Day two, done.', STORY),
@@ -255,8 +255,6 @@ export const DAY2 = {
     line('w2_flower', 'S', 'Into the bag.', WORK),
     line('w2_scare', 'M', 'Hey, bird! Give that back!', WORK),
     line('w_carry_sledgehammer', 'M', 'Heavy. Good. Very good. Stand back.', WORK),
-    // a long errand: his word as he sets off (core/orders.js), so he never walks off-screen without an answer
-    line('w2_errand', 'M', 'On my way. Long walk, boss.', WORK),
     // the sign while the A is in her bag (core/day2.js)
     line('w2_sign_a', 'S', 'The A is in my bag. It goes back up at dusk.', WORK),
     line('w_carry_parasol', 'M', 'Shade delivery! Mind your heads.', WORK),

@@ -374,7 +374,7 @@ function day4Feature() {
       this._sync(g);
       // the check-in key hint stands over Liiv while she waits at the desk
       const h = g.keyHints.active.get('checkin');
-      if (h && isWaiting(g, 'liiv')) h.on = 'liiv';
+      if (h) h.on = isWaiting(g, 'liiv') ? 'liiv' : null;
     },
 
     keybar(g, t) {

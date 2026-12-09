@@ -361,7 +361,7 @@ function day5Feature() {
       this._sync(g);
       // the check-in key hint stands over the French guest while she waits at the desk; the carry's over the thing to carry
       const h = g.keyHints.active.get('checkin');
-      if (h && isWaiting(g, 'frenchGuest')) h.on = 'frenchGuest';
+      if (h) h.on = isWaiting(g, 'frenchGuest') ? 'frenchGuest' : null;
       const c = g.keyHints.active.get('eCarry');
       if (c) c.on = g.m.objects.get('beam')?.visible && !g.m.done.has('j24') ? 'beam' : 'lanternCrates';
     },

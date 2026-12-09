@@ -7,6 +7,9 @@ export const WORK_LINES = [
   line('w_this', 'M', 'This?', { kind: 'refusal', needed: true }),
   line('w_there', 'M', 'There!', { kind: 'refusal', needed: true }),
   line('w_busy', 'M', 'One thing at a time, boss.', W),
+  // a long errand: his word as he sets off (core/orders.js), every day (blind D9-full-02: on day 1 he walked off for the
+  // tent with no word, and her E read as swallowed)
+  line('w_errand', 'M', 'On my way. Long walk, boss.', W),
   line('w_cancel', 'M', 'Okay. Not that.', W),
   line('w_drop', 'M', 'Fine. Dropping it.', W),
   line('w_wait', 'M', '...wait.', W),

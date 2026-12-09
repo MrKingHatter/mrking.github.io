@@ -7,13 +7,13 @@ import { nearestWalkable, CELL } from './nav.js';
 import { line } from '../data/line.js';
 
 const DO_S = 1.2;
-// day 2 on: an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
+// an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
 // walked off-screen for 20 s with no answer)
 const ERRAND_PX = 280;
 
-/** Day 2 on: his one-line "on my way" when the order he just took is a long walk. */
+/** His one-line "on my way" when the order he just took is a long walk. */
 function errandWord(g, thing, place) {
-  if (!(g.day?.day >= 2) || !g.lines.get('w2_errand')) return;
+  if (!g.lines.get('w_errand')) return;
   const m = g.m;
   const k = m.mikkel;
   // only for the order he took now (busy, it waits as pending and he said so)
@@ -26,7 +26,7 @@ function errandWord(g, thing, place) {
   const pts = [{ x: k.x, y: k.y }, thing && k.carrying !== thing ? at({ type: 'obj', id: thing }) : null, at(place)].filter(Boolean);
   let d = 0;
   for (let i = 1; i < pts.length; i++) d += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-  if (d >= ERRAND_PX) g.say('w2_errand', 'reply', 'M');
+  if (d >= ERRAND_PX) g.say('w_errand', 'reply', 'M');
 }
 
 /** Puts a thing down on a place after a right pair (it stays there: M4). */
