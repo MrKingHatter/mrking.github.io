@@ -27,10 +27,17 @@ export function openPitchMap(g, o) {
   // left and right in reading order, up and down by a row; at the ends it stays
   const step = (ix, d) => (ix + d < 0 || ix + d >= n ? ix : ix + d);
   g.modal = {
-    kind: 'checkin', ix: Math.max(0, first), guest: o.guest, age: 0,
+    // nothing chosen yet: a pitch is picked on purpose, never by a Space meant for the talk (blind D9-full-03: Joel's
+    // pitch 3, pre-chosen, taken by the next Space)
+    kind: 'checkin', ix: -1, guest: o.guest, age: 0, askedAt: -100,
     input(inp) {
       this.age++;
       const was = this.ix;
+      // the first arrow lands on the first free pitch
+      if (this.ix < 0 && (inp.left || inp.right || inp.up || inp.down)) {
+        this.ix = Math.max(0, first);
+        return;
+      }
       if (inp.left) this.ix = step(this.ix, -1);
       if (inp.right) this.ix = step(this.ix, 1);
       if (inp.up) this.ix = step(this.ix, -cols);
@@ -45,6 +52,12 @@ export function openPitchMap(g, o) {
       // a Space still held from opening it is not a pick (blind D8: pitch 5 picked unseen): the first 0.3 s at 60 fps
       if (!inp.space) return;
       if (this.age <= OPEN_GUARD_FRAMES) {
+        g.sfx?.('stepWood');
+        return;
+      }
+      // nothing chosen: a soft tick, and the keys line lights up to say the arrows choose
+      if (this.ix < 0) {
+        this.askedAt = this.age;
         g.sfx?.('stepWood');
         return;
       }
@@ -98,7 +111,8 @@ export function openPitchMap(g, o) {
         label(ctx, p.taken ? 'taken' : p.word, x + cw / 2, y + 27, p.taken ? '#8a8070' : sel ? ink.key : cInk);
       });
       const keys = 'Arrows: choose · Space: this pitch · Esc: later';
-      drawText(ctx, keys, 160 - textWidth(keys) / 2, 146, ink.key);
+      const lit = this.ix < 0 && this.age - this.askedAt < 40 && Math.floor((this.age - this.askedAt) / 8) % 2 === 0;
+      drawText(ctx, keys, 160 - textWidth(keys) / 2, 146, lit ? ink.text : ink.key);
     },
     keybar: () => CHECKIN_KEYS,
   };
