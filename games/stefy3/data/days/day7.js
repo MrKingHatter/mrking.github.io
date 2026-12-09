@@ -57,8 +57,8 @@ export const DAY7 = {
   mostOpen: 3,
   // the guest book's last page: the week's seven pressed flowers together (gfx/art/ui/guestbook.js `seven`)
   flower: 'seven',
-  // no nickname card tonight: the porch is the ending (core/daytime.js skips the card)
-  nickname: null,
+  // the seventh godnat: his last nickname for her, said at the bench and kept on its card like nights 1-6 (Mikkel, 9 Dec)
+  nickname: 'Mus',
   // the last letter, the R, comes back out of the seagull's stash (job 39); the dusk pan lights the whole sign
   signLetter: '-',
   hiddenFlower: 'forgetmenot',
@@ -145,8 +145,8 @@ export const DAY7 = {
   guestbook: 'gb7_caption',
   guestbookFlowers: 'gb7_flowers',
   duskLine: 'b7_porch',
-  // the ending on the lookout bench: the tulip for him, the birthday nod (always on, no date: plan sign-off 5), the goodbye
-  porch: ['po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_6'],
+  // the ending on the lookout bench: the tulip for him, the camp's first season, the seventh godnat, her goodbye as its reply
+  porch: ['po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_m', 'po7_6'],
   starLines: { guests: 'st7_guests', flower: 'st7_flower', together: 'st7_together' },
 
   ambient: [
@@ -216,8 +216,9 @@ export const DAY7 = {
     line('po7_1', 'M', 'The sign is lit. Every letter. Your camp.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po7_2', 'S', 'Here. The blue tulip from the bar. A flower for you.', { kind: 'porch', ...N, tags: ['us', 'joke:tulip'] }),
     line('po7_3', 'M', 'At least I get a flower, finally. A \'flower\'.', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:tulip'] }),
-    line('po7_4', 'M', 'Oh, and happy birthday, boss. Whenever it is.', { kind: 'porch', ...N, tags: ['us', 'joke:birthday'] }),
-    line('po7_5', 'S', 'A whole camp? Just what I wanted!!', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:birthday'] }),
+    line('po7_4', 'M', 'Oh, and happy first season, boss. The camp is open.', { kind: 'porch', ...N, tags: ['us', 'joke:season'] }),
+    line('po7_5', 'S', 'A whole camp? Just what I wanted!!', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:season'] }),
+    line('po7_m', 'M', 'Godnat, Mus.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po7_6', 'S', 'You\'re still fired. See u next summer.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
     // H and R with nothing open
     line('h7_none', 'M', 'Nothing open, boss. Stand still: a nap, then the bird.', WORK),
