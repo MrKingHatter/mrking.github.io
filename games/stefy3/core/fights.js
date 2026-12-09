@@ -166,15 +166,15 @@ export function fightFeature(opts = {}) {
         return this.diveBlocked ? [{ key: 'Q', text: 'wait: Mikkel blocks this one' }] :
           [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: o.dodge }];
       }
-      // the stamp she is about to make, not the ones made (blind d7-1c: "(2/3)" read as this being the second, the win felt early)
-      if (this.state === 'landed') return [{ key: 'Q', text: `stamp on it now! (stamp ${this.stamps + 1} of 3)` }];
+      // the stamps made so far, the same count as the goal line (blind D8: "3 of 3" in the bar beside "2 of 3" above)
+      if (this.state === 'landed') return [{ key: 'Q', text: `stamp on it now! (${this.stamps} of 3 so far)` }];
       if (this.stamps >= 3) return [{ key: 'E', text: 'when the shadow grows: Mikkel, block!' }];
-      return [{ key: 'Q', text: `when it lands: stamp (${this.stamps + 1} of 3)` }];
+      return [{ key: 'Q', text: `when it lands: stamp (${this.stamps} of 3 so far)` }];
     },
     /** The fight's goal while it is new (until the first stamp), then a quiet count; the beat cues only the first time. */
     renderOver(ctx, g, tx, ty) {
       if (!this.active) return;
-      const goal = this.stamps === 0 ? `${o.name}: stamp 3 times and let Mikkel block once (${this.blocked ? 'done' : 'not yet'})` :
+      const goal = this.stamps === 0 ? `${o.name}: stamp 3 times and let Mikkel block once (block ${this.blocked ? 'done' : 'not yet'})` :
         `${o.name}: ${this.stamps} of 3 stamped · block ${this.blocked ? 'done' : 'not yet'}`;
       const w = textWidth(goal) + 6;
       drawBox(ctx, 160 - w / 2, 18, w, 12, COLORS.ui, COLORS.uiDark);
