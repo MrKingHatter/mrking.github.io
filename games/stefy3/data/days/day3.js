@@ -152,7 +152,7 @@ export const DAY3 = {
     line('h3_j12_held', 'M', '...these stools, to the bar?', WORK),
     line('h3_j13', 'M', '...the guanciale, by the stove?', WORK),
     line('h3_j13_held', 'M', '...that guanciale, to the stove?', WORK),
-    line('h3_j12m', 'M', '...the NO CREAM sign, standing by the bar?', WORK),
+    line('h3_j12m', 'M', '...the NO CREAM board, standing by the bar?', WORK),
     line('h3_j13c', 'M', '...the stove, boss? Space opens the recipe card.', WORK),
     line('h3_j13p', 'M', '...the plate in front of the stove, to the bar?', WORK),
     line('h3_j14', 'M', 'The pizza oven, boss: by the bar. I will light it.', WORK),
@@ -164,7 +164,7 @@ export const DAY3 = {
     line('h3_j16', 'M', '...the jam table, at the bar?', WORK),
     // R: what was the job again
     line('r3_j12', 'S', 'The bar opens. Stools to the bar counter, then my menu board.', WORK),
-    line('r3_j12m', 'S', 'My menu board: the NO CREAM sign right of the bar.', WORK),
+    line('r3_j12m', 'S', 'My menu board: the NO CREAM board right of the bar.', WORK),
     line('r3_j15r', 'S', 'A rope, in the cove south of the bar, by the rowing boat.', WORK),
     line('r3_j12_held', 'S', 'The stools go to the bar. His job.', WORK),
     line('r3_j13', 'S', 'Carbonara for Ricky. Guanciale, pan, plates.', WORK),
