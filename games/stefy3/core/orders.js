@@ -224,6 +224,7 @@ export function pressQ(g) {
   }
   g.say('w_impissed', 'reply', 'S');
   if (k.order) {
+    g.say('w_cancel', 'reply', 'M');
     if (k.carrying) dropAt(g, k.carrying, k.x, k.y);
     k.order = null;
     k.pending = null;
