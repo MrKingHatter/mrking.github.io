@@ -509,7 +509,8 @@ export class CampScene extends Scene {
     // so the bubble can keep to his head (drawn after the bubble then)
     this.iconBoxes = [];
     const curB = g.bub.current;
-    const iconOnBubble = k.present && (k.held || k.order) && curB?.speaker === 'M' && !curB.at;
+    // (a "this?" alone sits on the thing itself, where it still lies: blind D8 read it over him as "he carries it")
+    const iconOnBubble = k.present && k.order && curB?.speaker === 'M' && !curB.at;
     if (k.present && (k.held || k.order) && !iconOnBubble) this._thisIcon(ctx, g, tx, ty);
     if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
     // a ring that her reply would have cut (the phone call) still answers: a short ding over the bell
@@ -710,16 +711,27 @@ export class CampScene extends Scene {
     const thing = k.held || o?.thing;
     const thingName = thing ? (g.m.objects.get(thing).icon || 'thing') : null;
     const place = o?.place ? refName(g.m, o.place).replace(/^the /, '') : null;
-    const text = thingName ? (place ? `${thingName} > ${place}` : `${thingName} > `) : place ? `> ${place}` : '';
+    // a "this?" with no order yet: marked on the thing where it lies (outline and tag), its slot asking "where?"
+    const ob = k.held && !o ? g.m.objects.get(k.held) : null;
+    const text = thingName ? (place ? `${thingName} > ${place}` : ob ? `${thingName} > where?` : `${thingName} > `) : place ? `> ${place}` : '';
     if (!text) return;
     const thereLine = g.lines.get('w_there');
     const there = place && thereLine && g.thereAt !== null && g.t - g.thereAt < readTime(thereLine.text) ? thereLine.text + ' ' : '';
     const ic = iconArt(thing && (g.m.objects.get(thing).icon || thing));
     const iw = ic ? ic.w + 2 : 0;
-    const w = textWidth(there + text) + (place ? 6 : 16) + iw;
-    const x = Math.max(2, Math.min(318 - w, tx(k.x - w / 2)));
+    const w = textWidth(there + text) + (place || ob ? 6 : 16) + iw;
+    const x = Math.max(2, Math.min(318 - w, tx((ob ? ob.x + ob.w / 2 : k.x) - w / 2)));
     // on his bubble: above it, or under it when there is no room above (never over its words)
-    let y = above ? (above.y - 14 >= 20 ? above.y - 14 : above.y + above.h + 2) : Math.max(20, ty(k.y - k.h - 26));
+    let y = above ? (above.y - 14 >= 20 ? above.y - 14 : above.y + above.h + 2) : Math.max(20, ob ? ty(ob.y) - 15 : ty(k.y - k.h - 26));
+    if (ob) {
+      ctx.fillStyle = inkOf('icon').key;
+      const bx = tx(ob.x) - 1;
+      const by = ty(ob.y) - 1;
+      ctx.fillRect(bx, by, ob.w + 2, 1);
+      ctx.fillRect(bx, by + ob.h + 1, ob.w + 2, 1);
+      ctx.fillRect(bx, by, 1, ob.h + 2);
+      ctx.fillRect(bx + ob.w + 1, by, 1, ob.h + 2);
+    }
     // day 2 on: his bubble at the screen edge (him off screen) and the icon clamp to the same edge: the icon goes under it
     if (edge && x < edge.x + edge.w && edge.x < x + w && y < edge.y + edge.h && edge.y < y + 12) y = edge.y + edge.h + 14 <= 180 ? edge.y + edge.h + 2 : edge.y - 14;
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
@@ -733,7 +745,7 @@ export class CampScene extends Scene {
       ctx.fillStyle = ink.key;
       ctx.fillRect(x + 1, y + 12, Math.round((w - 2) * Math.min(1, 1 - o.t / o.total)), 2);
     }
-    if (!place) {
+    if (!place && !ob) {
       // the empty slot waits for a place; it shakes once when the place she picked was refused
       const shake = refused ? Math.round(Math.sin(g.t * 40) * 2) : 0;
       ctx.fillStyle = Math.sin(g.t * 8) > 0 ? ink.key : ink === INK_LIGHT ? ink.text : COLORS.uiDark;
