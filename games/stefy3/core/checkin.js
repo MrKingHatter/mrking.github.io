@@ -30,17 +30,24 @@ export function openPitchMap(g, o) {
     kind: 'checkin', ix: Math.max(0, first), guest: o.guest, age: 0,
     input(inp) {
       this.age++;
+      const was = this.ix;
       if (inp.left) this.ix = step(this.ix, -1);
       if (inp.right) this.ix = step(this.ix, 1);
       if (inp.up) this.ix = step(this.ix, -cols);
       if (inp.down) this.ix = step(this.ix, cols);
+      // an arrow at the edge still answers: a soft tick
+      if ((inp.left || inp.right || inp.up || inp.down) && this.ix === was) g.sfx?.('stepWood');
       if (inp.esc) {
         g.modal = null;
         o.onClose?.();
         return;
       }
       // a Space still held from opening it is not a pick (blind D8: pitch 5 picked unseen): the first 0.3 s at 60 fps
-      if (!inp.space || this.age <= OPEN_GUARD_FRAMES) return;
+      if (!inp.space) return;
+      if (this.age <= OPEN_GUARD_FRAMES) {
+        g.sfx?.('stepWood');
+        return;
+      }
       if (!free(this.ix)) {
         g.say('w_notthere', 'reply', 'S');
         return;
