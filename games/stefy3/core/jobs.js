@@ -174,7 +174,7 @@ export class Jobs {
       // the running jokes, said for sure: the game's first mix-up names the album (a blooper reel), each day's first fires
       // him; it waits for a quiet moment, so it never holds up the exchange of her next step (Round 13's quick check-in)
       const fired = firstEver ? 'd_album_first' : firstToday ? 'd_fired_' + this.day.day : null;
-      if (fired && this.day.day >= 1 && g.lines?.get(fired)) this.pendingSure = fired;
+      if (fired && this.day.day >= 1 && g.lines?.get(fired)) this.pendingSure = { id: fired, mess: disasterId, caption: def.caption };
     } else {
       g.say('d_short', 'chatter', 'S', null, d.conv);
     }
@@ -283,7 +283,12 @@ export class Jobs {
       g.say(p.id, 'reply', g.lineWho(p.id));
     }
     if (this.pendingSure && !g.bub?.busy && !g.modal && !g.dusk?.phase && !g.nap?.phase) {
-      g.say(this.pendingSure, 'needed', 'S');
+      const { id, mess, caption } = this.pendingSure;
+      const l = g.lines?.get(id);
+      // the mess tidied before the line's quiet moment: it names what it was (blind D9-full-01: "Photo. For the album"
+      // with nothing on screen)
+      const gone = !this.disasters.some(x => x.id === mess && !x.short);
+      g.say(gone && l && caption ? { ...l, text: `${caption}. ${l.text}` } : id, 'needed', 'S');
       this.pendingSure = null;
     }
     this._combo(dt);
