@@ -54,7 +54,7 @@ const DAY_ROWS = {
   ],
   5: [
     ['gate', { area: 'gate', since: 'j23' }, 'S', 'Broken branches on the road. Sun, no roof. Fine.', 'M', 'I\'ll sweep it. Right after I stop being tired.'],
-    ['leaves', { area: 'upper', until: 'j23' }, 'S', 'Leaves, leaves, leaves. Green confetti.', 'M', 'Confetti for a camp that survived. Nice.'],
+    ['leaves', { area: 'upper', until: 'j23' }, 'S', 'Leaves somewhere. Green confetti.', 'M', 'Confetti for a camp that survived. Nice.'],
     ['pier', { area: 'beach', since: 'j24' }, 'ju', 'Pier tournament! First to fall in loses.', 'S', 'First to fall is Mikkel. Everyone bets on him.'],
     ['french', { area: 'bar', since: 'j26' }, 'frenchGuest', 'Votre bar est très... comment dit-on... cozy?', 'S', 'Cozy is the right word. Merci. Bonne soirée!'],
     ['tents', { since: 'j25b' }, 'M', 'Two tents up. Peg, peg, peg. My knees say stop.', 'S', 'Knees, you may not retire. Not today.'],
