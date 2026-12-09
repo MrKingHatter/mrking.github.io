@@ -612,10 +612,12 @@ export class CampScene extends Scene {
     this._areaRect = null;
     if (this._areaShowAt === null || this._areaShowAt === undefined || g.t - this._areaShowAt > AREA_SHOW_S || g.dusk.active) return;
     const text = areaName(m, this._areaNow).replace(/^the /, '');
-    const x = 318 - textWidth(text) - 4;
-    this._areaRect = { x: x - 1, y: 21, w: textWidth(text) + 3, h: 12 };
-    drawText(ctx, text, x + 1, 23, '#000000');
-    drawText(ctx, text, x, 22, '#ffe9a8');
+    // a plate like the HUD's, so it reads as screen text and not as a sign on whatever lies at the corner
+    const tw = textWidth(text);
+    const x = 318 - tw - 3;
+    this._areaRect = { x: x - 3, y: 20, w: tw + 6, h: 12 };
+    uiBox(ctx, 'icon', this._areaRect.x, 20, this._areaRect.w, 12, COLORS.ui, COLORS.uiDark);
+    drawText(ctx, text, x, 21, inkOf('icon').text);
   }
 
   /** A bush row over a barrier's tiles: round blobs of three greens with a dark foot, not a plain box. */
@@ -804,7 +806,7 @@ export class CampScene extends Scene {
     const thing = ic.thing ? (g.m.objects.get(ic.thing)?.icon || ic.thing) : '';
     const place = refName(g.m, g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place }).replace(/^the /, '');
     // the banner names the goal and who does it; the key bar alone names keys (blind D8: "E: boulder" beside "E: put here")
-    const next = ic.who === 'M' || ic.step?.lift ? 'Next for Mikkel: ' : 'Next: ';
+    const next = ic.who === 'M' ? 'Next for Mikkel: ' : 'Next: ';
     // a thing already in someone's hands is not named again; what is off screen says which way it lies
     const inHand = !!ic.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(ic.thing);
     const way = (ref, nv = 3) => {
@@ -858,10 +860,13 @@ export class CampScene extends Scene {
       // and off the area's name (blind D9-full-05: "sit on the glowing bench" over "oleander path")
       || (!!this._areaRect && hx < this._areaRect.x + this._areaRect.w && this._areaRect.x < hx + w && y < this._areaRect.y + this._areaRect.h && this._areaRect.y < y + 12);
     const hy0 = Math.max(20, ty(at.y - at.h - 40));
+    // and off the thing and the place it names (blind D9-full-06: "Guanciale, then stove" over the stove)
+    const named = [placeRef, ...(thing && !inHand ? [{ type: 'obj', id: ic.thing }] : [])].map(r => boxOf(g.m, r)).filter(Boolean);
+    const onNamed = (y) => named.some(b => hx < tx(b.x + b.w) && tx(b.x) < hx + w && y < ty(b.y + b.h) && ty(b.y) < y + 12);
     // and off the actors (blind D8: on Stefy's or Mikkel's head)
     const onBody = (y) => (this.bodyRects || []).some(r => hx < tx(r.x) + r.w && tx(r.x) < hx + w && y < ty(r.y) + r.h && ty(r.y) < y + 12);
     const ys = [hy0, hy0 - 14, ty(at.y) + 8, hy0 + 14, hy0 - 28, hy0 + 28].filter(y => y >= 20 && y <= 160 && !clash(y));
-    const hy = ys.find(y => !onBody(y)) ?? ys[0] ?? hy0;
+    const hy = ys.find(y => !onBody(y) && !onNamed(y)) ?? ys.find(y => !onBody(y)) ?? ys[0] ?? hy0;
     uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
     drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
