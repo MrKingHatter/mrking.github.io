@@ -1,5 +1,5 @@
 /** targeting.js - the one outlined target: things, places, zones, people and Mikkel; facing-weighted, sticky (gate 2 §1) */
-import { REACH, ZONE_EDGE, boxOf, distToBox, sameRef } from './model.js';
+import { REACH, ZONE_EDGE, boxOf, distToBox, sameRef, onActor } from './model.js';
 
 const CONE_COS = Math.cos((35 * Math.PI) / 180);
 const NEAR_CONE_COS = Math.cos((60 * Math.PI) / 180);
@@ -33,12 +33,12 @@ export function candidates(m, limit = null, wanted = null) {
   const s = m.stefy;
   const out = [];
   const fl = Math.hypot(s.fx, s.fy) || 1;
-  const consider = (ref, b) => {
+  const consider = (ref, b, faced = false) => {
     if (!b) return;
     const cx = b.x + b.w / 2 - s.x;
     const cy = b.y + b.h / 2 - s.y;
     const cl = Math.hypot(cx, cy) || 1;
-    const cos = (cx * s.fx + cy * s.fy) / (cl * fl);
+    const cos = faced ? 1 : (cx * s.fx + cy * s.fy) / (cl * fl);
     // the give over blocked ground only for a thing she faces (Round 16: the bell lit up two tiles behind her)
     const raw = distToBox(s.x, s.y, b);
     const d = ref.type === 'obj' && cos >= CONE_COS ? reachDist(m, s, b, raw) : raw;
@@ -51,7 +51,8 @@ export function candidates(m, limit = null, wanted = null) {
     if (!o.visible || o.heldBy || o.id === s.carrying) continue;
     consider({ type: 'obj', id: o.id }, boxOf(m, { type: 'obj', id: o.id }));
   }
-  for (const p of m.people.values()) if (p.visible) consider({ type: 'person', id: p.id }, boxOf(m, { type: 'person', id: p.id }));
+  // a guest she stands on is hers whichever way she faces (blind D9-full-02: right under the cyclist, Space went to Mikkel)
+  for (const p of m.people.values()) if (p.visible) consider({ type: 'person', id: p.id }, boxOf(m, { type: 'person', id: p.id }), onActor(p, s.x, s.y));
   // Mikkel is a target when she faces him (plan 2.3), so his walking past her never steals the outline; roughly facing
   // him (within 60 degrees) is enough when he is nearer than every other candidate in that cone (guests, places,
   // things), so Space finds him beside a guest and never takes the outline from what she faces
