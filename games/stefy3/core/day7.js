@@ -170,7 +170,8 @@ function day7Feature() {
       const job = g.jobs.get('j38');
       const atTable = (t?.type === 'obj' && t.id === 'festaTable') || this._tableNear(g);
       if (id !== 'cake' || job?.state !== 'open' || !atTable) {
-        g.say('w7_down', 'reply', 'S');
+        // before its job opens the cake waits for the stage and dinner, wherever she stands (blind D8 17: "Not here" at the table)
+        g.say(id === 'cake' && job?.state === 'hidden' ? 'w7_cake_wait' : 'w7_down', 'reply', 'S');
         return false;
       }
       const o = m.objects.get(id);
@@ -187,6 +188,8 @@ function day7Feature() {
     },
 
     putText(g, id, t) {
+      const first = [['j36', 'the stage'], ['j37', 'dinner']].filter(([j]) => g.jobs.get(j)?.state !== 'done').map(([, w]) => w);
+      if (g.jobs.get('j38')?.state === 'hidden' && first.length) return `put it down (first: ${first.join(', ')})`;
       const atTable = (t?.type === 'obj' && t.id === 'festaTable') || this._tableNear(g);
       return atTable ? 'put the cake on the festa table' : 'put it down (it goes on the festa table)';
     },

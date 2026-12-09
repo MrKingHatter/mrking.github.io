@@ -4,6 +4,7 @@ import { walkMikkel, followStefy, inBody, clearOfBodies } from './walk.js';
 import { refOfPlace } from './jobs.js';
 import { heldPlaceNear, placeFor } from './keybar.js';
 import { nearestWalkable, CELL } from './nav.js';
+import { line } from '../data/line.js';
 
 const DO_S = 1.2;
 // day 2 on: an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
@@ -73,6 +74,15 @@ export function dropAt(g, thingId, x, y) {
   o.x = Math.round(x - o.w / 2);
   o.y = Math.round(y - o.h);
   rebuildMask(g.m);
+}
+
+/** His answer to a pair that goes nowhere: the job's own word, else whose it is or where it goes, else a refusal. */
+function refuseLine(g, thing) {
+  const own = g.jobs.elsewhere('M', thing);
+  if (own) return own;
+  if (placeFor(g, thing, 'S') && !placeFor(g, thing, 'M')) return 'w_right_S';
+  const goes = placeFor(g, thing, 'M');
+  return goes ? line('w_goes', 'M', `That goes on ${goes}, boss.`, { kind: 'refusal' }) : g.refusal();
 }
 
 /** Turns him towards a pixel point (his fx/fy). */
@@ -180,7 +190,7 @@ export function pressE(g, target) {
   const out = g.jobs.evaluate('M', thing, place);
   if (out.type === 'none') {
     faceStefy(g);
-    g.say(g.jobs.elsewhere('M', thing) || g.refusal(), 'reply', 'M');
+    g.say(refuseLine(g, thing), 'reply', 'M');
     // seen on his icon for a moment: this pair goes nowhere, the thing stays held
     g.refusedAt = g.t;
     g.ev('refusal', thing + '>' + place.id);
@@ -357,7 +367,7 @@ function finishOrder(g, o) {
   // a place he was sent to whose step is done meanwhile (the planks laid twice) is no refusal: nothing is said
   else if (o.kind !== 'use') {
     faceStefy(g);
-    g.say(g.jobs.elsewhere('M', o.thing) || g.refusal(), 'work', 'M');
+    g.say(refuseLine(g, o.thing), 'work', 'M');
   }
 }
 

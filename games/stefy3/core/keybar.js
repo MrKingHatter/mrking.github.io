@@ -8,10 +8,11 @@ const NEAR_PLACE_PX = 40;
 /** She can hand what she carries to Mikkel (it becomes his "this?"): he is here and not on an order. */
 export const canGive = (g) => g.m.mikkel.present && !g.m.mikkel.order && !g.m.mikkel.held;
 
-/** The place an open step wants this thing at, by name (null when none does). */
-export function placeFor(g, thing) {
+/** The place an open step wants this thing at, by name (null when none does); `who` ('S' or 'M'): only a step that one does. */
+export function placeFor(g, thing, who = null) {
+  const does = (j, x) => !who || x.who === who || (who === 'M' && x.kind === 'pair' && !j.wrong?.M);
   for (const j of g.jobs.openJobs()) {
-    const st = j.steps.find(x => !x.done && x.thing === thing && x.place);
+    const st = j.steps.find(x => !x.done && x.thing === thing && x.place && does(j, x));
     if (st) return short(refName(g.m, refOfPlace(st.place, g.m)));
   }
   return null;
@@ -73,8 +74,10 @@ export function keybarModel(g, target) {
       if (target.type === 'mikkel' && canGive(g)) items.push({ key: 'Space', text: `give ${t} to Mikkel`, short: 'give' });
       else if (out.type === 'none' && target.type !== 'zone') {
         // never an action that fails: where it does go instead, which R says (blind d3-3: "put rope here (it won't fit)")
-        const goes = placeFor(g, s.carrying);
+        // only her own step's place; his step's thing goes to him (blind D8: "wrench: Space on shower" soaked her)
+        const goes = placeFor(g, s.carrying, 'S');
         if (goes) items.push({ key: t, text: `Space on ${goes}` });
+        else if (placeFor(g, s.carrying)) items.push({ key: t, text: 'give it to Mikkel' });
       }
       // the sea takes nothing: it is set down at her feet, and the bar says so (blind L1-b3-1c: "put rope" on the sea)
       else if (out.type === 'none' && target.type === 'zone' && m.zones.get(target.id)?.kind === 'sea') items.push({ key: 'Space', text: `put ${t} down` });
@@ -111,8 +114,13 @@ export function keybarModel(g, target) {
       const near = heldPlaceNear(g, target);
       if (near) items.push({ key: 'E', text: `Mikkel, put ${held} on ${short(refName(m, near))}`, short: `Mikkel, put ${held} there` });
       else if (target && target.type === 'obj' && m.objects.get(target.id).tag === 'thing') items.push({ key: 'E', text: `Mikkel, move ${name} instead...`, short: 'move this instead...' });
-      else if (target && (g.day?.day !== 4 || (target.type !== 'person' && target.type !== 'mikkel'))) items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
-      else if (m.objects.get(k.held)?.his && placeFor(g, k.held)) items.push({ key: 'E', text: `${held} > ${placeFor(g, k.held)}: walk there first`, short: `walk to ${placeFor(g, k.held)}` });
+      // a put only where it does something; elsewhere the bar says where it goes, with no key (blind D8: "put ladder on Mikkel")
+      else if (target && target.type !== 'mikkel') {
+        const out = g.jobs.evaluate('M', k.held, target).type;
+        const goes = placeFor(g, k.held);
+        if (out === 'step' || out === 'disaster') items.push({ key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
+        else if (goes) items.push({ key: held, text: `goes on ${goes}` });
+      } else if (m.objects.get(k.held)?.his && placeFor(g, k.held)) items.push({ key: held, text: `walk him to ${placeFor(g, k.held)} first`, short: `walk to ${placeFor(g, k.held)}` });
       else items.push({ key: 'E', text: `Mikkel, bring ${held} to me`, short: `bring ${held}` });
     }
   }

@@ -160,7 +160,7 @@ export const DAY7 = {
   lines: [
     line('b7_open', 'S', 'Festa day! Everyone is back. The stage, the dinner.', STORY),
     line('b7_open_m', 'M', 'Planks and lights: me. Flowers and cooking: you.', STORY),
-    line('b7_cake', 'S', 'Stage, dinner... and the cake! It\'s huge.', STORY),
+    line('b7_cake', 'S', 'Stage and dinner done. Now the cake! It\'s huge.', STORY),
     line('b7_cake_m', 'M', 'Too big for one. We carry it together: E.', STORY),
     line('b7_nap_m', 'M', 'Stand still, boss. One last nap before the party.', STORY),
     line('b7_gull', 'S', 'The seagull. On its nest. With everything.', STORY),
@@ -190,6 +190,7 @@ export const DAY7 = {
     line('w7_solo', 'S', 'This cake is huge. Mikkel! E, together.', WORK),
     line('w7_far', 'S', 'Mikkel, come! The other side of the cake.', WORK),
     line('w7_down', 'S', 'Not here. The cake goes on the festa table.', WORK),
+  line('w7_cake_wait', 'S', 'Not yet. The stage and dinner first, then the cake.', WORK),
     line('w7_cake_down', 'M', 'Down, gently. It survived.', WORK),
     line('w7_gull_start', 'S', 'Rematch! Q: stamp when it lands. E: he blocks.', WORK),
     line('w7_gull_won', 'S', 'You, bird, are banned. Forever.', WORK),
