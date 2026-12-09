@@ -76,6 +76,7 @@ export function openCheckin(g, guest, ci, job, picked, around = false) {
       g.say(best ? ci.best : ci.ok, 'needed', guest, null, s.busy.key);
       g.sfx('place');
       g.ev('checkin', guest + '>' + pitch.id + (best ? ' best' : ''));
+      if (!best && g.day.day === 2) g.keyHints.show('movePitch');
       picked?.();
     },
   });
@@ -300,7 +301,6 @@ function day2Feature() {
       const p = m.people.get(guest);
       const at = ci && g.checkins[guest] && g.day.pitches.find(x => x.id === g.checkins[guest]);
       if (!at || at.pic === ci.wish || !p?.visible || p.goal || p.next || m.stefy.busy || m.stefy.pose || m.stefy.carrying) return false;
-      if (guest === 'joel' && this.joelAsked && !m.done.has('j10')) return false;
       const taken = new Set(Object.values(g.checkins));
       return g.day.pitches.some(x => !taken.has(x.id));
     },
@@ -318,11 +318,13 @@ function day2Feature() {
         pitches: g.day.pitches.map(x => ({ ...x, taken: taken.has(x.id) })),
         onPick: (pitch, best) => {
           g.checkins[guest] = pitch.id;
+          g.keyHints.use('movePitch');
           g.say(pitch.say, 'reply', 'S');
           g.say(best ? ci.best : ci.ok, 'needed', guest);
           g.sfx('place');
           g.ev('move', guest + '>' + pitch.id + (best ? ' best' : ''));
-          toPitch(g, guest);
+          // Joel waiting at reception for Pingu stays there; he goes to the new pitch with Pingu (onJobDone)
+          if (!(guest === 'joel' && this.joelAsked && !m.done.has('j10'))) toPitch(g, guest);
           this._sync(g);
         },
       });
