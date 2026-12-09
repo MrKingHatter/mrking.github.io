@@ -73,7 +73,7 @@ export function keybarModel(g, target) {
   // read line goes on with Space
   if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
   // a pose of a mess (not the lift: he holds her up on purpose)
-  else if (s.pose && s.pose !== 'lifted') items.push({ key: 'Q', text: 'undo the mess' });
+  else if (s.pose && s.pose !== 'lifted') items.push({ key: 'Q', text: 'tidy up the mess' });
   else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
@@ -114,7 +114,7 @@ export function keybarModel(g, target) {
         if (o && o.tag === 'thing' && o.carry !== false) items.push({ key: 'E', text: `Mikkel, move ${name}...`, short: 'Mikkel, move this...' });
         else {
           const out = g.jobs.evaluate('M', null, target);
-          if (out.type === 'step' || out.type === 'disaster') items.push({ key: 'E', text: `send Mikkel to do ${name}`, short: 'send Mikkel' });
+          if (out.type === 'step' || out.type === 'disaster') items.push({ key: 'E', text: `send Mikkel to ${refName(m, target)}`, short: 'send Mikkel' });
           else items.push({ key: 'E', text: target.type === 'mikkel' ? 'ask Mikkel' : `ask Mikkel about ${name}`, short: 'ask Mikkel' });
         }
       }
@@ -136,7 +136,7 @@ export function keybarModel(g, target) {
   }
   // Q
   if (g.jobs.disasters.some(d => !d.short)) {
-    if (!items.some(i => i.key === 'Q')) items.push({ key: 'Q', text: 'undo the mess' });
+    if (!items.some(i => i.key === 'Q')) items.push({ key: 'Q', text: 'tidy up the mess' });
   } else if (k.held) {
     items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
   } else if (k.present && k.order) {

@@ -389,7 +389,7 @@ function day5Feature() {
       if (t?.type === 'obj' && t.id === 'pier' && j24?.state === 'open') {
         const st = g.jobs.nextStep(j24);
         if (st === j24.steps[0]) return [{ key: 'Pier', text: 'the beam first (E on the beam)' }];
-        if (st === j24.steps[1]) return [{ key: 'Space', text: 'lay the planks, in order', short: 'lay planks' }];
+        if (st === j24.steps[1]) return [{ key: 'Space', text: 'lay the planks', short: 'lay planks' }];
         return [{ key: 'E', text: 'Mikkel, nail the planks' }];
       }
       return null;
