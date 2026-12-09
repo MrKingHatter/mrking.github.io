@@ -505,24 +505,25 @@ export class CampScene extends Scene {
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
     if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get(g.porchId), tx, ty, g.t);
-    // the held "this?": its icon over his head with an empty, pulsing slot; while he talks it rides on top of his bubble,
-    // so the bubble can keep to his head (drawn after the bubble then)
+    // a ring that her reply would have cut (the phone call) still answers: a short ding over the bell
+    const ding = g.toyAt && g.t - g.toyAt.t < 0.7 ? m.objects.get(g.toyAt.id) : null;
+    if (ding) drawText(ctx, 'Ding!', Math.max(2, tx(ding.x + ding.w / 2) - 12), Math.max(20, ty(ding.y) - 12 - Math.floor((g.t - g.toyAt.t) * 8)), '#ffffff');
+    for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
+    // the moon's disc at night, screen-anchored (plan 2.3), over the torch's dark (blind D8: a grey blob under it)
+    const moon = time === 'night' && !g.clouded ? getArt('scene:moon') : null;
+    const moonCanvas = moon && spriteCanvas(moon.frames[0]);
+    if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
+    // the festa (day 7) is a mode of the camp, not a scene: his fireworks over the cove once lit, the sky's over the lookout
+    if (g.festa) this._festa(ctx, g, tx, ty);
+    // the screen's own boxes over the night's dark (blind D8: the hint banner under the dark, the moon over the banner)
     this.iconBoxes = [];
     const curB = g.bub.current;
+    // the held "this?": on the thing, or its order's icon over his head; while he talks it rides on top of his bubble, so
+    // the bubble can keep to his head (drawn after the bubble then)
     // (a "this?" alone sits on the thing itself, where it still lies: blind D8 read it over him as "he carries it")
     const iconOnBubble = k.present && k.order && curB?.speaker === 'M' && !curB.at;
     if (k.present && (k.held || k.order) && !iconOnBubble) this._thisIcon(ctx, g, tx, ty);
     if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
-    // a ring that her reply would have cut (the phone call) still answers: a short ding over the bell
-    const ding = g.toyAt && g.t - g.toyAt.t < 0.7 ? m.objects.get(g.toyAt.id) : null;
-    if (ding) drawText(ctx, 'Ding!', Math.max(2, tx(ding.x + ding.w / 2) - 12), Math.max(20, ty(ding.y) - 12 - Math.floor((g.t - g.toyAt.t) * 8)), '#ffffff');
-    // the moon's disc at night, screen-anchored (plan 2.3)
-    const moon = time === 'night' && !g.clouded ? getArt('scene:moon') : null;
-    const moonCanvas = moon && spriteCanvas(moon.frames[0]);
-    if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
-    for (const f of g.features) f.renderOver?.(ctx, g, tx, ty);
-    // the festa (day 7) is a mode of the camp, not a scene: his fireworks over the cove once lit, the sky's over the lookout
-    if (g.festa) this._festa(ctx, g, tx, ty);
     // the speech bubble first, as before: it keeps to its speaker. Then the in-world key hints (none once the day winds
     // down: dusk, the porch and the end card), newest first, each shifted off the bubble, the icons and one another or
     // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
