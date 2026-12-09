@@ -209,7 +209,10 @@ function day6Feature() {
       if (darkNow(g) && !t && !k.held && !k.order && k.present) {
         const spot = besideActor(g.m, g.m.stefy, k);
         if (spot) k.talkTo = spot;
-        g.say('w6_light_m', 'reply', 'M');
+        // his "My light is on you" once, when he gets there (blind D8: said on every E, before it was)
+        const here = Math.hypot(k.x - g.m.stefy.x, k.y - g.m.stefy.y) <= 30;
+        if (here) g.say('w6_light_m', 'reply', 'M');
+        else if (!this.lightSaid) this.lightCall = true;
         return true;
       }
       return false;
@@ -249,6 +252,12 @@ function day6Feature() {
 
     update(g) {
       this._sync(g);
+      const k = g.m.mikkel;
+      if (this.lightCall && !k.talkTo && Math.hypot(k.x - g.m.stefy.x, k.y - g.m.stefy.y) <= 30) {
+        this.lightCall = false;
+        this.lightSaid = true;
+        g.say('w6_light_m', 'reply', 'M');
+      }
     },
 
     keybar(g, t) {
