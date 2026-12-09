@@ -46,6 +46,14 @@ export const SCENERY = [
   { rect: [9, 6, 5, 16], kind: 'hedge' },
 ];
 
+// Edges of the walkable ground that look open but are not, from day 1 (the days add theirs): pushing into one says
+// "no way through" (blind D9-full-01: 20 s pushed down-left into the lawn below reception read as a frozen game)
+export const OPEN_EDGES = [
+  // the lawn below reception's sand, and (day 1, before day 2 opens it) the lawn strip west of it with the lights pole
+  [32, 10.5, 11.5, 0.6],
+  [33.9, 7, 0.6, 4],
+];
+
 // Day 2 on (boot.js mapFor): the lower pitches are open grass from the morning; the boulder (objects-later.js) stands on
 // the only way down to the long beach until job 8 breaks it.
 export const DAY2_ADDS = {
@@ -64,9 +72,12 @@ export const DAY2_ADDS = {
   // where an edge of the walkable ground looks open but is not (grass that reads as lawn): only here does pushing into it
   // say "no way through" (blind d2-2: the chip on every hedge, sea and rock edge was noise)
   OPEN_EDGES: [
-    // the shower yard's west edge, and its east edge (blind d4-2b: it read as the way east to the cove; the hedge wall is solid)
-    [43.5, 9.6, 1.4, 6.6],
+    // the shower yard's west edge (its way out is up, by reception: blind D9-full-03 pushed west for a whole batch), and
+    // its east edge (blind d4-2b: it read as the way east to the cove; the hedge wall is solid)
+    [43.5, 9.6, 1.4, 6.6, 'no way through: out is up'],
     [54.6, 9.6, 1.4, 6.6],
+    // the beach's north edge east of the gap down from the lower pitches (blind D9-full-04: pushed up into it twice)
+    [19, 30, 11, 0.6, 'no way up: the gap by the cairn'],
   ],
   SPOTS: {
     // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)

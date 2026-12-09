@@ -703,6 +703,8 @@ export class CampGame {
       if ((axes.dx || axes.dy) && s.sit) {
         standUp(this.m);
       }
+      // the last moment a walk key was held (the nap waits for her to stand still, even pushed against a wall)
+      if (axes.dx || axes.dy) this.walkKeyAt = this.t;
       moved = walkStefy(this.m, axes.dx, axes.dy, dt);
       if (moved > 0 && !this._wasMoving) this.keyHints.use('move');
       this._wasMoving = moved > 0;
@@ -713,11 +715,12 @@ export class CampGame {
           && s.y > b.rect[1] * T - 8 && s.y < (b.rect[1] + b.rect[3]) * T + 22);
         if (hit && this.lines.get('b_bushes') && this.say('b_bushes', 'hint', 'S')) this._bushHint = true;
       }
-      // day 2 on: pushing into an edge of the walkable ground that looks open (the map's OPEN_EDGES) says so over her head
-      // (blind d2-1: she held left at the shower yard's fence for 25 s; d2-2: not on hedges, sea and rocks)
+      // pushing into an edge of the walkable ground that looks open (the map's OPEN_EDGES) says so over her head
+      // (blind d2-1: she held left at the shower yard's fence for 25 s; d2-2: not on hedges, sea and rocks; D9-full-01:
+      // day 1 too, 20 s pushed into the lawn below reception read as a frozen game)
       const openEdge = (this.data.map.OPEN_EDGES || []).find(r => s.x >= r[0] * T && s.x <= (r[0] + r[2]) * T
         && s.y >= r[1] * T && s.y <= (r[1] + r[3]) * T);
-      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && this.day.day >= 2 && !!openEdge;
+      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && !!openEdge;
       this._pushT = pushing ? (this._pushT || 0) + dt : 0;
       if (this._pushT >= EDGE_PUSH_S) {
         this.edgeAt = this.t;
