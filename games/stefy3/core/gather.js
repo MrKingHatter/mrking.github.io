@@ -20,7 +20,7 @@ export function gatherFeature(opt = {}) {
       if (o2.gather) {
         o2.visible = false;
         g.bag[o2.gather] = (g.bag[o2.gather] || 0) + 1;
-        if (!opt.pickFirst || g.bag[o2.gather] === 1) g.say(opt.pick || 'y_gather', 'reply', 'S');
+        if (!opt.pickFirst || g.bag[o2.gather] === 1) g.say(typeof opt.pick === 'function' ? opt.pick(g) : opt.pick || 'y_gather', 'reply', 'S');
         g.sfx('pickup');
         g.ev('gather', o2.gather);
         return true;

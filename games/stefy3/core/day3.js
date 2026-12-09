@@ -179,10 +179,16 @@ function day3Feature() {
 
 /** Day 3's features: the planks into the bag, the bar's cooking card, the wasps' fight, then the day's own mechanics. */
 export function day3Features() {
+  // her pick line counts the planks still missing (not "one more" with five to go)
+  const plankLine = (g) => {
+    const l = g.lines.get('w3_plank');
+    const n = Math.max(0, PLANKS - (g.bag?.plank || 0));
+    return l ? { ...l, text: n ? `Plank. ${n} more for the bridge.` : 'Six planks. Bridge time.' } : 'w3_plank';
+  };
   const j13Fetched = (g) => !!g.jobs.get('j13')?.steps[0].done;
   const j13Open = (g) => g.jobs.get('j13')?.state === 'open';
   return [
-    gatherFeature({ yard: false, pick: 'w3_plank', pickFirst: true }),
+    gatherFeature({ yard: false, pick: plankLine, pickFirst: true }),
     cookingFeature({ job: 'j13', fetched: j13Fetched, ready: j13Open, waitLine: 'w3_card_wait', platedLine: 'w3_plated', scrambledId: 'scrambledBar', startAtNext: true }),
     fightFeature({
       perch: 'jam', name: 'Wasps', color: '#e8c030', startLine: 'w3_wasp_start', wonLine: 'w3_wasp_won', badId: 'waspsBad',
