@@ -151,8 +151,12 @@ export class Hints {
     return (j.anyOrder && c && j.steps.find(x => !x.done && x.thing === c)) || g.jobs.nextStep(j);
   }
 
-  /** The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`). */
-  nearest(g, pending = false) {
+  /**
+   * The open job nearest to her and where its next step is (not one whose opener is still being said, unless `pending`).
+   * `fresh` (H): of two open jobs the one named fewer times wins, so presses take turns (blind D9-full-02: H named only
+   * his wrench while her own guest was open and lost).
+   */
+  nearest(g, pending = false, fresh = false) {
     const s = g.m.stefy;
     let best = null;
     for (const j of g.jobs.openJobs()) {
@@ -166,7 +170,10 @@ export class Hints {
       const d = Math.hypot(b.x + b.w / 2 - s.x, b.y + b.h - s.y);
       // what she carries outranks distance: its own job is the one H is about
       const mine = !!s.carrying && st.thing === s.carrying;
-      if (!best || (mine && !best.mine) || (mine === best.mine && d < best.d)) best = { job: j, step: st, ref: firstRef, d, mine, x: b.x + b.w / 2, y: b.y + b.h };
+      const n = fresh ? this.count[j.id] || 0 : 0;
+      if (!best || (mine && !best.mine) || (mine === best.mine && (n !== best.n ? n < best.n : d < best.d))) {
+        best = { job: j, step: st, ref: firstRef, d, n, mine, x: b.x + b.w / 2, y: b.y + b.h };
+      }
     }
     return best;
   }
@@ -195,8 +202,8 @@ export class Hints {
     this.nudge = null;
     const k = g.m.mikkel;
     // a job still being asked for: its hint waits behind the request (Round 16)
-    const ready = this.nearest(g);
-    const n = ready || this.nearest(g, true);
+    const ready = this.nearest(g, false, why === 'key');
+    const n = ready || this.nearest(g, true, why === 'key');
     if (!n) {
       const noneId = g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
       g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
