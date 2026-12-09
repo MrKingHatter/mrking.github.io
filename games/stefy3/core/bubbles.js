@@ -257,6 +257,11 @@ export class Bubbles {
     this.held = null;
   }
 
+  /** Space on her step's line once it has been read: it goes now, the next one comes. */
+  next() {
+    this._close(true);
+  }
+
   /** She acted (Space, E, Q): a lingering needed bubble that was read may go. */
   acted() {
     if (this.current) this.current.acted = true;

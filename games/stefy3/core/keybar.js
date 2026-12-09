@@ -38,6 +38,13 @@ export function heldPlaceNear(g, target) {
   return null;
 }
 
+/** Her step's line up now has had its reading time: Space closes it. */
+export function busyRead(g) {
+  const s = g.m.stefy;
+  const cur = g.bub.current;
+  return !!s.busy && !!cur && cur.conv === s.busy.key && g.bub.t - cur.start >= cur.min;
+}
+
 /** The key bar model: [{ key, text, short? }] (short: the same without the target's name, used when the bar is full). */
 export function keybarModel(g, target) {
   const m = g.m;
@@ -62,8 +69,11 @@ export function keybarModel(g, target) {
   if (s.sit) return [{ key: 'Space', text: 'stand up' }];
   const name = target ? short(refName(m, target)) : '';
   // Space
+  // her step under way says so, never the same action again (blind D8: the second Space at the shed did nothing); its
+  // read line goes on with Space
+  if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
   // a pose of a mess (not the lift: he holds her up on purpose)
-  if (s.pose && s.pose !== 'lifted') items.push({ key: 'Q', text: 'undo the mess' });
+  else if (s.pose && s.pose !== 'lifted') items.push({ key: 'Q', text: 'undo the mess' });
   else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });

@@ -2,7 +2,7 @@
 import { refName, rebuildMask } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
-import { canGive } from './keybar.js';
+import { canGive, busyRead } from './keybar.js';
 
 const TALK_MAX_S = 9;
 
@@ -16,6 +16,10 @@ export function pressSpace(g, target) {
     return true;
   }
   for (const f of g.features) if (f.onSpace?.(g, target)) return true;
+  if (s.busy && !s.pose && busyRead(g)) {
+    g.bub.next();
+    return true;
+  }
   if (s.pose || s.busy) return false;
   if (!target) {
     if (s.carrying) {
