@@ -1,5 +1,6 @@
 /** save.js - one save under `stefy3.camp` with a version; saved at a job's end, at dusk and on the porch (plan 2.3) */
 import { SAVE_VERSION, SAVE_KEY } from '../config.js';
+import { DAYS } from '../data/days/index.js';
 
 /** In-memory storage for the playtest page and the bots. */
 export class MemoryStorage {
@@ -51,9 +52,21 @@ export function snapshot(g, point) {
   };
 }
 
+/**
+ * The days of a week (a `prev`) whose hidden flower she found. A week saved before it kept `flowers` reads them from
+ * its things: a day's flower, once found, is saved hidden (and no flower at all was found without `tulipFound`).
+ */
+export function weekFlowers(week) {
+  if (!week) return [];
+  if (Array.isArray(week.flowers)) return week.flowers;
+  if (!(week.built || []).includes('tulipFound')) return [];
+  const things = new Map((week.things || []).map(t => [t.id, t]));
+  return (week.days || []).filter(d => things.get(DAYS[d]?.hiddenFlower)?.visible === false);
+}
+
 /** The days whose hidden flower she found, this one's included (the flower star of each day; the credits' garland). */
 export function flowersOf(g) {
-  return [...(g.prev?.flowers || []), ...(g.jobs.stars.flower ? [g.day.day] : [])];
+  return [...weekFlowers(g.prev), ...(g.jobs.stars.flower ? [g.day.day] : [])];
 }
 
 /** What a finished day leaves the next one: what is done and built, where its things stand, the album, the days played. */
@@ -69,7 +82,7 @@ export function weekOf(g) {
 export function weekOfSave(d) {
   if (!d || d.dusk !== 'end') return null;
   return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things, album: d.album,
-    flowers: [...(d.prev?.flowers || []), ...(d.stars?.flower ? [d.day] : [])],
+    flowers: [...weekFlowers(d.prev), ...(d.stars?.flower ? [d.day] : [])],
     checkins: Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || d.prev?.checkins || {},
     people: d.people || null };
 }
