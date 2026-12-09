@@ -6,7 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS } from '../core/model.js';
+import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, wayTo } from '../core/model.js';
 import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
@@ -764,7 +764,7 @@ export class CampScene extends Scene {
       // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
       if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
       if (route) return ` (${route.dir}${route.vias.length ? `, via ${route.vias.slice(0, nv).join(', ')}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
-      return ` (${dirWord(b.x + b.w / 2 - g.m.stefy.x, b.y + b.h / 2 - g.m.stefy.y)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
+      return ` (${this._wayWord(g, ref)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
     // a place on screen with nothing to fetch first carries the banner itself (blind d5-1b: "E: Liiv's tent" hung over
@@ -801,6 +801,17 @@ export class CampScene extends Scene {
     drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
   }
 
+  /** The way word to a ref (core wayTo, as the HUD arrow), kept while the way turns by one step (blind d7-1d: up, up-right, up-left, left on one walk). */
+  _wayWord(g, ref) {
+    const v = wayTo(g, ref);
+    const ix = DIRS.indexOf(dirWord(v.dx, v.dy));
+    const was = this._routeDir?.ref === `${ref.type}:${ref.id}` ? this._routeDir.ix : -1;
+    const keep = was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
+    const dix = keep ? was : ix;
+    this._routeDir = { ref: `${ref.type}:${ref.id}`, ix: dix };
+    return DIRS[dix];
+  }
+
   /**
    * The walk to a hint's place (day 5 on): the way of its first leg and the first other area it crosses, or null (blind
    * d5-1a: "up-right" from the bar was the straight way, into a walled corner; the walk goes up, via reception). Cached
@@ -815,7 +826,6 @@ export class CampScene extends Scene {
     const goal = standPoint(m, ref, false);
     const path = goal && findPath(m.mask, s, goal);
     if (path?.length) {
-      const first = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
       const skip = [areaAt(m, s.x, s.y), areaAt(m, b.x + b.w / 2, b.y + b.h - 1)];
       // every area the walk crosses, in order (blind d7-1c: the first one alone, "via lower pitches", led to a dead end)
       const vias = [];
@@ -830,13 +840,7 @@ export class CampScene extends Scene {
         px = p.x;
         py = p.y;
       }
-      // the word keeps while the way turns by one step (blind d7-1d: up, up-right, up-left, left on one walk; d6 alike)
-      const ix = DIRS.indexOf(dirWord(first.x - s.x, first.y - s.y));
-      const was = this._routeDir?.ref === `${ref.type}:${ref.id}` ? this._routeDir.ix : -1;
-      const keep = was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
-      const dix = keep ? was : ix;
-      this._routeDir = { ref: `${ref.type}:${ref.id}`, ix: dix };
-      val = { dir: DIRS[dix], via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
+      val = { dir: this._wayWord(g, ref), via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
     }
     this._route = { key, val };
     return val;

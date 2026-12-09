@@ -1,5 +1,5 @@
 /** model.js - the camp's live state built from data: objects, zones, people, the two leads and the walk mask */
-import { WalkMask, CELL, nearestWalkable } from './nav.js';
+import { WalkMask, CELL, nearestWalkable, findPath } from './nav.js';
 
 export const REACH = 20;
 export const ZONE_EDGE = 12;
@@ -111,6 +111,47 @@ export function besideActor(m, a, from, radii = [16, 22, 28], wide = false) {
     if (best) return { x: best.x, y: best.y };
   }
   return null;
+}
+
+// the way to a target is read this far along her walk there (blind D8: the first 24 px turned at every hedge corner)
+const WAY_AHEAD_PX = 96;
+const wayCache = new WeakMap();
+
+/**
+ * Which way she walks to a ref, as a vector from her: the point WAY_AHEAD_PX along her path there (the end when nearer),
+ * else the straight bearing. The one answer for the hint banner, the HUD arrow and the porch line. Cached per her 16 px
+ * cell and the mask.
+ */
+export function wayTo(g, ref) {
+  const m = g.m;
+  const s = m.stefy;
+  const key = `${ref.type}:${ref.id}:${Math.floor(s.x / 16)}:${Math.floor(s.y / 16)}:${m.maskVersion}`;
+  let c = wayCache.get(m);
+  if (!c || c.version !== m.maskVersion) wayCache.set(m, c = { version: m.maskVersion, map: new Map() });
+  if (c.map.has(key)) return c.map.get(key);
+  const b = boxOf(m, ref);
+  let v = b ? { dx: b.x + b.w / 2 - s.x, dy: b.y + b.h / 2 - s.y } : { dx: 0, dy: 0 };
+  const goal = b && standPoint(m, ref, false);
+  const path = goal && findPath(m.mask, s, goal);
+  if (path?.length) {
+    let px = s.x;
+    let py = s.y;
+    let left = WAY_AHEAD_PX;
+    let at = path[path.length - 1];
+    for (const p of path) {
+      const d = Math.hypot(p.x - px, p.y - py);
+      if (d >= left) {
+        at = { x: px + ((p.x - px) * left) / d, y: py + ((p.y - py) * left) / d };
+        break;
+      }
+      left -= d;
+      px = p.x;
+      py = p.y;
+    }
+    if (Math.hypot(at.x - s.x, at.y - s.y) >= 4) v = { dx: at.x - s.x, dy: at.y - s.y };
+  }
+  c.map.set(key, v);
+  return v;
 }
 
 /** Where someone stands to act on a ref: the nearest walkable point below its box (beside a guest, never on them; clear moves it off whoever stands on it). */

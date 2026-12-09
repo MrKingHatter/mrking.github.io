@@ -185,7 +185,7 @@ export const DAY1 = {
     line('po_s', 'S', 'Don\'t \'smukke\' me. I\'m your boss. ...Godnat.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
     // Hints: Mikkel names the area (not needed: optional help).
     line('h_j1', 'M', '...the C. Somewhere by the gate?', { kind: 'work', day: 1 }),
-    line('h_j2', 'M', '...the lights pole, left of reception?', { kind: 'work', day: 1 }),
+    line('h_j2', 'M', '...the lights pole, by reception?', { kind: 'work', day: 1 }),
     line('h_j3', 'M', '...the ladder, by the shed?', { kind: 'work', day: 1 }),
     line('h_chair', 'M', '...Emma\'s chair, to Emma?', { kind: 'work', day: 1 }),
     line('h_j4', 'M', '...Emma\'s tent, to the cove?', { kind: 'work', day: 1 }),

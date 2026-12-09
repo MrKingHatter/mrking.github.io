@@ -3,7 +3,7 @@
  * Space/E press the key bar only draws her eye to H (no spoken hint), once per job; Space on Mikkel gets the same hint in
  * a line of his own (talk), and R says what the open job was (recall)
  */
-import { boxOf, areaAt, dirWord } from './model.js';
+import { boxOf, areaAt, areaName, dirWord, wayTo } from './model.js';
 import { refOfPlace } from './jobs.js';
 
 // time to figure it out first (Mikkel, 3 Dec: 45 s was too short), then the key bar's H pulses
@@ -133,7 +133,10 @@ export class Hints {
     const dx = o.x + o.w / 2 - s.x;
     const dy = o.y + o.h - s.y;
     const near = Math.hypot(dx, dy) < 48;
-    return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(dx, dy)}, .`}` };
+    const v = wayTo(g, { type: 'obj', id: g.porchId });
+    const where = areaAt(g.m, o.x + o.w / 2, o.y + o.h - 1);
+    const to = where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : '';
+    return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(v.dx, v.dy)}${to}.`}` };
   }
 
   /** Night: the day's last step is the porch bench; its banner (with the way to it) stays up until she sits (blind d3-3). */
