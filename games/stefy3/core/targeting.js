@@ -83,7 +83,7 @@ export function candidates(m, limit = null, wanted = null) {
     }
   }
   // the place her carried thing goes to, in reach, keeps Space over a guest beside it (blind D9-full-09: Space talked to Liiv, not Charmie)
-  if (wanted instanceof Map && out.some(c => c.ref.type === 'obj' && wanted.get(c.ref.id) === true)) {
+  if (wanted instanceof Map && out.some(c => wanted.get(c.ref.id) === true)) {
     for (const c of out) if (c.ref.type === 'person' && !wanted.has(c.ref.id)) c.score += WANTED_BONUS;
   }
   out.sort((a, b) => a.score - b.score);
