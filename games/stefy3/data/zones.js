@@ -24,7 +24,8 @@ export const ZONES_D2 = [
 // Day 4's two new pitches on the lower lawn (job 18: Liiv's, and one more for Charmie); only day 4 on loads them (boot.js)
 export const ZONES_D4 = [
   { id: 'pitch8', name: 'pitch 8', rect: [15.6, 25.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
-  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  // pitch 9's guests stand clear of the lane under pitch 7's tent, so whoever comes to Charmie has room by the passage (D9 C9)
+  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [40, 30] },
 ];
 
 // Day 5's two new pitches (job 26: the French guest's, and one more): on the lower lawn's east end and the lawn by the
