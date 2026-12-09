@@ -10,28 +10,26 @@ const YARD_PITCHES = [
   { id: 'p4', pic: 'tap', word: 'acqua' },
 ];
 const YARD_COLOURS = { tree: '#3f7a4a', sea: '#4a90c8', sun: '#f0c040', tap: '#9ab0c0' };
+const OPEN_GUARD_FRAMES = 18;
 export const CHECKIN_KEYS = [{ key: 'Arrows', text: 'choose' }, { key: 'Space', text: 'this pitch' }, { key: 'Esc', text: 'later' }];
 
 /**
  * Opens the picture map as the game's modal. o: { guest, name, ask (the line the guest says), wish (a picture), pitches
- * [{ id, n?, pic, word, taken? }], onPick(pitch, best), onClose() }. Taken pitches show but cannot be picked; arrows skip
- * them. Esc closes it (later).
+ * [{ id, n?, pic, word, taken? }], onPick(pitch, best), onClose() }. Taken pitches show greyed and cannot be picked; the
+ * arrows move over every card, onto them too, with no wrap (blind D8: a skip sent the fisherman to the wrong pitch). Esc
+ * closes it (later).
  */
 export function openPitchMap(g, o) {
   const free = (i) => !o.pitches[i].taken;
   const n = o.pitches.length;
-  const step = (ix, d) => {
-    for (let k = 1; k <= n; k++) {
-      const j = (ix + d * k + n * 4) % n;
-      if (free(j)) return j;
-    }
-    return ix;
-  };
   const first = o.pitches.findIndex((p, i) => free(i));
   const cols = n > 4 ? 3 : 2;
+  // left and right in reading order, up and down by a row; at the ends it stays
+  const step = (ix, d) => (ix + d < 0 || ix + d >= n ? ix : ix + d);
   g.modal = {
-    kind: 'checkin', ix: Math.max(0, first), guest: o.guest,
+    kind: 'checkin', ix: Math.max(0, first), guest: o.guest, age: 0,
     input(inp) {
+      this.age++;
       if (inp.left) this.ix = step(this.ix, -1);
       if (inp.right) this.ix = step(this.ix, 1);
       if (inp.up) this.ix = step(this.ix, -cols);
@@ -41,7 +39,12 @@ export function openPitchMap(g, o) {
         o.onClose?.();
         return;
       }
-      if (!inp.space || !free(this.ix)) return;
+      // a Space still held from opening it is not a pick (blind D8: pitch 5 picked unseen): the first 0.3 s at 60 fps
+      if (!inp.space || this.age <= OPEN_GUARD_FRAMES) return;
+      if (!free(this.ix)) {
+        g.say('w_notthere', 'reply', 'S');
+        return;
+      }
       const p = o.pitches[this.ix];
       g.modal = null;
       o.onPick(p, p.pic === o.wish);
