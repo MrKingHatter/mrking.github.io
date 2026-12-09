@@ -12,6 +12,9 @@ const DOZE_S = 1.5;
 // Mikkel's drawn size for the nap spot (half his frame's width, his height)
 const NAP_HALF_W = 8;
 const NAP_H = 30;
+// lying down takes this much open ground either side of the feet, and this height above them clear of things
+const LIE_HALF_W = 10;
+const LIE_H = 12;
 export const NAP_KEYS = [{ key: 'Space/Esc', text: 'wake up' }];
 // a change of the time of day (noon to dusk, dusk to night) is a cross-dissolve of this long, eased in and out; the
 // music turns over at its middle (sound.js)
@@ -147,11 +150,42 @@ function napSpot(g) {
   const k = g.m.mikkel;
   const s = g.m.stefy;
   if (!k.present) return null;
-  if (inSight(g, k.x, k.y) && Math.hypot(k.x - s.x, k.y - s.y) <= 40) return null;
+  if (inSight(g, k.x, k.y) && lieClear(g, k.x, k.y) && Math.hypot(k.x - s.x, k.y - s.y) <= 40) return null;
   for (const [dx, dy] of [[20, 0], [-20, 0], [20, 10], [-20, 10], [0, 16], [28, 4], [-28, 4]]) {
     const x = s.x + dx;
     const y = s.y + dy;
-    if (g.m.mask.fits(x, y) && inSight(g, x, y)) return { x, y };
+    if (g.m.mask.fits(x, y) && inSight(g, x, y) && lieClear(g, x, y)) return { x, y };
+  }
+  return null;
+}
+
+/**
+ * Lying down at feet (x, y) takes open ground LIE_HALF_W either side and no thing under the body (blind D9-full-04: she
+ * slept in the hedge strip at the gap, he lay on the cairn).
+ */
+function lieClear(g, x, y) {
+  const m = g.m;
+  if (!m.mask.fits(x, y, LIE_HALF_W) || !m.mask.fits(x, y - LIE_H / 2)) return false;
+  const r = { x: x - LIE_HALF_W, y: y - LIE_H, w: LIE_HALF_W * 2, h: LIE_H };
+  for (const o of m.objects.values()) {
+    if (!o.visible || o.heldBy) continue;
+    const b = boxOf(m, { type: 'obj', id: o.id });
+    if (b && b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h) return false;
+  }
+  return true;
+}
+
+/** Where she lies down: where she stands when it is clear, else the nearest clear spot a step away (or where she stands). */
+function lieSpot(g) {
+  const s = g.m.stefy;
+  if (lieClear(g, s.x, s.y)) return null;
+  for (const r of [4, 8, 12, 16, 20, 24]) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const x = s.x + Math.cos(a) * r;
+      const y = s.y + Math.sin(a) * r;
+      if (lieClear(g, x, y)) return { x, y };
+    }
   }
   return null;
 }
@@ -232,6 +266,14 @@ export class Nap {
       const still = g.t - (g.walkKeyAt ?? -Infinity) >= STILL_S;
       if (!still || !this._quiet(g)) return;
       // he lies down beside her where nothing stands in front of him (behind the pitched tent only his hair showed)
+      if (!this._placed) {
+        // she first steps onto open ground clear of things, so she never sleeps in a hedge or on a prop
+        const lie = g.m.stefy.sit ? null : lieSpot(g);
+        if (lie) {
+          g.m.stefy.x = lie.x;
+          g.m.stefy.y = lie.y;
+        }
+      }
       const spot = this._placed ? null : napSpot(g);
       this._placed = true;
       if (spot) {
