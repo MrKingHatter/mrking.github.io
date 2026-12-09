@@ -144,6 +144,15 @@ const PRESSED = {
     bloom(ctx, cx + 7, cy - 8, 4, P.OL_LIGHT, P.OL_PINK, P.OL_DARK, 1.1);
     bloom(ctx, cx, cy - 18, 3, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.7);
   },
+  // day 2's hibiscus: one wide deep-pink bloom with a long gold stamen, two broad leaves
+  hibiscus(ctx, cx, cy) {
+    px(ctx, cx, cy - 6, P.G3, 1, 26);
+    leaf(ctx, cx, cy + 6, -1, 0.9, 15);
+    leaf(ctx, cx + 1, cy + 11, 1, 0.8, 15);
+    bloom(ctx, cx, cy - 11, 8, P.OL_DARK, P.OL_PINK, P.OL_LIGHT, 0.6);
+    px(ctx, cx, cy - 19, P.GOLD, 1, 8);
+    px(ctx, cx - 1, cy - 20, P.GOLD, 3, 1);
+  },
   // day 4's storm-saved rose: one bloom on a long stem with two leaves and a thorn
   rose(ctx, cx, cy) {
     px(ctx, cx, cy - 8, P.G3, 1, 28);
