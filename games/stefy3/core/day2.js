@@ -37,7 +37,8 @@ export function checkinKeys(g, t) {
   if (t?.type !== 'person' || !g.day.checkins?.[t.id] || !isWaiting(g, t.id) || g.m.stefy.carrying) return null;
   const name = g.m.people.get(t.id).name.replace(/^the /, '');
   const items = [{ key: 'Space', text: `check in ${name}`, short: 'check in' }];
-  if (g.m.mikkel.present && !g.m.mikkel.held) items.push({ key: 'E', text: `Mikkel, check in ${name}`, short: 'send Mikkel' });
+  // his check-in is always a mix-up (every check-in's `wrong: M`): the bar says it is a risk (blind D9-full-04)
+  if (g.m.mikkel.present && !g.m.mikkel.held) items.push({ key: 'E', text: `let Mikkel check in ${name} (risky)`, short: 'Mikkel (risky)' });
   return items;
 }
 
