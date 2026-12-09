@@ -830,8 +830,9 @@ export class CampGame {
       if (!o.visible || o.heldBy || !o.placed || !m.people.has(o.placed)) continue;
       const b = boxOf(m, { type: 'person', id: o.placed });
       if (!b) continue;
-      const x = Math.round(b.x + b.w / 2 - o.w / 2 + 10);
-      const y = Math.round(b.y + b.h - o.h + 2);
+      // a thing that lies over its owner (Charmie's pillow, day 7) is centred on them and drawn after them in the feet order
+      const x = Math.round(b.x + b.w / 2 - o.w / 2 + (o.overOwner ? 0 : 10));
+      const y = Math.round(b.y + b.h - o.h + (o.overOwner ? 1 : 2));
       if (x === o.x && y === o.y) continue;
       o.x = x;
       o.y = y;

@@ -52,6 +52,7 @@ function day7Feature() {
         o.carry = true;
         o.placed = null;
         o.heldBy = null;
+        o.overOwner = false;
       }
       const pillow = m.objects.get('pillow');
       if (pillow) {
@@ -127,7 +128,6 @@ function day7Feature() {
         festaPot: this._stepDone(g, 'j37', 0) && !m.done.has('j37'),
         cake: !m.done.has('j38'),
         fireworks: this._shown(g, 'j40'),
-        pillow: !m.done.has('j40'),
       };
       for (const id of HIDE) want[id] = false;
       for (const id of SHOW) want[id] = true;
@@ -137,6 +137,15 @@ function day7Feature() {
         if (!o || o.visible === v || o.heldBy) continue;
         o.visible = v;
         changed = true;
+      }
+      // Charmie under her pillow once it is hers (blind D8 19a: "under her pillow" with no pillow drawn): it lies over her
+      // legs (game._followOwners), her head out above it
+      const pillow = m.objects.get('pillow');
+      if (m.done.has('j40') && pillow && !pillow.heldBy) {
+        pillow.visible = true;
+        pillow.carry = false;
+        pillow.placed = 'charmie';
+        pillow.overOwner = true;
       }
       // the festa's lights: the lit sign, the stage's bulbs, the lanterns on the beach, the table's candle
       const L = [];
