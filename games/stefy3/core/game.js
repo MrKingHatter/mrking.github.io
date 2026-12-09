@@ -790,14 +790,23 @@ export class CampGame {
     if (b && distToBox(this.m.stefy.x, this.m.stefy.y, b) <= REACH + PORCH_GIVE_PX) this.targeting._set(ref);
   }
 
-  /** The places an open step wants the thing in Mikkel's hand at: they win the outline over what lies beside them (the tent under the pine), whatever way she faces. */
+  /**
+   * The targets an open step wants, id > any facing: the places for the thing in Mikkel's hand or hers win the outline
+   * over what lies beside them (the tent under the pine), whatever way she faces; each open job's next thing (or its
+   * place once the thing is in hand) wins over guests, signs and spent things in front of her (blind D8: E on the tent
+   * bag hit Emma, the chopped log over the planks).
+   */
   _wantedPlaces() {
     // night: the porch bench is the one place left (blind d3-3: the finished jam table kept the outline)
-    if (this.dusk.phase === 'toPorch') return new Set([this.porchId]);
-    const held = this.m.mikkel.held;
-    if (!held) return null;
-    const ids = new Set();
-    for (const j of this.jobs.openJobs()) for (const st of j.steps) if (!st.done && st.thing === held && st.place) ids.add(st.place);
+    if (this.dusk.phase === 'toPorch') return new Map([[this.porchId, true]]);
+    const hand = [this.m.mikkel.held, this.m.mikkel.carrying, this.m.stefy.carrying].filter(Boolean);
+    const ids = new Map();
+    for (const j of this.jobs.openJobs()) {
+      for (const st of j.steps) if (!st.done && st.place && hand.includes(st.thing)) ids.set(st.place, true);
+      const next = this.jobs.nextStep(j);
+      const id = next && (next.thing && !hand.includes(next.thing) ? next.thing : next.place);
+      if (id && !ids.has(id)) ids.set(id, false);
+    }
     return ids.size ? ids : null;
   }
 

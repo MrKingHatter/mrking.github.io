@@ -28,7 +28,7 @@ function reachDist(m, s, b, d) {
   return d - Math.max(0, Math.min(BLOCKED_GIVE_PX, run - BLOCKED_FREE_PX));
 }
 
-/** Every candidate in reach with its score (lower is better). `limit(ref)` can veto (the torch circle). */
+/** Every candidate in reach with its score (lower is better). `limit(ref)` can veto (the torch circle); `wanted` maps id > wins at any facing. */
 export function candidates(m, limit = null, wanted = null) {
   const s = m.stefy;
   const out = [];
@@ -44,7 +44,7 @@ export function candidates(m, limit = null, wanted = null) {
     const d = ref.type === 'obj' && cos >= CONE_COS ? reachDist(m, s, b, raw) : raw;
     if (d > REACH) return;
     if (limit && !limit(ref, b)) return;
-    const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3) - (wanted?.has(ref.id) ? WANTED_BONUS : 0);
+    const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3) - (wanted?.has(ref.id) && (wanted.get(ref.id) || cos >= NEAR_CONE_COS) ? WANTED_BONUS : 0);
     out.push({ ref, score, d, cos });
   };
   for (const o of m.objects.values()) {
