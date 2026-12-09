@@ -100,7 +100,9 @@ export const DAY2 = {
     // the twist: two more guests at once, and the seagull took Joel's penguin
     { id: 'twist', on: { after: 'nap', napped: true }, time: 'noon', spawn: ['germanKid', 'dutchWoman', 'dutchMan'],
       say: ['b2_two', 'b2_penguin', 'b2_penguin_s'], exchange: ['b2_penguin', 'b2_penguin_s'], open: ['j7d', 'j7e', 'j10'] },
-    { id: 'shade', on: { job: 'j7e' }, say: ['b2_shade', 'b2_shade_s'], exchange: true, open: ['j9'] },
+    // put under the pines (the shade pitch), "too much sun" contradicts the screen (blind D9-full-04): the needles then
+    { id: 'shade', on: { job: 'j7e' }, say: ['b2_shade', 'b2_shade_s'], exchange: true, open: ['j9'],
+      sayFor: (g) => (g.checkins?.dutchWoman === 'pitch4' ? ['b2_pines', 'b2_pines_s'] : null) },
     { id: 'box', on: { jobs: ['j7d', 'j7e'] }, say: ['b2_box'], open: ['j11'] },
     { id: 'dusk', on: { jobs: ['j7a', 'j7b', 'j7c', 'j7d', 'j7e', 'j8', 'j9', 'j10', 'j11'] }, dusk: true },
   ],
@@ -117,6 +119,8 @@ export const DAY2 = {
     b2_penguin_s: { held: 'penguin', done: 'j10' },
     b2_shade: { held: 'parasol', underWay: 'j9' },
     b2_shade_s: { held: 'parasol', underWay: 'j9' },
+    b2_pines: { held: 'parasol', underWay: 'j9' },
+    b2_pines_s: { held: 'parasol', underWay: 'j9' },
     b2_box: { done: 'j11' },
     h2_j8: { held: 'sledgehammer' },
     h2_j9: { held: 'parasol' },
@@ -167,6 +171,8 @@ export const DAY2 = {
     line('b2_penguin_s', 'S', 'To its nest on the rocks, then.', STORY),
     line('b2_shade', 'dutchWoman', 'Te veel zon! Schaduw?', { ...STORY, tags: ['lang:nl'] }),
     line('b2_shade_s', 'S', 'You wanted sun. Mikkel, the parasol.', STORY),
+    line('b2_pines', 'dutchWoman', 'Dennennaalden overal! Een parasol?', { ...STORY, tags: ['lang:nl'] }),
+    line('b2_pines_s', 'S', 'Pine needles. Fair. Mikkel, the parasol.', STORY),
     line('b2_box', 'S', 'Now my flower box. Five from the hedge.', STORY),
     // the check-in picture map: what each guest asks (shown on the map, logged), her pitch, their answer
     line('ci_joel', 'joel', 'Shade, please. Penguin people.', { ...GUEST, needed: true }),
@@ -233,7 +239,7 @@ export const DAY2 = {
     line('r2_j8', 'S', 'A boulder blocks the beach, south of the new pitches. Mikkel and a hammer.', WORK),
     line('r2_j8_held', 'S', 'The hammer goes to the boulder. His job.', WORK),
     line('r2_j8a', 'S', 'Something shiny where the boulder was.', WORK),
-    line('r2_j9', 'S', 'The Dutch couple wants shade. The parasol.', WORK),
+    line('r2_j9', 'S', 'The Dutch couple wants the parasol.', WORK),
     line('r2_j9_held', 'S', 'The parasol goes to the Dutch couple.', WORK),
     line('r2_j10', 'S', 'Pingu is in the seagull\'s nest. On the rocks.', WORK),
     line('r2_j10_held', 'S', 'Pingu goes back to Joel.', WORK),
