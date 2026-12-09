@@ -6,6 +6,8 @@ import { isGradeTime } from '../gfx/grade.js';
 const T = 16;
 // the noon nap: 30 s from dozing off to waking (plan 2.2), the first DOZE_S on the map before the dream fades in
 const NAP_S = 30;
+// she stands still this long before the nap's doze begins
+const STILL_S = 1.5;
 const DOZE_S = 1.5;
 // Mikkel's drawn size for the nap spot (half his frame's width, his height)
 const NAP_HALF_W = 8;
@@ -224,7 +226,10 @@ export class Nap {
     if (!this.phase) return;
     this.t += dt;
     if (this.phase === 'settle') {
-      if (!this._quiet(g)) return;
+      // she dozes off only once she stands still, no walk key held (the lead-in says so): never mid-walk (blind
+      // D9-full-04: pushing into the hedge she suddenly slept)
+      const still = g.t - (g.walkKeyAt ?? -Infinity) >= STILL_S;
+      if (!still || !this._quiet(g)) return;
       // he lies down beside her where nothing stands in front of him (behind the pitched tent only his hair showed)
       const spot = this._placed ? null : napSpot(g);
       this._placed = true;

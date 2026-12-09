@@ -205,7 +205,9 @@ export class Hints {
     const ready = this.nearest(g, false, why === 'key');
     const n = ready || this.nearest(g, true, why === 'key');
     if (!n) {
-      const noneId = g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
+      // waiting for the nap: its lead-in, not "nothing yet" (blind D9-full-03/04: H after the boulder said nothing new)
+      const napId = g.nap?.phase === 'settle' ? g.beats?.list.find(b => b.nap)?.say?.[0] : null;
+      const noneId = (napId && g.lines.get(napId) ? napId : null) || g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
       g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
       if (why === 'key') g.bub.markHint(noneId);
       if (g.dusk?.phase === 'toPorch') this.showPorch(g);
