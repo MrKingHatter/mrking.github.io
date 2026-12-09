@@ -495,6 +495,7 @@ export class CampScene extends Scene {
     }
     const bodies = Object.fromEntries(drawables.filter(d => d.id).map(d => [d.id, d.rect]));
     this.bodyRects = Object.values(bodies);
+    this.stefyRect = bodies.stefy || null;
     const over = this._overPlaces(g, ctx, drawables, tx, ty);
     this.overPlaces = over.map(d => ({ id: d.over, y: d.y, rects: d.rects }));
     drawables.push(...over);
@@ -602,9 +603,11 @@ export class CampScene extends Scene {
       this._areaShowAt = this._areaNow === undefined ? null : g.t;
       this._areaNow = named;
     }
+    this._areaRect = null;
     if (this._areaShowAt === null || this._areaShowAt === undefined || g.t - this._areaShowAt > AREA_SHOW_S || g.dusk.active) return;
     const text = areaName(m, this._areaNow).replace(/^the /, '');
     const x = 318 - textWidth(text) - 4;
+    this._areaRect = { x: x - 1, y: 21, w: textWidth(text) + 3, h: 12 };
     drawText(ctx, text, x + 1, 23, '#000000');
     drawText(ctx, text, x, 22, '#ffe9a8');
   }
@@ -757,6 +760,18 @@ export class CampScene extends Scene {
     }
     // day 2 on: his bubble at the screen edge (him off screen) and the icon clamp to the same edge: the icon goes under it
     if (edge && x < edge.x + edge.w && edge.x < x + w && y < edge.y + edge.h && edge.y < y + 12) y = edge.y + edge.h + 14 <= 180 ? edge.y + edge.h + 2 : edge.y - 14;
+    // and off the bodies (blind D9-full-02: "Tent > where?" over Stefy) and the area's name (D9-full-03: "Hamoleanderhpatt?")
+    const ar = this._areaRect;
+    const over = (r, yy) => x < tx(r.x) + r.w && tx(r.x) < x + w && yy < ty(r.y) + r.h && ty(r.y) < yy + 12;
+    const hits = (yy) => (this.bodyRects || []).some(r => over(r, yy))
+      || (!!ar && x < ar.x + ar.w && ar.x < x + w && yy < ar.y + ar.h && ar.y < yy + 12);
+    if (hits(y)) {
+      const alts = (above ? [above.y - 14, above.y + above.h + 2, above.y - 28, above.y + above.h + 16, above.y + above.h + 30] : [y - 14, y - 28, y + 14, y + 28])
+        .filter(yy => yy >= 20 && yy <= 166);
+      // in a crowd, at least never on her (the one the player watches)
+      const hers = (yy) => !!this.stefyRect && over(this.stefyRect, yy);
+      y = alts.find(yy => !hits(yy)) ?? (hers(y) ? alts.find(yy => !hers(yy)) : undefined) ?? y;
+    }
     const refused = g.refusedAt !== undefined && g.refusedAt !== null && g.t - g.refusedAt < 1 && !place;
     const ink = inkOf('icon');
     uiBox(ctx, 'icon', x, y, w, 12, refused ? '#f0c0c0' : COLORS.ui, COLORS.uiDark);
@@ -795,10 +810,12 @@ export class CampScene extends Scene {
       // the area it lies in (blind d4-1: a compass word alone sent her round in circles)
       const where = areaAt(g.m, b.x + b.w / 2, b.y + b.h - 1);
       const trail = g.day.nightShift && /^(fluff|tomBasket)/.test(ic.place);
-      const route = g.day.day >= 5 && !trail ? this._hintRoute(g, ref, b) : null;
+      // every day says the walk, not only its first leg (blind D9-full-01: "Ladder (left, showers)" read as "the showers
+      // are left"; the walk went left, then up the main path, past reception)
+      const route = !trail ? this._hintRoute(g, ref, b) : null;
       // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
       if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
-      if (route) return ` (${route.dir}${route.vias.length ? `, via ${route.vias.slice(0, nv).join(', ')}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
+      if (route) return ` (${route.dir}${route.vias.length ? ` first, via ${route.vias.slice(0, nv).join(', ')}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
       return ` (${this._wayWord(g, ref)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
@@ -806,10 +823,10 @@ export class CampScene extends Scene {
     // Mikkel, nowhere near the tent; L1-b1-1b: "E: string lights" over him at the counter, not over the lights' pole)
     const pb = !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
     const over = pb && way(placeRef) === '' ? pb : null;
-    const benchWayN = (nv) => (ic.porch && g.day.day >= 5 ? way({ type: 'obj', id: g.porchId }, nv) : '');
+    const benchWayN = (nv) => (ic.porch ? way({ type: 'obj', id: g.porchId }, nv) : '');
     const benchWay = benchWayN(3);
-    // day 5 on, the bench off screen: the banner says the walk there and is no Space prompt of its own (blind d5-1d: it
-    // stood beside "Space: look at sign" with no bench in view)
+    // the bench off screen: the banner says the walk there and is no Space prompt of its own (blind d5-1d: it stood
+    // beside "Space: look at sign" with no bench in view; D9-full-03: day 1's bench was off screen, "sit on" said no way)
     const build = (nv) => {
       const bw = benchWayN(nv);
       return ic.porch ? (bw ? `Walk to the glowing bench${bw}` : 'Next: sit on the glowing bench') : ic.step?.hold ? `Next for Mikkel: ${place}${way(placeRef, nv)}, then you peg it`
@@ -851,7 +868,7 @@ export class CampScene extends Scene {
   }
 
   /**
-   * The walk to a hint's place (day 5 on): the way of its first leg and the first other area it crosses, or null (blind
+   * The walk to a hint's place: the way of its first leg and the first other area it crosses, or null (blind
    * d5-1a: "up-right" from the bar was the straight way, into a walled corner; the walk goes up, via reception). Cached
    * per place, her 16 px cell and the mask.
    */
