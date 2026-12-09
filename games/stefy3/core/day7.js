@@ -13,6 +13,9 @@ const WITH = { joel: 'ollie', dutchWoman: 'dutchMan', liiv: 'brambuska', frenchG
 const SIDE = [-14, 4];
 // Charmie sits at Liiv's feet, the other side
 const CHARMIE_DX = 20;
+// Ricky's festa spot (tiles): at the bar's front, right of the stools. His days 3-6 spot at the yard's foot stood a body
+// from Emma's cove spot, so the walk from one to the other crossed him (D7 d7wrong overlap)
+const RICKY_AT = [43.8, 20.6];
 // a carried cake goes down on the festa table from this far
 const TABLE_REACH = 34;
 // the key bar's words for each of the day's use steps, by place
@@ -66,7 +69,6 @@ function day7Feature() {
     /** Every guest at one of their own spots (plan M5): their pitch, the bar for Ricky, the cove for Emma (the day's cast). */
     _placeGuests(g) {
       const m = g.m;
-      const SP = g.data.map.SPOTS;
       const put = (p, x, y) => {
         p.visible = true;
         p.x = Math.round(x);
@@ -86,7 +88,7 @@ function day7Feature() {
         if (dog) put(dog, at.x + CHARMIE_DX, at.y + 6);
       }
       const ricky = m.people.get('ricky');
-      if (ricky && SP.ricky) put(ricky, SP.ricky[0] * T, SP.ricky[1] * T);
+      if (ricky) put(ricky, RICKY_AT[0] * T, RICKY_AT[1] * T);
       // Tom sleeps in his basket (its art); no second Tom beside it
       const tom = m.people.get('tom');
       if (tom) tom.visible = false;
