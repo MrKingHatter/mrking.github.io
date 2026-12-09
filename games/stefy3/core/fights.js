@@ -164,7 +164,7 @@ export function fightFeature(opts = {}) {
     keybar() {
       if (!this.active) return null;
       // his offer: the bar says who asks (blind d5-1c: "who asked what?")
-      if (this.offered) return [{ key: 'E', text: 'yes, Mikkel takes it (photo)', short: 'yes, Mikkel' }, { key: 'Q/Space', text: 'no, I stamp it myself', short: 'no, I stamp' }];
+      if (this.offered) return [{ key: 'E', text: 'yes: Mikkel takes its photo (he blocks)', short: 'yes, Mikkel' }, { key: 'Q/Space', text: 'no, I stamp it myself', short: 'no, I stamp' }];
       if (this.state === 'telegraph') {
         return this.diveBlocked ? [{ key: 'Q', text: 'wait: Mikkel blocks this one' }] :
           [{ key: 'E', text: 'Mikkel, block it now!' }, { key: 'Arrows', text: o.dodge }];
