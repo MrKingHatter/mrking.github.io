@@ -153,6 +153,7 @@ export const DAY4 = {
     line('w4_hold', 'M', 'Got it. I hold, you peg, boss.', WORK),
     line('w4_letgo', 'M', 'I let go. It is flying again.', WORK),
     line('w4_calm', 'S', 'It is calm now. No pegs needed yet.', WORK),
+    line('w4_holdwarn', 'S', 'Windy! Mikkel holds it. Space again: I hold it myself.', WORK),
     line('b4_dusk', 'S', 'No power, no lights. The storm is tired. A look round, then the bench.', STORY),
     line('p4_sign', 'S', 'My sign. The wind took three letters. Tomorrow.', { kind: 'story', ...N }),
     line('p4_pitches', 'S', 'Two new pitches. Both tents still up.', { kind: 'story', ...N }),

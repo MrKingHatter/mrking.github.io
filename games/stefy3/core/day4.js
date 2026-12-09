@@ -4,6 +4,7 @@ import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './day2.js';
 import { standPoint, rebuildMask, boxOf, distToBox } from './model.js';
 import { placeThing, dropAt, clearHeld } from './orders.js';
 import { walkMikkel } from './walk.js';
+import { findPath, nearestWalkable } from './nav.js';
 
 const TENTS = ['stormTentA', 'stormTentB'];
 // the wind moves an unpegged tent this far each gust, and no further than TENT_SWAY_PX from its pitch
@@ -157,7 +158,9 @@ function day4Feature() {
       if (ref.type === 'person' && b) {
         return !TENTS.some(id => {
           const o = g.m.objects.get(id);
-          return o?.visible && g.jobs.get('j19')?.state === 'open' && !g.jobs.get('j19').steps[TENTS.indexOf(id)].done && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h;
+          // the tent she is about to peg counts a hand wider (Charmie sitting at its peg spot took the outline: blind D9-full-08)
+          const pad = this.holding === id ? 12 : 0;
+          return o?.visible && g.jobs.get('j19')?.state === 'open' && !g.jobs.get('j19').steps[TENTS.indexOf(id)].done && b.x < o.x + o.w + pad && o.x - pad < b.x + b.w && b.y < o.y + o.h + pad && o.y - pad < b.y + b.h;
         });
       }
       if (ref.type !== 'obj') return true;
@@ -193,7 +196,14 @@ function day4Feature() {
           this._peg(g, tent);
           return true;
         }
-        // she holds it herself in the wind: off she goes, a little
+        // she holds it herself in the wind: off she goes, a little. Not on a first press: that only says so (blind
+        // D9-full-08: walking by a tent, a Space press made her fly without her choosing it)
+        if (g.t - (this.warnedAt ?? -99) > 6) {
+          this.warnedAt = g.t;
+          g.say('w4_holdwarn', 'reply', 'S');
+          return true;
+        }
+        this.warnedAt = undefined;
         g.jobs.trigger('blownAway');
         g.ev('wrong', 'blownAway');
         return true;
@@ -265,12 +275,30 @@ function day4Feature() {
       return true;
     },
 
+    /** Where he holds a tent from: the nearest of the spots round it that he has a way to. */
+    _holdStand(g, tent) {
+      const m = g.m;
+      const k = m.mikkel;
+      const base = standPoint(m, { type: 'obj', id: tent });
+      const b = boxOf(m, { type: 'obj', id: tent });
+      if (!b) return base;
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      const spots = [base, { x: cx, y: b.y + b.h + 4 }, { x: b.x - 10, y: cy }, { x: b.x + b.w + 10, y: cy }, { x: cx, y: b.y - 4 }]
+        .map(c => c && nearestWalkable(m.mask, c.x, c.y, 3))
+        .filter(p => p && distToBox(p.x, p.y, b) <= 22 && findPath(m.mask, k, p));
+      spots.sort((a, c) => Math.hypot(a.x - k.x, a.y - k.y) - Math.hypot(c.x - k.x, c.y - k.y));
+      return spots[0] || base;
+    },
+
     drivesMikkel(g, dt) {
       const k = g.m.mikkel;
       const o = k.order;
       if (!o || o.kind !== 'hold') return false;
       if (o.phase === 'go') {
-        const goal = standPoint(g.m, { type: 'obj', id: o.tent });
+        // a spot beside the tent he can walk to (the one below it may lie across the hedge: he stood there, 25 s, "holding")
+        o.stand ||= this._holdStand(g, o.tent);
+        const goal = o.stand;
         if (!goal || walkMikkel(g, goal, dt) !== 'moving') {
           o.phase = 'hold';
           this.holding = o.tent;
