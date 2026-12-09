@@ -3,6 +3,7 @@ import { standPoint, sameRef, refName, boxOf, rebuildMask, besideActor, clearOfA
 import { walkMikkel, followStefy, inBody, clearOfBodies } from './walk.js';
 import { refOfPlace } from './jobs.js';
 import { heldPlaceNear, placeFor } from './keybar.js';
+import { nearestWalkable, CELL } from './nav.js';
 
 const DO_S = 1.2;
 // day 2 on: an errand this long (his walk to the thing, then to the place) gets a word as he sets off (blind d2-2: he
@@ -54,9 +55,18 @@ export function placeThing(g, thingId, placeRef) {
   rebuildMask(m);
 }
 
+/** Puts a thing down at a feet point, snapped to the nearest walkable cell she can reach (blind D8 16b: the cake on the stone patch). */
 export function dropAt(g, thingId, x, y) {
   const o = g.m.objects.get(thingId);
   if (!o) return;
+  const mask = g.m.mask;
+  const s = g.m.stefy;
+  const from = mask.fits(s.x, s.y) ? s : nearestWalkable(mask, s.x, s.y, 6);
+  const reach = from ? mask.flood(from.x, from.y) : null;
+  if (reach && !reach[Math.floor(y / CELL) * mask.w + Math.floor(x / CELL)]) {
+    const p = nearestWalkable(mask, x, y, 40, reach);
+    if (p) ({ x, y } = p);
+  }
   if (o.heldBy === 'M') g.m.mikkel.carrying = null;
   if (o.heldBy === 'S') g.m.stefy.carrying = null;
   o.heldBy = null;

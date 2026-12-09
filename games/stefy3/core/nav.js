@@ -61,8 +61,8 @@ export class WalkMask {
   }
 }
 
-/** The nearest walkable cell centre to a pixel point (searching outwards), as pixels. */
-export function nearestWalkable(mask, x, y, maxR = 12) {
+/** The nearest walkable cell centre to a pixel point (searching outwards), as pixels; `reach` (a flood) limits it to those cells. */
+export function nearestWalkable(mask, x, y, maxR = 12, reach = null) {
   const cx = Math.floor(x / CELL);
   const cy = Math.floor(y / CELL);
   for (let r = 0; r <= maxR; r++) {
@@ -71,6 +71,7 @@ export function nearestWalkable(mask, x, y, maxR = 12) {
       for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         if (!mask.walkableCell(cx + dx, cy + dy)) continue;
+        if (reach && !reach[(cy + dy) * mask.w + cx + dx]) continue;
         const px = (cx + dx + 0.5) * CELL;
         const py = (cy + dy + 0.5) * CELL;
         const d = (px - x) ** 2 + (py - y) ** 2;
