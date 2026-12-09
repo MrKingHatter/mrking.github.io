@@ -318,7 +318,7 @@ export class CampGame {
       this.t - this._ambientArmed[x.id] <= AMBIENT_WINDOW_S && this._canSpeak(this.lineWho(x.id)));
     if (!a) return;
     // ambient talk needs room under the new-bubbles budget (an exchange also for its reply)
-    if (this.bub.records.filter(r => r.start > this.t - 60).length > BUDGET.newBubblesPer60s - 3) return;
+    if (this.bub.records.filter(r => r.start > this.t - 60).length > BUDGET.newBubblesPer60s - (a.reply ? 4 : 3)) return;
     delete this._ambientArmed[a.id];
     const conv = 'amb:' + a.id;
     if (!this.say(a.id, 'overheard', this.lineWho(a.id), null, conv)) return;
