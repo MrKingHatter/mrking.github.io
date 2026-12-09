@@ -873,8 +873,8 @@ export class CampScene extends Scene {
   }
 
   /** The way word to a ref (core wayTo, as the HUD arrow), kept while the way turns by one step (blind d7-1d: up, up-right, up-left, left on one walk). */
-  _wayWord(g, ref) {
-    const v = wayTo(g, ref);
+  _wayWord(g, ref, leg = null) {
+    const v = leg || wayTo(g, ref);
     const ix = DIRS.indexOf(dirWord(v.dx, v.dy));
     const was = this._routeDir?.ref === `${ref.type}:${ref.id}` ? this._routeDir.ix : -1;
     const keep = was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
@@ -911,7 +911,9 @@ export class CampScene extends Scene {
         px = p.x;
         py = p.y;
       }
-      val = { dir: this._wayWord(g, ref), via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
+      // the direction word is the walk's first leg of 24 px or more, not the straight line (blind D9-full-10: "up-left, via reception")
+      const p1 = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
+      val = { dir: this._wayWord(g, ref, { dx: p1.x - s.x, dy: p1.y - s.y }), via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
     }
     this._route = { key, val };
     return val;
