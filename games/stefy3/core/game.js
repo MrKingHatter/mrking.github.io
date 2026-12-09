@@ -825,7 +825,6 @@ export class CampGame {
     }
   }
 
-  /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */
   /** The pitches with a tent up (a check-in, the cyclist's pitch) are solid in the walk mask from the frame it is drawn. */
   _syncTents() {
     const key = tentKey(this);
@@ -835,6 +834,7 @@ export class CampGame {
     rebuildMask(this.m);
   }
 
+  /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */
   _followOwners() {
     const m = this.m;
     let moved = false;
