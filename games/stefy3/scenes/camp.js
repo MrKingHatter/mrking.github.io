@@ -553,6 +553,11 @@ export class CampScene extends Scene {
       if (this.floatBoxes.length >= MAX_FLOATS) break;
       // `Space: talk to Mikkel` would contradict the bar while Space does something else (blind D8: beside "Space: put down")
       if (h.id === 'talk' && ((tgt && tgt.type !== 'mikkel') || keybarModel(g, tgt).some(i => i.key === 'Space' && i.text !== 'talk to Mikkel'))) continue;
+      // any "Space: x" chip likewise, while the bar's Space does something else (blind D9-full-03: "Space: check in" over
+      // Joel beside the bar's "Space: talk to Mikkel")
+      const chipSpace = /^Space: (.+)$/.exec(h.text);
+      const barSpace = chipSpace && keybarModel(g, tgt).filter(i => i.key === 'Space');
+      if (barSpace?.length && !barSpace.some(i => i.text.startsWith(chipSpace[1]))) continue;
       // the key bar already says Q
       if (h.id === 'q' && keybarModel(g, tgt).some(i => i.key === 'Q')) continue;
       // a hint that belongs to someone's spot (day 2's "both at once" by the guest waiting) only while she is near them
