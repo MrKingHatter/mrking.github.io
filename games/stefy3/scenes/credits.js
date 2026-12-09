@@ -72,17 +72,18 @@ export class CreditsScene extends Scene {
       ctx.fillStyle = '#2a2440';
       ctx.fillRect(0, 0, 320, 180);
     }
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, TOP, 320, BOTTOM - TOP);
-    ctx.clip();
+    // a row fades in at the bottom and out at the top of the band, whole at every moment (blind D8 19b: a clip cut through
+    // the glyphs and read as a render glitch)
     const y0 = BOTTOM - this._t * ROLL_PX_S;
     this._rows.forEach((r, i) => {
       const y = Math.round(y0 + i * ROW);
-      if (!r || y < TOP - ROW || y > BOTTOM) return;
+      const alpha = Math.min(1, (y - TOP) / ROW, (BOTTOM - ROW - y) / ROW);
+      if (!r || alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
       drawText(ctx, r, 160 - textWidth(r) / 2, y, i === 0 ? '#ffe9a8' : '#f6ecd8', '#120c18');
+      ctx.restore();
     });
-    ctx.restore();
     // the week's mix-ups under the names, clear of their roll: one caption at a time in a framed polaroid's photo window
     // (the window is dark, a photo: its caption in light ink)
     {
