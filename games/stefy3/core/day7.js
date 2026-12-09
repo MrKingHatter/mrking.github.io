@@ -10,8 +10,6 @@ const T = 16;
 // who walks beside whom at their pitch (px from the guest)
 const WITH = { joel: 'ollie', dutchWoman: 'dutchMan', liiv: 'brambuska', frenchGuest: 'ju' };
 const SIDE = [-14, 4];
-// a pitch whose east side is the lane from the main path down into the lower pitches: its guests stand on the tent's west side
-const WEST_OF = ['pitch6'];
 // Charmie sits at Liiv's feet, the other side
 const CHARMIE_DX = 20;
 // a carried cake goes down on the festa table from this far
@@ -76,8 +74,7 @@ function day7Feature() {
       };
       for (const [guest, pitch] of Object.entries(g.checkins)) {
         const p = m.people.get(guest);
-        const z = WEST_OF.includes(pitch) && m.zones.get(pitch);
-        const at = p && pitchSpot(g, pitch, z ? -(z.w + 16) : 0);
+        const at = p && pitchSpot(g, pitch);
         if (!at) continue;
         put(p, at.x, at.y);
         const f = WITH[guest] && m.people.get(WITH[guest]);

@@ -41,11 +41,12 @@ export function checkinKeys(g, t) {
   return items;
 }
 
-/** Where a checked-in guest stands at their pitch: just right of it, on open ground. */
-export function pitchSpot(g, zoneId, dx = 0) {
+/** Where a checked-in guest stands at their pitch: the zone's `guest` spot, else just right of it, on open ground. */
+export function pitchSpot(g, zoneId) {
   const z = g.m.zones.get(zoneId);
   if (!z) return null;
-  return nearestWalkable(g.m.mask, z.x + z.w + 8 + dx, z.y + z.h - 2, 40) || { x: z.x + z.w + 8, y: z.y + z.h };
+  const [gx, gy] = z.guest || [z.w + 8, z.h - 2];
+  return nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h };
 }
 
 /**
