@@ -23,7 +23,7 @@ export const BAR_LINES = [
       ['I\'ll close it. Gently.', 'Umbrella folded. Night.']]),
   ...pools('menuboard', 'bar',
     [['NO CREAM. NO CHICKEN. NO EXCEPTIONS.', 'My menu. My words. My rules.', 'Only one pasta here. The right one.'],
-      ['The menu is empty. Soon. Very soon.', 'Menu day one: carbonara. Of course.', 'The storm erased the board. Rude.',
+      ['The menu is empty. Soon. Very soon.', 'The bar\'s first menu: carbonara. Of course.', 'The storm erased the board. Rude.',
         'New menu: carbonara and more carbonara.', 'Menu board: pizza added. Saturn crust.', 'Menu: tonight, everything. Festa menu.', 'NO CREAM. Still. Always.'],
       ['The menu sleeps. Quiet.', 'Menu board at night: nice handwriting. Mine.']],
     [['I can\'t read this. It\'s too strict.', 'No cream. I\'ll write it again. I know how.', 'I won\'t touch it. Not even a bit.'],
@@ -86,5 +86,5 @@ export const BAR_LINES = [
       ['The vase and I. Quiet.', 'I won\'t touch. Goodnight, vase.']]),
   // the week's first hidden flower (core/actions.js): her blue tulip, for the bar vase (it stands there from day 3)
   line('flower_tulip', 'S', 'A blue tulip. Goes in the bar vase.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
-  line('flower_tulip_n', 'S', 'Mine. Bar vase, by my blue tulip.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
+  line('flower_tulip_n', 'S', 'Mine. Basil in the bar vase, by my blue tulip.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
 ];
