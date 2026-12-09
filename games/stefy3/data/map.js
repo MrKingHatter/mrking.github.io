@@ -142,6 +142,12 @@ export const SOLID = [
   { id: 'reception', rect: [35.125, 0.75, 12.5, 5.25] },
 ];
 
+// A low fence round a yard's open ground (gfx/ground.js draws it where the ground beyond is blocked, gate posts at the way
+// in): the shower yard (blind D8 C16: its lawn edges read as open)
+export const FENCES = [
+  { id: 'showerYard', rect: [44, 10, 12, 6] },
+];
+
 // Where people stand at each beat (tile coords of the feet).
 export const SPOTS = {
   start: [30, 3],
