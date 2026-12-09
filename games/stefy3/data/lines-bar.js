@@ -1,5 +1,5 @@
 /** lines-bar.js - the bar, the kitchen and the pizza oven (area 5): any-day pools, per-day lines and evening pools (L0) */
-import { pools } from './lines-pools.js';
+import { poolsLate as pools } from './lines-pools.js';
 import { line } from './line.js';
 
 export const BAR_LINES = [

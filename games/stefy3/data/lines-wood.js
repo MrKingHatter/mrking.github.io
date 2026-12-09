@@ -1,5 +1,5 @@
 /** lines-wood.js - the stream, the pine wood and the cliff (areas 9 and 10): any-day pools, per-day lines and evening pools (L0) */
-import { pools } from './lines-pools.js';
+import { poolsLate as pools } from './lines-pools.js';
 
 export const WOOD_LINES = [
   ...pools('stream', 'wood',

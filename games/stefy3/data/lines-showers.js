@@ -1,5 +1,5 @@
 /** lines-showers.js - showers, the shed and first aid (area 4): any-day pools, per-day lines and evening pools (L0) */
-import { pools } from './lines-pools.js';
+import { poolsLate as pools } from './lines-pools.js';
 
 export const SHOWERS_LINES = [
   ...pools('shed', 'showers',

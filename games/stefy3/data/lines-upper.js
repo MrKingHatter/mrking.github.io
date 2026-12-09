@@ -1,5 +1,5 @@
 /** lines-upper.js - upper pitches and the oleander path (areas 3 and 6): any-day pools, per-day lines and evening pools (L0) */
-import { pools } from './lines-pools.js';
+import { poolsLate as pools } from './lines-pools.js';
 
 export const UPPER_LINES = [
   ...pools('pine', 'upper',

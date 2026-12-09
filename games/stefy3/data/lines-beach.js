@@ -1,5 +1,5 @@
 /** lines-beach.js - the cove, the lower pitches and the beach (areas 7 and 8): any-day pools, per-day lines and evening pools (L0) */
-import { pools } from './lines-pools.js';
+import { poolsLate as pools } from './lines-pools.js';
 
 export const BEACH_LINES = [
   ...pools('boat', 'cove',

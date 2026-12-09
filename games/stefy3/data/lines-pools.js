@@ -18,3 +18,10 @@ const side = (obj, area, who, [any, days, eve]) => {
 
 /** Both speakers of one object: S = Stefy's [any, days, eve], M = Mikkel's take. */
 export const pools = (obj, area, S, M) => [...side(obj, area, 'S', S), ...side(obj, area, 'M', M)];
+
+// a 7-text day list written for days 2-8 (the bar, beach, showers, upper and wood pools): days 2-7, its last text any-day
+// (blind D8: storm lines on day 3, a day before the storm)
+const late = ([any, days, eve]) => (days.length === DAYS ? [[...any, days[DAYS - 1]], days.slice(0, DAYS - 1), eve] : [any, days, eve]);
+
+/** pools() for an object whose day list starts on day 2. */
+export const poolsLate = (obj, area, S, M) => pools(obj, area, late(S), late(M));
