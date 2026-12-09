@@ -579,7 +579,8 @@ export class CampScene extends Scene {
         [side * 1.6, 14], [-side * 1.6, -14], [side * 1.6, -14], [0, -42]];
       // always whole on screen, under the To-do row
       const keep = (b) => ({ ...b, x: Math.max(2, Math.min(318 - w, b.x)), y: Math.max(20, Math.min(152, b.y)) });
-      const cands = spots.map(([dx, dy]) => keep({ x: tx(at.x - w / 2 + dx), y: ty(at.y) + dy, w, h: 12, what: 'key' }));
+      // a guest's chip stays by their head, never pushed far off over empty ground (blind D9-full-03)
+      const cands = (m.people.get(h.on) ? spots.slice(0, 7) : spots).map(([dx, dy]) => keep({ x: tx(at.x - w / 2 + dx), y: ty(at.y) + dy, w, h: 12, what: 'key' }));
       const box = cands.find(b => !clash(b) && !covers(b)) || cands.find(b => !clash(b) && !coversBody(b)) || cands.slice(0, 5).find(b => !clash(b));
       if (!box) continue;
       taken.push(box);
@@ -764,6 +765,7 @@ export class CampScene extends Scene {
     const ar = this._areaRect;
     const over = (r, yy) => x < tx(r.x) + r.w && tx(r.x) < x + w && yy < ty(r.y) + r.h && ty(r.y) < yy + 12;
     const hits = (yy) => (this.bodyRects || []).some(r => over(r, yy))
+      || this.iconBoxes.some(b => b.what === 'hint' && x < b.x + b.w && b.x < x + w && yy < b.y + b.h && b.y < yy + 12)
       || (!!ar && x < ar.x + ar.w && ar.x < x + w && yy < ar.y + ar.h && ar.y < yy + 12);
     if (hits(y)) {
       const alts = (above ? [above.y - 14, above.y + above.h + 2, above.y - 28, above.y + above.h + 16, above.y + above.h + 30] : [y - 14, y - 28, y + 14, y + 28])
@@ -845,7 +847,11 @@ export class CampScene extends Scene {
     const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
     // the banner keeps off the bubble up now (blind d4-1: Mikkel's line covered it): higher, else below him
     const bub = this.bubbleBox;
-    const clash = (y) => bub && hx < bub.x + bub.w && bub.x < hx + w && y < bub.y + bub.h && bub.y < y + 12;
+    const clash = (y) => (bub && hx < bub.x + bub.w && bub.x < hx + w && y < bub.y + bub.h && bub.y < y + 12)
+      // and off the "this?" tag (blind D9-full-05: two "Parasol > ..." texts drawn over each other)
+      || this.iconBoxes.some(b => b.what === 'this' && hx < b.x + b.w && b.x < hx + w && y < b.y + b.h && b.y < y + 12)
+      // and off the area's name (blind D9-full-05: "sit on the glowing bench" over "oleander path")
+      || (!!this._areaRect && hx < this._areaRect.x + this._areaRect.w && this._areaRect.x < hx + w && y < this._areaRect.y + this._areaRect.h && this._areaRect.y < y + 12);
     const hy0 = Math.max(20, ty(at.y - at.h - 40));
     // and off the actors (blind D8: on Stefy's or Mikkel's head)
     const onBody = (y) => (this.bodyRects || []).some(r => hx < tx(r.x) + r.w && tx(r.x) < hx + w && y < ty(r.y) + r.h && ty(r.y) < y + 12);
