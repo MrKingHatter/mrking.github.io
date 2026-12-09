@@ -749,8 +749,8 @@ export class CampGame {
     this.keyHints.tick(dt, !this.bub.talking);
     this.nap.update(this, dt);
     this.dusk.update(this, dt);
-    const limit = this.features.find(f => f.limit)?.limit;
-    this.targeting.update(this.m, dt, limit ? (ref, b) => limit(this, ref, b) : null, this._wantedPlaces());
+    const lf = this.features.find(f => f.limit);
+    this.targeting.update(this.m, dt, lf ? (ref, b) => lf.limit(this, ref, b) : null, this._wantedPlaces());
     this._porchWins();
     if (this.targeting.target?.id === 'letterC') this.keyHints.show('space');
     const paused = s.sit || !!this.modal || this.dusk.active || !!s.busy;
