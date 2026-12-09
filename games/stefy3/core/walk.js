@@ -106,6 +106,22 @@ function bodiesOf(m, self) {
   return [m.stefy, m.mikkel.present === false ? null : m.mikkel, ...m.people.values()].filter(p => p && p !== self && p.visible !== false);
 }
 
+/**
+ * Whoever stood on open ground in the mask `before` and now stands inside a footprint made solid since (a tent pitched by
+ * a check-in) steps out, in one small nudge, to the nearest open ground clear of the others (else the nearest open cell).
+ */
+export function stepOutOfSolid(m, before) {
+  if (!before) return;
+  for (const a of bodiesOf(m, null)) {
+    if (a.sit || !before.fits(a.x, a.y) || m.mask.fits(a.x, a.y)) continue;
+    const at = clearOfBodies(m, a) || nearestWalkable(m.mask, a.x, a.y, 8);
+    if (!at) continue;
+    a.x = at.x;
+    a.y = at.y;
+    if ('path' in a) a.path = null;
+  }
+}
+
 /** The walk mask with the cells under the others' bodies blocked, so the planned route goes round them (never the walker's own cell: a route starts there). */
 function maskAround(m, list, self, pad = BODY_PAD) {
   const c = new WalkMask(m.mask.w, m.mask.h);

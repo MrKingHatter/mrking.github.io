@@ -8,7 +8,7 @@ import { WalkTalk } from './walktalk.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
-import { walkStefy, walkPerson } from './walk.js';
+import { walkStefy, walkPerson, stepOutOfSolid } from './walk.js';
 import { nearestWalkable } from './nav.js';
 import { tentKey } from './pitches.js';
 import { Hints } from './hints.js';
@@ -831,7 +831,10 @@ export class CampGame {
     if (key === this._tentKey) return;
     this._tentKey = key;
     this.m.tents = new Set(key ? key.split(',') : []);
+    const before = this.m.mask;
     rebuildMask(this.m);
+    // a body standing on the pitch when its tent goes up steps out of the dome
+    stepOutOfSolid(this.m, before);
   }
 
   /** A thing given to a guest (Emma's chair) stays beside them: it goes along when they move (to the cove). */
