@@ -67,12 +67,14 @@ export const DAY1 = {
     // day, seven for her, the credits' garland (Mikkel, 9 Dec). Its own beat, so the rush that drops the briefing never
     // drops it; `sure`, so no later beat makes it stale
     { id: 'flowers', on: { after: 'mikkel', read: true }, say: ['b_flowers'] },
-    { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma', 'b_ladder'], exchange: true, open: ['j3'] },
+    { id: 'emma', on: { job: 'j2' }, spawn: ['emma'], say: ['b_emma'], exchange: true, open: ['j3'] },
+    // her ladder line follows Emma's ask once it is said, never before it (blind D9-full-01: it came with Emma off screen)
+    { id: 'ladder', on: { after: 'emma', read: true }, say: ['b_ladder'] },
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
     { id: 'chair', exchange: true, on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
     // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
-    { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, nap: 'dream1' },
+    { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, say: ['b_nap_m'], nap: 'dream1' },
     // his word on the guest (Round 16): the guest rule is said before it can be broken
     { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_cyclist_m', 'b_leak'], exchange: ['b_cyclist', 'b_cyclist_m'], open: ['j5', 'j6'],
       glow: 'bench' },
@@ -142,6 +144,8 @@ export const DAY1 = {
   ],
 
   lines: [
+    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
+    line('b_nap_m', 'M', 'Camp is quiet, boss. Siesta. Stand still, five minutes.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b_arrive', 'S', 'Campeggio Gara. My camp. My rules.', STORY),
     line('b_whereC', 'S', 'Wait. Where is my C?', STORY),
     line('j1_pick', 'S', 'Got you, C.', JOB),
@@ -159,10 +163,10 @@ export const DAY1 = {
     line('j2_done', 'M', 'There. Being tall is finally useful.', REACT),
     line('b_emma', 'emma', 'Hi Stefy! My pole is stuck in the pine.', STORY),
     line('b_emma_r', 'emma', 'Oh, the ladder! My pole is stuck up in the pine.', STORY),
-    line('b_ladder', 'S', 'Ladder\'s by the shed, Mikkel. Tall staff job.', STORY),
+    line('b_ladder', 'S', 'Ladder\'s by the shed, past reception, Mikkel.', STORY),
     line('j3_done', 'emma', 'My pole! Thank you!', REACT),
-    line('b_chair', 'emma', 'Could you bring me my chair? And my tent by the sea?', STORY),
-    line('b_chair_r', 'emma', 'My chair, thanks! And my tent by the sea, please?', STORY),
+    line('b_chair', 'emma', 'Could you bring my chair? And my tent down to the cove?', STORY),
+    line('b_chair_r', 'emma', 'My chair, thanks! And my tent down to the cove, please?', STORY),
     line('b_seaYes', 'S', 'Sure! Mikkel carries. I supervise.', STORY),
     line('j4_done', 'emma', 'By the sea! Perfect.', REACT),
     line('b_cyclist', 'cyclist', 'Salve! Avete una piazzola libera?', { ...STORY, tags: ['lang:it'] }),
@@ -213,7 +217,7 @@ export const DAY1 = {
     line('r_chair_held', 'S', 'The chair goes right next to Emma.', { kind: 'work', day: 1 }),
     line('r_j4_held', 'S', 'Emma\'s tent goes to the cove pitch.', { kind: 'work', day: 1 }),
     line('r_j6_held', 'S', 'The wrench is for the shower.', { kind: 'work', day: 1 }),
-    line('r_j4', 'S', 'Emma wants her tent by the sea.', { kind: 'work', day: 1 }),
+    line('r_j4', 'S', 'Emma\'s tent goes down to the cove pitch.', { kind: 'work', day: 1 }),
     line('r_j5', 'S', 'The cyclist needs a pitch. Pitch 2 is free.', { kind: 'work', day: 1 }),
     line('r_j6', 'S', 'The shower leaks. Still.', { kind: 'work', day: 1 }),
     line('r_j5_last', 'S', 'Last thing today: a pitch for the cyclist.', { kind: 'work', day: 1 }),

@@ -25,7 +25,7 @@ export const UPPER_LINES = [
       ['Emma sits in it. She reads. Silence.', 'The chair is still. Emma\'s napping nearby.', 'Chair in the storm: flying. Brave chair.',
         'The chair moved. Why? Wind? Ghost? Wind.', 'The chair has a cushion. Fancy Emma.', 'The chair rests. Everyone rests.'],
       ['Empty chair. Waiting for tomorrow.', 'Chair in the dark. Mysterious.']],
-    [['Chair. Emma\'s. Where to, boss?', 'I carried it. Chairs are easy. Except the legs.', 'I\'ll sit in it. Not yet.'],
+    [['Chair. Emma\'s. Where to, boss?', 'Chairs are easy to carry. Except the legs.', 'I\'ll sit in it. Not yet.'],
       ['Chair stays here. Emma likes it. Boss, agreed?', 'The chair has a dent. My butt. Sorry, Emma.', 'The chair flew. I caught it. Hero.',
         'Chair: safe. Emma: safe. Me: wet.', 'Cushion on the chair. For the boss.', 'Last day. Chair stays. Emma stays. Fine.'],
       ['Sitting in the dark. Chair and me.', 'Emma\'s chair. I won\'t sit. Hmm.']]),

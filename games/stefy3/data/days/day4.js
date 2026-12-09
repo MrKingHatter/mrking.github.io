@@ -81,7 +81,7 @@ export const DAY4 = {
   beats: [
     { id: 'morning', on: { start: true }, say: ['b4_open', 'b4_open_m'], exchange: true, open: ['j17'] },
     { id: 'guests', on: { job: 'j17' }, spawn: ['liiv', 'brambuska', 'charmie'], say: ['b4_guests', 'b4_guests_s'], exchange: true, open: ['j18'] },
-    { id: 'nap', on: { job: 'j18', settled: ['liiv', 'brambuska', 'charmie'] }, nap: 'dream4' },
+    { id: 'nap', on: { job: 'j18', settled: ['liiv', 'brambuska', 'charmie'] }, say: ['b4_nap_m'], nap: 'dream4' },
     // the twist: the storm (core/day4.js starts the wind and the rain on this beat)
     { id: 'storm', on: { after: 'nap', napped: true, quiet: true }, time: 'storm', say: ['b4_storm', 'b4_storm_m'], exchange: true, open: ['j19'] },
     { id: 'thunder', on: { job: 'j19' }, sfx: 'splash', say: ['b4_thunder', 'b4_dark'], open: ['j20', 'j21'] },
@@ -129,6 +129,8 @@ export const DAY4 = {
   ],
 
   lines: [
+    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
+    line('b4_nap_m', 'M', 'Liiv is settled. Stand still, boss: a short siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b4_open', 'S', 'Wind in the night. A nest fell out of the pine!', STORY),
     line('b4_open_m', 'M', 'Too high for you, boss. You carry it, I lift you.', STORY),
     line('b4_guests', 'liiv', 'Hi! Liiv, brambuska, and Charmie. A pitch, please?', STORY),

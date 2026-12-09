@@ -96,7 +96,7 @@ export const DAY2 = {
     { id: 'andriIn', on: { after: 'boulder', wait: 6 }, spawn: ['andri'], say: ['b2_andri', 'b2_both'], open: ['j7b'], keyHint: 'both' },
     { id: 'fisher', on: { job: 'j7b' }, spawn: ['fisherman'], say: ['b2_fisher'], open: ['j7c'] },
     { id: 'cairn', on: { job: 'j8' }, say: ['b2_cairn'] },
-    { id: 'nap', on: { jobs: ['j7c', 'j8'], unless: 'twist' }, nap: 'dream2' },
+    { id: 'nap', on: { jobs: ['j7c', 'j8'], unless: 'twist' }, say: ['b2_nap_m'], nap: 'dream2' },
     // the twist: two more guests at once, and the seagull took Joel's penguin
     { id: 'twist', on: { after: 'nap', napped: true }, time: 'noon', spawn: ['germanKid', 'dutchWoman', 'dutchMan'],
       say: ['b2_two', 'b2_penguin', 'b2_penguin_s'], exchange: ['b2_penguin', 'b2_penguin_s'], open: ['j7d', 'j7e', 'j10'] },
@@ -150,6 +150,8 @@ export const DAY2 = {
   ],
 
   lines: [
+    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
+    line('b2_nap_m', 'M', 'Quiet again. Italian rule, boss: siesta. Stand still.', { ...STORY, needed: false, tags: ['sure'] }),
     // the morning race and the day's word
     // 'firstt': her own spelling, on purpose
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { kind: 'story', day: 2, tags: ['joke:first'] }),

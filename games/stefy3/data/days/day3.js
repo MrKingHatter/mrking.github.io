@@ -70,7 +70,7 @@ export const DAY3 = {
     { id: 'morning', on: { start: true }, say: ['b3_open', 'b3_open_m'], open: ['j12'] },
     { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_ricky_s'], exchange: true, open: ['j13'] },
     { id: 'pizza', on: { job: 'j13' }, say: ['b3_pizza'], open: ['j14'] },
-    { id: 'nap', on: { jobs: ['j12', 'j13'] }, nap: 'dream3' },
+    { id: 'nap', on: { jobs: ['j12', 'j13'] }, say: ['b3_nap_m'], nap: 'dream3' },
     { id: 'bridgeIn', on: { after: 'nap', napped: true }, time: 'noon', spawn: ['tom'], say: ['b3_tom', 'b3_tom_s'], exchange: true, open: ['j15'] },
     { id: 'wasps', on: { jobs: ['j14', 'j15'] }, say: ['b3_wasps'], open: ['j16'] },
     { id: 'dusk', on: { jobs: ['j12', 'j13', 'j14', 'j15', 'j16'] }, dusk: true },
@@ -116,6 +116,8 @@ export const DAY3 = {
   ],
 
   lines: [
+    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
+    line('b3_nap_m', 'M', 'Full bellies, quiet camp. Stand still, boss: siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b3_open', 'S', 'Day three. The bar opens tonight.', STORY),
     line('b3_open_m', 'M', 'Stools first, boss: to the bar counter. Then your menu board.', STORY),
     line('b3_ricky', 'ricky', 'A bar? Finally. I have opinions.', STORY),

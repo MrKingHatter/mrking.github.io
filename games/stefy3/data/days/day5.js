@@ -98,7 +98,7 @@ export const DAY5 = {
     { id: 'pier', on: { job: 'j23' }, say: ['b5_pier', 'b5_pier_m'], exchange: true, open: ['j24'], keyHint: 'eCarry' },
     { id: 'guests', on: { job: 'j24' }, spawn: ['frenchGuest', 'ju'], say: ['b5_guests', 'b5_guests_s', 'b5_tents'],
       exchange: ['b5_guests', 'b5_guests_s'], open: ['j26', 'j25a', 'j25b'] },
-    { id: 'nap', on: { jobs: ['j25a', 'j25b', 'j26'], settled: ['frenchGuest', 'ju'] }, nap: 'dream5' },
+    { id: 'nap', on: { jobs: ['j25a', 'j25b', 'j26'], settled: ['frenchGuest', 'ju'] }, say: ['b5_nap_m'], nap: 'dream5' },
     { id: 'afternoon', on: { after: 'nap', napped: true, quiet: true }, time: 'noon', say: ['b5_after', 'b5_after_m'], exchange: true, open: ['j27', 'j28'] },
     { id: 'cliff', on: { after: 'afternoon', read: true }, say: ['b5_cliff'], open: ['q5cliff'] },
     { id: 'gull', on: { job: 'j28' }, sfx: 'quack', say: ['b5_gull', 'b5_gull_m'], exchange: true, open: ['j29'] },
@@ -144,6 +144,8 @@ export const DAY5 = {
   ],
 
   lines: [
+    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
+    line('b5_nap_m', 'M', 'Everyone is pitched. Stand still, boss: siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b5_open', 'S', 'Storm mess everywhere. Branches, leaves!', STORY),
     line('b5_open_m', 'M', 'Branches: mine. Leaves: yours.', STORY),
     line('b5_pier', 'S', 'Driftwood on the beach. A pier!', STORY),

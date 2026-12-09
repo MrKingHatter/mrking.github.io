@@ -7,7 +7,7 @@ const DAY_ROWS = {
     ['c', { since: 'j1' }, 'S', 'The C is back. Camping Stefy. Almost. Be proud, sign.'],
     ['lights', { since: 'j2' }, 'M', 'The lights work! Say nothing, boss. Just clap.', 'S', 'Clap clap. Slowly. Like a coach.'],
     ['pine', { since: 'j3' }, 'emma', 'The tall one holds a ladder like a tree. Cute.', 'S', 'Tall one has a name. Mikkel. Still fired.'],
-    ['chair', { since: 'jChair' }, 'S', 'A chair for Emma. A throne. Mikkel carried. Respect.'],
+    ['chair', { since: 'jChair' }, 'S', 'A chair for Emma. A throne. Five-star staff. Respect.'],
     ['showers', { area: 'showers', since: 'j2' }, 'S', 'The showers. Cold water. Hot opinions.', 'M', 'Hot opinions, I can fix. Cold water, no.'],
     ['bar', { area: 'bar', since: 'j2' }, 'S', 'A bar counter with no bar. Dreams, Mikkel. Dreams.', 'M', 'I can sell air. Cheap. Tall air.'],
     ['oleander', { area: 'oleander', since: 'j2' }, 'S', 'Oleander. Pink. Pretty. Poison. Like me.', 'M', 'Pretty, yes. Poison, a little. Okay.'],
