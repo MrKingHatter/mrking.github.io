@@ -88,7 +88,7 @@ export const DAY6 = {
 
   // The dusk pan: the sign's E, the shed, the dummy, the bins, Tom's basket, the half stage
   pan: [
-    { add: 'signE', obj: 'sign', say: 'p6_sign' },
+    { add: 'signE', obj: 'sign', say: 'p6_sign', spend: 'letter E' },
     { add: 'shed', obj: 'firstaid', say: 'p6_shed' },
     { add: 'towelMannequin', obj: 'mannequin', say: 'p6_mannequin' },
     { add: 'binProof', obj: 'bin', say: 'p6_bin' },
