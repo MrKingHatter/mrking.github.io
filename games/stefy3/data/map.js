@@ -74,10 +74,10 @@ export const DAY2_ADDS = {
   OPEN_EDGES: [
     // the shower yard's west edge (its way out is up, by reception: blind D9-full-03 pushed west for a whole batch), and
     // its east edge (blind d4-2b: it read as the way east to the cove; the hedge wall is solid)
-    [43.5, 9.6, 1.4, 6.6, 'no way through: out is up'],
+    [43.5, 9.6, 1.4, 6.6, 'no way through'],
     [54.6, 9.6, 1.4, 6.6],
     // the beach's north edge east of the gap down from the lower pitches (blind D9-full-04: pushed up into it twice)
-    [19, 30, 11, 0.6, 'no way up: the gap by the cairn'],
+    [19, 30, 11, 0.6, 'no way up'],
     // the rocks east of the lower pitches (blind D9-full-08: read as the way to the cove, a third time)
     [30, 22, 0.6, 7, 'no way: rocks'],
   ],
