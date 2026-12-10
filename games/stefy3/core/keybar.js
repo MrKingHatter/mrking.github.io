@@ -76,9 +76,10 @@ export function keybarModel(g, target) {
   // her step under way says so, never the same action again (blind D8: the second Space at the shed did nothing); its
   // read line goes on with Space
   if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
-  // a pose of a mess (not the lift: he holds her up on purpose)
-  else if (s.pose && s.pose !== 'lifted') items.push({ key: 'Q', text: 'tidy up the mess' });
-  else if (target) {
+  // a pose of a mess: Q tidies it. While he lifts her (on purpose) Space does nothing, so the bar offers none (sitting 19 W18)
+  else if (s.pose) {
+    if (s.pose !== 'lifted') items.push({ key: 'Q', text: 'tidy up the mess' });
+  } else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
     else if (o && o.tag === 'thing' && o.carry !== false) items.push(o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
