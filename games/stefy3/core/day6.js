@@ -2,7 +2,7 @@
 import { torchFeature } from './torch.js';
 import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
-import { rebuildMask, besideActor, distToBox, REACH } from './model.js';
+import { rebuildMask, besideActor, distToBox, refName, REACH } from './model.js';
 import { pressE } from './orders.js';
 import { pressSpace } from './actions.js';
 
@@ -179,6 +179,24 @@ function day6Feature() {
       return null;
     },
 
+    /** His step on a place just out of her reach (within CLOSE_PX more), the torch stand beside the bell: the place's object, or null. */
+    _hisClose(g) {
+      if (!g.m.mikkel.present) return null;
+      const s = g.m.stefy;
+      for (const job of g.jobs.openJobs()) {
+        const st = g.jobs.nextStep(job);
+        const o = st && st.who === 'M' && st.kind === 'use' && VERB[st.place] && g.m.objects.get(st.place);
+        if (o && o.visible && distToBox(s.x, s.y, o) <= REACH + CLOSE_PX) return o;
+      }
+      return null;
+    },
+
+    /** A toy outlined (the bell) while his step is next beside her: that step, so a bystander toy never swallows his order. */
+    _toyStep(g, t) {
+      if (t?.type !== 'obj' || !g.m.objects.get(t.id)?.toy || g.m.mikkel.held) return null;
+      return this._hisPlace(g) || this._hisClose(g);
+    },
+
     onSpace(g, t) {
       const s = g.m.stefy;
       if (s.busy || s.pose) return false;
@@ -215,7 +233,7 @@ function day6Feature() {
       }
       const k = g.m.mikkel;
       // E on nothing with his step (the planks) in sight: he does it, as the banner says (blind d6-1e: it only called him)
-      const his = !t && !k.held && this._hisPlace(g);
+      const his = !k.held && (t ? this._toyStep(g, t) : this._hisPlace(g));
       if (his) return pressE(g, { type: 'obj', id: his.id });
       // E on nothing in the dark: he comes to her, so her work is in his light
       if (darkNow(g) && !t && !k.held && !k.order && k.present) {
@@ -287,6 +305,8 @@ function day6Feature() {
         if (herLight(g) || !this._outsideLight(g)) return null;
         return [{ key: 'E', text: 'call Mikkel: she works in his light' }];
       }
+      const toyStep = this._toyStep(g, t);
+      if (toyStep) return [{ key: 'Space', text: 'ring ' + refName(g.m, t).replace(/^the /, ''), short: 'ring' }, { key: 'E', text: 'Mikkel, ' + VERB[toyStep.id] }];
       for (const job of g.jobs.openJobs()) {
         const st = g.jobs.nextStep(job);
         if (!st || st.place !== t.id || st.kind !== 'use' || !VERB[t.id]) continue;
