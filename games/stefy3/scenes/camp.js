@@ -1056,7 +1056,8 @@ export class CampScene extends Scene {
       if (free.length) best = nearest(free);
       else {
         this.bubbleCovers = true;
-        const covered = (c) => avoid.reduce((n, a) => n + over(c, a), 0);
+        // (the fight's goal banner counts four times: it is the only line that says how far the fight is, sitting 22 W26)
+        const covered = (c) => avoid.reduce((n, a) => n + over(c, a) * (a.what === 'goal' ? 4 : 1), 0);
         // the least covering spot near the speaker (cover a little rather than drift: blind D8, tails across the screen)
         const near = cands.filter(k => gap(k.c) <= BUBBLE_NEAR_PX);
         best = (near.length ? near : cands).reduce((b, k) => (covered(k.c) < covered(b.c) ? k : b));
