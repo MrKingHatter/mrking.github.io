@@ -61,9 +61,13 @@ export function keybarModel(g, target) {
   // the rest of the dusk runs itself; on its camera tour Space only steps on (blind pilot 1: "look at the shower" stayed up),
   // and while the evening falls Space moves it on (blind d7-1d: 6 s with no key that did anything)
   if (g.dusk?.active) return g.dusk.phase === 'pan' || g.dusk.phase === 'lightsOn' ? [{ key: 'Space', text: 'next' }] : [];
-  for (const f of g.features) {
-    const r = f.keybar?.(g, target);
-    if (r) return r;
+  // her step under way is the core's to say: a feature's verb for the target would offer the step again (sitting 16: "take the
+  // shiny key" under "Got the key!")
+  if (!(s.busy && !s.pose)) {
+    for (const f of g.features) {
+      const r = f.keybar?.(g, target);
+      if (r) return r;
+    }
   }
   const items = [];
   if (s.sit) return [{ key: 'Space', text: 'stand up' }];
