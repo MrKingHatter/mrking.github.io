@@ -338,7 +338,6 @@ export class Dusk {
       this.phase = 'toPorch';
       g.setTime('night');
       g.say(this.day.duskLine, 'needed', 'M');
-      g.hints?.showPorch?.(g);
       g.ev('book-closed');
       return true;
     }
@@ -346,9 +345,9 @@ export class Dusk {
       this._nextPorch(g);
       return true;
     }
-    if (this.phase === 'end' && key === 'space') {
+    if (this.phase === 'end' && (key === 'space' || key === 'r')) {
       // the card is read first: a Space tapped through the porch cards must not skip it
-      if (this.t >= END_FADE_S) g.finishDay();
+      if (this.t >= END_FADE_S) g.finishDay(key === 'r');
       return true;
     }
     return this.phase === 'pan' || this.phase === 'book' || this.phase === 'porch' || this.phase === 'card' || this.phase === 'end';

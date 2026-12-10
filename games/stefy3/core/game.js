@@ -16,6 +16,7 @@ import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, Nap, timeFade } from './daytime.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
+import { GIST_LINES } from '../data/gists.js';
 import { DISASTER_LINES, DISASTERS } from '../data/disasters.js';
 import { BUDGET } from '../data/pacing.js';
 
@@ -59,7 +60,7 @@ export class CampGame {
     this.m = createModel(o.data);
     // a footprint made solid under a body (a tent, the stage) steps it out to open ground
     this.m.afterMask = (before) => stepOutOfSolid(this.m, before);
-    this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, REFUSALS, DISASTER_LINES);
+    this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, GIST_LINES, REFUSALS, DISASTER_LINES);
     this.bub = new Bubbles(this.lines.byId);
     // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
     // with a thing (w_carry_<thing>) after he set it down
@@ -366,13 +367,6 @@ export class CampGame {
     return a.x >= c.x + mx && a.x <= c.x + c.w - mx && a.y - (a.h || 20) - above >= c.y && a.y <= c.y + c.h;
   }
 
-  placeMikkel(x, y) {
-    const k = this.m.mikkel;
-    k.x = x;
-    k.y = y;
-    k.path = null;
-  }
-
   walkPersonTo(p, where) {
     // sent off to the gate (Ciao bølle): he stops just inside it, in view, and waits there facing the camp until Q (Round 16)
     const spot = where === 'gate' ? GATE_WAIT : this.data.map.SPOTS[where];
@@ -410,7 +404,6 @@ export class CampGame {
     // lights after they are hung)
     const spots = new Set(job.steps.flatMap(s => [s.thing, s.place]).filter(Boolean));
     for (const h of this.keyHints.list(true)) if (spots.has(h.on)) this.keyHints.drop(h.id);
-    if (this.hints.icons?.job === job.id) this.hints.icons = null;
     if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
     if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
     if (job.id === 'j2') this.keyHints.use('e');
@@ -531,8 +524,10 @@ export class CampGame {
     this.bub.log.push({ id: lineId || 'card', who: line?.who || 'S', text });
   }
 
-  finishDay() {
+  /** The day is over: on to the next (or, `replay`, the same day again from its morning). */
+  finishDay(replay = false) {
     this.finished = true;
+    this.replay = replay;
     this.jobs.pendingUndo = [];
     this.ev('finished');
   }
@@ -636,7 +631,8 @@ export class CampGame {
         return;
       }
       if (inp.space && this.dusk.key(this, 'space')) return;
-      if (inp.r) this.bub.repeat();
+      if (inp.r && this.dusk.phase === 'end') this.dusk.key(this, 'r');
+      else if (inp.r) this.bub.repeat();
       return;
     }
     if (inp.esc) {
@@ -1003,7 +999,6 @@ export class CampGame {
     if (d.point === 'dusk' || d.point === 'porch') {
       this.setTime('night', true);
       this.dusk.phase = 'toPorch';
-      this.hints.showPorch(this);
     }
     const k = m.mikkel;
     if (k.present) {

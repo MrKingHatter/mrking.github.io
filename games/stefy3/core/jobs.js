@@ -158,7 +158,6 @@ export class Jobs {
         g.walkPersonTo?.(p, where);
       }
     }
-    if (def.pose?.M || def.who === 'M') d.inverse.push({ kind: 'mikkel', x: m.mikkel.x, y: m.mikkel.y, orderSeq: m.mikkel.orderSeq });
     this.disasters.push(d);
     this.progressT = g.t;
     if (def.sfx) g.sfx?.(def.sfx);
@@ -230,9 +229,6 @@ export class Jobs {
         p.faceAfter = null;
         p.x = inv.x;
         p.y = inv.y;
-      } else if (inv.kind === 'mikkel') {
-        if (m.mikkel.orderSeq !== inv.orderSeq) continue;
-        g.placeMikkel?.(inv.x, inv.y);
       }
     }
     this.disasters = this.disasters.filter(x => x !== d);

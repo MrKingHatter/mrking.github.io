@@ -169,8 +169,8 @@ export const SPOTS = {
   cyclistDesk: [39, 9],
   // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)
   cyclistPitch: [21.4, 16.8],
-  // by the boat, on the cove's east side above it: the gap between her tent and the boat is the cove's only way down, the
-  // strip below the tent leads to the rock and the daisy, and the pocket under the boat leaves no room to talk (D9 C9)
-  covePitch: [44.5, 26.2],
+  // by her tent, on its west side (Mikkel, 10 Dec: she stopped short of it); the gap between her tent and the boat stays
+  // the cove's way down, the strip below the tent leads to the rock and the daisy (D9 C9)
+  covePitch: [37.5, 28.6],
   porch: [44.5, 9.6],
 };

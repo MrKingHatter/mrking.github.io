@@ -1,4 +1,4 @@
-/** faces.js - the job board's model: each open job with its owner (who does it) and need icon; an arrow when off-screen */
+/** faces.js - the job board's model: each open job with its owner and need icon; `off`/`ang` (no arrow drawn) for the bots */
 import { boxOf, firstLeg } from './model.js';
 import { refOfPlace } from './jobs.js';
 

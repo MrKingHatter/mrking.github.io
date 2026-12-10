@@ -1,17 +1,17 @@
 /**
- * hints.js - H: Mikkel names the nearest open problem and takes three steps; after NUDGE_AFTER_S without progress or a
- * Space/E press the key bar only draws her eye to H (no spoken hint), once per job; Space on Mikkel gets the same hint in
- * a line of his own (talk), and R says what the open job was (recall)
+ * hints.js - H: a spoken hint about the nearest open problem, general first (the job's `gist`: what kind of problem, no
+ * place), the job's own hint with its place on the next H; no banner, no arrow (Mikkel, 10 Dec: the GUI hinting what is
+ * next was handholding). After NUDGE_AFTER_S without progress or a Space/E press the key bar only draws her eye to H, once
+ * per job; Space on Mikkel gets a hint in a line of his own (talk), and R says what the open job was (recall)
  */
 import { boxOf, areaAt, areaName, dirWord, firstLeg } from './model.js';
 import { refOfPlace } from './jobs.js';
+import { gistOf } from '../data/gists.js';
 
 // time to figure it out first (Mikkel, 3 Dec: 45 s was too short), then the key bar's H pulses
 export const NUDGE_AFTER_S = 90;
 // the very first nudge of the day comes sooner: an idle player at the start should not wait 90 s for any help
 export const FIRST_NUDGE_AFTER_S = 40;
-const STEPS_PX = 48;
-const ICONS_S = 5;
 // R pressed again within this long names the next open job; later, it starts again at the one H names
 const RECALL_AGAIN_S = 8;
 
@@ -28,7 +28,8 @@ export class Hints {
   constructor() {
     this.idle = 0;
     this.count = {};
-    this.icons = null;
+    // H presses per job: the first gets the general line
+    this.asked = {};
     this.fired = [];
     this.talks = {};
     this.recallIx = -1;
@@ -52,7 +53,6 @@ export class Hints {
     if (!n) {
       this.idle = 0;
       g.say(this.porchWay(g, g.dusk?.hintLine() || g.day.noneHint || 'h_none'), 'reply', 'M');
-      if (g.dusk?.phase === 'toPorch') this.showPorch(g);
       return true;
     }
     const id = n.job.id;
@@ -81,7 +81,6 @@ export class Hints {
     if (!open.length) {
       if (g.dusk?.phase === 'toPorch' && g.lines.get('r_porch')) {
         g.keyHints.use('r');
-        this.showPorch(g);
         return g.say(this.porchWay(g, 'r_porch'), 'reply', 'S');
       }
       if (g.day.noneRecall && !g.dusk?.phase) return g.say(g.day.noneRecall, 'reply', 'S');
@@ -113,18 +112,7 @@ export class Hints {
     this.nudge = null;
   }
 
-  /** The banner names a step that is no longer the job's next one, or a thing other than the one he now holds (blind d3-2). */
-  _iconsStale(g) {
-    const ic = this.icons;
-    // the porch at night: up until she sits down
-    if (ic.porch) return g.dusk?.phase !== 'toPorch';
-    const job = g.jobs.get(ic.job);
-    if (!job || job.state !== 'open' || (job.anyOrder ? ic.step.done : g.jobs.nextStep(job) !== ic.step)) return true;
-    const held = g.m.mikkel.held;
-    return !!(ic.thing && held && held !== ic.thing);
-  }
-
-  /** A porch line at night with the way to the porch bench from her added (blind d3-3: nothing pointed to it). */
+  /** A porch line at night (H or R only) with the way to the porch bench from her added (blind d3-3: nothing pointed to it). */
   porchWay(g, id) {
     const l = g.lines.get(id);
     const o = g.m.objects.get(g.porchId);
@@ -137,12 +125,6 @@ export class Hints {
     const where = areaAt(g.m, o.x + o.w / 2, o.y + o.h - 1);
     const to = where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : '';
     return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(v.dx, v.dy)}${to}.`}` };
-  }
-
-  /** Night: the day's last step is the porch bench; its banner (with the way to it) stays up until she sits (blind d3-3). */
-  showPorch(g) {
-    if (!g.m.objects.get(g.porchId)) return;
-    this.icons = { thing: null, place: g.porchId, who: 'S', job: null, step: null, porch: true, until: Infinity };
   }
 
   /** The step of an open job H and R are about: of a job of either order, the one for the thing she holds, else the next. */
@@ -179,7 +161,6 @@ export class Hints {
   }
 
   update(g, dt, paused) {
-    if (this.icons && (g.t > this.icons.until || this._iconsStale(g))) this.icons = null;
     if (paused) return;
     const nj = this.nudge && g.jobs.get(this.nudge.job);
     if (this.nudge && (nj ? nj.state !== 'open' : g.jobs.openJobs().length > 0)) this.nudge = null;
@@ -210,30 +191,26 @@ export class Hints {
       const noneId = (napId && g.lines.get(napId) ? napId : null) || g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
       g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
       if (why === 'key') g.bub.markHint(noneId);
-      if (g.dusk?.phase === 'toPorch') this.showPorch(g);
       return null;
     }
     const id = n.job.id;
     this.count[id] = (this.count[id] || 0) + 1;
+    // H's first answer on a job is general, what kind of problem it is (Mikkel, 10 Dec: "A guest is here, let's go see if
+    // they need our help"); H again on it names the place
+    if (why === 'key') this.asked[id] = (this.asked[id] || 0) + 1;
+    const gist = gistOf(id);
+    const general = why === 'key' && !lineId && !!gist && !!g.lines.get(gist) && this.asked[id] === 1;
     // the thing already in someone's hands: the hint names where it goes, not where it lies
     const inHand = n.step.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(n.step.thing);
-    const hintId = lineId || (inHand && heldLine(n.job, n.step, 'hintHeld')) || n.step.hint || n.job.hint;
+    const hintId = lineId || (general && gist) || (inHand && heldLine(n.job, n.step, 'hintHeld')) || n.step.hint || n.job.hint;
     if (ready) g.say(hintId, 'reply', k.present ? 'M' : 'S');
     else g.bub.sayAfter(hintId, 'reply', k.present ? 'M' : 'S');
     // H's answer is drawn as a hint, not as one of his lines (Space on him, `talk`, stays his own words)
     if (why === 'key') g.bub.markHint(hintId);
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
-    // every H shows the banner (blind d3-2: the first presses showed only a line that might still be waiting its turn)
-    this.icons = { thing: st.thing || null, place: st.place, who: st.who, job: id, step: st, until: g.t + ICONS_S };
-    const rec = { t: g.t, job: id, why, area: areaAt(g.m, n.x, n.y), thing: st.thing || null, place: st.place,
+    const rec = { t: g.t, job: id, why, line: hintId, general, area: areaAt(g.m, n.x, n.y), thing: st.thing || null, place: st.place,
       from: k.present ? { x: k.x, y: k.y } : null, to: { x: n.x, y: n.y } };
-    if (k.present && !k.order) {
-      const d = Math.hypot(n.x - k.x, n.y - k.y) || 1;
-      const step = Math.min(STEPS_PX, d);
-      k.script = { x: k.x + ((n.x - k.x) / d) * step, y: k.y + ((n.y - k.y) / d) * step };
-      rec.stepTo = { ...k.script };
-    }
     this.fired.push(rec);
     g.ev('hint', id);
     return rec;

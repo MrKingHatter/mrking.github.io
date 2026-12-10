@@ -6,8 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, firstLeg, legPoint } from '../core/model.js';
-import { findPath } from '../core/nav.js';
+import { boxOf, refName, areaAt, areaName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
 import { clearSave, weekOf, flowersOf } from '../core/save.js';
@@ -183,8 +182,10 @@ export class CampScene extends Scene {
     }
     if (g.finished && !this._leaving) {
       this._leaving = true;
+      // R on the end card: the same day again from its morning, with the week as it was when the day began
+      if (g.replay) this.manager.transitionTo('camp', { day: g.day.day, prev: g.prev, seed: g.seed });
       // a day with a next one built goes on to its morning, carrying what the week built; the last one ends on the title
-      if (hasDay(g.day.day + 1)) this.manager.transitionTo('camp', { day: g.day.day + 1, prev: weekOf(g), seed: g.seed });
+      else if (hasDay(g.day.day + 1)) this.manager.transitionTo('camp', { day: g.day.day + 1, prev: weekOf(g), seed: g.seed });
       else if (g.day.ending) this.manager.transitionTo('credits', { album: g.jobs.album.slice(), flowers: flowersOf(g), done: g.day.day });
       else this.manager.transitionTo('title', { done: g.day.day });
     }
@@ -534,7 +535,6 @@ export class CampScene extends Scene {
     // (live state only: the day-end recap and the bench frames are flashbacks, sitting 20 W22)
     const iconOnBubble = k.present && k.order && curB?.speaker === 'M' && !curB.at;
     if (k.present && (k.held || k.order) && !iconOnBubble && !g.dusk.active) this._thisIcon(ctx, g, tx, ty);
-    if (g.hints.icons && !g.dusk.active) this._hintIcons(ctx, g, tx, ty);
     // the speech bubble first, as before: it keeps to its speaker. Then the in-world key hints (none once the day winds
     // down: dusk, the porch and the end card), newest first, each shifted off the bubble, the icons and one another or
     // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
@@ -810,130 +810,6 @@ export class CampScene extends Scene {
     }
   }
 
-  _hintIcons(ctx, g, tx, ty) {
-    const k = g.m.mikkel;
-    const ic = g.hints.icons;
-    const thing = ic.thing ? (g.m.objects.get(ic.thing)?.icon || ic.thing) : '';
-    const place = refName(g.m, g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place }).replace(/^the /, '');
-    // the banner names the goal and who does it; the key bar alone names keys (blind D8: "E: boulder" beside "E: put here")
-    const next = ic.who === 'M' ? 'Next for Mikkel: ' : 'Next: ';
-    // a thing already in someone's hands is not named again; what is off screen says which way it lies
-    const inHand = !!ic.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(ic.thing);
-    const way = (ref, nv = 3) => {
-      const b = boxOf(g.m, ref);
-      if (!b) return '';
-      const sx = tx(b.x + b.w / 2);
-      const sy = ty(b.y + b.h / 2);
-      if (sx >= 4 && sx <= 316 && sy >= 20 && sy <= 176) return '';
-      // off screen: the true way from her, by the nearest of eight directions (blind d3-3: due west read "up-left"), and
-      // the area it lies in (blind d4-1: a compass word alone sent her round in circles)
-      const where = areaAt(g.m, b.x + b.w / 2, b.y + b.h - 1);
-      const trail = g.day.nightShift && /^(fluff|tomBasket)/.test(ic.place);
-      // every day says the walk, not only its first leg (blind D9-full-01: "Ladder (left, showers)" read as "the showers
-      // are left"; the walk went left, then up the main path, past reception)
-      const route = !trail ? this._hintRoute(g, ref, b) : null;
-      // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
-      if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
-      // (nv 0 leaves out the areas it crosses, nv -1 the area it ends in too: a banner is shortened, never clipped, sitting 21 W24)
-      if (route) return ` (${route.dir}${route.vias.length && nv > 0 ? ` first, via ${route.vias.slice(0, nv).join(', ')}${route.vias.length > nv ? ', ...' : ''}` : ''}${where && nv >= 0 ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
-      return ` (${this._wayWord(g, ref)}${where && nv >= 0 ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
-    };
-    const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
-    // a place on screen with nothing to fetch first carries the banner itself (blind d5-1b: "E: Liiv's tent" hung over
-    // Mikkel, nowhere near the tent; L1-b1-1b: "E: string lights" over him at the counter, not over the lights' pole)
-    const pb = !ic.porch && ic.step?.kind !== 'carry' && (!thing || inHand) ? boxOf(g.m, placeRef) : null;
-    const over = pb && way(placeRef) === '' ? pb : null;
-    const benchWayN = (nv) => (ic.porch ? way({ type: 'obj', id: g.porchId }, nv) : '');
-    const benchWay = benchWayN(3);
-    // the bench off screen: the banner says the walk there and is no Space prompt of its own (blind d5-1d: it stood
-    // beside "Space: look at sign" with no bench in view; D9-full-03: day 1's bench was off screen, "sit on" said no way)
-    const build = (nv) => {
-      const bw = benchWayN(nv);
-      return ic.porch ? (bw ? `Walk to the glowing bench${bw}` : 'Next: sit on the glowing bench') : ic.step?.hold ? `Next for Mikkel: ${place}${way(placeRef, nv)}, then you peg it`
-        // day 5's carry together: he takes one end of the big thing, then it goes on its place
-        : ic.step?.kind === 'carry' && !inHand ? `Next: ${thing}${way({ type: 'obj', id: ic.thing }, nv)} together, then ${place}`
-        : thing && !inHand ? `${next}${thing}${way({ type: 'obj', id: ic.thing }, nv)}, then ${place}`
-          : `${next}${place}${way(placeRef, nv)}`;
-    };
-    // the whole way when it fits, else fewer of the areas it crosses
-    const text = [3, 2, 1, 0, -1].map(build).find(tx0 => textWidth(tx0) + 6 <= 312) ?? build(-1);
-    const w = Math.min(312, textWidth(text) + 6);
-    // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
-    const bench = ic.porch && !benchWay ? g.m.objects.get(g.porchId) : null;
-    const at = bench ? { x: bench.x + bench.w / 2, y: bench.y, h: -10 } : over ? { x: over.x + over.w / 2, y: over.y, h: -10 }
-      : benchWay ? g.m.stefy : k.present ? k : g.m.stefy;
-    const hx = Math.max(2, Math.min(318 - w, tx(at.x - w / 2)));
-    // the banner keeps off the bubble up now (blind d4-1: Mikkel's line covered it): higher, else below him
-    const bub = this.bubbleBox;
-    const clash = (y) => (bub && hx < bub.x + bub.w && bub.x < hx + w && y < bub.y + bub.h && bub.y < y + 12)
-      // and off the "this?" tag (blind D9-full-05: two "Parasol > ..." texts drawn over each other)
-      || this.iconBoxes.some(b => b.what === 'this' && hx < b.x + b.w && b.x < hx + w && y < b.y + b.h && b.y < y + 12)
-      // and off the moon's disc (sitting 16: half the moon under the banner's end)
-      || this.iconBoxes.some(b => b.what === 'moon' && hx < b.x + b.w && b.x < hx + w && y < b.y + b.h && b.y < y + 12)
-      // and off the area's name (blind D9-full-05: "sit on the glowing bench" over "oleander path")
-      || (!!this._areaRect && hx < this._areaRect.x + this._areaRect.w && this._areaRect.x < hx + w && y < this._areaRect.y + this._areaRect.h && this._areaRect.y < y + 12);
-    const hy0 = Math.max(20, ty(at.y - at.h - 40));
-    // and off the thing and the place it names (blind D9-full-06: "Guanciale, then stove" over the stove)
-    const named = [placeRef, ...(thing && !inHand ? [{ type: 'obj', id: ic.thing }] : [])].map(r => boxOf(g.m, r)).filter(Boolean);
-    const onNamed = (y) => named.some(b => hx < tx(b.x + b.w) && tx(b.x) < hx + w && y < ty(b.y + b.h) && ty(b.y) < y + 12);
-    // and off the actors (blind D8: on Stefy's or Mikkel's head)
-    const onBody = (y) => (this.bodyRects || []).some(r => hx < tx(r.x) + r.w && tx(r.x) < hx + w && y < ty(r.y) + r.h && ty(r.y) < y + 12);
-    const ys = [hy0, hy0 - 14, ty(at.y) + 8, hy0 + 14, hy0 - 28, hy0 + 28].filter(y => y >= 20 && y <= 160 && !clash(y));
-    const hy = ys.find(y => !onBody(y) && !onNamed(y)) ?? ys.find(y => !onBody(y)) ?? ys[0] ?? hy0;
-    uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
-    this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
-    // the banner's text, read by the dev gate
-    this.hintUi = { text, w };
-    drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
-  }
-
-  /** The way word to a ref (core wayTo, as the HUD arrow), kept while the way turns by one step (blind d7-1d: up, up-right, up-left, left on one walk). */
-  _wayWord(g, ref, leg = null) {
-    const v = leg || firstLeg(g, ref);
-    const ix = DIRS.indexOf(dirWord(v.dx, v.dy));
-    const was = this._routeDir?.ref === `${ref.type}:${ref.id}` ? this._routeDir.ix : -1;
-    const keep = !leg && was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
-    const dix = keep ? was : ix;
-    this._routeDir = { ref: `${ref.type}:${ref.id}`, ix: dix };
-    return DIRS[dix];
-  }
-
-  /**
-   * The walk to a hint's place: the way of its first leg and the first other area it crosses, or null (blind
-   * d5-1a: "up-right" from the bar was the straight way, into a walled corner; the walk goes up, via reception). Cached
-   * per place, her 16 px cell and the mask.
-   */
-  _hintRoute(g, ref, b) {
-    const m = g.m;
-    const s = m.stefy;
-    const key = `${ref.type}:${ref.id}:${Math.floor(s.x / 16)}:${Math.floor(s.y / 16)}:${m.maskVersion}`;
-    if (this._route?.key === key) return this._route.val;
-    let val = null;
-    const goal = standPoint(m, ref, false);
-    const path = goal && findPath(m.mask, s, goal);
-    if (path?.length) {
-      const skip = [areaAt(m, s.x, s.y), areaAt(m, b.x + b.w / 2, b.y + b.h - 1)];
-      // every area the walk crosses, in order (blind d7-1c: the first one alone, "via lower pitches", led to a dead end)
-      const vias = [];
-      let px = s.x;
-      let py = s.y;
-      for (const p of path) {
-        const n = Math.max(1, Math.ceil(Math.hypot(p.x - px, p.y - py) / 8));
-        for (let i = 1; i <= n; i++) {
-          const a = areaAt(m, px + ((p.x - px) * i) / n, py + ((p.y - py) * i) / n);
-          if (a && !skip.includes(a) && !vias.includes(a)) vias.push(a);
-        }
-        px = p.x;
-        py = p.y;
-      }
-      // the direction word is the walk's first leg of 24 px or more, not the straight line (blind D9-full-10: "up-left, via reception")
-      const p1 = legPoint(m, s, path);
-      val = { dir: this._wayWord(g, ref, { dx: p1.x - s.x, dy: p1.y - s.y }), via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
-    }
-    this._route = { key, val };
-    return val;
-  }
-
   /**
    * The one bubble: above the speaker, then shifted sideways, raised, or beside the head; never over anyone's face, the
    * outlined target, the "this?" and hint icons, or the thing the line is about (the dusk pan's stop). If every place is
@@ -1094,43 +970,23 @@ export class CampScene extends Scene {
   }
 
   _hud(ctx, g) {
-    // the job board (top-left, Round 16 B): Stefy's face with the need icons of her open jobs, then Mikkel's with his, so
-    // who does what stays on screen; a small arrow under an icon points to a job off screen
+    // the job board (top-left): the need icons of the open jobs as a plain list; who does each and where it lies are hers
+    // to work out (Mikkel, 10 Dec: the faces and the arrows to off-screen jobs were handholding)
     const faces = facesModel(g, g.cam);
     this.facesUi = faces;
     let x = 3;
-    const faceArt = getArt('ui:face');
-    this.boardUi = [];
-    if (faces.length) {
-      // a job done together (T) is a third group under both faces: the board hides no open job (sitting 21 W23)
-      for (const who of ['S', 'M', 'T']) {
-        if (who !== 'S' && !g.m.mikkel.present) continue;
-        if (who === 'T' && !faces.some(j => j.owner === 'T')) continue;
-        this.boardUi.push({ who, x, jobs: faces.filter(j => j.owner === who).map(j => j.job) });
-        if (faceArt?.draw) {
-          for (const face of who === 'T' ? ['stefy', 'mikkel'] : [who === 'S' ? 'stefy' : 'mikkel']) {
-            faceArt.draw(ctx, x, 3, face, null, false);
-            x += 17;
-          }
-        } else x += chip(ctx, x, 5, who === 'S' ? 'Stefy' : who === 'M' ? 'Mikkel' : 'Both') + 1;
-        for (const f of faces.filter(j => j.owner === who)) {
-          const fill = f.blocked ? '#f0c0c0' : COLORS.ui;
-          // day 2 on: a guest waiting to check in shows as their face, not a speech box (blind d2-2)
-          const guestFace = g.day.day >= 2 && f.face && f.need === 'Talk' ? getArt('icon:face-' + f.face)?.frames?.[0] : null;
-          const w = guestFace ? chip(ctx, x, 5, '', fill) : chip(ctx, x, 5, iconArt(f.need) ? '' : f.need, fill, f.need);
-          if (guestFace) ctx.drawImage(spriteCanvas(guestFace), x + 1, 6);
-          if (f.off) {
-            // a small arrowhead just under the chip, tip towards the job (the 7 x 7 sprite read as a stray "+")
-            arrowTri(ctx, Math.round(x + w / 2 + Math.cos(f.ang) * 2), Math.round(19 + Math.sin(f.ang) * 2), f.ang, 0.6);
-          }
-          x += w + 1;
-        }
-        x += 3;
-      }
+    this.boardUi = faces.length ? [{ who: 'all', x, jobs: faces.map(j => j.job) }] : [];
+    for (const f of faces) {
+      const fill = f.blocked ? '#f0c0c0' : COLORS.ui;
+      // day 2 on: a guest waiting to check in shows as their face, not a speech box (blind d2-2)
+      const guestFace = g.day.day >= 2 && f.face && f.need === 'Talk' ? getArt('icon:face-' + f.face)?.frames?.[0] : null;
+      const w = guestFace ? chip(ctx, x, 5, '', fill) : chip(ctx, x, 5, iconArt(f.need) ? '' : f.need, fill, f.need);
+      if (guestFace) ctx.drawImage(spriteCanvas(guestFace), x + 1, 6);
+      x += w + 1;
     }
-    this._facesRight = faces.length ? x : 0;
+    this._facesRight = faces.length ? x + 2 : 0;
     // first-time caption: what the board is
-    this._hudTip(ctx, g, 'board', faces.length > 0, 3, 'Who does what');
+    this._hudTip(ctx, g, 'board', faces.length > 0, 3, 'To do');
     // stars, and the bag when it holds something (top-right): the three stars by name, each filled once earned
     const earned = g.starsEarned();
     const icons = STAR_ICONS.map(([k, ic]) => ({ on: !!earned[k], art: iconArt(ic), ic }));
@@ -1167,7 +1023,7 @@ export class CampScene extends Scene {
       rx -= textWidth('in hand: ' + name) + 6 + (iconArt(ic) ? iconArt(ic).w + 2 : 0) + 2;
       chip(ctx, rx, 3, 'in hand: ' + name, COLORS.ui, ic, 'bag');
     }
-    this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'board'), -1, 'Stars: happy guests, a hidden flower, together');
+    this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'board'), -1, 'Stars: happy guests, a hidden flower, you two busy at once');
     // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows
     const items = keybarModel(g, g.targeting.target);
     const MAX_W = 316;
@@ -1278,15 +1134,43 @@ export class CampScene extends Scene {
     return inkOf(kind);
   }
 
+  /** The day's three stars as [guests, flower, together]. */
+  _starsNow(g) {
+    const s = g.starsEarned();
+    return [s.guests, s.flower, s.together];
+  }
+
+  /** The stars in words: what was found, then what was not; each list wrapped to the space beside the key bar. */
+  _starRows(g, stars) {
+    const names = ['every guest happy', 'the hidden flower', 'you two busy at once'];
+    const found = names.filter((_, i) => stars[i]);
+    const missed = names.filter((_, i) => !stars[i]);
+    if (!missed.length) return ['All three stars today!'];
+    const rows = [];
+    const list = (head, items) => {
+      let row = head;
+      items.forEach((it, i) => {
+        const add = (i ? ', ' : '') + it;
+        if (i && textWidth(row + add) > 224) {
+          rows.push(row + ',');
+          row = '  ' + it;
+        } else row += add;
+      });
+      rows.push(row);
+    };
+    if (found.length) list('Found: ', found);
+    list('Not found: ', missed);
+    return rows;
+  }
+
   _modal(ctx, g) {
     const d = g.dusk;
     if (d.phase === 'book') {
       // the guest book: the day's entry written in it (art), or a greybox panel with the same entry as plain lines
       const book = getArt('ui:guestbook');
-      const together = Math.min(g.jobs.stars.combo, g.day.combo) >= g.day.combo;
       const e = {
         day: g.day.day, caption: g.lines.get(g.day.guestbook).text,
-        stars: [g.jobs.guestsHappy(), !!g.jobs.stars.flower, together],
+        stars: this._starsNow(g),
         flower: g.day.flower && g.day.flower !== '-' ? g.day.flower : null,
         flowerTitle: g.day.guestbookFlowers ? g.lines.get(g.day.guestbookFlowers)?.text || null : null,
         sign: g.day.signLetter && g.day.signLetter !== '-' ? g.day.signLetter : null,
@@ -1302,6 +1186,13 @@ export class CampScene extends Scene {
         if (e.flower) drawText(ctx, (e.flowerTitle ? e.flowerTitle + ': ' : '') + e.flower, 68, 78, ink.text);
         if (e.sign) drawText(ctx, 'the ' + e.sign + ' is back', 68, 94, ink.text);
       }
+      // what each star was for, found or not (Mikkel, 10 Dec: the stars were known only from our chats)
+      const rows = this._starRows(g, e.stars);
+      const sw = Math.max(...rows.map(r => textWidth(r))) + 8;
+      const sh = rows.length * 10 + 4;
+      // bottom-left, under the book and clear of the key bar's "Space: close" on the right
+      const ink = this._panel(ctx, 4, 178 - sh, sw, sh);
+      rows.forEach((r, i) => drawText(ctx, r, 8, 180 - sh + i * 10, ink.text));
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
     }
@@ -1310,7 +1201,11 @@ export class CampScene extends Scene {
       ctx.fillStyle = `rgba(0,0,0,${(0.6 * k).toFixed(3)})`;
       ctx.fillRect(0, 0, 320, 180);
       ctx.globalAlpha = k;
-      label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 72, '#ffffff');
+      label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 60, '#ffffff');
+      // the stars missed, and a way to go back for them (Mikkel, 10 Dec: "Replay day or continue")
+      const rows = this._starRows(g, this._starsNow(g));
+      const missed = rows.slice(Math.max(0, rows.findIndex(r => r.startsWith('Not found'))));
+      if (rows.some(r => r.startsWith('Not found'))) missed.forEach((r, i) => label(ctx, r.trim(), 160, 72 + i * 10 - (missed.length - 1) * 5, '#ffffff'));
       if (hasDay(g.day.day + 1)) label(ctx, 'Space: on to day ' + (g.day.day + 1), 160, 96, '#ffe9a8');
       else if (g.day.ending) {
         // the last day: the week is over, the credits come next (scenes/credits.js)
@@ -1320,6 +1215,7 @@ export class CampScene extends Scene {
         label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
         label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
       }
+      label(ctx, 'R: play day ' + g.day.day + ' again', 160, 122, '#ffe9a8');
       ctx.globalAlpha = 1;
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
