@@ -830,7 +830,7 @@ export class CampScene extends Scene {
       const route = !trail ? this._hintRoute(g, ref, b) : null;
       // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
       if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
-      if (route) return ` (${route.dir}${route.vias.length ? ` first, via ${route.vias.slice(0, nv).join(', ')}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
+      if (route) return ` (${route.dir}${route.vias.length ? ` first, via ${route.vias.slice(0, nv).join(', ')}${route.vias.length > nv ? ', ...' : ''}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
       return ` (${this._wayWord(g, ref)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
