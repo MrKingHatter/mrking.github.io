@@ -45,7 +45,7 @@ export const GATE_LINES = [
       ['Mikkel, you\'re quiet. Tired?', 'Good staff. Don\'t tell anyone I said it.']],
     [['Staff here. Tall. Ready. A little confused.', 'Yes boss? Anything with a ladder?', 'Staff is ready. Staff is tall. Staff is hungry.'],
       ['Yes boss? Guests are coming. I\'ll smile. Mostly.', 'Bar day. I carry. You cook. Perfect.', 'Wet, boss. Very wet. The storm did it.',
-        'Day five. I only hurt twice. Mostly.', 'The torch is yours, boss. Where to?', 'It\'s the festa, boss. Where do you want me?'],
+        'Day five. I only hurt twice. Mostly.', 'Night shift, boss. Where to?', 'It\'s the festa, boss. Where do you want me?'],
       ['Long day, boss. Good day.', 'Goodnight, boss. Duty over. Almost.']]),
   ...pools('road', 'gate',
     [['Turin is that way. Grey. No thanks.', 'The road to my camp. Narrow. Dusty. Perfect.', 'Cars come. Cars go. I stay. Smart me.'],

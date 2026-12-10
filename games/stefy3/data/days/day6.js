@@ -109,7 +109,7 @@ export const DAY6 = {
   ],
 
   lines: [
-    line('b6_open', 'S', 'Night shift. The whole camp is dark.', STORY),
+    line('b6_open', 'S', 'Night shift. It\'s getting dark.', STORY),
     line('b6_open_m', 'M', 'The torch is by reception. E on it: I take it.', STORY),
     line('b6_torch', 'S', 'I only see where his torch is.', STORY),
     line('b6_torch_m', 'M', 'My torch, your light. Keep me near.', STORY),
