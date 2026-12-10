@@ -13,6 +13,11 @@ export function torchFeature(dark, opts = {}) {
   return {
     id: 'torch',
     found: false,
+    /** A point on screen the torch's dark hides: nothing there is seen, so the job board's arrow still points to it. */
+    unlit(g, x, y) {
+      const k = g.m.mikkel;
+      return isDark(g) && !(k.present && Math.hypot(x - k.x, y - (k.y - 8)) <= r);
+    },
     limit(g, ref, b) {
       const k = g.m.mikkel;
       // the day's own say first: false vetoes a target, true lets it be worked outside his light (it glows, or it is his step)

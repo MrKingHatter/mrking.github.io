@@ -19,7 +19,7 @@ export function facesModel(g, cam) {
     if (!b) continue;
     const x = b.x + b.w / 2;
     const y = b.y + b.h / 2;
-    const off = x < cam.x || x > cam.x + cam.w || y < cam.y || y > cam.y + cam.h;
+    const off = x < cam.x || x > cam.x + cam.w || y < cam.y || y > cam.y + cam.h || g.features.some(f => f.unlit?.(g, x, y));
     // from her, the first leg of her walk there: the hint banner's word is the same answer (blind D8: the straight bearing
     // pointed up at the bins while the banner said down-right; D9-full-15: the arrow read 96 px on, the word the first leg)
     const v = firstLeg(g, ref);
