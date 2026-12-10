@@ -136,11 +136,12 @@ export function besideActor(m, a, from, radii = [16, 22, 28], wide = false) {
 // the way to a target is read this far along her walk there (blind D8: the first 24 px turned at every hedge corner)
 const WAY_AHEAD_PX = 96;
 const wayCache = new WeakMap();
+const legCache = new WeakMap();
 
 /**
  * Which way she walks to a ref, as a vector from her: the point WAY_AHEAD_PX along her path there (the end when nearer),
- * else the straight bearing. The one answer for the hint banner, the HUD arrow and the porch line. Cached per her 16 px
- * cell and the mask.
+ * else the straight bearing. Cached per her 16 px cell and the mask. The hint banner, the HUD arrow and the porch line
+ * read `firstLeg` instead (the first leg of the walk); this is its fallback.
  */
 export function wayTo(g, ref) {
   const m = g.m;
@@ -178,11 +179,21 @@ export function wayTo(g, ref) {
 export function firstLeg(g, ref) {
   const m = g.m;
   const s = m.stefy;
+  const key = `${Math.floor(s.x)}:${Math.floor(s.y)}:${m.maskVersion}`;
+  let c = legCache.get(m);
+  if (c?.key !== key) legCache.set(m, c = { key, map: new Map() });
+  const at = `${ref.type}:${ref.id}`;
+  if (c.map.has(at)) return c.map.get(at);
   const goal = boxOf(m, ref) && standPoint(m, ref, false);
   const path = goal && findPath(m.mask, s, goal);
-  if (!path?.length) return wayTo(g, ref);
-  const p1 = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
-  return { dx: p1.x - s.x, dy: p1.y - s.y };
+  let v;
+  if (!path?.length) v = wayTo(g, ref);
+  else {
+    const p1 = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
+    v = { dx: p1.x - s.x, dy: p1.y - s.y };
+  }
+  c.map.set(at, v);
+  return v;
 }
 
 /** Where someone stands to act on a ref: the nearest walkable point below its box (beside a guest, never on them; clear moves it off whoever stands on it). */

@@ -1,5 +1,5 @@
 /** faces.js - the job board's model: each open job with its owner (who does it) and need icon; an arrow when off-screen */
-import { boxOf, wayTo } from './model.js';
+import { boxOf, firstLeg } from './model.js';
 import { refOfPlace } from './jobs.js';
 
 export const MAX_FACES = 4;
@@ -20,9 +20,9 @@ export function facesModel(g, cam) {
     const x = b.x + b.w / 2;
     const y = b.y + b.h / 2;
     const off = x < cam.x || x > cam.x + cam.w || y < cam.y || y > cam.y + cam.h;
-    // from her, along her walk there (the camera's middle drifts in its dead zone; blind D8: the straight bearing pointed
-    // up at the bins while the banner said down-right)
-    const v = wayTo(g, ref);
+    // from her, the first leg of her walk there: the hint banner's word is the same answer (blind D8: the straight bearing
+    // pointed up at the bins while the banner said down-right; D9-full-15: the arrow read 96 px on, the word the first leg)
+    const v = firstLeg(g, ref);
     const ang = Math.atan2(v.dy, v.dx);
     const clue = g.day.day <= 2 || g.jobs.clueBack.has(j.id);
     // who does it (the job board's column): the job's owner, else its clue (tall or heavy: his)
