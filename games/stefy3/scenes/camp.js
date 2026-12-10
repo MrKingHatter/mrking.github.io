@@ -620,7 +620,10 @@ export class CampScene extends Scene {
     const text = areaName(m, this._areaNow).replace(/^the /, '');
     // a plate like the HUD's, so it reads as screen text and not as a sign on whatever lies at the corner
     const tw = textWidth(text);
-    const x = 318 - tw - 3;
+    let x = 318 - tw - 3;
+    // the night moon's disc is a screen box too: the plate sits left of it, never half under it (sitting 18 W14)
+    const moon = this.iconBoxes.find(b => b.what === 'moon');
+    if (moon && x - 3 < moon.x + moon.w && moon.x < 318 && 20 < moon.y + moon.h && moon.y < 32) x = moon.x - tw - 6;
     this._areaRect = { x: x - 3, y: 20, w: tw + 6, h: 12 };
     uiBox(ctx, 'icon', this._areaRect.x, 20, this._areaRect.w, 12, COLORS.ui, COLORS.uiDark);
     drawText(ctx, text, x, 21, inkOf('icon').text);
