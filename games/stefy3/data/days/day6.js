@@ -121,10 +121,10 @@ export const DAY6 = {
     line('b6_stage', 'M', 'And half a stage. Planks: me. Bunting: you.', STORY),
     // the jobs' done lines
     line('j30_done', 'M', 'Torch on. Say where, boss. I come.', REACT),
-    line('j31_done', 'S', 'The first-aid shed is open. And the sign gets its E!', REACT),
-    line('j31_key', 'S', 'Got the key! Cold and shiny. The first-aid shed next.', REACT),
-    line('j31_open', 'S', 'Click! The first-aid shed is open. Something shiny inside.', REACT),
-    line('j31_e', 'S', 'The sign\'s E! It was hiding in the first-aid shed.', REACT),
+    line('j31_done', 'S', 'The first-aid shed is open. The sign gets its E!', REACT),
+    line('j31_key', 'S', 'Got the key! Cold, shiny. First-aid shed next.', REACT),
+    line('j31_open', 'S', 'Click! First-aid shed open. Something shiny inside.', REACT),
+    line('j31_e', 'S', 'The sign\'s E! It hid in the first-aid shed.', REACT),
     line('j32_done', 'S', 'A dummy with a towel face. Perfect.', REACT),
     line('j33_done', 'S', 'The boar is gone. Bins up high. Good.', REACT),
     line('j34_done', 'S', 'Tom is asleep on Duckie. Shh.', REACT),
@@ -136,7 +136,7 @@ export const DAY6 = {
     line('j35_done', 'S', 'Half a stage. The festa has a floor.', REACT),
     // the dark, the not-yours lines, the fight
     line('w6_torch_s', 'S', 'The torch is his. E on it: Mikkel takes it.', WORK),
-    line('w6_key_m', 'M', 'The first-aid shed is yours, boss. I hold the light.', WORK),
+    line('w6_key_m', 'M', 'First-aid shed is yours, boss. I hold the light.', WORK),
     line('w6_light_m', 'M', 'Here, boss. My light is on you.', WORK),
     line('w6_dark_s', 'S', 'Too dark to work here. Mikkel, bring the light!', WORK),
     line('w6_closer_s', 'S', 'A bit closer. The work is right there.', WORK),
