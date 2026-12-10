@@ -280,7 +280,7 @@ export const DAY7 = {
     line('o7_forgetmenot_s', 'S', 'A tiny blue flower. Forget-me-not.', OBJ('forgetmenot')),
     line('o7_forgetmenot_m', 'M', 'Small and blue. Don\'t forget it.', OBJ('forgetmenot')),
     line('o7_stash_s', 'S', 'The seagull\'s stash. Everything it took this week.', OBJ('stash')),
-    line('o7_stash_m', 'M', 'It all goes home today. Banned bird, empty nest.', OBJ('stash')),
+    line('o7_stash_m', 'M', 'It all goes home today. Banned bird, empty nest.', { ...OBJ('stash'), since: 'j39' }),
     ...MARKS.flatMap(([obj, s, m]) => [line(`o7_${obj}_s`, 'S', s, OBJ(obj)), line(`o7_${obj}_m`, 'M', m, OBJ(obj))]),
     // the festa recalls: one per guest
     ...GUEST_RECALLS.map(([who, text]) => line('fr7_' + who, who, text, RECALL)),

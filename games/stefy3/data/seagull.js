@@ -5,9 +5,9 @@ const STASH = [
   [2, 'Joel\'s penguin. In the nest. Seagull!', 'The seagull has a plush. Boss, it\'s a thief.'],
   [3, 'A spoon, a sock, a button. A collector.', 'It took my pen. My good pen.'],
   [4, 'The storm blew the nest apart. Stash too.', 'Rain. Wind. Seagull. Boss, I\'m not fond of it.'],
-  [5, 'Half the stash! Look, a lot of treasure.', 'It dives. I block. Boss, stamp!'],
-  [6, 'The shed key is in there. Clever bird.', 'The key shines in the nest. Boss, I\'ll climb.'],
-  [7, 'The stash. A whole week of stolen things. Not for long.', 'One last fight, boss. Then it all goes back.'],
+  [5, 'Half the stash! Look, a lot of treasure.', 'It dived. I blocked. Boss, you stamped.'],
+  [6, 'It hid the shed key in there. Clever bird.', 'The key shone on the rocks. Yours, boss. I light.'],
+  [7, 'The stash. A whole week of stolen things. Not for long.', 'One last fight, boss. Then it all goes back.', 'j39'],
 ];
 const STEAL = [
   [2, 'Hey! Not my penguin! Come back!', 'It flew off with the plush. Boss, run.'],
@@ -19,9 +19,9 @@ const STEAL = [
 ];
 
 export const SEAGULL_LINES = [
-  ...STASH.flatMap(([d, s, m]) => [
-    line(`sg_stash_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'stash', day: d }),
-    line(`sg_stash_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'stash', day: d }),
+  ...STASH.flatMap(([d, s, m, until]) => [
+    line(`sg_stash_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'stash', day: d, until }),
+    line(`sg_stash_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'stash', day: d, until }),
   ]),
   ...STEAL.flatMap(([d, s, m]) => [
     line(`sg_steal_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d }),
