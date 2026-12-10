@@ -39,6 +39,8 @@ const EDGE_PUSH_S = 0.4;
 export const EDGE_SHOW_S = 1.5;
 // night, the walk to the porch bench: it takes the outline this far past her reach
 const PORCH_GIVE_PX = 12;
+// the flower's star line is dropped when it has waited this long behind other lines (sitting 18 W17)
+const STAR_WAIT_S = 6;
 
 export class CampGame {
   /**
@@ -744,6 +746,7 @@ export class CampGame {
     this._syncTents();
     this.jobs.update(dt);
     this._starLine();
+    this._starSay();
     this.beats.update(this);
     // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
     if (this.keyHints.active.has('r')) {
@@ -783,7 +786,19 @@ export class CampGame {
     this._starsSeen = now;
     if (!first || this._starSaid) return;
     this._starSaid = true;
-    this.say(lines[first], 'work', 'S');
+    // the flower's star waiting behind other lines is dropped once she has moved on from the pick (sitting 18 W17)
+    if (first === 'flower') this._starDue = { id: lines[first], t: this.t };
+    else this.say(lines[first], 'work', 'S');
+  }
+
+  _starSay() {
+    const due = this._starDue;
+    if (!due) return;
+    if (this.t - due.t > STAR_WAIT_S) this._starDue = null;
+    else if (!this.bub.current) {
+      this._starDue = null;
+      this.say(due.id, 'work', 'S');
+    }
   }
 
   /** The day's three stars by name: happy guests, the hidden flower, the two of them working at once. */
