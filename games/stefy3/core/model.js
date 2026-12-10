@@ -1,5 +1,5 @@
 /** model.js - the camp's live state built from data: objects, zones, people, the two leads and the walk mask */
-import { WalkMask, CELL, nearestWalkable, findPath } from './nav.js';
+import { WalkMask, CELL, nearestWalkable, findPath, clearLine } from './nav.js';
 
 export const REACH = 20;
 export const ZONE_EDGE = 12;
@@ -175,7 +175,19 @@ export function wayTo(g, ref) {
   return v;
 }
 
-/** The first leg of her walk to a ref (the first path point 24 px or more off): what a hint's direction word names; else `wayTo`. */
+/**
+ * The point of her walk the hint words and the arrow name: the first path point 24 px or more off, but never one the walk
+ * cannot reach in a straight line (a corner nearer than 24 px: "down" through the wall while the walk goes left first,
+ * D9-full-16), then the last point she can walk to straight.
+ */
+export function legPoint(m, from, path) {
+  const far = path.findIndex(p => Math.hypot(p.x - from.x, p.y - from.y) >= 24);
+  if (far < 0) return path[path.length - 1];
+  for (let i = far; i > 0; i--) if (clearLine(m.mask, from, path[i])) return path[i];
+  return Math.hypot(path[0].x - from.x, path[0].y - from.y) >= 4 ? path[0] : path[far];
+}
+
+/** The first leg of her walk to a ref (see `legPoint`): what a hint's direction word and the HUD arrow name; else `wayTo`. */
 export function firstLeg(g, ref) {
   const m = g.m;
   const s = m.stefy;
@@ -189,7 +201,7 @@ export function firstLeg(g, ref) {
   let v;
   if (!path?.length) v = wayTo(g, ref);
   else {
-    const p1 = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
+    const p1 = legPoint(m, s, path);
     v = { dx: p1.x - s.x, dy: p1.y - s.y };
   }
   c.map.set(at, v);

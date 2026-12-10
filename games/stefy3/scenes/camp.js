@@ -6,7 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, firstLeg } from '../core/model.js';
+import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, firstLeg, legPoint } from '../core/model.js';
 import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
@@ -917,7 +917,7 @@ export class CampScene extends Scene {
         py = p.y;
       }
       // the direction word is the walk's first leg of 24 px or more, not the straight line (blind D9-full-10: "up-left, via reception")
-      const p1 = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
+      const p1 = legPoint(m, s, path);
       val = { dir: this._wayWord(g, ref, { dx: p1.x - s.x, dy: p1.y - s.y }), via: vias.length ? areaName(m, vias[0]).replace(/^the /, '') : null, vias: vias.map(a => areaName(m, a).replace(/^the /, '')) };
     }
     this._route = { key, val };
