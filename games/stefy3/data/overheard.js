@@ -53,7 +53,7 @@ const DAY_ROWS = {
     ['cyclist', { area: 'showers', since: 'j18' }, 'cyclist', 'Una doccia sotto la pioggia. Doppio bagnato!', 'S', 'Double wet. Italian logic. Dry yourself.'],
   ],
   5: [
-    ['gate', { area: 'gate', since: 'j23' }, 'S', 'Broken branches on the road. Sun, no roof. Fine.', 'M', 'I\'ll sweep it. Right after I stop being tired.'],
+    ['gate', { area: 'upper', until: 'j23' }, 'S', 'Broken branches up here. Sun, no roof. Fine.', 'M', 'I\'ll sweep it. Right after I stop being tired.'],
     ['leaves', { area: 'upper', until: 'j23' }, 'S', 'Leaves somewhere. Green confetti.', 'M', 'Confetti for a camp that survived. Nice.'],
     ['pier', { area: 'beach', since: 'j24' }, 'ju', 'Pier tournament! First to fall in loses.', 'S', 'First to fall is Mikkel. Everyone bets on him.'],
     ['french', { area: 'bar', since: 'j26' }, 'frenchGuest', 'Votre bar est très... comment dit-on... cozy?', 'S', 'Cozy is the right word. Merci. Bonne soirée!'],
