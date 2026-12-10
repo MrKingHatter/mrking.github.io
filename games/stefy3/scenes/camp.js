@@ -531,15 +531,16 @@ export class CampScene extends Scene {
     // the held "this?": on the thing, or its order's icon over his head; while he talks it rides on top of his bubble, so
     // the bubble can keep to his head (drawn after the bubble then)
     // (a "this?" alone sits on the thing itself, where it still lies: blind D8 read it over him as "he carries it")
+    // (live state only: the day-end recap and the bench frames are flashbacks, sitting 20 W22)
     const iconOnBubble = k.present && k.order && curB?.speaker === 'M' && !curB.at;
-    if (k.present && (k.held || k.order) && !iconOnBubble) this._thisIcon(ctx, g, tx, ty);
-    if (g.hints.icons) this._hintIcons(ctx, g, tx, ty);
+    if (k.present && (k.held || k.order) && !iconOnBubble && !g.dusk.active) this._thisIcon(ctx, g, tx, ty);
+    if (g.hints.icons && !g.dusk.active) this._hintIcons(ctx, g, tx, ty);
     // the speech bubble first, as before: it keeps to its speaker. Then the in-world key hints (none once the day winds
     // down: dusk, the porch and the end card), newest first, each shifted off the bubble, the icons and one another or
     // left out; with the bubble and the hint icons never more than MAX_FLOATS boxes float over the world
     this._bubbles(ctx, g, tx, ty, tgt);
     const bb = this.bubbleBox;
-    if (iconOnBubble) this._thisIcon(ctx, g, tx, ty, bb && !this.bubbleEdge ? bb : null, g.day.day >= 2 && bb && this.bubbleEdge ? bb : null);
+    if (iconOnBubble && !g.dusk.active) this._thisIcon(ctx, g, tx, ty, bb && !this.bubbleEdge ? bb : null, g.day.day >= 2 && bb && this.bubbleEdge ? bb : null);
     this.floatBoxes = [...(bb ? [{ ...bb, what: 'bubble' }] : []), ...this.iconBoxes.filter(b => b.what === 'hint')];
     const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
