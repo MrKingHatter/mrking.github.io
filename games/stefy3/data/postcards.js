@@ -44,7 +44,7 @@ const CARDS = {
       'Boss, a seagull sat on the postbox. The card is fine.'],
   ],
   6: [
-    ['Tom: "Duckie is fine. Thanks, Stefy." Fourth word: Stefy.', 'A card with a star sticker. It was dark. Still pretty.', 'Emma: "Stars everywhere. Thank you for the night."',
+    ['Tom: "Duckie is fine. Thanks, Stefy." Fifth word: Stefy.', 'A card with a star sticker. It was dark. Still pretty.', 'Emma: "Stars everywhere. Thank you for the night."',
       'Card: "La notte è bellissima." Even in my head it\'s Italian.', 'A card from the boar? No. A card about a boar. Brave boar.', 'Card with a moon: "Buonanotte, campeggio!"',
       'Tom, again: "Duckie says hi." Duckie says nothing. I know.'],
     ['Tom wrote twice. A record. Mark the date.', 'I read it by torch. It said: "Thanks." The torch glowed.', 'A card with a star. I want one. Staff stars.',
