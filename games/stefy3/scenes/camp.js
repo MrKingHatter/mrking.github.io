@@ -882,6 +882,8 @@ export class CampScene extends Scene {
     const hy = ys.find(y => !onBody(y) && !onNamed(y)) ?? ys.find(y => !onBody(y)) ?? ys[0] ?? hy0;
     uiBox(ctx, 'hint', hx, hy, w, 12, '#ffe9a8', COLORS.uiDark);
     this.iconBoxes.push({ x: hx, y: hy, w, h: 12, what: 'hint' });
+    // the banner's text, read by the dev gate
+    this.hintUi = { text, w };
     drawText(ctx, text, hx + 3, hy + 1, inkOf('hint').text);
   }
 
