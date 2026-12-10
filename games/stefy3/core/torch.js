@@ -40,7 +40,8 @@ export function torchFeature(dark, opts = {}) {
       const cy = ty(k.y - 8);
       if (opts.alpha) {
         // a glowing thing outside his light gets a soft lit hole of its own (the next tuft, the basket)
-        const holes = (opts.lights?.(g) || []).filter(l => Math.hypot(l.x - k.x, l.y - (k.y - 8)) > r + l.r);
+        const lights = opts.lights?.(g) || [];
+        const holes = lights.filter(l => Math.hypot(l.x - k.x, l.y - (k.y - 8)) > r + l.r);
         // she keeps a dim halo of her own outside his light (blind D8: a silhouette, the player thought input was broken)
         const s = g.m.stefy;
         if (Math.hypot(s.x - k.x, s.y - k.y) > r) holes.push({ x: s.x, y: s.y - 8, r: 16, her: true });
@@ -72,8 +73,12 @@ export function torchFeature(dark, opts = {}) {
           ctx.beginPath();
           ctx.arc(lx, ly, l.r, 0, Math.PI * 2);
           ctx.fill();
-          if (l.her) continue;
-          // a pulsing warm core: the glow reads in the dark (blind d6-1e: the first tuft was invisible)
+        }
+        // a pulsing warm core on every glowing thing, in his light too: the glow reads in the dark (blind d6-1e: the first
+        // tuft was invisible; sitting 20 W21: a tuft at the edge of or inside his circle showed no glow)
+        for (const l of lights) {
+          const lx = tx(l.x);
+          const ly = ty(l.y);
           const core = ctx.createRadialGradient(lx, ly, 0, lx, ly, l.r * 0.7);
           core.addColorStop(0, `rgba(255,228,150,${0.45 + 0.2 * Math.sin(g.t * 5)})`);
           core.addColorStop(1, 'rgba(255,228,150,0)');
