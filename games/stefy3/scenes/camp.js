@@ -1201,13 +1201,19 @@ export class CampScene extends Scene {
         });
       const bb = this.bubbleBox;
       const rows = [44, 28, 60, 76, 92, 108, 124, 140];
-      const covered = (y) => [...bodies, ...(bb ? [bb] : [])].reduce((n, a) => n + Math.max(0, Math.min(160 + w / 2, a.x + a.w) - Math.max(160 - w / 2, a.x)) * Math.max(0, Math.min(y + 14, a.y + a.h) - Math.max(y, a.y)), 0);
+      const covered = (y, x0 = 160 - w / 2) => [...bodies, ...(bb ? [bb] : [])].reduce((n, a) => n + Math.max(0, Math.min(x0 + w, a.x + a.w) - Math.max(x0, a.x)) * Math.max(0, Math.min(y + 14, a.y + a.h) - Math.max(y, a.y)), 0);
       const free = (y) => covered(y) === 0;
       const prev = this._flashAt?.fl === fl ? this._flashAt.y : null;
       const by = prev !== null && free(prev) ? prev : rows.find(free) ?? rows.reduce((b, y) => (covered(y) < covered(b) ? y : b));
-      this._flashAt = { fl, y: by };
-      uiBox(ctx, 'polaroid', 160 - w / 2, by, w, 14, '#ffffff', COLORS.uiDark);
-      drawText(ctx, text, 165 - w / 2, by + 2, COLORS.text);
+      // no free row in the middle: it slides to a screen edge where nobody stands
+      let bx = 160 - w / 2;
+      if (!free(by)) {
+        const side = [4, 316 - w].find(x => covered(by, x) === 0);
+        if (side !== undefined) bx = side;
+      }
+      this._flashAt = { fl, y: by, x: bx };
+      uiBox(ctx, 'polaroid', bx, by, w, 14, '#ffffff', COLORS.uiDark);
+      drawText(ctx, text, bx + 5, by + 2, COLORS.text);
     }
   }
 
