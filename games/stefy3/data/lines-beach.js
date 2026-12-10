@@ -81,7 +81,7 @@ export const BEACH_LINES = [
       ['The pier creaks. Softly.', 'Moonlight on the pier. Perfect.']],
     [['I built the pier. Boss, say thank you.', 'A pier! I\'m a builder. Surprise.', 'I\'ll walk to the end. For her.'],
       ['No pier yet. I\'ll measure the sand.', 'Not yet, pier. We have a plan.', 'Wood is wet. We\'ll dry it.',
-        'Driftwood. Boss, pier wood! I\'ll haul.', 'The pier! Not wobbly. Boss, it\'s not wobbly.', 'Lanterns on the pier. It\'s pretty. Don\'t tell.', 'Festa on the pier. Everyone, step carefully.'],
+        'Driftwood is pier wood. Heavy. Two of us, boss.', 'The pier! Not wobbly. Boss, it\'s not wobbly.', 'Lanterns on the pier. It\'s pretty. Don\'t tell.', 'Festa on the pier. Everyone, step carefully.'],
       ['The pier is mine. Mine and hers.', 'Pier at night. Quiet. Warm.']]),
   ...pools('lanterns', 'beach',
     [['Lanterns. Little lights on little posts.', 'Lanterns glow. Soft. Pretty. Mine.', 'A lantern post. Not a lamp post. Fancy.'],

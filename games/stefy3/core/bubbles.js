@@ -145,8 +145,11 @@ export class Bubbles {
     if (this.current) {
       const cur = this.current;
       const curPrio = PRIORITY[cur.kind] ?? 0;
-      if (!cur.needed && cur.kind !== 'reply' && curPrio < prio) this._close(false);
-      else {
+      if (!cur.needed && cur.kind !== 'reply' && curPrio < prio) {
+        // an overheard first half cut by a stronger line takes its reply with it: the answer is never shown alone
+        if (cur.conv && curPrio <= PRIORITY.walktalk) this.cancel(cur.conv, true);
+        this._close(false);
+      } else {
         // ambient lines are dropped, never queued; other flavour waits, and is dropped once stale
         if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
         item.staleAt = this.t + (item.keep ? KEEP_WAIT_S : BUDGET.flavourStaleS);
