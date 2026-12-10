@@ -145,7 +145,7 @@ export const DAY5 = {
 
   lines: [
     // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
-    line('b5_nap_m', 'M', 'Everyone is pitched. Stand still, boss: siesta.', { ...STORY, needed: false, tags: ['sure'] }),
+    line('b5_nap_m', 'M', 'Stand still, boss: siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b5_open', 'S', 'Storm mess everywhere. Branches, leaves!', STORY),
     line('b5_open_m', 'M', 'Branches: mine. Leaves: yours.', STORY),
     line('b5_pier', 'S', 'Driftwood on the beach. A pier!', STORY),
