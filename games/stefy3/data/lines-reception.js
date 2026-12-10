@@ -45,7 +45,7 @@ export const RECEPTION_LINES = [
       ['The bench is ready. So am I. Barely.', 'Porch. Night. Mikkel. In that order.']],
     [['That bench is for the boss. I stand.', 'Bench. I\'d sit. If invited. Hint.', 'It\'s a nice bench. For two. I have two. Legs. Ha.'],
       ['Porch tonight, boss? I\'ll bring nothing.', 'The bench is dry. I wiped it. Twice.', 'Porch. Candle. I brought the matches. Never mind.',
-        'Porch. Boss. After the day we had. Okay.', 'Quiet porch. Tom\'s on it. Boss, he\'s in your seat.', 'Last porch of the week. Take your time.'],
+        'Porch. Boss. After the day we had. Okay.', 'Quiet porch. Tom\'s about. Boss, it\'s your seat.', 'Last porch of the week. Take your time.'],
       ['I\'ll sit when you sit. Not before.', 'Porch is warm. Cozy. Don\'t tell anyone.']]),
   ...pools('lights', 'reception',
     [['Fairy lights. Little stars. Mine.', 'They twinkle. Slightly. When I look.', 'Lights up there, Mikkel down here. Teamwork.'],
