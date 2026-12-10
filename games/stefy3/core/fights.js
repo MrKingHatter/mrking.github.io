@@ -88,6 +88,8 @@ export function fightFeature(opts = {}) {
         g.m.mikkel.script = { x: this.spot.x + 8, y: this.spot.y };
         g.say(o.block, 'reply', 'M');
         g.ev('block');
+        // the block can be the last step: the fight ends then too, not only on a stamp (sitting 22 W25)
+        this._check(g);
       }
       return true;
     },
