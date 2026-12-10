@@ -521,6 +521,7 @@ export class CampScene extends Scene {
     if (g.festa) this._festa(ctx, g, tx, ty);
     // the screen's own boxes over the night's dark (blind D8: the hint banner under the dark, the moon over the banner)
     this.iconBoxes = [];
+    if (moonCanvas) this.iconBoxes.push({ x: moon.screen[0] - moon.anchor[0], y: moon.screen[1] - moon.anchor[1], w: moonCanvas.width, h: moonCanvas.height, what: 'moon' });
     // a fight's goal banner is screen-fixed: bubbles and the hint banner keep off it
     for (const f of g.features) {
       const b = f.screenBox?.(g);
@@ -862,6 +863,8 @@ export class CampScene extends Scene {
     const clash = (y) => (bub && hx < bub.x + bub.w && bub.x < hx + w && y < bub.y + bub.h && bub.y < y + 12)
       // and off the "this?" tag (blind D9-full-05: two "Parasol > ..." texts drawn over each other)
       || this.iconBoxes.some(b => b.what === 'this' && hx < b.x + b.w && b.x < hx + w && y < b.y + b.h && b.y < y + 12)
+      // and off the moon's disc (sitting 16: half the moon under the banner's end)
+      || this.iconBoxes.some(b => b.what === 'moon' && hx < b.x + b.w && b.x < hx + w && y < b.y + b.h && b.y < y + 12)
       // and off the area's name (blind D9-full-05: "sit on the glowing bench" over "oleander path")
       || (!!this._areaRect && hx < this._areaRect.x + this._areaRect.w && this._areaRect.x < hx + w && y < this._areaRect.y + this._areaRect.h && this._areaRect.y < y + 12);
     const hy0 = Math.max(20, ty(at.y - at.h - 40));
