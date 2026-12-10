@@ -174,6 +174,17 @@ export function wayTo(g, ref) {
   return v;
 }
 
+/** The first leg of her walk to a ref (the first path point 24 px or more off): what a hint's direction word names; else `wayTo`. */
+export function firstLeg(g, ref) {
+  const m = g.m;
+  const s = m.stefy;
+  const goal = boxOf(m, ref) && standPoint(m, ref, false);
+  const path = goal && findPath(m.mask, s, goal);
+  if (!path?.length) return wayTo(g, ref);
+  const p1 = path.find(p => Math.hypot(p.x - s.x, p.y - s.y) >= 24) || path[path.length - 1];
+  return { dx: p1.x - s.x, dy: p1.y - s.y };
+}
+
 /** Where someone stands to act on a ref: the nearest walkable point below its box (beside a guest, never on them; clear moves it off whoever stands on it). */
 export function standPoint(m, ref, clear = true) {
   const b = boxOf(m, ref);

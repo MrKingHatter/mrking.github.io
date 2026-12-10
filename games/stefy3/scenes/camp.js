@@ -6,7 +6,7 @@ import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, 
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth } from '../core/font.js';
-import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, wayTo } from '../core/model.js';
+import { boxOf, refName, dirWord, areaAt, areaName, standPoint, DIRS, wayTo, firstLeg } from '../core/model.js';
 import { findPath } from '../core/nav.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
@@ -874,10 +874,10 @@ export class CampScene extends Scene {
 
   /** The way word to a ref (core wayTo, as the HUD arrow), kept while the way turns by one step (blind d7-1d: up, up-right, up-left, left on one walk). */
   _wayWord(g, ref, leg = null) {
-    const v = leg || wayTo(g, ref);
+    const v = leg || firstLeg(g, ref);
     const ix = DIRS.indexOf(dirWord(v.dx, v.dy));
     const was = this._routeDir?.ref === `${ref.type}:${ref.id}` ? this._routeDir.ix : -1;
-    const keep = was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
+    const keep = !leg && was >= 0 && Math.min((ix - was + 8) % 8, (was - ix + 8) % 8) <= 1;
     const dix = keep ? was : ix;
     this._routeDir = { ref: `${ref.type}:${ref.id}`, ix: dix };
     return DIRS[dix];
