@@ -520,10 +520,10 @@ export class CampScene extends Scene {
     if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
     // the festa (day 7) is a mode of the camp, not a scene: his fireworks over the cove once lit, the sky's over the lookout
     if (g.festa) this._festa(ctx, g, tx, ty);
-    // the screen's own boxes over the night's dark (blind D8: the hint banner under the dark, the moon over the banner)
+    // the screen's own boxes over the night's dark (blind D8: the moon over the screen's boxes)
     this.iconBoxes = [];
     if (moonCanvas) this.iconBoxes.push({ x: moon.screen[0] - moon.anchor[0], y: moon.screen[1] - moon.anchor[1], w: moonCanvas.width, h: moonCanvas.height, what: 'moon' });
-    // a fight's goal banner is screen-fixed: bubbles and the hint banner keep off it
+    // a fight's goal banner is screen-fixed: bubbles keep off it
     for (const f of g.features) {
       const b = f.screenBox?.(g);
       if (b) this.iconBoxes.push(b);
@@ -541,7 +541,7 @@ export class CampScene extends Scene {
     this._bubbles(ctx, g, tx, ty, tgt);
     const bb = this.bubbleBox;
     if (iconOnBubble && !g.dusk.active) this._thisIcon(ctx, g, tx, ty, bb && !this.bubbleEdge ? bb : null, g.day.day >= 2 && bb && this.bubbleEdge ? bb : null);
-    this.floatBoxes = [...(bb ? [{ ...bb, what: 'bubble' }] : []), ...this.iconBoxes.filter(b => b.what === 'hint')];
+    this.floatBoxes = bb ? [{ ...bb, what: 'bubble' }] : [];
     const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     // a key hint also keeps off the people's faces and bodies and the outlined target (a pitch is ground: not avoided)
@@ -782,7 +782,6 @@ export class CampScene extends Scene {
     const ar = this._areaRect;
     const over = (r, yy) => x < tx(r.x) + r.w && tx(r.x) < x + w && yy < ty(r.y) + r.h && ty(r.y) < yy + 12;
     const hits = (yy) => (this.bodyRects || []).some(r => over(r, yy))
-      || this.iconBoxes.some(b => b.what === 'hint' && x < b.x + b.w && b.x < x + w && yy < b.y + b.h && b.y < yy + 12)
       || (!!ar && x < ar.x + ar.w && ar.x < x + w && yy < ar.y + ar.h && ar.y < yy + 12);
     if (hits(y)) {
       const alts = (above ? [above.y - 14, above.y + above.h + 2, above.y - 28, above.y + above.h + 16, above.y + above.h + 30] : [y - 14, y - 28, y + 14, y + 28])
@@ -972,7 +971,7 @@ export class CampScene extends Scene {
   _hud(ctx, g) {
     // the job board (top-left): the need icons of the open jobs as a plain list; who does each and where it lies are hers
     // to work out (Mikkel, 10 Dec: the faces and the arrows to off-screen jobs were handholding)
-    const faces = facesModel(g, g.cam);
+    const faces = facesModel(g);
     this.facesUi = faces;
     let x = 3;
     this.boardUi = faces.length ? [{ who: 'all', x, jobs: faces.map(j => j.job) }] : [];
@@ -1189,10 +1188,11 @@ export class CampScene extends Scene {
       // what each star was for, found or not (Mikkel, 10 Dec: the stars were known only from our chats)
       const rows = this._starRows(g, e.stars);
       const sw = Math.max(...rows.map(r => textWidth(r))) + 8;
-      const sh = rows.length * 10 + 4;
+      // (rows 9 px apart: with three rows the panel still starts below the book's bottom edge, y 146)
+      const sh = rows.length * 9 + 4;
       // bottom-left, under the book and clear of the key bar's "Space: close" on the right
       const ink = this._panel(ctx, 4, 178 - sh, sw, sh);
-      rows.forEach((r, i) => drawText(ctx, r, 8, 180 - sh + i * 10, ink.text));
+      rows.forEach((r, i) => drawText(ctx, r, 8, 180 - sh + i * 9, ink.text));
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
     }
@@ -1215,7 +1215,7 @@ export class CampScene extends Scene {
         label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
         label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
       }
-      label(ctx, 'R: play day ' + g.day.day + ' again', 160, 122, '#ffe9a8');
+      label(ctx, (d.replayAsked ? 'R again: play day ' : 'R: play day ') + g.day.day + ' again', 160, 122, '#ffe9a8');
       ctx.globalAlpha = 1;
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;

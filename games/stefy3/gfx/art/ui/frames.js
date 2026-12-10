@@ -1,10 +1,8 @@
 /** frames.js - ui frames drawn by code in the sample's ui style: cut corners, 1 px outline, flat fill, one shade row */
 // Every frame is draw(ctx, x, y, w, h, fill) (the uiBox seam); the greybox fill picks the palette fill (highlight,
 // refused, white). Like the sample's chips and key bar, the frames are dark with a cream edge and carry light text
-// (greybox inkOf); the polaroid, the album page and the guest book are paper and keep dark ink. The face chip and the
-// need bubble port the sample's chip(); the moon its draw_moon.
+// (greybox inkOf); the polaroid, the album page and the guest book are paper and keep dark ink.
 import { PALETTE } from '../../palette.js';
-import { spriteCanvas } from '../../art.js';
 
 const P = PALETTE;
 export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
@@ -200,33 +198,4 @@ export function flash(ctx, x, y, w, h, t = 0) {
   ctx.fillStyle = hex(P.BULB);
   ctx.fillRect(x, y, w, h);
   ctx.restore();
-}
-
-/** Blits a compiled sprite (no-op until the scene gives a canvas factory). */
-function blit(ctx, s, x, y) {
-  const c = s ? spriteCanvas(s) : null;
-  if (c) ctx.drawImage(c, Math.round(x), Math.round(y));
-}
-
-/**
- * The faces-row chip (the sample's chip()): 16 x 16 dark panel, cream border with cut corners, the face at (3, 3) and
- * the need bubble (8 x 8, outline, icon background) at the bottom right. face and need are compiled sprites or null.
- */
-export function faceChip(ctx, x, y, face, need, blocked = false) {
-  rr(ctx, x, y, 16, 16, blocked ? P.OL_PINK : P.CHIP_BORDER, 1);
-  ctx.fillStyle = hex(P.UI_PANEL);
-  ctx.fillRect(x + 1, y + 1, 14, 14);
-  if (face) blit(ctx, face, x + 3, y + 3);
-  if (!need) return;
-  rr(ctx, x + 10, y + 9, 8, 8, P.OUTLINE, 1);
-  ctx.fillStyle = hex(P.ICON_BG);
-  ctx.fillRect(x + 11, y + 10, 6, 6);
-  blit(ctx, need, x + 11 + Math.floor((6 - need.w) / 2), y + 10 + Math.floor((6 - need.h) / 2));
-}
-
-/** The faces-row arrow towards an off-screen guest: the sprite for the angle, centred on (cx, cy). */
-export function arrowAt(ctx, frames, cx, cy, ang) {
-  const i = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
-  const s = frames[i];
-  blit(ctx, s, cx - Math.floor(s.w / 2), cy - Math.floor(s.h / 2));
 }

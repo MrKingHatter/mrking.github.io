@@ -1,8 +1,8 @@
 /** ui.js - art group "ui": icons ('icon:<name>') and ui frames ('ui:<bubble|chip|panel|keybar|icon|hint|key|polaroid|choice>') */
-// Frames are drawn by code (draw(ctx, x, y, w, h, fill), the uiBox seam) in the sample's ui style; icons, faces and arrows
-// are grids (gfx/art/ui/icons.js). Extra pieces the HUD can ask for: ui:tail, ui:face, ui:arrow, ui:bag, ui:pause,
+// Frames are drawn by code (draw(ctx, x, y, w, h, fill), the uiBox seam) in the sample's ui style; icons and faces
+// are grids (gfx/art/ui/icons.js). Extra pieces the HUD can ask for: ui:tail, ui:bag, ui:pause,
 // ui:album, ui:guestbook, ui:flash, ui:title (see each def's draw signature below).
-import { ICONS, FACES, UI_KEYS, arrowGrids } from './ui/icons.js';
+import { ICONS, FACES, UI_KEYS } from './ui/icons.js';
 import { ICONS2, FACES2 } from './ui/icons2.js';
 import * as F from './ui/frames.js';
 import * as GB from './ui/guestbook.js';
@@ -30,13 +30,6 @@ export function register(registerArt) {
   registerArt('ui:flash', { draw: F.flash });
   // draw(ctx, tx, by, tailY): by is the bubble's bottom edge
   registerArt('ui:tail', { draw: F.tail });
-  // draw(ctx, x, y, faceId, needName, blocked): the 16 x 16 faces-row chip
-  registerArt('ui:face', {
-    draw: (ctx, x, y, face, need, blocked) => F.faceChip(ctx, x, y, faces[face] || null, icons[String(need || '').toLowerCase()] || null, blocked),
-  });
-  // frames by direction (0 right, then clockwise by 45 degrees); draw(ctx, cx, cy, ang)
-  const arrow = registerArt('ui:arrow', { frames: arrowGrids(), keys: UI_KEYS });
-  arrow.draw = (ctx, cx, cy, ang) => F.arrowAt(ctx, arrow.frames, cx, cy, ang);
   // draw(ctx, t): the title background; moon(ctx): the sample's screen-anchored moon alone
   registerArt('ui:title', { draw: drawTitle, moon: drawMoon });
 }

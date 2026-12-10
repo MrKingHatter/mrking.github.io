@@ -299,6 +299,7 @@ export class Dusk {
     this.t = 0;
     this.stop = 0;
     this.cam = null;
+    this.replayAsked = false;
   }
 
   start(g) {
@@ -317,7 +318,7 @@ export class Dusk {
     return !!this.phase && this.phase !== 'toPorch';
   }
 
-  /** Space while the dusk runs (Esc is the pause menu, game.js); returns true when it used the key. */
+  /** Space (or R on the end card) while the dusk runs (Esc is the pause menu, game.js); returns true when it used the key. */
   key(g, key) {
     // the evening falling: Space closes the line up once half read, then starts the pan (blind d7-1d: it waited 6 s, deaf)
     if (this.phase === 'lightsOn' && key === 'space') {
@@ -347,7 +348,10 @@ export class Dusk {
     }
     if (this.phase === 'end' && (key === 'space' || key === 'r')) {
       // the card is read first: a Space tapped through the porch cards must not skip it
-      if (this.t >= END_FADE_S) g.finishDay(key === 'r');
+      if (this.t < END_FADE_S) return true;
+      // the replay overwrites the porch save the day just left, so R asks once ("R again") before it goes
+      if (key === 'r' && !this.replayAsked) this.replayAsked = true;
+      else g.finishDay(key === 'r');
       return true;
     }
     return this.phase === 'pan' || this.phase === 'book' || this.phase === 'porch' || this.phase === 'card' || this.phase === 'end';
@@ -465,6 +469,7 @@ export class Dusk {
     }
     this.phase = 'end';
     this.t = 0;
+    this.replayAsked = false;
     g.box(null);
     g.save('porch');
     g.ev('day-end');

@@ -166,6 +166,7 @@ export class CampGame {
     this.events = [];
     this.cam = { x: 0, y: 0, w: VIEW_W, h: VIEW_H };
     this.finished = false;
+    this.replay = false;
     this.saves = 0;
     this.sitMoments = 0;
     this.boxRecs = [];

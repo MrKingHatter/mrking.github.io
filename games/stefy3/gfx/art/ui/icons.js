@@ -1,4 +1,4 @@
-/** icons.js - ui grids: the day 1 need and thing icons, the faces of the day 1 cast, the faces-row arrow and the heart */
+/** icons.js - ui grids: the day 1 need and thing icons, the faces of the day 1 cast and the heart */
 // Ports of the sample's 5x5 ICON_* and 10x10 FACE_* style: CHAR_PAL keys plus a few extra palette keys (UI_KEYS);
 // icons and faces are drawn without an outline, as in the sample's face chip and need bubble.
 import { CHAR_PAL, PALETTE } from '../../palette.js';
@@ -92,37 +92,6 @@ export const FACES = {
     '.GGvvvvEE.',
   ],
 };
-
-/** The faces-row arrow (a guest off screen): pointing right and down-right; the rest are these turned. */
-const ARROW_R = ['..Q..', '..QQ.', 'QQQQQ', '..QQ.', '..Q..'];
-const ARROW_DR = ['Q....', '.Q..Q', '..Q.Q', '...QQ', '.QQQQ'];
-
-/** A grid turned a quarter clockwise. */
-export function turn(grid) {
-  const h = grid.length;
-  const w = grid[0].length;
-  const out = [];
-  for (let x = 0; x < w; x++) {
-    let row = '';
-    for (let y = h - 1; y >= 0; y--) row += grid[y][x];
-    out.push(row);
-  }
-  return out;
-}
-
-/** The 8 arrows by direction index: 0 right, 1 down-right, 2 down, ... 7 up-right (screen y grows down). */
-export function arrowGrids() {
-  const out = new Array(8);
-  let r = ARROW_R;
-  let d = ARROW_DR;
-  for (let k = 0; k < 4; k++) {
-    out[2 * k] = r;
-    out[2 * k + 1] = d;
-    r = turn(r);
-    d = turn(d);
-  }
-  return out;
-}
 
 /** The title's heart (7 x 6), two beats. */
 export const HEART = [

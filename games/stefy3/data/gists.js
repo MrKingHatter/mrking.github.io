@@ -17,7 +17,7 @@ const GISTS = {
   j7c: GUEST,
   j7d: GUEST,
   j7e: GUEST,
-  j8: 'Something big is in the way on the beach.',
+  j8: 'Something big is in the way.',
   j9: 'The Dutch couple looked a bit sunburnt.',
   j10: 'Joel lost someone small. Let\'s help him look.',
   j11: 'Flowers were on today\'s list.',

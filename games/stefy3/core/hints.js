@@ -1,9 +1,8 @@
-/**
- * hints.js - H: a spoken hint about the nearest open problem, general first (the job's `gist`: what kind of problem, no
- * place), the job's own hint with its place on the next H; no banner, no arrow (Mikkel, 10 Dec: the GUI hinting what is
- * next was handholding). After NUDGE_AFTER_S without progress or a Space/E press the key bar only draws her eye to H, once
- * per job; Space on Mikkel gets a hint in a line of his own (talk), and R says what the open job was (recall)
- */
+/** hints.js - H: a spoken hint about the nearest open problem, general first, then with its place; R recalls the job */
+// The first H on a job says the job's `gist` (what kind of problem, no place), the next H the job's own hint with its
+// place; no banner, no arrow (Mikkel, 10 Dec: the GUI hinting what is next was handholding). After NUDGE_AFTER_S without
+// progress or a Space/E press the key bar only draws her eye to H, once per job; Space on Mikkel gets a hint in a line of
+// his own (talk), and R says what the open job was (recall).
 import { boxOf, areaAt, areaName, dirWord, firstLeg } from './model.js';
 import { refOfPlace } from './jobs.js';
 import { gistOf } from '../data/gists.js';
