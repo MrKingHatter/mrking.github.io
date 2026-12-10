@@ -106,10 +106,12 @@ export class WalkTalk {
 
   /** An unused line that fits here and now: the day's own first, then any-day; the other speaker after a run. */
   _pick(g, area) {
-    const eve = g.time === 'dusk' || g.time === 'night';
+    // day 6's dark night shift: only the day's own lines (dS/dM, "Dark lawn. Torch, Mikkel."), never a lit dusk's or a daytime's
+    const dark = (g.time === 'dusk' || g.time === 'night') && !g.eveLit;
+    const eve = g.eveLit;
     const day = g.day.day;
     let pool = this.lines.filter(l => l.area === area && !this.used.has(l.id) && (l.day === null || l.day === day) &&
-      (!l.time || l.time === (eve ? 'eve' : 'day')));
+      (dark ? !l.time : !l.time || l.time === (eve ? 'eve' : 'day')));
     if (this.run >= SAME_SPEAKER_MAX && this.last) {
       const other = pool.filter(l => l.who !== this.last);
       if (other.length) pool = other;

@@ -266,12 +266,16 @@ export class CampGame {
     return this.day.porchObj || 'porch';
   }
 
+  /** Dusk or night with the camp lit: day 6's night shift is dark until the dusk pan lights it, so its evening lines say nothing there. */
+  get eveLit() {
+    return (this.time === 'dusk' || this.time === 'night') && !(this.day.nightShift && !this.dusk?.phase);
+  }
+
   pool(obj, who) {
     // things of one kind share their lines (the hedge's flowers)
     obj = this.m.objects.get(obj)?.pool || obj;
     // day 6 starts at dusk with the camp dark: its own lines, not the evening's "lights on" ones, until the dusk pan
-    const eve = (this.time === 'dusk' || this.time === 'night') && !(this.day.nightShift && !this.dusk?.phase);
-    return this.lines.next(obj, who, eve ? 'eve' : 'day', this._doneSteps(), this.day.day);
+    return this.lines.next(obj, who, this.eveLit ? 'eve' : 'day', this._doneSteps(), this.day.day);
   }
 
   /** The jobs done, and each done step of an open job as '<job>.<step index>' (a line's `until: 'j15.0'`: before the chopping). */
