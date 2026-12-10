@@ -196,7 +196,7 @@ export const DAY5 = {
     line('b5_dusk', 'S', 'Lanterns lit. Let\'s see what we built.', STORY),
     line('p5_sign', 'S', 'My sign. M, P, G: home. No R yet.', { kind: 'story', ...N }),
     line('p5_pier', 'S', 'Our pier. From storm wood.', { kind: 'story', ...N }),
-    line('p5_lanterns', 'S', 'Lanterns on the beach. Lit for tonight.', { kind: 'story', ...N }),
+    line('p5_lanterns', 'S', 'Lit for tonight. Look at the beach.', { kind: 'story', ...N }),
     line('p5_hammock', 'S', 'A hammock from a torn tent.', { kind: 'story', ...N }),
     line('p5_stash', 'S', 'Half the seagull\'s loot. Back.', { kind: 'story', ...N }),
     line('gb5_caption', 'S', 'Day 5. We built it better. A pier.', { kind: 'postcard', ...N }),
