@@ -834,8 +834,9 @@ export class CampScene extends Scene {
       const route = !trail ? this._hintRoute(g, ref, b) : null;
       // the fluff trail's banner names the area only: a direction word flipped with every step she took (blind d6-1e)
       if (trail && where) return ` (${areaName(g.m, where).replace(/^the /, '')})`;
-      if (route) return ` (${route.dir}${route.vias.length ? ` first, via ${route.vias.slice(0, nv).join(', ')}${route.vias.length > nv ? ', ...' : ''}` : ''}${where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
-      return ` (${this._wayWord(g, ref)}${where ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
+      // (nv 0 leaves out the areas it crosses, nv -1 the area it ends in too: a banner is shortened, never clipped, sitting 21 W24)
+      if (route) return ` (${route.dir}${route.vias.length && nv > 0 ? ` first, via ${route.vias.slice(0, nv).join(', ')}${route.vias.length > nv ? ', ...' : ''}` : ''}${where && nv >= 0 ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
+      return ` (${this._wayWord(g, ref)}${where && nv >= 0 ? `, ${areaName(g.m, where).replace(/^the /, '')}` : ''})`;
     };
     const placeRef = g.m.zones.has(ic.place) ? { type: 'zone', id: ic.place } : g.m.people.has(ic.place) ? { type: 'person', id: ic.place } : { type: 'obj', id: ic.place };
     // a place on screen with nothing to fetch first carries the banner itself (blind d5-1b: "E: Liiv's tent" hung over
@@ -855,7 +856,7 @@ export class CampScene extends Scene {
           : `${next}${place}${way(placeRef, nv)}`;
     };
     // the whole way when it fits, else fewer of the areas it crosses
-    const text = [3, 2].map(build).find(tx0 => textWidth(tx0) + 6 <= 312) ?? build(1);
+    const text = [3, 2, 1, 0, -1].map(build).find(tx0 => textWidth(tx0) + 6 <= 312) ?? build(-1);
     const w = Math.min(312, textWidth(text) + 6);
     // the night's last step hangs over the bench itself, not over Mikkel (blind d4-2d: it sat at the door he stood by)
     const bench = ic.porch && !benchWay ? g.m.objects.get(g.porchId) : null;
