@@ -387,6 +387,15 @@ export function followStefy(g, dt) {
     return;
   }
   const d0 = Math.hypot(k.x - s.x, k.y - s.y);
+  // a path that ended on her (a narrow place where his follow spot is cut off): he steps out of her body first
+  if (inBody(s, k.x, k.y)) {
+    const out = besideActor(g.m, s, k);
+    if (out) {
+      k.following = true;
+      followPath(k, g.m, out, MIKKEL_SPEED * 0.85, dt, true);
+      return;
+    }
+  }
   // she stands still and he has stopped, wherever that was (his follow spot, a spot farther off in a crowd, waiting with
   // no spot): he steps to where she can talk to him (Round 16 pass 2: the settle ran only within 1.8 follow lengths)
   if (!k.following && k.herStill >= TALK_SETTLE_S && k.talkFor !== k.herAt) {
