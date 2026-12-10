@@ -1096,13 +1096,17 @@ export class CampScene extends Scene {
     const faceArt = getArt('ui:face');
     this.boardUi = [];
     if (faces.length) {
-      for (const who of ['S', 'M']) {
-        if (who === 'M' && !g.m.mikkel.present) continue;
+      // a job done together (T) is a third group under both faces: the board hides no open job (sitting 21 W23)
+      for (const who of ['S', 'M', 'T']) {
+        if (who !== 'S' && !g.m.mikkel.present) continue;
+        if (who === 'T' && !faces.some(j => j.owner === 'T')) continue;
         this.boardUi.push({ who, x, jobs: faces.filter(j => j.owner === who).map(j => j.job) });
         if (faceArt?.draw) {
-          faceArt.draw(ctx, x, 3, who === 'S' ? 'stefy' : 'mikkel', null, false);
-          x += 17;
-        } else x += chip(ctx, x, 5, who === 'S' ? 'Stefy' : 'Mikkel') + 1;
+          for (const face of who === 'T' ? ['stefy', 'mikkel'] : [who === 'S' ? 'stefy' : 'mikkel']) {
+            faceArt.draw(ctx, x, 3, face, null, false);
+            x += 17;
+          }
+        } else x += chip(ctx, x, 5, who === 'S' ? 'Stefy' : who === 'M' ? 'Mikkel' : 'Both') + 1;
         for (const f of faces.filter(j => j.owner === who)) {
           const fill = f.blocked ? '#f0c0c0' : COLORS.ui;
           // day 2 on: a guest waiting to check in shows as their face, not a speech box (blind d2-2)
