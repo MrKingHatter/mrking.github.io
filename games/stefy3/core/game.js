@@ -281,8 +281,10 @@ export class CampGame {
     return done;
   }
 
+  /** The line she says on lifting `obj`, when it exists in this day's lines (the day-1 C's line is not there later). */
   pickLine(obj) {
-    return obj === 'letterC' ? 'j1_pick' : this.day.pickLines?.[obj] || null;
+    const id = obj === 'letterC' ? 'j1_pick' : this.day.pickLines?.[obj] || null;
+    return id && this.lines.get(id) ? id : null;
   }
 
   /** His word on the way with a thing for a job (`w_carry_<thing>` in the day's lines), once per thing. */

@@ -3,8 +3,10 @@ import { refName, rebuildMask } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
 import { canGive, busyRead } from './keybar.js';
+import { line as makeLine } from '../data/line.js';
 
 const TALK_MAX_S = 9;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Space on the current target; returns true when something happened. */
 export function pressSpace(g, target) {
@@ -60,8 +62,8 @@ export function pressSpace(g, target) {
       s.carrying = o.id;
       if (m.mikkel.held === o.id) m.mikkel.held = null;
       rebuildMask(m);
-      const pick = g.pickLine(o.id);
-      g.say(pick || g.pool(o.id, 'S'), 'reply', 'S');
+      const pick = g.pickLine(o.id) || g.pool(o.id, 'S') || makeLine(`w_pick_${o.id}`, 'S', `${cap(refName(m, target))}. Got it.`, { kind: 'refusal' });
+      g.say(pick, 'reply', 'S');
       g.sfx('pickup');
       g.ev('pick', o.id);
       return true;
