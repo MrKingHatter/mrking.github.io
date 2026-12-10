@@ -51,6 +51,8 @@ export function carryFeature(o = {}) {
       const m = g.m;
       clearHeld(g);
       m.mikkel.order = null;
+      // what is in her hands goes down at her feet (it was lost: the beam took its place with no word)
+      if (m.stefy.carrying && m.stefy.carrying !== id) dropAt(g, m.stefy.carrying, m.stefy.x, m.stefy.y + 6);
       m.objects.get(id).heldBy = 'S';
       m.stefy.carrying = id;
       this.carrying = true;

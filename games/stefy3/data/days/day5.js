@@ -179,7 +179,7 @@ export const DAY5 = {
     line('w5_tent_hers', 'M', 'Pegs and a flower are yours, boss.', WORK),
     line('w5_high', 'S', 'Too high for me. E: Mikkel fetches that one.', WORK),
     line('w5_low', 'M', 'That one is down low. Your hands, boss.', WORK),
-    line('w5_sign_wait', 'S', 'Three letters first. Then he hangs them up.', WORK),
+    line('w5_sign_wait', 'S', 'The letters first. Then he hangs them up.', WORK),
     line('w5_sign_high', 'S', 'The sign is high. E: Mikkel hangs them.', WORK),
     line('w5_rocks', 'S', 'Rocks. Heavy. E: Mikkel lifts those.', WORK),
     line('w5_bramble', 'M', 'Thorns. You have the shears, boss.', WORK),
