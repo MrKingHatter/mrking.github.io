@@ -291,9 +291,9 @@ function day6Feature() {
     },
 
     keybar(g, t) {
-      if (g.m.stefy.carrying) return null;
-      // the nap is coming by itself: say so (blind d6-1c: a 15 s wait with no cue)
+      // the nap is coming by itself: say so (blind d6-1c: a 15 s wait with no cue); a statement, so carrying does not hide it
       if (g.nap.phase === 'settle' && !g.m.stefy.busy) return [{ key: 'Wait', text: 'stand still: a short nap comes' }];
+      if (g.m.stefy.carrying) return null;
       if (t?.type !== 'obj') {
         // dark and her next place is near but outside his light (it cannot be picked): say how to bring the light
         if (t) return null;
