@@ -8,6 +8,7 @@ import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
 import { wrap } from './font.js';
 
 const LOG_MAX = 30;
+const AMBIENT_SHARE_WINDOW_S = 90;
 const STAY_MOVE_PX = 48;
 const STAY_CAP_S = 1;
 // a flavour line whose speaker is off screen waits this long for them to come into view, then is let go; one up whose
@@ -163,12 +164,27 @@ export class Bubbles {
   }
 
   _ambientAllowed() {
+    // ambient lines yield while the last minute and a half is already mostly bubble: flavour never crowds the screen
+    if (this._recentShare(AMBIENT_SHARE_WINDOW_S) >= BUDGET.ambientShareMax) return false;
     const win = this.records.filter(r => r.start > this.t - 60);
     if (win.length >= BUDGET.newBubblesPer60s) return false;
     this._ambientTimes = this._ambientTimes.filter(t => t > this.t - 60);
     if (this._ambientTimes.length >= BUDGET.ambientExchangesPerMin) return false;
     const last = this._ambientTimes[this._ambientTimes.length - 1];
     return last === undefined || this.t - last >= BUDGET.ambientCooldownS;
+  }
+
+  /** The part of the last `win` seconds a bubble was on screen. */
+  _recentShare(win) {
+    const from = this.t - win;
+    let on = 0;
+    for (let i = this.records.length - 1; i >= 0; i--) {
+      const r = this.records[i];
+      const e = r.end ?? this.t;
+      if (e < from) break;
+      on += Math.max(0, e - Math.max(from, r.start));
+    }
+    return on / win;
   }
 
   _show(item) {
