@@ -3,6 +3,9 @@ import { line } from './line.js';
 
 const DAYS = 7;
 
+// a text that names the festa belongs to day 7 whichever list it came from (a late list's 7th text is served as an any-day line)
+const festaDay = (text) => (/\bfesta\b/i.test(text) ? { day: DAYS } : {});
+
 // side: [any, days, eve]. any: 3 texts (served after the day's line); days: a text per day (7, or 6 for days 2-7 where
 // day 1's lines already exist in lines-camp.js); eve: 2 texts (dusk and night)
 const side = (obj, area, who, [any, days, eve]) => {
@@ -11,7 +14,7 @@ const side = (obj, area, who, [any, days, eve]) => {
   const first = DAYS - days.length + 1;
   return [
     ...days.map((t, i) => line(`o_${obj}_${w}_d${first + i}`, who, t, { ...base, day: first + i })),
-    ...any.map((t, i) => line(`o_${obj}_${w}_a${i + 1}`, who, t, base)),
+    ...any.map((t, i) => line(`o_${obj}_${w}_a${i + 1}`, who, t, { ...base, ...festaDay(t) })),
     ...eve.map((t, i) => line(`o_${obj}_${w}_e${i + 1}`, who, t, { ...base, time: 'eve' })),
   ];
 };
