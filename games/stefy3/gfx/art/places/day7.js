@@ -68,15 +68,24 @@ export function makeCake() {
   return s;
 }
 
-/** The fireworks: a wooden box with three rockets in it, fuses up. */
+/** The fireworks: a wooden crate with three slender rockets (gold pointed noses, a band) standing in it and a gold star on its front; lit, the tallest one's fuse sparks. */
 export function makeFireworksBox(lit) {
   const s = spr(12, 12);
-  s.rect(1, 6, 10, 6, P.W1);
-  s.rect(1, 6, 10, 1, P.W0);
-  for (const [x, c] of [[3, P.OL_PINK], [6, P.GOLD], [9, P.CHAR_D]]) {
-    s.rect(x - 1, 1, 2, 5, c);
-    s.set(x - 1, 0, lit ? P.BULB : P.GUY_LINE);
+  for (const [x, top, c] of [[2, 4, P.OL_PINK], [5, 2, P.CHAR_D], [8, 3, P.OL_PINK]]) {
+    s.rect(x, top, 2, 7 - top, c);
+    s.rect(x, top, 2, 1, P.GOLD);
+    s.set(x, top - 1, P.GOLD);
+    s.rect(x, top + 2, 2, 1, P.OL_LIGHT);
   }
+  s.set(5, 0, lit ? P.BULB : P.GUY_LINE);
+  if (lit) {
+    s.set(4, 0, P.GOLD);
+    s.set(6, 0, P.GOLD);
+  }
+  s.rect(1, 7, 10, 5, P.W1);
+  s.rect(1, 7, 10, 1, P.W0);
+  s.rect(1, 11, 10, 1, P.W2);
+  for (const [x, y] of [[4, 8], [6, 8], [5, 9], [4, 10], [6, 10]]) s.set(x, y, P.GOLD);
   s.outline();
   return s;
 }
