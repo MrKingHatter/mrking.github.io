@@ -521,6 +521,11 @@ export class CampScene extends Scene {
     if (g.festa) this._festa(ctx, g, tx, ty);
     // the screen's own boxes over the night's dark (blind D8: the hint banner under the dark, the moon over the banner)
     this.iconBoxes = [];
+    // a fight's goal banner is screen-fixed: bubbles and the hint banner keep off it
+    for (const f of g.features) {
+      const b = f.screenBox?.(g);
+      if (b) this.iconBoxes.push(b);
+    }
     const curB = g.bub.current;
     // the held "this?": on the thing, or its order's icon over his head; while he talks it rides on top of his bubble, so
     // the bubble can keep to his head (drawn after the bubble then)

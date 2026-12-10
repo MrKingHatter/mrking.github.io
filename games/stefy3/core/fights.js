@@ -175,10 +175,19 @@ export function fightFeature(opts = {}) {
       return [{ key: 'Q', text: `when it lands: stamp (${this.stamps} of 3 so far)` }];
     },
     /** The fight's goal while it is new (until the first stamp), then a quiet count; the beat cues only the first time. */
+    goalText() {
+      return this.stamps === 0 ? `${o.name}: stamp 3 times and let Mikkel block once (block ${this.blocked ? 'done' : 'not yet'})` :
+        `${o.name}: ${this.stamps} of 3 stamped · block ${this.blocked ? 'done' : 'not yet'}`;
+    },
+    /** The goal banner's screen box, so a bubble keeps off it (D9-full-14: Stefy's line covered it). */
+    screenBox() {
+      if (!this.active) return null;
+      const w = textWidth(this.goalText()) + 6;
+      return { x: 160 - w / 2, y: 18, w, h: 12, what: 'goal' };
+    },
     renderOver(ctx, g, tx, ty) {
       if (!this.active) return;
-      const goal = this.stamps === 0 ? `${o.name}: stamp 3 times and let Mikkel block once (block ${this.blocked ? 'done' : 'not yet'})` :
-        `${o.name}: ${this.stamps} of 3 stamped · block ${this.blocked ? 'done' : 'not yet'}`;
+      const goal = this.goalText();
       const w = textWidth(goal) + 6;
       drawBox(ctx, 160 - w / 2, 18, w, 12, COLORS.ui, COLORS.uiDark);
       drawText(ctx, goal, 163 - w / 2, 19, COLORS.text);
