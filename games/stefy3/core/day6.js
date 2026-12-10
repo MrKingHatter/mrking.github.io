@@ -11,14 +11,14 @@ const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
 const TOM_AT = [41.1, 8.0];
 // the key bar's words for each of the day's steps, by place
 const VERB = {
-  torchStand: 'take the torch', keyStash: 'take the shiny key', firstaid: 'open the shed',
+  torchStand: 'take the torch', keyStash: 'take the shiny key', firstaid: 'open the first-aid shed',
   fluff1: 'follow the fluff', fluff2: 'follow the fluff', fluff3: 'follow the fluff', tomBasket: 'look in, quietly',
   stagePlanks: 'lay the planks', stage: 'hang the bunting',
 };
 
-/** The key bar's words for a step: the shed has two (the lock, then what is inside). */
+/** The key bar's words for a step: the first-aid shed has two (the lock, then what is inside); "the shed" is the brown hut. */
 const verbOf = (job, st) => {
-  if (st.place === 'firstaid') return job.steps[1].done ? 'take the shiny E' : 'open the shed with the key';
+  if (st.place === 'firstaid') return job.steps[1].done ? 'take the shiny E' : 'open the first-aid shed with the key';
   return VERB[st.place];
 };
 
@@ -116,8 +116,8 @@ function day6Feature() {
       const j31 = g.jobs.get('j31');
       g.bag ||= {};
       // the key is in her bag from the stash until the shed's lock takes it
-      if (j31 && j31.steps[0].done && !j31.steps[1].done) g.bag['shed key'] = 1;
-      else delete g.bag['shed key'];
+      if (j31 && j31.steps[0].done && !j31.steps[1].done) g.bag['first-aid key'] = 1;
+      else delete g.bag['first-aid key'];
       let changed = false;
       for (const [id, v] of Object.entries(want)) {
         const o = m.objects.get(id);
