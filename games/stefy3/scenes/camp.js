@@ -1003,7 +1003,9 @@ export class CampScene extends Scene {
       // a tip up among the To do chips would hide: it points out of the bubble's side instead (only when no spot avoids it)
       if (chips) {
         const left = Math.cos(ang) < 0 || c.x + w + 9 > 318;
-        this.bubbleArrow = { x: left ? c.x - 5 : c.x + w + 5, y: Math.round(c.y + h / 2), ang: left ? Math.PI : 0 };
+        // leaning toward the speaker, up to 45 degrees off the side, so it does not point at nothing
+        const lean = Math.max(-Math.PI / 4, Math.min(Math.PI / 4, Math.asin(Math.sin(ang))));
+        this.bubbleArrow = { x: left ? c.x - 5 : c.x + w + 5, y: Math.round(c.y + h / 2), ang: left ? Math.PI - lean : lean };
         arrowTri(ctx, this.bubbleArrow.x, this.bubbleArrow.y, this.bubbleArrow.ang, 1);
         return;
       }
