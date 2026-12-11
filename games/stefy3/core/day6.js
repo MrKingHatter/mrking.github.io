@@ -1,9 +1,10 @@
 /** day6.js - day 6's own mechanics: the dark and his torch, the first-aid shed's key and the letter E, the boar at the bins, Tom's basket and the fluff trail, the half stage */
 import { torchFeature } from './torch.js';
+import { keepStormTents } from './day4.js';
 import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
 import { rebuildMask, besideActor, distToBox, refName, REACH } from './model.js';
-import { pressE } from './orders.js';
+import { pressE, dropAt } from './orders.js';
 import { pressSpace } from './actions.js';
 
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
@@ -23,7 +24,7 @@ const verbOf = (job, st) => {
 };
 
 /** The dark is on from the torch to the dusk pan (the pan, the book and the porch are lit). */
-const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
+export const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
 // how far from her a step's place is "here" for the dark's key bar line
 const NEAR_PX = 110;
 // his torch's reach (torchFeature's radius below)
@@ -118,7 +119,7 @@ function day6Feature() {
       // the key is in her bag from the stash until the shed's lock takes it
       if (j31 && j31.steps[0].done && !j31.steps[1].done) g.bag['first-aid key'] = 1;
       else delete g.bag['first-aid key'];
-      let changed = false;
+      let changed = keepStormTents(g);
       for (const [id, v] of Object.entries(want)) {
         const o = m.objects.get(id);
         if (!o || o.visible === v) continue;
@@ -200,6 +201,15 @@ function day6Feature() {
     onSpace(g, t) {
       const s = g.m.stefy;
       if (s.busy || s.pose) return false;
+      // the towel handed to him: his mess, as the data says (the towel on her face; audit d6: "give towel" was offered,
+      // then refused and dropped)
+      const j32 = g.jobs.get('j32');
+      if (t?.type === 'mikkel' && s.carrying === 'towel' && j32?.state === 'open' && !g.jobs.isBlocked(j32)) {
+        dropAt(g, 'towel', s.x, s.y + 4);
+        g.jobs.trigger('towelFace');
+        g.ev('wrong', 'towelFace');
+        return true;
+      }
       const not = this._notYours(g, t, 'S');
       if (not) {
         g.say(not, 'reply', 'S');

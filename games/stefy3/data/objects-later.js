@@ -40,8 +40,11 @@ export const LATER = [
   place('lamp', 'the oleander lamp', 'oleander', [33.2, 18.6], [8, 22], { foot: 4 }),
   // 4 Showers
   thing('sledgehammer', 'the sledgehammer', 'showers', [51, 15.4], [12, 10], { icon: 'Hammer', heavy: true, verb: 'smash', ...D2 }),
-  place('mannequin', 'the mannequin', 'showers', [56.2, 11.2], [12, 22], { foot: 6, ...D6 }),
-  place('firstaid', 'the first-aid shed', 'showers', [54.0, 10.4], [20, 18], { foot: 10, solid: [-10, -20, 40, 38], ...D6 }),
+  // inside the shower yard's fence, in its south-east corner beside the shower (audit d6: it stood outside the rail)
+  place('mannequin', 'the mannequin', 'showers', [55.2, 13.9], [12, 22], { foot: 6, ...D6 }),
+  // solid to the shed's walls and roof, not its doorstep: a row of ground stays open in front of the door, above the
+  // shower (audit d6: the front was boxed in, Space went to the shower or the mannequin)
+  place('firstaid', 'the first-aid shed', 'showers', [54.0, 10.4], [20, 18], { foot: 10, solid: [-7, -20, 34, 32], ...D6 }),
   // 5 Bar
   // the menu board and the oven beside the bar, on the bar's ground (playtest 2: both stood in the hedge east of it)
   place('menuboard', 'the menu board', 'bar', [43.85, 18.1], [34, 28], { foot: 4, ...D3 }),
@@ -74,6 +77,9 @@ export const LATER = [
   place('flowerBox', 'the flower box', 'reception', [40.8, 6.3], [28, 14], { foot: 4, icon: 'Box', ...D2 }),
   place('camper', 'the camper van', 'lower', [0, 0], [64, 34], { foot: 10, solid: [0, 0, 64, 34], ...D2 }),
   place('lowerPine', 'the pines', 'lower', [10.3, 21.6], [22, 30], { foot: 8, ...D2 }),
+  // the shade at pitch 9 (day 4's check-in card: "Pitch 9, under the pines"; audit d4: no tree stood near it), on the lawn
+  // once the lower pitches open (j8); no solid: the lane past pitch 9's tent stays open (its trunk narrowed it: p2b gate d7)
+  place('shadePine', 'the pines', 'lower', [22.7, 25.0], [22, 30], { from: 'j8' }),
   ...[32.4, 33.1, 33.8, 34.5, 35.2].map((x, i) => thing('bloom' + (i + 1), 'an oleander flower', 'oleander', [x, 18.05], [6, 6],
     { icon: 'Flower', gather: 'flower', pool: 'bloom', ...D2 })),
   thing('hibiscus', 'a hibiscus', 'beach', [2.2, 33.6], [8, 8], { icon: 'Flower', hidden: true, bloom: '#ce6242', ...D2 }),
@@ -138,6 +144,7 @@ export const LATER = [
   place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, solid: [0, -8, 32, 22], icon: 'plate', ...D7 }),
   thing('festaPot', 'the festa pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
   thing('cake', 'the cake', 'bar', [37.4, 24.2], [16, 14], { icon: 'cake', big: true, ...D7 }),
-  place('fireworks', 'the fireworks', 'cove', [37.3, 29.0], [12, 10], { icon: 'firework', ...D7 }),
+  // on the sand below the lighthouse rock, a tile up from the waterline (audit d7: it stood on the water)
+  place('fireworks', 'the fireworks', 'cove', [37.3, 28.1], [12, 10], { icon: 'firework', ...D7 }),
   thing('forgetmenot', 'a forget-me-not', 'cliff', [8.4, 2.4], [6, 6], { icon: 'Flower', hidden: true, bloom: '#8cc4e6', ...D7 }),
 ];

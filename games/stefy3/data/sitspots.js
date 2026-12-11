@@ -4,7 +4,7 @@ import { line } from './line.js';
 const MOMENTS = {
   wall: ['gate',
     ['Cars come. Cars go. I stay. Smart me.', 'Whoever arrives today, I saw them first.', 'My feet don\'t touch the ground. Tall wall, small me.',
-      'A cyclist waved. I waved back. Second this time.', 'The wall is warm. The sign is crooked. Perfect.', 'From here the camp looks like a toy. My toy.',
+      'A cyclist waved. I waved back. Second this time.', 'The wall is warm. The sign is straight. Perfect.', 'From here the camp looks like a toy. My toy.',
       'Dust on the road. A dog barks far away. Hello, world.', 'If nobody comes, I just sit. Lazy is also a plan.'],
     ['I\'m the lookout. Staff lookout.', 'Nobody drives in. Yet. I\'ll wait.', 'Boss, I see a car. No. A very big bird.',
       'Wall duty. I\'ve done worse jobs. Not many.', 'Look left, look right. Then look at you. Done.', 'I count the cars. One. Zero. Zero. Still one.',

@@ -5,6 +5,7 @@
  */
 import { Rng } from './rng.js';
 import { areaAt } from './model.js';
+import { fitsDone } from './lines.js';
 import { BUDGET } from '../data/pacing.js';
 
 // walking together (s) before the first line of the day and between lines
@@ -110,7 +111,9 @@ export class WalkTalk {
     const dark = (g.time === 'dusk' || g.time === 'night') && !g.eveLit;
     const eve = g.eveLit;
     const day = g.day.day;
-    let pool = this.lines.filter(l => l.area === area && !this.used.has(l.id) && (l.day === null || l.day === day) &&
+    // a line tied to a job (day 4's rain lines wait for the storm: data/lines-pools.js weather) fits only then
+    const done = g._doneSteps?.() || g.m.done;
+    let pool = this.lines.filter(l => l.area === area && !this.used.has(l.id) && (l.day === null || l.day === day) && fitsDone(l, done) &&
       (dark ? !l.time : !l.time || l.time === (eve ? 'eve' : 'day')));
     if (this.run >= SAME_SPEAKER_MAX && this.last) {
       const other = pool.filter(l => l.who !== this.last);

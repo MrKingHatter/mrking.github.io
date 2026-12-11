@@ -1,5 +1,6 @@
 /** seagull.js - the seagull's stash on the rocks and what it stole each day (S: Stefy, M: Mikkel) */
 import { line } from './line.js';
+import { weather } from './lines-pools.js';
 
 const STASH = [
   [2, 'Joel\'s penguin. In the nest. Seagull!', 'The seagull has a plush. Boss, it\'s a thief.'],
@@ -20,11 +21,11 @@ const STEAL = [
 
 export const SEAGULL_LINES = [
   ...STASH.flatMap(([d, s, m, until]) => [
-    line(`sg_stash_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'stash', day: d, until }),
-    line(`sg_stash_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'stash', day: d, until }),
+    line(`sg_stash_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'stash', day: d, until, ...weather(d, s) }),
+    line(`sg_stash_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'stash', day: d, until, ...weather(d, m) }),
   ]),
   ...STEAL.flatMap(([d, s, m]) => [
-    line(`sg_steal_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d }),
-    line(`sg_steal_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d }),
+    line(`sg_steal_${d}_s`, 'S', s, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d, ...weather(d, s) }),
+    line(`sg_steal_${d}_m`, 'M', m, { kind: 'seagull', area: 'beach', obj: 'seagull', day: d, ...weather(d, m) }),
   ]),
 ];

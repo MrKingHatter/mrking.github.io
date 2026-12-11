@@ -33,7 +33,7 @@ function drawBoar(ctx, x, y, d, phase, color) {
   ctx.fillRect(px(8, 1), Math.round(y - 1), 1, 1);
 }
 
-/** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g), offer (false: he never offers to take over) }. */
+/** The fight at a perch; the yard's seagull by default, day 3's wasps with opts: { perch, name, startLine, wonLine, badId, onWin, block, stamp, hit, letme, mine (line ids), color, ready(g), rests(g) (it stands on the perch before the fight), offer (false: he never offers to take over) }. */
 export function fightFeature(opts = {}) {
   const o = { perch: 'gullPerch', name: 'Seagull', startLine: 'y_gull_start', wonLine: 'y_gull_won', badId: 'gullBad', block: 'y_block', stamp: 'y_stamp', hit: 'y_hit', letme: 'y_letme', mine: 'y_mine', color: '#ffffff', art: opts.color ? null : 'seagull', dodge: 'step out of the shadow', ...opts };
   return {
@@ -209,6 +209,14 @@ export function fightFeature(opts = {}) {
       if (o.shape === 'boar' && this.state === 'won' && this.spot && g.t - this.wonAt < RUNOFF_S) {
         const dt = g.t - this.wonAt;
         drawBoar(ctx, tx(this.spot.x + dt * 80), ty(this.spot.y - 8 - Math.abs(Math.sin(dt * 18)) * 2), 1, dt * 18, o.color);
+        return;
+      }
+      // before the fight it stands on its nest (`rests`: its job is open; audit d7: "On its nest" with no gull drawn)
+      if (!this.active && this.state === 'idle' && o.rests?.(g)) {
+        const p = g.m.objects.get(o.perch);
+        const f = p?.visible && o.art && actorFrame(o.art, 'stand', 'left', g.t);
+        const c = f && spriteCanvas(f.sprite);
+        if (c) ctx.drawImage(c, tx(p.x + p.w / 2) - f.ax, ty(p.y + 3) - f.ay);
         return;
       }
       if (!this.active || !this.spot) return;

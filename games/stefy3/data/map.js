@@ -175,5 +175,8 @@ export const SPOTS = {
   // (day 4) and to the fireworks (day 7), and the gap between her tent and the boat the cove's way down (D9 C9)
   covePitch: [40.4, 29.75],
   emmaBack: [39.5, 26.75],
+  // day 7: the cove's east corner between the bar's bins and the boat, off the way down past the rock to the fireworks (behind her tent she stood
+  // in it: Stefy and Mikkel squeezed through her, d7 gate overlaps)
+  emmaFesta: [44.2, 27.1],
   porch: [44.5, 9.6],
 };

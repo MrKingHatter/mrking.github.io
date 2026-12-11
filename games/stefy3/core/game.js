@@ -450,6 +450,8 @@ export class CampGame {
       o.placed = t.placed;
       if (!t.carry) o.carry = false;
     }
+    // a place shown from a job done on a day before stands from the morning (the shade pine at pitch 9, from j8)
+    for (const o of m.objects.values()) if (o.tag === 'place' && o.from && m.done.has(o.from)) o.visible = true;
     this.jobs.album = [...(p.album || [])];
     const SP = this.data.map.SPOTS;
     for (const [who, spot] of Object.entries(this.day.cast || {})) {

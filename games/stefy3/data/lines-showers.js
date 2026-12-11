@@ -1,15 +1,28 @@
 /** lines-showers.js - showers, the shed and first aid (area 4): any-day pools, per-day lines and evening pools (L0) */
 import { poolsLate as pools } from './lines-pools.js';
 
+// lines that fit only before or after a day-6 step (audit d6): the faceless mannequin until its towel (j32), the towel
+// once it is on; the locked first-aid shed and its key until she has the key (j31 step 0)
+const BEFORE_TOWEL = { until: 'j32' };
+const AFTER_TOWEL = { since: 'j32' };
+const NO_KEY = { until: 'j31.0' };
+const GATES = {
+  o_mannequin_s_a1: BEFORE_TOWEL, o_mannequin_s_a2: BEFORE_TOWEL, o_mannequin_s_a3: BEFORE_TOWEL, o_mannequin_s_d6: BEFORE_TOWEL,
+  o_mannequin_s_e1: BEFORE_TOWEL, o_mannequin_s_a4: AFTER_TOWEL, o_mannequin_s_d7: AFTER_TOWEL, o_mannequin_s_e2: AFTER_TOWEL,
+  o_mannequin_m_a1: BEFORE_TOWEL, o_mannequin_m_a2: BEFORE_TOWEL, o_mannequin_m_a3: BEFORE_TOWEL, o_mannequin_m_d6: BEFORE_TOWEL,
+  o_mannequin_m_a4: AFTER_TOWEL, o_mannequin_m_d7: AFTER_TOWEL,
+  o_firstaid_s_d6: NO_KEY, o_firstaid_m_d6: NO_KEY, o_shed_s_d6: NO_KEY, o_shed_m_d6: NO_KEY,
+};
+
 export const SHOWERS_LINES = [
   ...pools('shed', 'showers',
     [['Tools. Spiders. Hammers. Still no thanks.', 'The shed smells like Mikkel\'s weekend. Old wood.', 'Everything in the shed is heavy. On purpose.'],
-      ['Mikkel lives here. In spirit. In the shed.', 'Tidy shed today. Suspicious.', 'A cat peeked out of the shed. Cat! Hi!',
-        'Shed door banging in the wind. Bang. Bang. Stop.', 'The sledgehammer is out. Hide, boulder.', 'The shed key is missing. Seagull. Surely.'],
+      ['The sledgehammer is out. Hide, boulder.', 'Tidy shed today. Suspicious.', 'Shed door banging in the wind. Bang. Bang. Stop.',
+        'A cat peeked out of the shed. Cat! Hi!', 'The first-aid key is missing. Seagull. Surely.', 'Mikkel lives here. In spirit. In the shed.'],
       ['Shed at night is a spider hotel. No.', 'Goodnight, shed. Keep your spiders.']],
     [['My office. The desk is a plank.', 'Tool library. Open only for me.', 'Everything has its place. Mostly the floor.'],
-      ['I\'m tidying. Slowly. Like glaciers.', 'I\'ve sorted the nails. By size. By sadness.', 'The shed door needs a hook. I\'ll find a hook.',
-        'I brought the sledgehammer. Boss, stand back.', 'Rope, hammer, torch. All sorted for tonight.', 'The key? Not here. Not in my pocket either.'],
+      ['I brought the sledgehammer. Boss, stand back.', 'I\'m tidying. Slowly. Like glaciers.', 'The shed door needs a hook. I\'ll find a hook.',
+        'I\'ve sorted the nails. By size. By sadness.', 'The first-aid key? Not here. Not in my pocket either.', 'Rope, hammer, torch. All sorted for tonight.'],
       ['The shed is locked. Mostly.', 'Goodnight, office.']]),
   ...pools('ladder', 'showers',
     [['The ladder. Taller than me. Taller than everyone.', 'Don\'t climb. Mikkel climbs. I direct.', 'A ladder. Like a staircase, only worse.'],
@@ -59,20 +72,20 @@ export const SHOWERS_LINES = [
   ...pools('mannequin', 'showers',
     [['NO. Too much Fnaf. Towel. Now.', 'The mannequin looks at me. Does it blink?', 'Don\'t look at it. It looks back.'],
       ['Closed first-aid shed. No mannequin yet. Good.', 'First aid shed. Locked. I don\'t mind.', 'Something is in there. I won\'t ask.',
-        'Storm night. Whatever is in there stays in there.', 'Still locked. Key? Where is the key?', 'A towel on its face. Perfect. Much better.', 'The mannequin wears a towel. Camp fashion.'],
+        'Storm night. Whatever is in there stays in there.', 'It just stands there. In the dark. No face.', 'A towel on its face. Perfect. Much better.', 'The mannequin wears a towel. Camp fashion.'],
       ['Mannequin at night. NO. Nope. Nein.', 'The towel stays on. I said so.']],
     [['I\'m not afraid. I\'m cautious. With a towel.', 'It has no eyes. That\'s what scares me.', 'Boss, it just stands there. Politely.'],
       ['Nothing in the first-aid shed. I checked. From far.', 'The first aid shed is locked. Good lock.', 'I heard a noise inside. A cat? A ghost? A cat.',
-        'We need the key. Boss, I\'m not volunteering.', 'The seagull has the key? Fine. I\'ll ask politely.', 'Towel on its face. Not mine. Hers. Phew.', 'The mannequin looks calm. In a towel. Like a spa.'],
+        'We need the key. Boss, I\'m not volunteering.', 'It wants a face. Or a towel. Not my towel.', 'Towel on its face. Not mine. Hers. Phew.', 'The mannequin looks calm. In a towel. Like a spa.'],
       ['I\'m fine. Just looking the other way.', 'Mannequin. Goodnight. Don\'t move.']]),
   ...pools('firstaid', 'showers',
     [['First aid. I know this. Don\'t ask how I know.', 'A white box with a cross. Very serious. Very me.', 'Plasters, scissors, tape. Ready for Mikkel.'],
       [      'First aid box. Full. Of plasters. Good.', 'One plaster used. Not me. Guess who.', 'The box is full. Almost. Mikkel needs more.',
-              'After the storm: two plasters. Both for Mikkel.', 'Plasters. Bandages. Tape. The camp\'s hospital.', 'Practice makes perfect. I practised. On a towel.', 'Last day. Clean box. Clean camp.'],
+              'After the storm: two plasters. Both for Mikkel.', 'Still locked. Key? Where is the key?', 'Practice makes perfect. I practised. On a towel.', 'Last day. Clean box. Clean camp.'],
       ['First aid at night. Don\'t need it. Hope.', 'The box is sleeping. Good.']],
     [['Plasters! For when I fall off ladders.', 'Boss knows how it works. I know where it hurts.', 'I\'ve used the plaster. Twice.'],
       ['The box has a heart. A little cross. A heart.',       'I took one plaster. Little scratch. Tiny.', 'I need a bigger plaster. Look at this bruise.',
-              'Two plasters. The storm hit me. A bit.', 'First aid, boss. In case of boars.', 'First aid, boss. In case of boars. Again.', 'The box is nearly empty. Healthy week.'],
+              'Two plasters. The storm hit me. A bit.', 'The seagull has the key? Fine. I\'ll ask politely.', 'First aid, boss. In case of boars. Again.', 'The box is nearly empty. Healthy week.'],
       ['I\'ll be fine. Probably.', 'Plaster-ready. Goodnight.']]),
   ...pools('sledgehammer', 'showers',
     [['The sledgehammer. Big. Ugly. Not mine.', 'I\'d spin if I held it. I\'ve seen it.', 'This is the hammer for the boulder. Not for me.'],
@@ -83,4 +96,4 @@ export const SHOWERS_LINES = [
       ['Sledgehammer, ready. Where\'s the boulder?', 'Day two: boulder day. I got this.', 'Hammer stays in. Rain and rust. Right.',
         'The hammer helped the pier. A bit. Just a bit.', 'I put the hammer away. In its place. Look at me.', 'It\'s done. Hammer retired. For now.', 'Festa day. No hammering. Just carrying.'],
       ['The hammer rests. So do I.', 'Night, hammer. Thanks.']]),
-];
+].map(l => (GATES[l.id] ? { ...l, ...GATES[l.id] } : l));

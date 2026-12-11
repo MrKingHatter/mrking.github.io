@@ -2,6 +2,7 @@
 import { distToBox, boxOf } from './model.js';
 import { placeThing, dropAt, clearHeld } from './orders.js';
 import { walkMikkel } from './walk.js';
+import { nearestWalkable } from './nav.js';
 
 const CARRY_REACH = 24;
 
@@ -112,6 +113,16 @@ export function carryFeature(o = {}) {
         const wob = Math.sin(g.t * 5) * 2;
         k.x = s.x - s.fx * 26 + wob;
         k.y = s.y - s.fy * 26 + Math.cos(g.t * 5);
+        // his end stays on walkable ground: behind her, else at her side, else nearer (audit d7: he stood inside the
+        // festa table on the cake carry)
+        if (!m.mask.fits(k.x, k.y)) {
+          const alt = [[-s.fy * 26, s.fx * 26], [s.fy * 26, -s.fx * 26], [-s.fx * 14, -s.fy * 14]]
+            .map(([dx, dy]) => ({ x: s.x + dx, y: s.y + dy })).find(p => m.mask.fits(p.x, p.y)) || nearestWalkable(m.mask, k.x, k.y, 24);
+          if (alt) {
+            k.x = alt.x;
+            k.y = alt.y;
+          }
+        }
         crate.x = (s.x + k.x) / 2 - crate.w / 2;
         crate.y = (s.y + k.y) / 2 - crate.h;
         return true;

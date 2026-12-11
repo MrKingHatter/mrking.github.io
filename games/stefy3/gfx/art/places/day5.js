@@ -29,3 +29,26 @@ export function makePierPosts() {
   s.outline();
   return s;
 }
+
+/** Her broom (day 5's leaves, held in her 'use' pose): a long handle, a straw head. */
+export function makeBroom() {
+  const s = spr(6, 18);
+  s.rect(2, 0, 1, 12, P.W1);
+  s.rect(1, 12, 4, 2, P.GOLD_D);
+  s.rect(0, 14, 6, 4, P.GOLD);
+  s.set(1, 17, P.GOLD_D);
+  s.set(4, 17, P.GOLD_D);
+  s.outline();
+  return s;
+}
+
+/** Her garden shears (day 5's bramble): two grey blades open over red handles. */
+export function makeShears() {
+  const s = spr(10, 10);
+  s.rect(4, 0, 1, 5, P.ST1);
+  s.rect(6, 0, 1, 5, P.ST2);
+  s.rect(3, 5, 2, 5, P.CHAR_E);
+  s.rect(6, 5, 2, 5, P.T3);
+  s.outline();
+  return s;
+}

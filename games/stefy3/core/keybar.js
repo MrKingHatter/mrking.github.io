@@ -101,8 +101,12 @@ export function keybarModel(g, target) {
       else if (out.type === 'none' && target.type === 'zone' && m.zones.get(target.id)?.kind === 'sea') items.push({ key: 'Space', text: `put ${t} down` });
       // to a guest it is a gift, not a put (blind D9-full-02: "put Emma's chair on Emma")
       else if (target.type === 'person') items.push({ key: 'Space', text: `give ${t} to ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: 'give' });
-      // her wrong try says so, like "do the shower yourself" with empty hands
-      else items.push({ key: 'Space', text: `put ${t} on ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: `put ${t}` });
+      // her wrong try says so, like "do the shower yourself" with empty hands; a tool says what it does ("fix")
+      else {
+        const tv = m.objects.get(s.carrying)?.verb;
+        const self = out.type === 'disaster' ? ' yourself' : '';
+        items.push(tv ? { key: 'Space', text: `${tv} ${name} with ${t}${self}`, short: `${tv} it` } : { key: 'Space', text: `put ${t} on ${name}${self}`, short: `put ${t}` });
+      }
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
     else if (target.type === 'mikkel' && g.hints.canTalk(g)) items.push({ key: 'Space', text: 'talk to Mikkel', short: 'talk' });
     else if (o?.id === g.porchId && g.dusk?.phase === 'toPorch') items.push({ key: 'Space', text: 'sit with Mikkel (end the day)', short: 'sit down' });

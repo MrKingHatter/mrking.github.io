@@ -77,8 +77,8 @@ export function dropAt(g, thingId, x, y) {
 }
 
 /** His answer to a pair that goes nowhere: the job's own word, else whose it is or where it goes, else a refusal. */
-function refuseLine(g, thing) {
-  const own = g.jobs.elsewhere('M', thing);
+function refuseLine(g, thing, place) {
+  const own = g.jobs.elsewhere('M', thing) || g.jobs.early('M', thing, place);
   if (own) return own;
   if (placeFor(g, thing, 'S') && !placeFor(g, thing, 'M')) return 'w_right_S';
   const goes = placeFor(g, thing, 'M');
@@ -190,7 +190,7 @@ export function pressE(g, target) {
   const out = g.jobs.evaluate('M', thing, place);
   if (out.type === 'none') {
     faceStefy(g);
-    g.say(refuseLine(g, thing), 'reply', 'M');
+    g.say(refuseLine(g, thing, place), 'reply', 'M');
     // seen on his icon for a moment: this pair goes nowhere, the thing stays held
     g.refusedAt = g.t;
     g.ev('refusal', thing + '>' + place.id);
@@ -368,7 +368,7 @@ function finishOrder(g, o) {
   // a place he was sent to whose step is done meanwhile (the planks laid twice) is no refusal: nothing is said
   else if (o.kind !== 'use') {
     faceStefy(g);
-    g.say(refuseLine(g, o.thing), 'work', 'M');
+    g.say(refuseLine(g, o.thing, o.place), 'work', 'M');
   }
 }
 

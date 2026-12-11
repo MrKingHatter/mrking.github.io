@@ -25,15 +25,18 @@ export const ZONES_D2 = [
 
 // Day 4's two new pitches on the lower lawn (job 18: Liiv's, and one more for Charmie); only day 4 on loads them (boot.js)
 export const ZONES_D4 = [
-  { id: 'pitch8', name: 'pitch 8', rect: [15.6, 25.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  // the guests (Liiv first, brambuska and Charmie on her right: core/day4.js) stand off the tent, never on it or at the
+  // spots he holds it from (audit d4): pitch 8's above it, pitch 9's right of it, toward its pine
+  { id: 'pitch8', name: 'pitch 8', rect: [15.6, 25.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [8, -16] },
   // pitch 9's guests stand clear of the lane under pitch 7's tent, so whoever comes to Charmie has room by the passage (D9 C9)
-  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [40, 30] },
+  { id: 'pitch9', name: 'pitch 9', rect: [19.6, 26.3, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [46, 30] },
 ];
 
-// Day 5's two new pitches (job 26: the French guest's, and one more): on the lower lawn's east end and the lawn by the
-// sign; only day 5 on loads them (boot.js)
+// Day 5's two new pitches (job 26: the French guest's, and one more): on the lower lawn's south-east corner, nearest
+// the sea (its card says so; audit d5: it stood farthest from it), and the lawn by the sign; only day 5 on loads them
+// (boot.js). Pitch 10's guests stand above its tent, off pitch 7's
 export const ZONES_D5 = [
-  { id: 'pitch10', name: 'pitch 10', rect: [25.6, 22.6, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
+  { id: 'pitch10', name: 'pitch 10', rect: [27.0, 26.9, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [26, -6] },
   { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper', tent: TENT },
 ];
 

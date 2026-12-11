@@ -3,11 +3,11 @@ import { pools } from './lines-pools.js';
 
 export const GATE_LINES = [
   ...pools('sign', 'gate',
-    [['C_MP_NG ST_FY. I can still read it. Barely.', 'My name on a sign. Mine. Remember that.', 'Sign, hang straighter. I\'m watching you.'],
+    [['C_MP_NG ST_FY. I can still read it. Barely.', 'My name on a sign. Mine. Remember that.', 'Sign, hang straight. I\'m watching you.'],
       ['Another letter gone. Rude. Who takes them?', 'Camping Stefy. With holes. Like Mikkel\'s plans.', 'The wind took three more. The wind is fired.',
         'Three letters to find. I like treasure. Mikkel, go.', 'Almost whole. A smile with one tooth gone.', 'It\'s lit! Stefy, in lights. Finally.'],
       ['At night it needs lights. Soon. Very soon.', 'Even in the dark, it\'s mine.']],
-    [['I could be the missing E. I\'m skinny enough.', 'It\'s crooked. Mostly on purpose.', 'I measured twice. Still crooked. Her style.'],
+    [['I could be the missing E. I\'m skinny enough.', 'It hangs straight. I checked. With one eye.', 'I measured twice. Still straight. My style.'],
       ['Another letter fell. Not me. I swear.', 'I could glue them. If someone found the glue.', 'Don\'t look at me. The wind did it.',
         'Pine, roof, chair. I take the roof. Obviously.', 'Nearly done. Don\'t tell the sign. It gets proud.', 'Stefy, in lights. About time someone said it.'],
       ['I\'ll check it again tomorrow, boss.', 'Dark sign. Still the best camp I know.']]),

@@ -32,8 +32,8 @@ const GUEST_RECALLS = [
 // the week's marks on the map (M8): her look and his at the festa, one each
 const MARKS = [
   ['sign', 'The sign. Every letter, and lit tonight.', 'Day one it said C_MPEGGIO. Look now.'],
-  ['lights', 'His string lights. Day one. Still up. Still crooked.', 'I hung those. Taller than 170, see.'],
-  ['tent', 'Emma\'s tent. Still a little crooked.', 'Pitched by me. The sea never got it again.'],
+  ['lights', 'His string lights. Day one. Still up. Still blinking.', 'I hung those. Taller than 170, see.'],
+  ['tent', 'Emma\'s tent. Still standing. Still dry.', 'Pitched by me. The sea never got it again.'],
   ['shower', 'The shower works since day one. Mostly.', 'Fixed with a wrench and two tries.'],
   ['wordboard', 'The word board. Full of everybody\'s words.', 'Bølle, bolle, boble. All there.'],
   ['cairn', 'The cairn where the boulder was. The beach is ours.', 'I broke that boulder. With style.'],
@@ -67,7 +67,7 @@ export const DAY7 = {
   flowerPick: 'flower7_pick',
   guests: [],
   // Emma behind her tent: the sand in front of it is the way to his fireworks (d7 gate: the two of them squeezed past her)
-  cast: { emma: 'emmaBack', cyclist: 'cyclistPitch' },
+  cast: { emma: 'emmaFesta', cyclist: 'cyclistPitch' },
   startTime: 'noon',
   // the festa's own tune all day and into the evening; the lookout at night keeps the night's
   music: { noon: 'festa', dusk: 'festa' },
@@ -81,13 +81,15 @@ export const DAY7 = {
     // only when day 5 left the cliff path: he lifts the rocks, she cuts the bramble (core/day7.js marks it done otherwise)
     { id: 'j36a', area: 'upper', need: 'rock', clue: 'weight', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'cliffRocks', dur: 1.5, hint: 'h7_j36ar', recall: 'r7_j36ar' },
-        { who: 'S', kind: 'use', place: 'bramble', dur: 1.5, say: ['j36a_b'], hint: 'h7_j36ab', recall: 'r7_j36ab' }],
+        { who: 'S', kind: 'use', place: 'bramble', dur: 1.5, tool: 'shears', say: ['j36a_b'], hint: 'h7_j36ab', recall: 'r7_j36ab' }],
       wrong: {}, notYours: { S: 'w7_rocks_s', M: 'w7_bramble_m' }, builds: ['lookout'], done: 'j36a_done', hint: 'h7_j36a', recall: 'r7_j36a', talk: ['t7_j36a'] },
     // the stage: he lays the last planks, she puts the flowers up, he hangs the festa lights on it
     { id: 'j36', area: 'oleander', need: 'lights', clue: 'up', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stage', dur: 2, hint: 'h7_j36p', recall: 'r7_j36p' },
         { who: 'S', kind: 'use', place: 'stage', dur: 1.5, say: ['j36_f'], hint: 'h7_j36f', recall: 'r7_j36f' },
         { who: 'M', kind: 'pair', thing: 'festaLights', place: 'stage', dur: 3, hint: 'h7_j36l', recall: 'r7_j36l' }],
+      // his lights at the stage before the planks and her flowers: he says what comes first (audit d7)
+      early: { M: 'w7_lights_early' },
       wrong: {}, notYours: { S: 'w7_stage_s', M: 'w7_stage_m' }, builds: ['stageFull'], done: 'j36_done', hint: 'h7_j36', recall: 'r7_j36', talk: ['t7_j36'] },
     // the festa dinner: she cooks (him at the stove is the cream again), he carries the pot to the festa table
     { id: 'j37', area: 'bar', need: 'pot', clue: 'hand', owner: 'T',
@@ -187,6 +189,7 @@ export const DAY7 = {
     line('w7_bramble_m', 'M', 'The bramble is yours, boss. Your careful hands.', WORK),
     line('w7_stage_s', 'S', 'His step first. E: Mikkel does it.', WORK),
     line('w7_stage_m', 'M', 'The flowers are yours, boss. Space.', WORK),
+    line('w7_lights_early', 'M', 'Not yet, boss. Planks first, then your flowers.', WORK),
     line('w7_fire_s', 'S', 'Fireworks are his. E. I watch from far away.', WORK),
     line('w7_solo', 'S', 'This cake is huge. Mikkel! E, together.', WORK),
     line('w7_far', 'S', 'Mikkel, come! The other side of the cake.', WORK),

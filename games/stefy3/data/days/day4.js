@@ -123,8 +123,9 @@ export const DAY4 = {
   starLines: { guests: 'st4_guests', flower: 'st4_flower', together: 'st4_together' },
 
   ambient: [
-    { id: 'amb4_bram', since: 'j18', reply: 'amb4_bram_s' },
-    { id: 'amb4_emma', area: 'cove' },
+    // rain lines wait for the storm (audit d4: "Just rain" in the sunny morning)
+    { id: 'amb4_bram', since: 'j18', after: 'storm', reply: 'amb4_bram_s' },
+    { id: 'amb4_emma', area: 'cove', after: 'storm' },
     { id: 'amb4_cyc', since: 'j19' },
     ...OVERHEARD_AMBIENT[4],
   ],
@@ -152,6 +153,7 @@ export const DAY4 = {
     line('w4_toohigh', 'S', 'Too high. Mikkel, lift me up?', WORK),
     line('w4_peg', 'S', 'Pegged! Stay, tent.', WORK),
     line('w4_hold', 'M', 'Got it. I hold, you peg, boss.', WORK),
+    line('w4_noreach', 'M', 'I can\'t get round to that tent, boss.', WORK),
     line('w4_letgo', 'M', 'I let go. It is flying again.', WORK),
     line('w4_calm', 'S', 'It is calm now. No pegs needed yet.', WORK),
     line('w4_holdwarn', 'S', 'Windy! Mikkel holds it. Space again: I hold it myself.', WORK),
@@ -183,7 +185,7 @@ export const DAY4 = {
     line('h4_j18', 'M', '...Liiv and brambuska, at reception?', WORK),
     line('h4_j19', 'M', '...the tents, on the new pitches? I hold, you peg.', WORK),
     line('h4_j19a', 'M', '...Liiv\'s tent, on the lower lawn? I hold, you peg.', WORK),
-    line('h4_j19b', 'M', '...the dog\'s tent, pitch 8, on the lower lawn?', WORK),
+    line('h4_j19b', 'M', '...the dog\'s tent, beside Liiv\'s, on the lower lawn?', WORK),
     line('h4_j20', 'M', '...a pillow for Charmie, Liiv\'s dog? Somewhere by the porch bench.', WORK),
     line('h4_j20_held', 'M', '...that pillow, to Charmie the dog, at Liiv\'s tent?', WORK),
     line('h4_j21', 'M', '...the storm lamp? Take it to the cove rock.', WORK),
@@ -231,7 +233,8 @@ export const DAY4 = {
     // from the thunder to the pillow she says what she wants
     line('charmie_need', 'charmie', 'Wuff. She wants a pillow.', { ...GUEST, obj: 'charmie', since: 'j19', until: 'j20' }),
     line('charmie_thanks', 'charmie', 'Wuff. Soft pillow. Good.', { ...GUEST, obj: 'charmie', since: 'j20' }),
-    line('emma_chat_d4', 'emma', 'Rain on the tent. Best sleep sound.', { ...GUEST, obj: 'emma' }),
+    line('emma_chat_d4_am', 'emma', 'Windy night. My tent held. Mostly.', { ...GUEST, obj: 'emma', until: 'j19' }),
+    line('emma_chat_d4', 'emma', 'Rain on the tent. Best sleep sound.', { ...GUEST, obj: 'emma', since: 'j19' }),
     line('cyclist_chat_d4', 'cyclist', 'Che vento! La mia bici vola.', { ...GUEST, obj: 'cyclist', tags: ['lang:it'] }),
     // the day's new things (Space and E)
     line('o_birdNest_s', 'S', 'Three tiny eggs. Nobody panic.', OBJ('birdNest')),

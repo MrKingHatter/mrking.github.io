@@ -1,5 +1,9 @@
 /** pitches.js - which pitch has a tent up: read by the pitches' art and by the walk mask, so a drawn tent is solid */
 import { DAY2 } from '../data/days/day2.js';
+import { DAY5 } from '../data/days/day5.js';
+
+// the check-ins of the days before (a guest keeps that day's tent all week: audit d7, the French tent gone on day 7)
+const WEEK_CHECKINS = { ...DAY2.checkins, ...DAY5.checkins };
 
 /**
  * The tent standing on a pitch zone, as the index into the tent colours (the guest's from their check-in; a guest checked
@@ -8,7 +12,7 @@ import { DAY2 } from '../data/days/day2.js';
 export function pitchTent(g, zoneId) {
   if (zoneId === 'pitch2') return g.m.built.has('cyclistPitch') ? 0 : -1;
   const guest = Object.keys(g.checkins || {}).find((k) => g.checkins[k] === zoneId);
-  const tent = guest ? (g.day.checkins?.[guest] || DAY2.checkins[guest])?.tent : undefined;
+  const tent = guest ? (g.day.checkins?.[guest] || WEEK_CHECKINS[guest])?.tent : undefined;
   return tent === undefined || tent < 0 ? -1 : tent;
 }
 

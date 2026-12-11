@@ -4,7 +4,8 @@ import { CampGame, EDGE_SHOW_S } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
 import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
-import { facingOf, blitInto } from '../gfx/sprites.js';
+import { facingOf, blitInto, pixelOf } from '../gfx/sprites.js';
+import { PALETTE } from '../gfx/palette.js';
 import { drawText, textWidth } from '../core/font.js';
 import { boxOf, refName, areaAt, areaName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
@@ -14,6 +15,7 @@ import { hasDay } from '../data/days/index.js';
 import { readTime } from '../data/pacing.js';
 import { CampSound } from '../core/sound.js';
 import { END_FADE_S } from '../core/daytime.js';
+import { darkNow } from '../core/day6.js';
 
 const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
@@ -57,6 +59,8 @@ const FIREWORKS = [[41, 35.5, 236, 70], [45, 34.5, 280, 58], [38.5, 36.5, 200, 8
 const FIREWORK_GAP_S = 2.4;
 // over the cove the bursts are drawn this many times their art (blind d7-1c: a few tiny sparks, easy to miss)
 const FIREWORK_NEAR_SCALE = 2;
+// a big thing carried by the two of them is drawn this far above the ground between their feet (at their hands)
+const CARRY_LIFT_PX = 12;
 
 /** The part of rect a inside rect b, or null. */
 /** A solid arrowhead with a dark rim: base centred on (px, py), tip toward ang; `k` scales it (1 = 8 long, 10 wide). */
@@ -296,7 +300,9 @@ export class CampScene extends Scene {
     this._prev.set(id, { x: a.x, y: a.y, movedAt });
     const moving = movedAt >= 0 && g.t - movedAt < 0.15;
     // carrying: the walk with the arms up holding it ('carry'), standing still 'hold'
-    const action = a.pose || (sit ? 'sit' : a.carrying ? (moving ? 'carry' : 'hold') : moving ? 'walk' : 'idle');
+    let action = a.pose || (sit ? 'sit' : a.carrying ? (moving ? 'carry' : 'hold') : moving ? 'walk' : 'idle');
+    // his torch is in his hand while the night shift is dark (audit d6: the light came from his empty hands)
+    if (id === 'mikkel' && g.day?.nightShift && darkNow(g) && (action === 'walk' || action === 'idle')) action = action === 'walk' ? 'torchWalk' : 'torch';
     const f = actorFrame(id, action, facingOf(a.fx, a.fy), g.t);
     if (!f) {
       this._drawActor(ctx, a.x, a.y, a.w, a.h, shade(color, g.time, this._lights, a.x, a.y), name, tx, ty, a.pose, sit, facing);
@@ -345,7 +351,9 @@ export class CampScene extends Scene {
     const f = actorFrame(id, action, facingOf(a.fx, a.fy), 0);
     const at = this._feet(g, a, this._prev.get(id)?.along);
     const r = f ? { x: at.x - f.ax, y: at.y - f.ay, w: f.sprite.w, h: f.sprite.h } : { x: Math.round(a.x - a.w / 2), y: Math.round(a.y - a.h), w: a.w, h: a.h };
-    const c = a.carrying ? this._carriedAt(g, id, a, g.m.objects.get(a.carrying)) : null;
+    const held = a.carrying && g.m.objects.get(a.carrying);
+    // a big thing carried together is not in her hands (drawn between the two of them)
+    const c = held && !(held.big && g.features.find(f => f.id === 'carry')?.carrying) ? this._carriedAt(g, id, a, held) : null;
     if (!c) return r;
     const x0 = Math.min(r.x, c.x);
     const y0 = Math.min(r.y, c.y);
@@ -474,9 +482,23 @@ export class CampScene extends Scene {
     }
     // a carried thing is drawn with its carrier, so whatever stands in front of the carrier is in front of it too
     const s = m.stefy;
+    // a big thing carried together is drawn where it is, between the two of them, not on her head (audit d5/d7: the
+    // beam and the cake rode on her head while he walked behind empty-handed)
+    const big = s.carrying && m.objects.get(s.carrying);
+    const together = !!big?.big && !!g.features.find(f => f.id === 'carry')?.carrying;
+    if (together) {
+      const art = objectFrame(big, g);
+      if (art) {
+        // held at their hands' height, not lying at their feet
+        const at = this._artAt(big, art);
+        at.y -= CARRY_LIFT_PX;
+        drawables.push({ y: big.y + big.h, rect: { x: at.x, y: at.y, w: art.sprite.w, h: art.sprite.h }, draw: () => this._sprite(ctx, art.sprite, at.x, at.y, tx, ty) });
+      }
+    }
     drawables.push({ y: s.y, id: 'stefy', rect: this._actorRect(g, 'stefy', s), draw: () => {
       this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit);
-      if (s.carrying) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
+      if (s.carrying && !together) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
+      this._tool(ctx, g, s, tx, ty);
     } });
     const k = m.mikkel;
     if (k.present) {
@@ -690,6 +712,38 @@ export class CampScene extends Scene {
       return;
     }
     drawBox(ctx, tx(a.x - o.w / 2), ty(a.y - a.h - o.h + 4), o.w, o.h, COLORS.thing);
+  }
+
+  /**
+   * The stars chip's flower in the colour of the flower hidden today (playtest 2: it stayed pink while the day's flower was
+   * a blue tulip or a white daisy): its petals recoloured, the centre and stem kept; the plain icon without one.
+   */
+  _flowerIcon(g, base) {
+    const hex = g.m.objects.get(g.day?.hiddenFlower)?.bloom;
+    if (!hex) return base;
+    this._flowerIcons ||= new Map();
+    if (!this._flowerIcons.has(hex)) {
+      const n = parseInt(hex.slice(1), 16);
+      const dark = (((n >> 16) & 255) * 0.7) << 16 | (((n >> 8) & 255) * 0.7) << 8 | ((n & 255) * 0.7);
+      const swap = new Map([[pixelOf(PALETTE.OL_PINK), pixelOf(n)], [pixelOf(PALETTE.OL_DARK), pixelOf(dark)]]);
+      const px = base.px.map(p => swap.get(p) ?? p);
+      this._flowerIcons.set(hex, { ...base, px, data: new Uint8ClampedArray(px.buffer) });
+    }
+    return this._flowerIcons.get(hex);
+  }
+
+  /** The tool her step names (`tool`: day 5's broom and shears) in her hand while she works it (audit d5: she swept with empty hands). */
+  _tool(ctx, g, s, tx, ty) {
+    const tool = s.busy?.kind === 'use' && s.busy.step?.tool;
+    const art = tool && getArt('obj:tool' + tool[0].toUpperCase() + tool.slice(1));
+    if (!art?.frames?.length) return;
+    // a stroke to and fro on the sweep, the shears snipping up and down
+    const sp = art.frames[0];
+    const [ax, ay] = anchorOf(art, sp);
+    const side = s.fx < 0 ? -1 : 1;
+    const sway = Math.round(Math.sin(g.t * 9) * 2);
+    const at = this._feet(g, s, false);
+    this._sprite(ctx, sp, at.x + side * 7 + (tool === 'broom' ? sway : 0) - ax, at.y - (tool === 'broom' ? 1 : 8 + Math.abs(sway)) - ay, tx, ty);
   }
 
   /** A disaster's 'scene:<id>' piece, looped from its start, at its def's actor ('S', 'M') or moved thing / guest id. */
@@ -999,7 +1053,8 @@ export class CampScene extends Scene {
       for (const i of icons) {
         // a star still to earn is drawn faint
         ctx.globalAlpha = i.on ? 1 : 0.45;
-        drawIcon(ctx, i.ic, ix, 3 + Math.floor((12 - i.art.h) / 2));
+        if (i.ic === 'flower') ctx.drawImage(spriteCanvas(this._flowerIcon(g, i.art)), ix, 3 + Math.floor((12 - i.art.h) / 2));
+        else drawIcon(ctx, i.ic, ix, 3 + Math.floor((12 - i.art.h) / 2));
         ctx.globalAlpha = 1;
         ix += i.art.w + 3;
       }

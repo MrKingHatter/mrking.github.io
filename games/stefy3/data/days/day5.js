@@ -43,9 +43,9 @@ export const DAY5 = {
     // the storm's mess: his two branches (E, he hauls), her two leaf heaps (Space, she sweeps), in any order (core/day5.js)
     { id: 'j23', area: 'upper', need: 'broom', clue: 'hand', owner: 'T', anyOrder: true,
       steps: [{ who: 'M', kind: 'use', place: 'mess1', dur: 1.2, hint: 'h5_j23a' },
-        { who: 'S', kind: 'use', place: 'mess2', dur: 2, hint: 'h5_j23b' },
+        { who: 'S', kind: 'use', place: 'mess2', dur: 2, tool: 'broom', hint: 'h5_j23b' },
         { who: 'M', kind: 'use', place: 'mess3', dur: 1.2, hint: 'h5_j23c' },
-        { who: 'S', kind: 'use', place: 'mess4', dur: 1, hint: 'h5_j23d' }],
+        { who: 'S', kind: 'use', place: 'mess4', dur: 1, tool: 'broom', hint: 'h5_j23d' }],
       wrong: {}, notYours: { S: 'w5_branch', M: 'w5_leaves' }, builds: [], done: 'j23_done', hint: 'h5_j23', recall: 'r5_j23', talk: ['t5_j23'] },
     // the pier: the beam carried together to the pier (E, she steers), her planks in order (Space), his nails (E);
     // his nails before her planks is the wobbly pier
@@ -82,7 +82,7 @@ export const DAY5 = {
       hint: 'h5_j29', recall: 'r5_j29', talk: ['t5_j29'] },
     // optional: the cliff steps (her shears on the bramble, his arms on the rocks, either first): the lookout opens
     { id: 'q5cliff', area: 'upper', need: 'rock', clue: 'weight', owner: 'T', anyOrder: true, optional: true,
-      steps: [{ who: 'S', kind: 'use', place: 'bramble', dur: 1.5, hint: 'h5_q5b' }, { who: 'M', kind: 'use', place: 'cliffRocks', dur: 1.5, hint: 'h5_q5r' }],
+      steps: [{ who: 'S', kind: 'use', place: 'bramble', dur: 1.5, tool: 'shears', hint: 'h5_q5b' }, { who: 'M', kind: 'use', place: 'cliffRocks', dur: 1.5, hint: 'h5_q5r' }],
       wrong: {}, notYours: { S: 'w5_rocks', M: 'w5_bramble' }, builds: ['lookout'], done: 'q5_done', hint: 'h5_q5', recall: 'r5_q5', talk: ['t5_q5'] },
   ],
 
@@ -230,8 +230,8 @@ export const DAY5 = {
     line('h5_j25a', 'M', '...Liiv\'s tent, the green one? E on it: I pitch it.', WORK),
     line('h5_j25am', 'M', '...Liiv\'s tent, the green one? E on it: I pitch it.', WORK),
     line('h5_j25as', 'M', '...Liiv\'s tent is pitched. Space: your pegs.', WORK),
-    line('h5_j25b', 'M', '...Charmie\'s tent, the yellow one? E on it: I pitch it.', WORK),
-    line('h5_j25bm', 'M', '...Charmie\'s tent, the yellow one? E on it: I pitch it.', WORK),
+    line('h5_j25b', 'M', '...Charmie\'s tent, the blue one? E on it: I pitch it.', WORK),
+    line('h5_j25bm', 'M', '...Charmie\'s tent, the blue one? E on it: I pitch it.', WORK),
     line('h5_j25bs', 'M', '...Charmie\'s tent is pitched. Space: your pegs.', WORK),
     line('h5_j26', 'M', '...the French guest, at reception? Space: check in.', WORK),
     line('h5_j27', 'M', '...your letters? M in the pine, P on reception\'s west post, G by a bench.', WORK),

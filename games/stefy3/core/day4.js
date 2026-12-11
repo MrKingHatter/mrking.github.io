@@ -26,6 +26,8 @@ const LETTERS = ['fallenM', 'fallenP', 'fallenG'];
 const MESS = ['mess1', 'mess2', 'mess3', 'mess4'];
 // a plant in her hands goes on the small table from this far (the door's step is the nearest ground)
 const SHELF_REACH = 36;
+// he holds a tent only with his feet this near its box
+const HOLD_REACH = 26;
 
 /** Where a storm tent stands: on Liiv's pitch (A) or the other new one (B), sway aside (day 5 pitches them again there). */
 export function tentHome(g, id) {
@@ -35,6 +37,21 @@ export function tentHome(g, id) {
   const o = g.m.objects.get(id);
   if (!z || !o) return null;
   return { x: Math.round(z.x + z.w / 2 - o.w / 2 + 3), y: Math.round(z.y + z.h - o.h - 3) };
+}
+
+/** The storm tents stay up for the rest of the week once Liiv checked in (audit d7: gone on day 7); true when one changed. */
+export function keepStormTents(g) {
+  let changed = false;
+  for (const id of TENTS) {
+    const o = g.m.objects.get(id);
+    const home = g.checkins?.liiv && tentHome(g, id);
+    if (!o || !home) continue;
+    if (!o.visible || o.x !== home.x || o.y !== home.y) changed = true;
+    o.visible = true;
+    o.x = home.x;
+    o.y = home.y;
+  }
+  return changed;
 }
 
 function day4Feature() {
@@ -94,8 +111,9 @@ function day4Feature() {
       const m = g.m;
       const storm = this._storm(g);
       const j21 = g.jobs.get('j21');
-      // the saved rose stands on the reception table today; it is in the bar's vase from day 5 (playtest 2: two roses at once)
-      const want = { roseVase: false, driftwood: storm };
+      // the saved rose stands on the reception table today; it is in the bar's vase from day 5 (playtest 2: two roses at once);
+      // no ladder at the pine today: the nest is "too high" and he lifts her (audit d4)
+      const want = { roseVase: false, driftwood: storm, ladder: false };
       for (const id of HIDE_D3) want[id] = false;
       for (const id of [...LETTERS, ...MESS]) want[id] = storm;
       for (const id of TENTS) want[id] = !!g.checkins.liiv && m.done.has('j18');
@@ -276,8 +294,8 @@ function day4Feature() {
       return true;
     },
 
-    /** Where he holds a tent from: the nearest of the spots round it that he has a way to. */
-    _holdStand(g, tent) {
+    /** Where he holds a tent from: the nearest of the spots round it that he has a way to (`skip`: the next ones, when that failed). */
+    _holdStand(g, tent, skip = 0) {
       const m = g.m;
       const k = m.mikkel;
       const base = standPoint(m, { type: 'obj', id: tent });
@@ -289,7 +307,7 @@ function day4Feature() {
         .map(c => c && nearestWalkable(m.mask, c.x, c.y, 3))
         .filter(p => p && distToBox(p.x, p.y, b) <= 22 && findPath(m.mask, k, p));
       spots.sort((a, c) => Math.hypot(a.x - k.x, a.y - k.y) - Math.hypot(c.x - k.x, c.y - k.y));
-      return spots[0] || base;
+      return spots[skip] || spots[0] || base;
     },
 
     drivesMikkel(g, dt) {
@@ -300,21 +318,31 @@ function day4Feature() {
         // a spot beside the tent he can walk to (the one below it may lie across the hedge: he stood there, 25 s, "holding")
         o.stand ||= this._holdStand(g, o.tent);
         const goal = o.stand;
-        if (!goal || walkMikkel(g, goal, dt) !== 'moving') {
-          o.phase = 'hold';
-          this.holding = o.tent;
-          this.sway[o.tent] = 0;
-          const b = boxOf(g.m, { type: 'obj', id: o.tent });
-          if (b) {
-            const dx = b.x + b.w / 2 - k.x;
-            const dy = b.y + b.h / 2 - k.y;
-            const l = Math.hypot(dx, dy) || 1;
-            k.fx = dx / l;
-            k.fy = dy / l;
+        if (goal && walkMikkel(g, goal, dt) === 'moving') return true;
+        // he holds only from beside the tent (audit d4: "Got it" from three tiles away): out of reach, another spot,
+        // then he says so and the order ends
+        const tb = boxOf(g.m, { type: 'obj', id: o.tent });
+        if (!tb || distToBox(k.x, k.y, tb) > HOLD_REACH) {
+          o.tries = (o.tries || 0) + 1;
+          if (o.tries < 3) {
+            k.path = null;
+            o.stand = this._holdStand(g, o.tent, o.tries);
+            return true;
           }
-          g.say('w4_hold', 'work', 'M');
-          this._sync(g);
+          k.order = null;
+          g.say('w4_noreach', 'work', 'M');
+          return true;
         }
+        o.phase = 'hold';
+        this.holding = o.tent;
+        this.sway[o.tent] = 0;
+        const dx = tb.x + tb.w / 2 - k.x;
+        const dy = tb.y + tb.h / 2 - k.y;
+        const l = Math.hypot(dx, dy) || 1;
+        k.fx = dx / l;
+        k.fy = dy / l;
+        g.say('w4_hold', 'work', 'M');
+        this._sync(g);
       }
       return true;
     },
@@ -333,7 +361,14 @@ function day4Feature() {
     },
 
     onJobDone(g, job) {
-      if (job.id === 'j18') this._sync(g);
+      if (job.id === 'j18') {
+        // at the pitch brambuska and Charmie stand on Liiv's right, the side the pitches leave free (zones.js)
+        for (const id of ['brambuska', 'charmie']) {
+          const p = g.m.people.get(id);
+          if (p) p.side = 1;
+        }
+        this._sync(g);
+      }
       if (job.id === 'j20') {
         const p = g.m.objects.get('pillow');
         if (p) p.carry = false;

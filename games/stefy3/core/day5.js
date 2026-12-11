@@ -410,6 +410,7 @@ export function day5Features() {
       // fix); E on the nest before the fight is still his way in (gullBoss)
       offer: false,
       ready: (g) => g.jobs.get('j29')?.state === 'open',
+      rests: (g) => g.jobs.get('j29')?.state === 'open',
       onWin: (g) => {
         const job = g.jobs.get('j29');
         if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);

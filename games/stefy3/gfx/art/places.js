@@ -13,7 +13,7 @@ import {
 } from './places/props.js';
 import { P, spr } from './places/kit.js';
 import {
-  makeTents, TENT_SET, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
+  makeTents, makeStormTent, TENT_SET, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
 } from './places/areas.js';
 import {
   makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
@@ -23,7 +23,7 @@ import {
 import { pitchTent } from '../../core/pitches.js';
 import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
-import { makeBeam, makePierPosts } from './places/day5.js';
+import { makeBeam, makePierPosts, makeBroom, makeShears } from './places/day5.js';
 import { makeTorchStand, makeKeyStash, makeTowel, makeFluff } from './places/day6.js';
 import { makeFestaLights, makeFestaTable, makeFestaPot, makeCake, makeFireworksBox, makeForgetMeNot } from './places/day7.js';
 
@@ -124,6 +124,7 @@ function registerDay2(registerArt) {
   registerArt('obj:penguin', { frames: [grid(['.xx.', 'xvvx', 'xOvx', 'xvvx', '.OO.'], { name: 'penguin' })] });
   registerArt('obj:gullNest', { frames: [makeNest()] });
   registerArt('obj:lowerPine', { frames: [makePines()[0]], bake: true });
+  registerArt('obj:shadePine', { frames: [makePines()[0]], bake: true });
   registerArt('obj:parasol', { frames: [makeUmbrella()] });
   registerArt('obj:sledgehammer', { frames: [makeSledgehammer()] });
   for (let i = 1; i <= 5; i++) registerArt('obj:bloom' + i, { frames: [BLOOM] });
@@ -171,11 +172,10 @@ function registerDay3(registerArt) {
 
 /** The day 4 layer's art (core/day4.js shows each by the day's state; a storm tent flaps while the wind has it). */
 function registerDay4(registerArt) {
-  const tents = makeTents();
   // day 4: flaps while the wind has it; day 5: flaps (saggy) until he pitches it again (blind d5-1b: it looked done)
   const flap = (g, o) => (g.features.find((f) => f.id === 'day4' || f.id === 'day5')?.flapping?.(g, o.id) ? 1 : 0);
-  registerArt('obj:stormTentA', { frames: [tents[6], tents[7]], frame: flap });
-  registerArt('obj:stormTentB', { frames: [tents[3], tents[4]], frame: flap });
+  registerArt('obj:stormTentA', { frames: makeStormTent('A'), frame: flap });
+  registerArt('obj:stormTentB', { frames: makeStormTent('B'), frame: flap });
   registerArt('obj:birdNest', { frames: [makeNest()] });
   registerArt('obj:pillow', { frames: [makePillow()] });
   registerArt('obj:stormLamp', { frames: [makeStormLamp(false), makeStormLamp(true)], frame: (g) => (g.m.done.has('j21') ? 1 : 0) });
@@ -190,9 +190,13 @@ function registerDay4(registerArt) {
 
 /** The day 5 layer's art (core/day5.js shows each by the day's state): the pier by its job, the carried things, the cliff path. */
 function registerDay5(registerArt) {
-  registerArt('obj:pier', { frames: [makePierPosts(), makePier(true), makePier(false)], bake: true,
-    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'pierWobbly') ? 1 : g.m.built.has('pier') ? 2 : 0) });
+  // posts; his wobbly mess; built; her planks laid and not yet nailed (audit d5: the planks changed nothing on screen)
+  registerArt('obj:pier', { frames: [makePierPosts(), makePier(true), makePier(false), makePier(false, true)], bake: true,
+    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'pierWobbly') ? 1 : g.m.built.has('pier') ? 2 : g.jobs.get('j24')?.steps[1]?.done ? 3 : 0) });
   registerArt('obj:beam', { frames: [makeBeam()] });
+  // the tool in her hands while she works a step that names one (data: a step's `tool`; scenes/camp.js)
+  registerArt('obj:toolBroom', { frames: [makeBroom()] });
+  registerArt('obj:toolShears', { frames: [makeShears()] });
   registerArt('obj:lanternCrates', { frames: [makeCrates()] });
   registerArt('obj:lanterns', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true,
     frame: (g) => (LIT_TIMES.has(g.time) ? 1 : 0) });
@@ -208,7 +212,12 @@ function registerDay5(registerArt) {
 
 /** The day 6 layer's art (core/day6.js shows each by the day's state): the shed, the mannequin, the bin, Tom's basket, the stage. */
 function registerDay6(registerArt) {
-  registerArt('obj:firstaid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true, frame: (g) => (g.m.built.has('shed') || g.jobs.get('j31')?.steps[1]?.done ? 1 : 0) });
+  // the sign's E gleams in the open shed between the lock and her taking it (audit d6: "something shiny" was never drawn)
+  registerArt('obj:firstaid', { frames: [makeFirstAid(false), makeFirstAid(true), makeFirstAid(true, true)], bake: true, frame: (g) => {
+    const st = g.jobs.get('j31')?.steps;
+    if (st?.[1]?.done && !st[2].done) return 2;
+    return g.m.built.has('shed') || st?.[1]?.done ? 1 : 0;
+  } });
   registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true, frame: (g) => (g.m.built.has('towelMannequin') ? 1 : 0) });
   registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true, frame: (g) => (g.m.built.has('binProof') ? 1 : 0) });
   registerArt('obj:tomBasket', { frames: [makeBasket(false), makeBasket(true)], bake: true, frame: (g) => (g.m.built.has('tomBasket') ? 1 : 0) });

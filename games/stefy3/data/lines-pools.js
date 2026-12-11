@@ -6,6 +6,13 @@ const DAYS = 7;
 // a text that names the festa belongs to day 7 whichever list it came from (a late list's 7th text is served as an any-day line)
 const festaDay = (text) => (/\bfesta\b/i.test(text) ? { day: DAYS } : {});
 
+// a day's line that names the rain or the storm fits from the storm's first job on (day 4: the storm comes after the nap;
+// audit d4: rain lines in the sunny morning); also the walk-and-talk and the guests' chatter. The check is
+// dev/camp/harness/class-checks.mjs
+const STORM_SINCE = { 4: 'j19' };
+const WEATHER = /\b(rain\w*|wet|puddles?|thunder|soaked|drips?|dripping|storm(?! (lamp|rose|once)))\b/i;
+export const weather = (day, text) => (STORM_SINCE[day] && WEATHER.test(text) ? { since: STORM_SINCE[day] } : {});
+
 // side: [any, days, eve]. any: 3 texts (served after the day's line); days: a text per day (7, or 6 for days 2-7 where
 // day 1's lines already exist in lines-camp.js); eve: 2 texts (dusk and night)
 const side = (obj, area, who, [any, days, eve]) => {
@@ -13,7 +20,7 @@ const side = (obj, area, who, [any, days, eve]) => {
   const base = { kind: 'object', area, obj };
   const first = DAYS - days.length + 1;
   return [
-    ...days.map((t, i) => line(`o_${obj}_${w}_d${first + i}`, who, t, { ...base, day: first + i })),
+    ...days.map((t, i) => line(`o_${obj}_${w}_d${first + i}`, who, t, { ...base, day: first + i, ...weather(first + i, t) })),
     ...any.map((t, i) => line(`o_${obj}_${w}_a${i + 1}`, who, t, { ...base, ...festaDay(t) })),
     ...eve.map((t, i) => line(`o_${obj}_${w}_e${i + 1}`, who, t, { ...base, time: 'eve' })),
   ];

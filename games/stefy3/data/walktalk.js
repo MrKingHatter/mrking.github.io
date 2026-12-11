@@ -3,12 +3,13 @@
  * Per area: any-day lines by speaker, evening lines, and a line per day. Each says something about the place or the day.
  */
 import { line } from './line.js';
+import { weather } from './lines-pools.js';
 
 // any: lines for any day; eve: dusk and night; days: one per day from `from` (day 1, or 2 for the lower ground)
 const area = (id, from, { S, M, eS, eM, dS, dM }) => {
   const out = [];
   const add = (who, texts, tag, o) => texts.forEach((t, i) => out.push(line(`wt_${id}_${who.toLowerCase()}_${tag}${i + 1}`, who, t,
-    { kind: 'walktalk', area: id, ...o(i) })));
+    { kind: 'walktalk', area: id, ...o(i), ...weather(o(i).day, t) })));
   add('S', S, 'a', () => ({ time: 'day' }));
   add('M', M, 'a', () => ({ time: 'day' }));
   add('S', eS, 'e', () => ({ time: 'eve' }));

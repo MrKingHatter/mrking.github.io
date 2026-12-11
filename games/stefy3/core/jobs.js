@@ -124,6 +124,14 @@ export class Jobs {
     return job ? job.elsewhere[who] : null;
   }
 
+  /** The line `who` says on bringing a job's thing to its place before its turn (the job's `early`), else null. */
+  early(who, thing, placeRef) {
+    if (!thing || !placeRef) return null;
+    const job = this.openJobs().find(j => j.early?.[who] && j.steps.some(s => !s.done && s.thing === thing && s.place === placeRef.id) &&
+      this.nextStep(j)?.thing !== thing);
+    return job ? job.early[who] : null;
+  }
+
   /** Marks a step done; finishes the job when it was the last one. */
   completeStep(job, step) {
     step.done = true;
@@ -195,9 +203,10 @@ export class Jobs {
       for (const id of def.why || []) g.say(id, 'needed', g.lineWho(id), null, d.conv);
       if (def.joke === 'chair') g.say('d_chair', 'work', 'M', null, d.conv);
       // the running jokes, said for sure: the game's first mix-up names the album (a blooper reel), each day's first fires
-      // him; it waits for a quiet moment, so it never holds up the exchange of her next step (Round 13's quick check-in)
+      // him; said right after the mess's own exchange, at the mess (audit d7: waiting for a quiet moment it came 25 s late,
+      // as he set the pot down, and held up the dinner's done line)
       const fired = firstEver ? 'd_album_first' : firstToday ? 'd_fired_' + this.day.day : null;
-      if (fired && this.day.day >= 1 && g.lines?.get(fired)) this.pendingSure = { id: fired, mess: disasterId, caption: def.caption };
+      if (fired && this.day.day >= 1 && g.lines?.get(fired)) g.say(fired, 'needed', 'S');
     } else {
       g.say('d_short', 'chatter', 'S', null, d.conv);
     }

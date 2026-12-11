@@ -6,11 +6,15 @@ import { pitchSpot } from './day2.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
 import { dropAt } from './orders.js';
 import { benchByStage } from './day6.js';
+import { keepStormTents } from './day4.js';
 
 const T = 16;
 // who walks beside whom at their pitch (px from the guest)
 const WITH = { joel: 'ollie', dutchWoman: 'dutchMan', liiv: 'brambuska', frenchGuest: 'ju' };
 const SIDE = [-18, 4];
+// the French guest's company stands on her right, the side pitch 10 leaves free (zones.js); Liiv's on her left (on her right
+// the row closed the lane to pitch 7: Mikkel walked through them, p2b gate d7 overlaps)
+const SIDE_OF = { frenchGuest: [18, 2] };
 // Charmie sits at Liiv's feet, the other side
 const CHARMIE_DX = 20;
 // Ricky's festa spot (tiles): at the bar's front, right of the stools. His days 3-6 spot at the yard's foot stood a body
@@ -83,7 +87,8 @@ function day7Feature() {
         if (!at) continue;
         put(p, at.x, at.y);
         const f = WITH[guest] && m.people.get(WITH[guest]);
-        if (f) put(f, at.x + SIDE[0], at.y + SIDE[1]);
+        const [sx, sy] = SIDE_OF[guest] || SIDE;
+        if (f) put(f, at.x + sx, at.y + sy);
         const dog = guest === 'liiv' && m.people.get('charmie');
         if (dog) put(dog, at.x + CHARMIE_DX, at.y + 6);
       }
@@ -133,7 +138,7 @@ function day7Feature() {
       };
       for (const id of HIDE) want[id] = false;
       for (const id of SHOW) want[id] = true;
-      let changed = false;
+      let changed = keepStormTents(g);
       for (const [id, v] of Object.entries(want)) {
         const o = m.objects.get(id);
         if (!o || o.visible === v || o.heldBy) continue;
@@ -303,7 +308,8 @@ function day7Feature() {
     },
 
     keybar(g, t) {
-      if (g.m.stefy.carrying || t?.type !== 'obj') return null;
+      // his held "this?" goes first: the bar says what E does with it (audit d7: "lay the last planks" while he held the lights)
+      if (g.m.stefy.carrying || g.m.mikkel.held || t?.type !== 'obj') return null;
       for (const job of g.jobs.openJobs()) {
         const st = g.jobs.nextStep(job);
         if (!st || st.place !== t.id || st.kind !== 'use') continue;
@@ -329,6 +335,7 @@ export function day7Features() {
       // E on the nest before the fight is still his way in (gullBoss7)
       offer: false,
       ready: (g) => g.jobs.get('j39')?.state === 'open',
+      rests: (g) => g.jobs.get('j39')?.state === 'open',
       onWin: (g) => {
         const job = g.jobs.get('j39');
         if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);

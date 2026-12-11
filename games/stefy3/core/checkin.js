@@ -27,9 +27,9 @@ export function openPitchMap(g, o) {
   // left and right in reading order, up and down by a row; at the ends it stays
   const step = (ix, d) => (ix + d < 0 || ix + d >= n ? ix : ix + d);
   g.modal = {
-    // nothing chosen yet: a pitch is picked on purpose, never by a Space meant for the talk (blind D9-full-03: Joel's
-    // pitch 3, pre-chosen, taken by the next Space)
-    kind: 'checkin', ix: -1, guest: o.guest, age: 0, askedAt: -100,
+    // the first free pitch is chosen from the start, so the card always shows what Space takes (audit d5: Space did
+    // nothing, no card lit); a Space still held from the talk is no pick (OPEN_GUARD_FRAMES, blind D9-full-03)
+    kind: 'checkin', ix: Math.max(0, first), guest: o.guest, age: 0, askedAt: -100,
     input(inp) {
       this.age++;
       const was = this.ix;

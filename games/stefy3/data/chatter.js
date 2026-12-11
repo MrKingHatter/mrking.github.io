@@ -1,11 +1,12 @@
 /** chatter.js - more guest chatter: Space on a guest serves the next line of their pool, after the lines of the day files */
 
 import { line } from './line.js';
+import { weather } from './lines-pools.js';
 
 // groups: [{ until?, since? }, [texts]]; a group's lines fit only while its jobs say so, the rest fit all week
 const chat = (obj, base, ...groups) => groups
   .flatMap(([o, texts]) => texts.map(text => ({ o, text })))
-  .map(({ o, text }, i) => line(`gc_${obj}_${i + 1}`, obj, text, { kind: 'guest', obj, ...base, ...o }));
+  .map(({ o, text }, i) => line(`gc_${obj}_${i + 1}`, obj, text, { kind: 'guest', obj, ...base, ...o, ...weather(base.day, text) }));
 
 const EMMA = chat('emma', {},
   [{ until: 'j3' }, [

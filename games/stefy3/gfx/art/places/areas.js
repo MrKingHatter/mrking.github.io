@@ -44,6 +44,14 @@ export function makeTents() {
   return out;
 }
 
+/** The storm tents' own colours, used by no pitch (audit d5: "Liiv's tent, the green one" matched pitch 4's teal): A Liiv's green, B Charmie's blue. */
+export const STORM_TENT_COLOURS = { A: [P.CHAR_G, P.G2, P.G4], B: [P.CHAR_D, P.TAP_WATER_LIGHT, P.CHAR_D_LC] };
+
+/** A storm tent up and half up (the frames it flaps between). */
+export function makeStormTent(which) {
+  return [tentState(STORM_TENT_COLOURS[which], 0), tentState(STORM_TENT_COLOURS[which], 1)];
+}
+
 /** The Dutch couple's camper van (area 7's landmark): cream, an orange stripe, windows, an awning out. */
 export function makeCamper() {
   const w = 64;
@@ -160,16 +168,18 @@ export function makeCairn() {
   return s;
 }
 
-/** The pier from the storm's driftwood (day 5): planks out over the water on posts; wobbly = laid in the wrong order. */
-export function makePier(wobbly) {
+/** The pier from the storm's driftwood (day 5): planks out over the water on posts; wobbly = laid in the wrong order;
+ * loose = her planks laid, not yet nailed (askew, no nail heads); built = nailed (a nail head at each plank's ends). */
+export function makePier(wobbly, loose = false) {
   const w = 36;
   const h = 70;
   const s = spr(w, h);
   for (let y = 2; y < h - 6; y += 3) {
-    const off = wobbly ? Math.round((hsh(1, y, 21) - 0.5) * 6) : 0;
+    const off = wobbly ? Math.round((hsh(1, y, 21) - 0.5) * 6) : loose ? ((y / 3) % 2 ? 1 : -1) : 0;
     const len = wobbly && hsh(2, y, 21) > 0.7 ? 24 : 30;
     s.rect(3 + off, y, len, 2, hsh(3, y, 21) > 0.5 ? P.W0 : P.W1);
     s.rect(3 + off, y + 1, len, 1, P.W2);
+    if (!wobbly && !loose) for (const x of [4, 31]) s.set(x, y, P.ST2);
   }
   for (const x of [3, 31]) for (const y of [20, 44, h - 8]) s.rect(x, y, 2, 6, P.W2);
   for (let x = 2; x < 34; x += 4) s.set(x, h - 2, P.TAP_WATER_LIGHT);

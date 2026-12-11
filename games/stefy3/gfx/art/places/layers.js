@@ -386,8 +386,8 @@ export function makeStash(all, empty = false) {
   return s;
 }
 
-/** The first-aid shed (opened on day 6, job 31; the E gleams inside): shut (frame 0) or open. */
-export function makeFirstAid(open) {
+/** The first-aid shed (opened on day 6, job 31): shut (frame 0) or open; : the sign's gold E inside, till she takes it. */
+export function makeFirstAid(open, e = false) {
   const s = spr(40, 38);
   for (let y = 1; y < 10; y++) {
     const inset = Math.max(0, 8 - y);
@@ -403,6 +403,12 @@ export function makeFirstAid(open) {
     s.rect(24, 20, 3, 14, P.W0);
     s.rect(17, 27, 3, 4, P.CHAR_W_LC);
     s.set(18, 26, P.GOLD);
+    if (e) {
+      s.rect(14, 22, 1, 7, P.GOLD);
+      s.rect(14, 22, 3, 1, P.GOLD);
+      s.rect(14, 25, 2, 1, P.GOLD);
+      s.rect(14, 28, 3, 1, P.GOLD);
+    }
   } else {
     s.rect(13, 20, 12, 14, P.W1);
     s.rect(13, 20, 12, 1, P.W0);
