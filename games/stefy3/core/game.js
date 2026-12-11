@@ -590,7 +590,9 @@ export class CampGame {
     if (target.type === 'mikkel' && !m.stefy.carrying && this.hints.talk(this)) return true;
     if (target.type === 'person') {
       const social = this.day.social;
-      if (social && target.id === social.guest && m.done.has(social.after) && !this.jobs.socialDone) {
+      // the guest book has judged the day: from the dusk on her talk is a chat, no more a star (playtest 2: Emma's heart came
+      // after the book)
+      if (social && target.id === social.guest && m.done.has(social.after) && !this.jobs.socialDone && !this.dusk.phase) {
         this.modal = { kind: 'social', ix: 0, social };
         // the panel shows the question itself; it only goes to the line log
         const ask = this.lines.get(social.ask);
@@ -800,6 +802,8 @@ export class CampGame {
 
   /** The day's three stars by name: happy guests, the hidden flower, the two of them working at once. */
   starsEarned() {
+    // fixed once the guest book has shown them: the porch and the end card say the book's verdict
+    if (this.dusk?.stars) return this.dusk.stars;
     const st = this.jobs.stars;
     return { guests: this.jobs.guestsHappy(), flower: !!st.flower, together: st.combo >= this.day.combo };
   }
@@ -991,7 +995,8 @@ export class CampGame {
     }
     for (const p of m.people.values()) {
       if (!p.visible) continue;
-      const spot = p.id === 'cyclist' ? (m.done.has('j5') ? 'cyclistPitch' : 'cyclistDesk') : p.id === 'emma' ? (m.done.has('j4') ? 'covePitch' : 'emmaPine') : null;
+      // the days after day 1 put their cast where the day says (a reload put Emma back by the pine on day 2 on)
+      const spot = this.day.cast?.[p.id] || (p.id === 'cyclist' ? (m.done.has('j5') ? 'cyclistPitch' : 'cyclistDesk') : p.id === 'emma' ? (m.done.has('j4') ? 'covePitch' : 'emmaPine') : null);
       if (spot) {
         p.x = this.data.map.SPOTS[spot][0] * T;
         p.y = this.data.map.SPOTS[spot][1] * T;

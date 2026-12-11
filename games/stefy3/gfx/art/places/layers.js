@@ -102,16 +102,17 @@ export function makeStools() {
   return s;
 }
 
-/** The menu board in her words (day 3): "NO CREAM"; his wrong one: "CREAM" with a heart (frame 1). */
-export function makeMenuBoard(his) {
+/** The menu board (day 3): blank slate, her "NO CREAM", or his wrong one: "CREAM" with a heart. who: 'blank' | 'her' | 'his'. */
+export function makeMenuBoard(who) {
   const s = spr(36, 30);
   s.rect(2, 1, 32, 22, P.W1);
   s.rect(4, 3, 28, 18, P.CHAR_G_LC);
-  const text = his ? 'CREAM' : 'NO CREAM';
-  font3(s, text, 18 - Math.floor(font3Width(text) / 2), 6, P.P0);
+  const his = who === 'his';
+  const text = who === 'blank' ? '' : his ? 'CREAM' : 'NO CREAM';
+  if (text) font3(s, text, 18 - Math.floor(font3Width(text) / 2), 6, P.P0);
   if (his) {
     for (const [x, y] of [[16, 14], [18, 14], [15, 15], [16, 15], [17, 15], [18, 15], [19, 15], [16, 16], [17, 16], [18, 16], [17, 17]]) s.set(x, y, P.OL_PINK);
-  } else {
+  } else if (text) {
     for (let x = 8; x < 28; x += 2) s.set(x, 14, P.P1);
     for (let x = 8; x < 22; x += 2) s.set(x, 17, P.P1);
   }

@@ -446,7 +446,8 @@ const YIELD_SCALE = 1.15;
 const YIELD_HOLD_S = 3;
 const ASIDE_MAX_S = 5;
 const ASIDE_RADII = [20, 26, 32, 40];
-// a body standing on her, or in her way while she pushes at it stuck, steps aside after this long
+// a body standing on her, or in her way while she pushes at it stuck, steps aside after this long (playtest 2 tried 1 s
+// against "guests avoid her": bodies then stood on each other for a lasting overlap, d7 gate; kept at 0.5 s)
 const ROOM_S = 0.5;
 
 /** `o` makes way for `p`: a later guest of the day (core/day2.js ranks them), walking. */

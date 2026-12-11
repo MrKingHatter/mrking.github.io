@@ -20,7 +20,7 @@ const area = (id, from, { S, M, eS, eM, dS, dM }) => {
 
 export const WALKTALK_LINES = [
   ...area('gate', 1, {
-    S: ['The arch is crooked. Charming. Don\'t fix it.', 'Road behind us, sea in front. Good order.',
+    S: ['Our arch. Every guest walks under it. Charming.', 'Road behind us, sea in front. Good order.',
       'Every guest starts here. First looks matter.', 'I like the gate. It says: come in, be nice.',
       'Smile at the gate. Always. Even at dawn.', 'The gravel crunches. Good. A camp should crunch.',
       'Someone will come through here. Wave, Mikkel.', 'Stand tall at the gate. You look official.',
@@ -33,7 +33,7 @@ export const WALKTALK_LINES = [
     eS: ['The gate at dusk. Gold on the road. Nice.', 'Quiet road. The cicadas clock out. Cute.',
       'Last guests are in. Good. Now we cook.', 'Gate lights on. Welcome home, whoever you are.'],
     eM: ['Gate closes soon. I\'ll carry the lantern.', 'Evening at the gate. I like it. Don\'t tell.',
-      'Everyone in? I\'ll count. Twice. I\'m bad at it.', 'The arch glows. Even crooked, it\'s nice.'],
+      'Everyone in? I\'ll count. Twice. I\'m bad at it.', 'The arch glows. It\'s nice.'],
     dS: ['Day one. The gate looks at me. I look back.', 'Day two: guests come in. Smile, Mikkel.',
       'Day three. The road is quiet. Cooking soon.', 'Wind at the gate. Hold the sign, Mikkel.',
       'Day five. More letters are home. Good.', 'A dark gate. Spooky. I like it. A little.',

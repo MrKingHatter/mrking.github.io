@@ -340,8 +340,12 @@ export function makeTentFrames(colours) {
 
 // ---- 6 the oleander path, 5 the bar, the cove
 
-/** The bar, shut on day 1: a reed roof, plank front with the hatch shuttered, the menu board, two stools. */
-export function makeBar() {
+/**
+ * The bar: a reed roof and a plank front; shut (day 1 until day 3's stools) with its hatch shuttered, or open with the
+ * shutter propped up and bottles on the shelf. Its stools and its menu board are things of their own (day 3: playtest 2
+ * found them drawn here before the job that brings them).
+ */
+export function makeBar(open = false) {
   const w = 100;
   const h = 50;
   const s = spr(w, h);
@@ -355,20 +359,24 @@ export function makeBar() {
   for (let x = 2; x < w - 2; x += 3) s.set(x, 16, (x >> 1) % 2 ? P.S3 : P.SSH);
   for (let y = 16; y < h - 6; y++) for (let x = 4; x < w - 4; x++) s.set(x, y, x % 6 === 0 ? P.W2 : x % 6 === 1 ? P.W0 : P.W1);
   s.rect(4, 16, w - 8, 2, P.W2);
-  s.rect(14, 20, 50, 15, P.W2);
-  for (let y = 21; y < 34; y += 2) s.rect(15, y, 48, 1, P.W1);
+  if (open) {
+    // the hatch open: the dark inside with a shelf of bottles, the shutter propped up above it as a little awning
+    s.rect(14, 20, 50, 15, P.INTERIOR);
+    s.rect(15, 26, 48, 1, P.W1);
+    for (let x = 17; x < 62; x += 4) {
+      const c = [P.CHAR_G, P.GOLD, P.T1, P.CHAR_D][(x >> 2) % 4];
+      s.rect(x, 22, 2, 4, c);
+      s.set(x, 21, c);
+    }
+    s.rect(12, 17, 54, 3, P.W2);
+    s.rect(12, 17, 54, 1, P.W0);
+  } else {
+    s.rect(14, 20, 50, 15, P.W2);
+    for (let y = 21; y < 34; y += 2) s.rect(15, y, 48, 1, P.W1);
+  }
   s.rect(10, 35, 58, 2, P.W0);
   s.rect(10, 37, 58, 1, P.W2);
-  s.rect(72, 20, 18, 14, P.W2);
-  s.rect(73, 21, 16, 12, P.CHAR_G_LC);
-  for (const [y, l] of [[23, 12], [26, 9], [29, 13]]) s.rect(75, y, l, 1, P.P1);
   s.rect(4, h - 6, w - 8, 1, P.W2);
-  for (const x of [20, 46]) {
-    s.rect(x, h - 9, 7, 2, P.T1);
-    s.rect(x, h - 8, 7, 1, P.T3);
-    s.rect(x + 1, h - 7, 1, 5, P.W2);
-    s.rect(x + 5, h - 7, 1, 5, P.W2);
-  }
   s.outline();
   return s;
 }

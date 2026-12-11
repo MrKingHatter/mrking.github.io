@@ -86,7 +86,8 @@ function day3Feature() {
         o.y = y;
         changed = true;
       };
-      place('camper', g.checkins.dutchWoman, 0, -2);
+      const cz = m.zones.get(g.checkins.dutchWoman);
+      place('camper', g.checkins.dutchWoman, ...(cz?.camper || [0, -2]));
       place('penguins', g.checkins.joel, 14, 2);
       // the finished plate lies in front of the stove until Mikkel takes it to the bar (blind d3-1: no plate to be seen)
       const stove = m.objects.get('stove');
@@ -152,10 +153,7 @@ function day3Feature() {
         g.say(this._planksLine(g), 'reply', 'S');
         return true;
       }
-      if (t.id === 'sign' && g.bag?.[BAG_I] && !m.stefy.carrying && g.lines.get('w3_sign_i')) {
-        g.say('w3_sign_i', 'reply', 'S');
-        return true;
-      }
+      // (the I in her bag goes up on the sign at once: core/actions.js)
       return false;
     },
 

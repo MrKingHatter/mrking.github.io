@@ -451,7 +451,8 @@ export class CampScene extends Scene {
       if (!o.visible || o.heldBy) continue;
       if (o.hidden && !this._o.showHidden) {
         drawables.push({ y: o.y + o.h, draw: () => {
-          ctx.fillStyle = shade('#f0a0c0', time, L, o.x, o.y);
+          // each hidden flower in its own colour (playtest 2: every one was the same pink dot, the blue tulip too)
+          ctx.fillStyle = shade(o.bloom || '#f0a0c0', time, L, o.x, o.y);
           ctx.fillRect(tx(o.x + 2), ty(o.y + 3), 3, 3);
           ctx.fillStyle = shade('#4a8a3a', time, L, o.x, o.y);
           ctx.fillRect(tx(o.x + 3), ty(o.y + 6), 1, 2);

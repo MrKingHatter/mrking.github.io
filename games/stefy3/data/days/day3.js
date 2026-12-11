@@ -94,7 +94,7 @@ export const DAY3 = {
 
   // The dusk pan: one stop per map addition; the sign's stop puts the I up (`build`)
   pan: [
-    { add: 'signI', obj: 'sign', say: 'p3_sign', build: 'signI', spend: 'letter I' },
+    { add: 'signI', obj: 'sign', say: 'p3_sign', build: 'signI', spend: 'letter I', now: 'w3_sign_i' },
     { add: 'bar', obj: 'stools', say: 'p3_bar' },
     { add: 'menu', obj: 'menuboard', say: 'p3_menu' },
     { add: 'oven', obj: 'pizzaOven', say: 'p3_oven' },
@@ -127,7 +127,7 @@ export const DAY3 = {
     line('b3_tom_s', 'S', 'Planks, rope, Mikkel. The pine wood waits.', STORY),
     line('b3_wasps', 'S', 'Wasps. On my jam. Not allowed.', STORY),
     // the other jobs' done lines
-    line('j15_pick', 'S', 'An I! The sign wants it back.', JOB),
+    line('j15_pick', 'S', 'An I! Into my bag. The sign wants it back.', JOB),
     line('j12_done', 'S', 'The bar is open. Beer for nobody yet.', REACT),
     line('j13_done', 'ricky', 'Hm. Not bad. Not bad at all.', REACT),
     line('j14_done', 'S', 'Pizza. Round. Golden. Mine.', REACT),
@@ -152,7 +152,7 @@ export const DAY3 = {
     line('h3_j12_held', 'M', '...these stools, to the bar?', WORK),
     line('h3_j13', 'M', '...the guanciale, by the stove?', WORK),
     line('h3_j13_held', 'M', '...that guanciale, to the stove?', WORK),
-    line('h3_j12m', 'M', '...the NO CREAM board, standing by the bar?', WORK),
+    line('h3_j12m', 'M', '...the menu board, standing by the bar?', WORK),
     line('h3_j13c', 'M', '...the stove, boss? Space opens the recipe card.', WORK),
     line('h3_j13p', 'M', '...the plate in front of the stove, to the bar?', WORK),
     line('h3_j14', 'M', 'The pizza oven, boss: by the bar. I will light it.', WORK),
@@ -164,7 +164,7 @@ export const DAY3 = {
     line('h3_j16', 'M', '...the jam table, at the bar?', WORK),
     // R: what was the job again
     line('r3_j12', 'S', 'The bar opens. Stools to the bar counter, then my menu board.', WORK),
-    line('r3_j12m', 'S', 'My menu board: the NO CREAM board right of the bar.', WORK),
+    line('r3_j12m', 'S', 'My menu board, right of the bar. It needs its words.', WORK),
     line('r3_j15r', 'S', 'A rope, in the cove south of the bar, by the rowing boat.', WORK),
     line('r3_j12_held', 'S', 'The stools go to the bar. His job.', WORK),
     line('r3_j13', 'S', 'Carbonara for Ricky. Guanciale, pan, plates.', WORK),
@@ -183,7 +183,7 @@ export const DAY3 = {
     line('t3_j15_2', 'M', 'Six planks. Rope from the cove. Then you build.', WORK),
     line('t3_j16', 'M', 'Wasps hate me. Stamp them, boss. I block.', WORK),
     // refusals and small answers
-    line('w3_sign_i', 'S', 'The I is in my bag. It goes up on the sign at dusk.', WORK),
+    line('w3_sign_i', 'S', 'Back up, I. Nearly a whole sign.', WORK),
     line('w3_planks', 'S', 'Six planks first. One more.', WORK),
     line('w3_plank', 'S', 'One more for the bridge.', WORK),
     line('w_carry_stools', 'M', 'Stools. Four legs each. I counted.', WORK),

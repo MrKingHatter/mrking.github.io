@@ -54,7 +54,7 @@ export function makeCookingCard() {
 }
 
 // the garland's flower colours, one per day (day 1 first); found flowers hang 36 px apart, centred on the string
-const GARLAND = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_D];
+const GARLAND = [P.CHAR_D, P.T1, P.G1, P.CHAR_V_LC, P.OL_PINK, P.MOON, P.CHAR_L_LC];
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
 
 /**

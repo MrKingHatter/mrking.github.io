@@ -4,7 +4,8 @@ import { line } from './line.js';
 const D = { kind: 'disaster' };
 
 // why: one line, said right after the reaction, on why the other worker is right (Round 16: day 1 teaches who does what by its mistakes).
-// pose: what the disaster does to its actor; moves: things or guests it moves (undo puts them back). moment: when its
+// pose: what the disaster does to its actor; moves: things or guests it moves (undo puts them back); holds: the tool her
+// mess needs in her hands, so it happens only where that tool lies (jobs.toolMess). moment: when its
 // lines are over besides the undo (game.js momentOver): the shower's go once she leaves the showers.
 export const DISASTERS = {
   wrapped: { job: 'j2', who: 'S', caption: 'Wrapped in lights', pose: { S: 'wrapped' }, react: 'd_wrapped', undo: 'j2_undo', joke: 'chair',
@@ -25,7 +26,7 @@ export const DISASTERS = {
   bubbleFisher: { job: 'j7c', who: 'M', caption: 'Ciao, boble', moves: { fisherman: 'gate' }, react: 'd2_bubble', undo: 'd2_bubble_u', why: ['d2_bubble_c', 'd2_bubble_s'] },
   bubbleGerman: { job: 'j7d', who: 'M', caption: 'A bubble machine', moves: { germanKid: 'gate' }, react: 'd2_machine', undo: 'd2_machine_u', why: ['d2_machine_c', 'd2_machine_s'] },
   bunDutch: { job: 'j7e', who: 'M', caption: 'Hallo, bolle', moves: { dutchWoman: 'gate' }, react: 'd2_bol', undo: 'd2_bol_u', why: ['d2_bol_c', 'd2_bol_s'] },
-  hammerSpin: { job: 'j8', who: 'S', caption: 'Spun by a sledgehammer', react: 'd2_spin', undo: 'd2_spin_u', why: ['d2_spin_w'] },
+  hammerSpin: { job: 'j8', who: 'S', holds: 'sledgehammer', caption: 'Spun by a sledgehammer', react: 'd2_spin', undo: 'd2_spin_u', why: ['d2_spin_w'] },
   penguinSea: { job: 'j10', who: 'M', sfx: 'splash', caption: 'A penguin at sea', moves: { penguin: 'beachSea' }, react: 'd2_gull', undo: 'd2_gull_u', why: ['d2_gull_w'] },
   hedgePicked: { job: 'j11', who: 'M', caption: 'The whole hedge', react: 'd2_hedge', undo: 'd2_hedge_u', why: ['d2_hedge_w'] },
   parasolFisher: { job: 'j9', who: 'M', caption: 'The fisherman\'s parasol', react: 'd2_para', undo: 'd2_para_u', why: ['d2_para_c', 'd2_para_s'] },

@@ -82,8 +82,11 @@ export function keybarModel(g, target) {
   } else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
-    else if (o && o.tag === 'thing' && o.carry !== false) items.push(o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
-    else if (s.carrying) {
+    else if (o && o.tag === 'thing' && o.carry !== false) {
+      const mess = o.heavy && g.jobs.toolMess(o.id);
+      items.push(mess && mess !== 'blocked' ? { key: 'Space', text: `use ${name} yourself`, short: 'do it yourself' }
+        : o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
+    } else if (s.carrying) {
       const out = g.jobs.evaluate('S', s.carrying, target);
       const t = short(refName(m, { type: 'obj', id: s.carrying }));
       if (target.type === 'mikkel' && canGive(g)) items.push({ key: 'Space', text: `give ${t} to Mikkel`, short: 'give' });
@@ -106,6 +109,10 @@ export function keybarModel(g, target) {
     else if (o?.sit && g.dusk?.phase === 'toPorch') items.push({ key: 'Space', text: 'sit here (the day ends on the glowing bench)', short: 'sit here' });
     else if (o?.sit) items.push({ key: 'Space', text: 'sit down' });
     else if (o?.toy) items.push({ key: 'Space', text: `ring ${name}`, short: 'ring' });
+    else if (o?.id === 'sign' && g.dusk?.signStop?.(g)) {
+      const letter = g.dusk.signStop(g).spend.replace(/^letter /, '');
+      items.push({ key: 'Space', text: `put the ${letter} back on the sign`, short: 'put it back' });
+    }
     else if (g.jobs.evaluate('S', null, target).type === 'step') {
       // a pick-up step (the I, the A) reads as one
       const now = g.jobs.evaluate('S', null, target).step?.now;
@@ -137,8 +144,11 @@ export function keybarModel(g, target) {
         const out = g.jobs.evaluate('M', k.held, target).type;
         const goes = placeFor(g, k.held);
         if (out === 'step' || out === 'disaster') {
+          // a tool says what he does with it (playtest 2: "put sledgehammer on boulder" read as "place item here")
+          const verb = m.objects.get(k.held)?.verb;
           items.push(target.type === 'person' ? { key: 'E', text: `Mikkel, give ${held} to ${name}`, short: `Mikkel, give ${held}` }
-            : { key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
+            : verb ? { key: 'E', text: `Mikkel, ${verb} ${name} with ${held}`, short: `Mikkel, ${verb} it` }
+              : { key: 'E', text: `Mikkel, put ${held} on ${name}`, short: `Mikkel, put ${held} here` });
         }
         // a reminder, not a key: it reads as the walk to take (blind D9-full-03 pressed E on "goes on boulder")
         else if (goes) items.push({ key: held, text: `take it to ${goes}` });

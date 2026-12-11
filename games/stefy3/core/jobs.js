@@ -65,6 +65,13 @@ export class Jobs {
    * @returns {{ type: 'step'|'disaster'|'blocked'|'none', job?, step?, disaster? }}
    */
   evaluate(who, thing, placeRef) {
+    const out = this._evaluate(who, thing, placeRef);
+    // him on who came with a guest (Ollie, the Dutch husband) is him on that guest (playtest 2: Joel yes, Ollie no)
+    const lead = who === 'M' && out.type === 'none' && placeRef?.type === 'person' && this.g.m.people.get(placeRef.id)?.follows;
+    return lead ? this._evaluate(who, thing, { type: 'person', id: lead }) : out;
+  }
+
+  _evaluate(who, thing, placeRef) {
     const m = this.g.m;
     for (const job of this.openJobs()) {
       // a job of either order: the step that wants this thing (blind L1-10: his rose for the small table found the flytrap's step)
@@ -78,10 +85,15 @@ export class Jobs {
         if (step.who === who || (who === 'M' && !job.wrong.M && step.kind === 'pair')) return { type: 'step', job, step };
         const wrongId = job.wrong[who];
         if (wrongId) return { type: 'disaster', job, disaster: wrongId };
-        return { type: 'step', job, step };
+        // one rule for who does what: a thing carried to its place is a put either of them may do (her guanciale to the
+        // stove); a step done at a place (his nailing, her talk) is its owner's alone (playtest 2, day 5 audit: Space
+        // built his pier while he stood still)
+        if (step.kind === 'pair') return { type: 'step', job, step };
+        continue;
       }
-      // Her on his job (a place he must use, or his pair's place), even without the thing.
-      if (who === 'S' && placeMatch && job.wrong.S && step.who === 'M') {
+      // Her on his job (a place he must use, or his pair's place), even without the thing; a mess with his tool in her
+      // hands (`holds`) only where the tool lies (playtest 2: she swung a sledgehammer she never had)
+      if (who === 'S' && placeMatch && job.wrong.S && step.who === 'M' && !DISASTERS[job.wrong.S]?.holds) {
         if (this.isBlocked(job)) return { type: 'blocked', job };
         return { type: 'disaster', job, disaster: job.wrong.S };
       }
@@ -93,6 +105,16 @@ export class Jobs {
       }
     }
     return { type: 'none' };
+  }
+
+  /** Her try at his heavy tool where it lies: the open job's mess that needs it in her hands (`holds`), else null. */
+  toolMess(id) {
+    for (const job of this.openJobs()) {
+      const step = this.nextStep(job);
+      const d = job.wrong.S;
+      if (step && step.who === 'M' && step.thing === id && d && DISASTERS[d]?.holds === id) return this.isBlocked(job) ? 'blocked' : d;
+    }
+    return null;
   }
 
   /** The line `who` says when an open job's thing is put on another place than its own (the job's `elsewhere`), else null. */
@@ -133,7 +155,9 @@ export class Jobs {
     const key = disasterId;
     this.tries[key] = (this.tries[key] || 0) + 1;
     const repeat = this.album.some(a => a.id === disasterId && a.day === this.day.day);
-    const d = { id: disasterId, job: def.job, t: g.t, short: repeat, until: g.t + (repeat ? SHORT_DISASTER_S : FULL_DISASTER_S),
+    // a repeat is the same mess again, there until Q like the first (playtest 2: it tidied itself, unasked); only the
+    // album keeps one photo of it
+    const d = { id: disasterId, job: def.job, t: g.t, short: false, repeat, until: g.t + (repeat ? SHORT_DISASTER_S : FULL_DISASTER_S),
       inverse: [], orderSeq: m.mikkel.orderSeq, conv: 'mess:' + disasterId + ':' + this.tries[key] };
     for (const [who, pose] of Object.entries(def.pose || {})) {
       const a = who === 'S' ? m.stefy : m.mikkel;
@@ -240,7 +264,11 @@ export class Jobs {
     // its reaction and why, up or still waiting, are past: the undo answers now (Ciao bølle's correction never comes
     // after the cyclist is back and checked in)
     g.bub?.cancel(d.conv, true);
-    if (!d.short && def.undo && !setupShown) {
+    if (d.repeat && def.undo) {
+      // a repeat said only its short line: the undo quip answers it at once
+      g.bub?.cancel(d.conv);
+      g.say(def.undo, 'reply', g.lineWho(def.undo));
+    } else if (!d.short && def.undo && !setupShown) {
       // a Q before the reaction showed: the reaction comes first as her answer's setup, the quip once it was read
       g.say(def.react, 'reply', def.who);
       this.pendingUndo.push({ at: g.t + MIN_READ_S, id: def.undo, job: d.job });

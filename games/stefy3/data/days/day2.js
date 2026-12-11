@@ -87,7 +87,7 @@ export const DAY2 = {
 
   beats: [
     // the good-morning race, then the day's word: five bookings, five languages (the word board is new)
-    { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_rush'],
+    { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_early_m', 'b2_rush'],
       spawn: ['joel', 'ollie'], open: ['j7a'] },
     { id: 'joelHi', on: { after: 'morning', read: true }, keyHint: 'checkin' },
     // Joel wants the beach: the boulder is his; Andri walks in at the same time: two jobs at once, said in story
@@ -129,7 +129,8 @@ export const DAY2 = {
 
   // The dusk pan: one stop per map addition (M1); the sign's stop puts the A up (`build`)
   pan: [
-    { add: 'signA', obj: 'sign', say: 'p2_sign', build: 'signA', spend: 'letter A' },
+    // now: her line when she puts the A back up herself before dusk (core/actions.js); the tour then skips the stop
+    { add: 'signA', obj: 'sign', say: 'p2_sign', build: 'signA', spend: 'letter A', now: 'w2_sign_a' },
     { add: 'wordboard', obj: 'wordboard', say: 'p2_board' },
     { add: 'pitches', obj: 'camper', say: 'p2_pitches' },
     { add: 'beach', obj: 'cairn', say: 'p2_beach' },
@@ -159,6 +160,9 @@ export const DAY2 = {
     // the morning race and the day's word
     // 'firstt': her own spelling, on purpose
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { kind: 'story', day: 2, tags: ['joke:first'] }),
+    // the night's work that is new on the map: the hedge cut back by reception, the word board and the flower box (playtest 2:
+    // all three came with no word)
+    line('b2_early_m', 'M', 'Second. I was up at six: hedge cut, word board up, a flower box.', { kind: 'story', day: 2 }),
     line('b2_rush', 'S', 'Five guests today. Five languages.', STORY),
     line('b2_beach', 'joel', 'Ollie wants the beach. A rock blocks it.', STORY),
     line('b2_hammer', 'S', 'Mikkel. Hammer by the showers. Boulder.', STORY),
@@ -197,7 +201,7 @@ export const DAY2 = {
     line('ci_dutch_ok', 'dutchWoman', 'Geen zon? ...Prima. Dank je.', { ...JOB, tags: ['lang:nl'] }),
     line('ci_need', 'S', 'Five flowers first. The hedge has them.', { kind: 'work', day: 2 }),
     // the A under the boulder, and the other jobs' done lines
-    line('j8_pick', 'S', 'An A! Robbed from my sign. Up at dusk.', JOB),
+    line('j8_pick', 'S', 'An A! Robbed from my sign. Into my bag, then back up.', JOB),
     line('j10_done', 'joel', 'PINGU! Stefy, you hero. Ollie, look!', REACT),
     line('j11_done', 'S', 'My first flower box. Pretty. Like me.', REACT),
     line('b2_dusk', 'S', 'Lights on. Day two, done.', STORY),
@@ -208,7 +212,7 @@ export const DAY2 = {
     line('p2_penguins', 'S', 'Pingu, home safe.', { kind: 'story', ...N }),
     line('p2_box', 'S', 'My first flower box.', { kind: 'story', ...N }),
     line('gb2_caption', 'S', 'Day 2. Hibiscus.', { kind: 'postcard', ...N }),
-    line('gb2_flowers', 'S', 'Flowers for Stefy', { kind: 'postcard', day: 2 }),
+    line('gb2_flowers', 'S', 'A hibiscus for Stefy', { kind: 'postcard', day: 2 }),
     line('st2_guests', 'S', 'Five happy guests. That\'s a star.', REACT),
     line('st2_flower', 'S', 'A hibiscus. Hidden for me. A star.', REACT),
     line('st2_together', 'S', 'Both of us at once. A star. Don\'t brag.', REACT),
@@ -220,7 +224,7 @@ export const DAY2 = {
     line('h2_j7a', 'M', '...Joel and Ollie, at reception?', WORK),
     line('h2_j7b', 'M', '...Andri, at reception?', WORK),
     line('h2_j7c', 'M', '...the fisherman, at reception?', WORK),
-    line('h2_j7d', 'M', '...the German family, at reception?', WORK),
+    line('h2_j7d', 'M', '...the German kid, at reception?', WORK),
     line('h2_j7e', 'M', '...the Dutch couple, at reception?', WORK),
     line('h2_j8', 'M', '...the sledgehammer, by the showers?', WORK),
     line('h2_j8_held', 'M', '...that hammer, to the boulder by the new pitches?', WORK),
@@ -234,7 +238,7 @@ export const DAY2 = {
     line('r2_j7a', 'S', 'Joel and Ollie need a pitch. Pictures, then pitch.', WORK),
     line('r2_j7b', 'S', 'Andri needs a pitch. Spanish. I can do this.', WORK),
     line('r2_j7c', 'S', 'The fisherman needs a pitch.', WORK),
-    line('r2_j7d', 'S', 'The German family needs a pitch.', WORK),
+    line('r2_j7d', 'S', 'The German kid needs a pitch.', WORK),
     line('r2_j7e', 'S', 'The Dutch couple needs a pitch.', WORK),
     line('r2_j8', 'S', 'A boulder blocks the beach, south of the new pitches. Mikkel and a hammer.', WORK),
     line('r2_j8_held', 'S', 'The hammer goes to the boulder. His job.', WORK),
@@ -262,7 +266,7 @@ export const DAY2 = {
     line('w2_scare', 'M', 'Hey, bird! Give that back!', WORK),
     line('w_carry_sledgehammer', 'M', 'Heavy. Good. Very good. Stand back.', WORK),
     // the sign while the A is in her bag (core/day2.js)
-    line('w2_sign_a', 'S', 'The A is in my bag. It goes back up at dusk.', WORK),
+    line('w2_sign_a', 'S', 'Back up, A. Stay there this time.', WORK),
     line('w_carry_parasol', 'M', 'Shade delivery! Mind your heads.', WORK),
     // Andri's social step (optional)
     line('so2_ask', 'andri', 'I can translate for you. Want help?', { ...GUEST, area: 'lower' }),

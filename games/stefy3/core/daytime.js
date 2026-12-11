@@ -300,11 +300,15 @@ export class Dusk {
     this.stop = 0;
     this.cam = null;
     this.replayAsked = false;
+    // the day's stars as the guest book showed them (null before it)
+    this.stars = null;
   }
 
   start(g) {
     this.phase = 'lightsOn';
     this.t = 0;
+    // what is up before the tour (a letter she put back on the sign herself) gets no stop of its own
+    this.upBefore = new Set(g.m.built);
     g.setTime('dusk');
     g.say(this.day.duskStart || 'b_dusk', 'needed', 'S');
     g.save('dusk');
@@ -372,6 +376,7 @@ export class Dusk {
     const cur = g.bub.current;
     if (cur && this.day.pan.some(p => p.say === cur.line.id)) g.bub._close(true);
     this.stop++;
+    while (this.stop < this.day.pan.length && this.day.pan[this.stop].build && this.upBefore?.has(this.day.pan[this.stop].build)) this.stop++;
     this.t = 0;
     if (this.stop >= this.day.pan.length) {
       this._endPan(g);
@@ -390,6 +395,11 @@ export class Dusk {
     g.say(s.say, 'needed', 'S', { ...this.cam, about: s.obj ? { type: 'obj', id: s.obj } : { type: 'zone', id: s.zone } });
   }
 
+  /** The tour's stop that puts the day's letter back on the sign, while the letter is in her bag and not up yet; else null. */
+  signStop(g) {
+    return (this.day.pan || []).find(s => s.obj === 'sign' && s.build && s.now && g.bag?.[s.spend] && !g.m.built.has(s.build)) || null;
+  }
+
   /** A stop that puts something up (the sign's letter) does it as the camera arrives, out of her bag. */
   _build(g, s) {
     if (s.build) g.m.built.add(s.build);
@@ -397,6 +407,7 @@ export class Dusk {
   }
 
   _endPan(g) {
+    this.stars = g.starsEarned();
     this.phase = 'book';
     this.cam = null;
     this.pending = null;

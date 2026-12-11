@@ -85,7 +85,7 @@ export const DAY2_ADDS = {
     // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)
     start: [38.0, 6.4],
     joelFrom: [30, 2.6], ollieFrom: [29, 2.4], andriFrom: [30, 2.6], fishermanFrom: [30, 2.6],
-    // the twist's two arrivals stand apart at the gate: the German family ahead (they check in first), the Dutch man on
+    // the twist's two arrivals stand apart at the gate: the German kid ahead (he checks in first), the Dutch man on
     // his own side of her
     germanKidFrom: [32.6, 2.6], dutchWomanFrom: [29.4, 2.8], dutchManFrom: [30.8, 2.9],
     // the desk spots wait below the gap in, off the ways to the bell, the porch and the showers; the Dutch couple north
@@ -109,7 +109,8 @@ export const DAY3_ADDS = {
     [25.4, 2, 1.4, 5, 'no way: thick hedge'],
   ],
   SPOTS: {
-    rickyFrom: [30, 2.6], ricky: [43.2, 24.6], tom: [48.4, 13.2],
+    // Ricky a step left of the pizza oven's corner (playtest 2 moved the oven out of the hedge, beside him)
+    rickyFrom: [30, 2.6], ricky: [42.3, 24.3], tom: [48.4, 13.2],
     // the cyclist stands one tile further south than on day 2: her way to the planks passes his old spot
     cyclistPitch: [21.4, 18.2],
   },
@@ -169,8 +170,10 @@ export const SPOTS = {
   cyclistDesk: [39, 9],
   // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)
   cyclistPitch: [21.4, 16.8],
-  // in front of her tent's door (Mikkel, 10 Dec: she stopped short of it), a step out: the strip just under the tent is
-  // Mikkel's only way to the lighthouse rock (day 4), and the gap between her tent and the boat the cove's way down (D9 C9)
-  covePitch: [39.5, 30.625],
+  // in front of her tent's door on the sand (playtest 2: at y 490 she stood in the sea), right of the middle; on days 4
+  // and 7 she keeps behind her tent (`emmaBack`): the strip in front of it is Mikkel's only way to the lighthouse rock
+  // (day 4) and to the fireworks (day 7), and the gap between her tent and the boat the cove's way down (D9 C9)
+  covePitch: [40.4, 29.75],
+  emmaBack: [39.5, 26.75],
   porch: [44.5, 9.6],
 };

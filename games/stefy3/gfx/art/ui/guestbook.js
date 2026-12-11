@@ -144,14 +144,53 @@ const PRESSED = {
     bloom(ctx, cx + 7, cy - 8, 4, P.OL_LIGHT, P.OL_PINK, P.OL_DARK, 1.1);
     bloom(ctx, cx, cy - 18, 3, P.OL_PINK, P.OL_DARK, P.OL_LIGHT, 0.7);
   },
-  // day 2's hibiscus: one wide deep-pink bloom with a long gold stamen, two broad leaves
+  // day 2's hibiscus: one wide red bloom with a long gold stamen, two broad leaves (red as in the world: playtest 2)
   hibiscus(ctx, cx, cy) {
     px(ctx, cx, cy - 6, P.G3, 1, 26);
     leaf(ctx, cx, cy + 6, -1, 0.9, 15);
     leaf(ctx, cx + 1, cy + 11, 1, 0.8, 15);
-    bloom(ctx, cx, cy - 11, 8, P.OL_DARK, P.OL_PINK, P.OL_LIGHT, 0.6);
+    bloom(ctx, cx, cy - 11, 8, P.T1, P.T3, P.T2, 0.6);
     px(ctx, cx, cy - 19, P.GOLD, 1, 8);
     px(ctx, cx - 1, cy - 20, P.GOLD, 3, 1);
+  },
+  // day 1's blue tulip: a light-blue cup of three petals on a straight stem, two long leaves
+  tulip(ctx, cx, cy) {
+    px(ctx, cx, cy - 10, P.G3, 1, 30);
+    leaf(ctx, cx, cy + 6, -1, 0.8, 16);
+    leaf(ctx, cx + 1, cy + 10, 1, 0.7, 14);
+    disc(ctx, cx, cy - 14, 5, P.CHAR_D);
+    disc(ctx, cx - 3, cy - 18, 2.4, P.CHAR_D);
+    disc(ctx, cx + 3, cy - 18, 2.4, P.CHAR_D);
+    disc(ctx, cx, cy - 19, 2.4, P.CHAR_D_LC);
+    px(ctx, cx + 2, cy - 15, P.CHAR_D_LC, 2, 4);
+  },
+  // day 3's basil: a sprig of green leaves in pairs with a few small white flowers at the top
+  basil(ctx, cx, cy) {
+    px(ctx, cx, cy - 12, P.G3, 1, 30);
+    for (const [dy, len] of [[10, 9], [2, 8], [-6, 6]]) {
+      leaf(ctx, cx, cy + dy, -1, -0.4, len);
+      leaf(ctx, cx + 1, cy + dy, 1, -0.4, len);
+    }
+    for (const dy of [-12, -15, -18]) {
+      px(ctx, cx - 1, cy + dy, P.CHAR_V_LC);
+      px(ctx, cx + 1, cy + dy - 1, P.CHAR_V_LC);
+    }
+  },
+  // day 4's daisy: white petals round a gold eye on a thin stem
+  daisy(ctx, cx, cy) {
+    px(ctx, cx, cy - 6, P.G3, 1, 26);
+    leaf(ctx, cx, cy + 10, -1, 0.5, 10);
+    leaf(ctx, cx + 1, cy + 13, 1, 0.5, 9);
+    bloom(ctx, cx, cy - 12, 5, P.CHAR_V_LC, P.CHAR_V, P.GOLD, 0.3);
+    bloom(ctx, cx, cy - 12, 5, P.CHAR_V_LC, P.CHAR_V, P.GOLD, 0.9);
+  },
+  // day 5's cyclamen: swept-back pink petals over round leaves
+  cyclamen(ctx, cx, cy) {
+    px(ctx, cx, cy - 10, P.G3, 1, 28);
+    disc(ctx, cx - 5, cy + 12, 4, P.G2);
+    disc(ctx, cx + 5, cy + 13, 4, P.G2);
+    for (const [dx, dy] of [[-3, -18], [0, -20], [3, -18]]) disc(ctx, cx + dx, cy + dy, 2.2, P.OL_PINK);
+    px(ctx, cx - 1, cy - 14, P.OL_DARK, 3, 3);
   },
   // day 4's storm-saved rose: one bloom on a long stem with two leaves and a thorn
   rose(ctx, cx, cy) {
@@ -198,7 +237,8 @@ const PRESSED = {
     // a taller bunch than one flower: set lower, under the page's heading
     cy += 10;
     const heads = [[-12, -14], [-6, -19], [0, -22], [6, -19], [12, -14], [-4, -10], [5, -9]];
-    const cols = [P.OL_PINK, P.CHAR_E, P.CHAR_V_LC, P.CHAR_M_LC, P.CHAR_L, P.MOON, P.CHAR_L_LC];
+    // the days' own flowers, day 1 first: tulip, hibiscus, basil, daisy, cyclamen, moonflower, forget-me-not
+    const cols = [P.CHAR_D, P.T1, P.G1, P.CHAR_V_LC, P.OL_PINK, P.MOON, P.CHAR_L_LC];
     heads.forEach(([dx, dy]) => {
       const n = Math.max(Math.abs(dx), Math.abs(14 + dy)) || 1;
       for (let k = 0; k <= n; k++) px(ctx, Math.round(cx + dx * (1 - k / n)), Math.round(cy + dy + (14 - dy) * (k / n) * 0.9), P.G3);

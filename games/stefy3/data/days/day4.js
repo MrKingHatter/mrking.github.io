@@ -16,7 +16,7 @@ export const DAY4 = {
   combo: 1,
   // the storm day may have four problems open at once (plan 2.3, faces row)
   mostOpen: 4,
-  flower: 'rose',
+  flower: 'daisy',
   nickname: 'solstråle',
   // The sign loses letters today: no letter goes up in the guest book
   // The fallen letters are tomorrow's job (their lines say so, the dusk pan says so); the day closes without them.
@@ -27,7 +27,8 @@ export const DAY4 = {
   noneRecall: 'r4_none',
   flowerPick: 'flower4_pick',
   guests: ['liiv'],
-  cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
+  // Emma keeps behind her tent in the storm: the strip in front of it is Mikkel's way to the lighthouse rock
+  cast: { emma: 'emmaBack', cyclist: 'cyclistPitch' },
   startTime: 'morning',
   music: { morning: 'morning', noon: 'day' },
   taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin', 'both'],
@@ -111,7 +112,7 @@ export const DAY4 = {
     { add: 'signStorm', obj: 'sign', say: 'p4_sign' },
     { add: 'pitches4', obj: 'stormTentA', say: 'p4_pitches' },
     { add: 'lighthouse', obj: 'lighthouseRock', say: 'p4_rock' },
-    { add: 'roseVase', obj: 'roseVase', say: 'p4_rose' },
+    { add: 'roseVase', obj: 'rose', say: 'p4_rose' },
     { add: 'driftwood', obj: 'driftwood', say: 'p4_drift' },
   ],
   duskStart: 'b4_dusk',
@@ -161,7 +162,7 @@ export const DAY4 = {
     line('p4_rose', 'S', 'The rose. Saved from the storm.', { kind: 'story', ...N }),
     line('p4_drift', 'S', 'Driftwood on the beach. Tomorrow, maybe.', { kind: 'story', ...N }),
     line('gb4_caption', 'S', 'Day 4. The storm. A rose.', { kind: 'postcard', ...N }),
-    line('gb4_flowers', 'S', 'A rose for Stefy', { kind: 'postcard', day: 4 }),
+    line('gb4_flowers', 'S', 'A daisy for Stefy', { kind: 'postcard', day: 4 }),
     line('st4_guests', 'S', 'Liiv, brambuska, Charmie: all dry. A star.', REACT),
     line('st4_flower', 'S', 'A daisy in the rain. A star.', REACT),
     line('st4_together', 'S', 'Both of us at once, in a storm. A star.', REACT),
@@ -190,7 +191,7 @@ export const DAY4 = {
     line('h4_j22', 'M', '...your flytrap, by the porch? The small table by the door.', WORK),
     line('h4_j22_held', 'M', '...that flytrap, to the small table by the door.', WORK),
     line('h4_j22f', 'M', '...your flytrap, by the porch? The small table by the door.', WORK),
-    line('h4_j22r', 'M', '...the rose, from the cove? To the small table.', WORK),
+    line('h4_j22r', 'M', '...the rose, from the bar? To the small table.', WORK),
     // R: what was the job again
     line('r4_j17', 'S', 'The nest goes back up the pine. I carry, he lifts.', WORK),
     line('r4_j17_held', 'S', 'The nest goes up the pine. With me. Lifted.', WORK),
@@ -201,7 +202,7 @@ export const DAY4 = {
     line('r4_j21', 'S', 'No power. His lamp goes to the cove rock.', WORK),
     line('r4_j21_held', 'S', 'The lamp goes to the cove rock.', WORK),
     line('r4_j22', 'S', 'My flytrap and the rose, to the small table by the door.', WORK),
-    line('r4_j22r', 'S', 'The rose, from the cove, to the small table at reception.', WORK),
+    line('r4_j22r', 'S', 'The rose, from the bar, to the small table at reception.', WORK),
     line('r4_j22_held', 'S', 'My plants go to the small table by the door.', WORK),
     // Space on Mikkel
     line('t4_j17', 'M', 'You carry the nest. At the pine, E: I lift you.', WORK),
@@ -247,7 +248,7 @@ export const DAY4 = {
     line('o_rose_m', 'M', 'A rose for you. Well, it was here. Take it to the small table, boss.', OBJ('rose')),
     line('o_shelf_s', 'S', 'A small table by the door. Dry and safe.', OBJ('shelf')),
     line('o_shelf_m', 'M', 'A little table. Even I can reach it.', OBJ('shelf')),
-    line('o_roseVase_s', 'S', 'My storm rose. Still pink.', OBJ('roseVase')),
+    line('o_roseVase_s', 'S', 'My storm rose. In the bar vase now. Still red.', OBJ('roseVase')),
     line('o_roseVase_m', 'M', 'A rose in the bar. Classy now.', OBJ('roseVase')),
     line('o_stormTentA_s', 'S', 'Liiv\'s tent. Pegged. Mostly.', OBJ('stormTentA')),
     line('o_stormTentA_m', 'M', 'Good tent. I hold it like a pro.', OBJ('stormTentA')),

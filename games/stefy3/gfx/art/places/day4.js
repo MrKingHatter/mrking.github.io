@@ -52,12 +52,12 @@ export function makeShelf() {
   return s;
 }
 
-/** The rose in a little clay pot, before it goes in the bar's vase. */
+/** The rose in a little clay pot, red like the rose in the bar's vase it becomes from day 5 (playtest 2: oleander pink). */
 export function makeRose() {
   const s = spr(8, 12);
-  s.rect(2, 1, 4, 3, P.OL_PINK);
-  s.rect(3, 1, 2, 1, P.OL_LIGHT);
-  s.set(3, 2, P.OL_DARK);
+  s.rect(2, 1, 4, 3, P.CHAR_E);
+  s.rect(3, 1, 2, 1, P.T2);
+  s.set(3, 2, P.T3);
   s.rect(4, 4, 1, 4, P.G2);
   s.set(5, 5, P.G1);
   s.set(3, 6, P.G1);

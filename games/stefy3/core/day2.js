@@ -229,7 +229,7 @@ function day2Feature() {
       const j11 = g.jobs.get('j11');
       const want = {
         wordboard: true, gullNest: true, lowerPine: true, boulder: !broken, cairn: broken, letterA: broken && j8.state !== 'done',
-        flowerBox: !!j11 && j11.state !== 'hidden', camper: !!g.checkins.dutchWoman, penguins: m.done.has('j10'), flower: false,
+        flowerBox: true, camper: !!g.checkins.dutchWoman, penguins: m.done.has('j10'), flower: false,
       };
       let changed = false;
       for (const [id, v] of Object.entries(want)) {
@@ -251,7 +251,8 @@ function day2Feature() {
           changed = true;
         }
       };
-      place('camper', g.checkins.dutchWoman, 0, -2);
+      const cz = m.zones.get(g.checkins.dutchWoman);
+      place('camper', g.checkins.dutchWoman, ...(cz?.camper || [0, -2]));
       place('penguins', g.checkins.joel, 14, 2);
       if (!this.bloomsShown && j11 && j11.state === 'open') {
         this.bloomsShown = true;
@@ -277,11 +278,6 @@ function day2Feature() {
       }
       if (t.type === 'obj' && t.id === 'flowerBox' && g.jobs.get('j11')?.state === 'open' && (g.bag?.flower || 0) < 5 && !m.stefy.carrying) {
         g.say('ci_need', 'reply', 'S');
-        return true;
-      }
-      // the A in the bag: the sign's line says it goes back up at dusk (blind d2-2: "Another letter gone" with the A found)
-      if (t.type === 'obj' && t.id === 'sign' && g.bag?.[BAG_A] && !m.stefy.carrying && g.lines.get('w2_sign_a')) {
-        g.say('w2_sign_a', 'reply', 'S');
         return true;
       }
       if (t.type === 'person' && this._movable(g, t.id)) {

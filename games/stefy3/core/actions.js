@@ -18,6 +18,15 @@ export function pressSpace(g, target) {
     return true;
   }
   for (const f of g.features) if (f.onSpace?.(g, target)) return true;
+  // the day's letter in her bag goes back on the sign at once, as the C did (playtest 2: the bag came out of the blue)
+  const up = target?.type === 'obj' && target.id === 'sign' && !s.carrying && !s.pose && g.dusk?.signStop?.(g);
+  if (up) {
+    g.dusk._build(g, up);
+    g.say(up.now, 'reply', 'S');
+    g.sfx('place');
+    g.ev('sign-up', up.build);
+    return true;
+  }
   if (s.busy && !s.pose && busyRead(g)) {
     g.bub.next();
     return true;
@@ -41,7 +50,13 @@ export function pressSpace(g, target) {
         return true;
       }
       if (o.heavy) {
-        g.say('w_heavy', 'reply', 'S');
+        // his tool for an open job: her try with it is that job's mess, where the tool lies
+        const mess = g.jobs.toolMess(o.id);
+        if (mess === 'blocked') g.say('w_blocked', 'reply', 'M');
+        else if (mess) {
+          g.jobs.trigger(mess);
+          g.ev('wrong', mess);
+        } else g.say('w_heavy', 'reply', 'S');
         return true;
       }
       if (o.hidden && target.id === g.day.hiddenFlower) {

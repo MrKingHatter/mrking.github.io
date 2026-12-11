@@ -94,7 +94,8 @@ function day4Feature() {
       const m = g.m;
       const storm = this._storm(g);
       const j21 = g.jobs.get('j21');
-      const want = { roseVase: m.built.has('roseVase'), driftwood: storm };
+      // the saved rose stands on the reception table today; it is in the bar's vase from day 5 (playtest 2: two roses at once)
+      const want = { roseVase: false, driftwood: storm };
       for (const id of HIDE_D3) want[id] = false;
       for (const id of [...LETTERS, ...MESS]) want[id] = storm;
       for (const id of TENTS) want[id] = !!g.checkins.liiv && m.done.has('j18');

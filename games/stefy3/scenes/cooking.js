@@ -79,8 +79,24 @@ export function cookingFeature(opts = {}) {
     onUndo(g, d) {
       if (d.id === o.scrambledId) this.inPan.delete('eggs');
     },
+    /**
+     * All five in the pan is the dish, whatever came last: an ingredient or the heat (playtest 2: five in with the heat
+     * back on, then heat off, did nothing and the day stuck). Eggs are only in the pan when they went in off the heat.
+     */
+    _plate(g, card) {
+      if (this.plated || this.inPan.size < SLOTS.length - 1) return;
+      this.plated = true;
+      if (g.modal === card) g.modal = null;
+      const job = g.jobs.get(o.job);
+      const step = job?.steps.find(s => !s.done && s.place === o.stove);
+      if (job?.state === 'open' && step) g.jobs.completeStep(job, step);
+      g.say(o.platedLine, 'reply', 'S');
+      g.ev('yard', 'cooking');
+    },
     onSpace(g, t) {
       if (!t || t.id !== o.stove || this.plated || o.ready?.(g) === false) return false;
+      // what she carries to the stove goes on it as a put (playtest 2: only Mikkel could put the guanciale on the stove)
+      if (g.m.stefy.carrying && g.jobs.evaluate('S', g.m.stefy.carrying, t).type !== 'none') return false;
       if (g.jobs.isBlocked(g.jobs.get(o.job))) {
         g.say('w_blocked', 'reply', 'M');
         return true;
@@ -103,6 +119,7 @@ export function cookingFeature(opts = {}) {
           const slot = SLOTS[this.ix];
           if (slot.id === 'lever') {
             self.panOff = !self.panOff;
+            self._plate(g, this);
             return;
           }
           if (slot.id === 'guanciale' && !o.fetched(g)) {
@@ -117,15 +134,7 @@ export function cookingFeature(opts = {}) {
             g.jobs.trigger(o.scrambledId);
             return;
           }
-          if (self.inPan.size === 5 && self.panOff) {
-            self.plated = true;
-            g.modal = null;
-            const job = g.jobs.get(o.job);
-            const step = job.steps.find(s => !s.done && s.place === o.stove);
-            if (job.state === 'open' && step) g.jobs.completeStep(job, step);
-            g.say(o.platedLine, 'reply', 'S');
-            g.ev('yard', 'cooking');
-          }
+          self._plate(g, this);
         },
         render(ctx) {
           drawBox(ctx, 40, 20, 240, 138, '#f6ecd8', COLORS.uiDark);
@@ -158,6 +167,7 @@ export function cookingFeature(opts = {}) {
     },
     keybar(g, t) {
       if (!t || t.id !== o.stove || this.plated || g.modal || o.ready?.(g) === false) return null;
+      if (g.m.stefy.carrying && g.jobs.evaluate('S', g.m.stefy.carrying, t).type !== 'none') return null;
       const k = g.m.mikkel;
       if (k.held === 'guanciale') return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'Mikkel, put guanciale on stove' }];
       return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'send Mikkel to cook' }];

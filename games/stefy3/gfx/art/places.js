@@ -154,8 +154,9 @@ const BLOOM = (() => {
 
 /** The day 3 layer's art under the ids its objects use (core/day3.js shows them by the day's state). */
 function registerDay3(registerArt) {
-  registerArt('obj:menuboard', { frames: [makeMenuBoard(false), makeMenuBoard(true)], bake: true,
-    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'creamMenu') ? 1 : 0) });
+  // blank until she writes it (j12's second step: playtest 2 saw nothing change), her NO CREAM, or his CREAM in his mess
+  registerArt('obj:menuboard', { frames: [makeMenuBoard('blank'), makeMenuBoard('her'), makeMenuBoard('his')], bake: true,
+    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'creamMenu') ? 2 : g.jobs.get('j12')?.steps[1]?.done || g.m.built.has('bar') ? 1 : 0) });
   registerArt('obj:stove', { frames: [makeStove()] });
   registerArt('obj:pizzaOven', { frames: [makeOven(false), makeOven(true)], bake: true, frame: (g) => (g.m.done.has('j14') ? 1 : 0) });
   registerArt('obj:guanciale', { frames: [makeGuanciale()] });
@@ -264,7 +265,7 @@ export function register(registerArt) {
   // 6 the oleander path, 5 the bar, the cove
   registerArt('obj:bench', { frames: [makeBench(28)], bake: true });
   registerArt('obj:hedge', { frames: [makeHedge(60, 4)], bake: true });
-  registerArt('obj:bar', { frames: [makeBar()], bake: true });
+  registerArt('obj:bar', { frames: [makeBar(false), makeBar(true)], bake: true, frame: (g) => (g.m.built.has('bar') ? 1 : 0) });
   registerArt('obj:umbrella', { frames: [makeUmbrella()], bake: true });
   registerArt('obj:boat', { frames: [makeBoat()], bake: true });
   registerArt('obj:flower', { frames: [TULIP] });
@@ -294,15 +295,16 @@ export function register(registerArt) {
   registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true });
   for (const ch of ['A', 'I', 'E', 'M', 'P', 'N', 'R']) registerArt('obj:letter' + ch, { frames: [makeLetter(ch)] });
   registerArt('obj:stools', { frames: [makeStools()] });
-  registerArt('obj:menuBoard', { frames: [makeMenuBoard(false), makeMenuBoard(true)], bake: true });
+  registerArt('obj:menuBoard', { frames: [makeMenuBoard('her'), makeMenuBoard('his')], bake: true });
   registerArt('obj:oven', { frames: [makeOven(false), makeOven(true)], bake: true });
   registerArt('obj:smoke', { frames: [makeSmoke(0), makeSmoke(1)], outline: null });
   registerArt('obj:nameTag', { frames: [makeNameTag(false), makeNameTag(true)] });
   registerArt('obj:planks', { frames: [makePlanks()] });
   registerArt('obj:nest', { frames: [makeNest()] });
   registerArt('obj:flytrap', { frames: [makeFlytrap()] });
-  registerArt('obj:roseVase', { frames: [makeRoseVase()], bake: true });
-  registerArt('obj:tulipVase', { frames: [makeTulipVase()], bake: true });
+  registerArt('obj:roseVase', { frames: [makeRoseVase()], anchor: [5, 31] });
+  // the vases stand on the bar's counter: their feet are in front of the bar (so they draw over it), the art 14 px up, on the counter's ledge
+  registerArt('obj:tulipVase', { frames: [makeTulipVase()], anchor: [5, 31] });
   registerArt('obj:driftwood', { frames: [makeDriftwood()] });
   registerArt('obj:stormMess', { frames: makeStormMess() });
   registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });

@@ -66,7 +66,8 @@ export const DAY7 = {
   noneRecall: 'r7_none',
   flowerPick: 'flower7_pick',
   guests: [],
-  cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
+  // Emma behind her tent: the sand in front of it is the way to his fireworks (d7 gate: the two of them squeezed past her)
+  cast: { emma: 'emmaBack', cyclist: 'cyclistPitch' },
   startTime: 'noon',
   // the festa's own tune all day and into the evening; the lookout at night keeps the night's
   music: { noon: 'festa', dusk: 'festa' },

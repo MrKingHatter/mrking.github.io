@@ -15,7 +15,7 @@ export const DAY5 = {
   minutes: 7,
   combo: 1,
   mostOpen: 3,
-  flower: 'seaLavender',
+  flower: 'cyclamen',
   nickname: 'pusling',
   // the three letters the storm took on day 4 go back up with job 27 (core/day5.js); the dusk pan shows the sign whole again
   signLetter: 'MPG',
@@ -53,7 +53,7 @@ export const DAY5 = {
       steps: [{ who: 'S', kind: 'carry', thing: 'beam', place: 'pier', hint: 'h5_j24c', recall: 'r5_j24c' },
         { who: 'S', kind: 'use', place: 'pier', dur: 1.5, hint: 'h5_j24l', recall: 'r5_j24l' },
         { who: 'M', kind: 'use', place: 'pier', dur: 1.5, hint: 'h5_j24n', recall: 'r5_j24n' }],
-      wrong: { M: 'pierWobbly' }, builds: ['pier'], done: 'j24_done', hint: 'h5_j24', recall: 'r5_j24', talk: ['t5_j24'] },
+      wrong: { M: 'pierWobbly' }, notYours: { S: 'w5_nails' }, builds: ['pier'], done: 'j24_done', hint: 'h5_j24', recall: 'r5_j24', talk: ['t5_j24'] },
     // two tents at once (Liiv's and Charmie's, sturdier): each is his pitching (E) then her pegs and a flower (Space)
     { id: 'j25a', area: 'lower', need: 'Tent', clue: 'hand', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stormTentA', dur: 1.5, hint: 'h5_j25am' }, { who: 'S', kind: 'use', place: 'stormTentA', dur: 2.5, hint: 'h5_j25as' }],
@@ -174,6 +174,7 @@ export const DAY5 = {
     line('w5_crates_down', 'M', 'Crates down. Posts up. Lanterns on.', WORK),
     // not yours: his branches, her leaves, the tents, the letters, the sign, the cliff path
     line('w5_branch', 'S', 'A branch? Too heavy. E: Mikkel hauls those.', WORK),
+    line('w5_nails', 'S', 'Planks laid. The nails are his. E: Mikkel.', WORK),
     line('w5_leaves', 'M', 'Leaves are yours, boss. I just spread them.', WORK),
     line('w5_tent_first', 'S', 'He pitches it first. E: Mikkel, then I peg.', WORK),
     line('w5_tent_hers', 'M', 'Pegs and a flower are yours, boss.', WORK),
@@ -200,7 +201,7 @@ export const DAY5 = {
     line('p5_hammock', 'S', 'A hammock from a torn tent.', { kind: 'story', ...N }),
     line('p5_stash', 'S', 'Half the seagull\'s loot. Back.', { kind: 'story', ...N }),
     line('gb5_caption', 'S', 'Day 5. We built it better. A pier.', { kind: 'postcard', ...N }),
-    line('gb5_flowers', 'S', 'Sea lavender for Stefy', { kind: 'postcard', day: 5 }),
+    line('gb5_flowers', 'S', 'A cyclamen for Stefy', { kind: 'postcard', day: 5 }),
     line('st5_guests', 'S', 'The French guest and Ju: happy. A star.', REACT),
     line('st5_flower', 'S', 'A cyclamen in the pines. A star.', REACT),
     line('st5_together', 'S', 'Both of us at once. A star.', REACT),
