@@ -162,7 +162,7 @@ export const DAY2 = {
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { kind: 'story', day: 2, tags: ['joke:first'] }),
     // the night's work that is new on the map: the hedge cut back by reception, the word board and the flower box (playtest 2:
     // all three came with no word)
-    line('b2_early_m', 'M', 'Second. I was up at six: hedge cut, word board up, a flower box.', { kind: 'story', day: 2 }),
+    line('b2_early_m', 'M', 'Second. Up at six: hedge cut, word board up, a flower box.', { kind: 'story', day: 2 }),
     line('b2_rush', 'S', 'Five guests today. Five languages.', STORY),
     line('b2_beach', 'joel', 'Ollie wants the beach. A rock blocks it.', STORY),
     line('b2_hammer', 'S', 'Mikkel. Hammer by the showers. Boulder.', STORY),
@@ -240,7 +240,7 @@ export const DAY2 = {
     line('r2_j7c', 'S', 'The fisherman needs a pitch.', WORK),
     line('r2_j7d', 'S', 'The German kid needs a pitch.', WORK),
     line('r2_j7e', 'S', 'The Dutch couple needs a pitch.', WORK),
-    line('r2_j8', 'S', 'A boulder blocks the beach, south of the new pitches. Mikkel and a hammer.', WORK),
+    line('r2_j8', 'S', 'Boulder blocks the beach, south of the new pitches. Mikkel\'s job.', WORK),
     line('r2_j8_held', 'S', 'The hammer goes to the boulder. His job.', WORK),
     line('r2_j8a', 'S', 'Something shiny where the boulder was.', WORK),
     line('r2_j9', 'S', 'The Dutch couple wants the parasol.', WORK),
@@ -250,7 +250,7 @@ export const DAY2 = {
     line('r2_j11', 'S', 'Five flowers from the hedge, then the box.', WORK),
     line('r2_j11_last', 'S', 'Last thing today: my flower box.', WORK),
     // Space on Mikkel: a hint for the job nearest to her
-    line('t2_j7a', 'M', 'Guests are yours, boss. My English is fine, my Danish is dangerous.', WORK),
+    line('t2_j7a', 'M', 'Guests are yours, boss. My English: fine. My Danish: dangerous.', WORK),
     line('t2_j7b', 'M', 'Spanish? I know one word. It\'s "taco".', WORK),
     line('t2_j7c', 'M', 'An Italian guest. Your turf, boss.', WORK),
     line('t2_j7d', 'M', 'The German kid looks at me like I\'m a ladder.', WORK),

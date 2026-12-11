@@ -19,6 +19,7 @@ import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
 import { DISASTER_LINES, DISASTERS } from '../data/disasters.js';
 import { BUDGET } from '../data/pacing.js';
+import { CAM_BIAS, CAM_SOUTH, speakerName } from './linebox.js';
 
 const T = 16;
 const VIEW_W = 320;
@@ -70,8 +71,8 @@ export class CampGame {
       // or, still waiting, its beat's jobs are already under way (a rushed opening)
       (!!item && !item.keep && !l.tags?.includes('sure') && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
       (!!item && !up && this._beatJobsUnderWay(l.id));
-    // her own line, a line at a point, and anyone's line while they are in view can show; Mikkel's and the guests' wait.
-    // `start`: a flavour line starts only once its speaker is well inside the view, room above the head for the bubble
+    // a world bubble (overheard, chatter: core/linebox.js) is said only while its speaker is in view; her own and one at a
+    // point always. `start`: it starts only once its speaker is well inside the view, room above the head for the bubble
     // (not at the edge they walk in from, where it would sit below them and jump as they come in)
     this.bub.inView = (item, start = false) => {
       if (item.at || item.speaker === 'S') return true;
@@ -112,9 +113,12 @@ export class CampGame {
       if (d.undo) undoOf.set(d.undo, id);
     }
     this._doneAt = {};
-    // a done line whose speaker is off screen waits for them (through the nap), and is not stale by the clock then
+    // a done line (or a mess's) is not stale by the clock: it waits its turn, through a nap or a modal
     this.bub.keeps = (l) => doneLine.has(l.id) || messOf.has(l.id);
     this.bub.frozen = () => (this.nap.phase !== null && this.nap.phase !== 'settle') || !!this.modal;
+    // the line box is hidden under a modal, the nap, the guest book and the end card; the line up waits for it
+    this.bub.hold = () => this.bub.frozen() || this.dusk.phase === 'book' || this.dusk.phase === 'end';
+    this.bub.nameOf = (who) => speakerName(who, this.m.people);
     this.bub.blocked = () => this.modal?.kind === 'social';
     // a guest's request dropped unshown (its job already under way) is replaced by the day's short line for it
     // (`instead`), unless that one's own moment is over too or the request was shown after all
@@ -884,7 +888,7 @@ export class CampGame {
   _camTo(x, y, snap) {
     const c = this.cam;
     const tx = Math.max(0, Math.min(this.m.w - c.w, x - c.w / 2));
-    const ty = Math.max(0, Math.min(this.m.h - c.h, y - c.h / 2));
+    const ty = Math.max(0, Math.min(this.m.h - c.h + CAM_SOUTH, y - c.h / 2 + CAM_BIAS));
     if (snap) {
       c.x = tx;
       c.y = ty;
@@ -907,8 +911,9 @@ export class CampGame {
     const sy = s.y - c.y;
     const x0 = Math.round(c.w / 3);
     const x1 = Math.round((c.w * 2) / 3);
-    const y0 = Math.round(c.h / 3);
-    const y1 = Math.round((c.h * 2) / 3);
+    // the line box's fixed upward bias: she keeps a little higher, clear of the key bar and the box's slot (never moved by a line)
+    const y0 = Math.round(c.h / 3) - CAM_BIAS;
+    const y1 = Math.round((c.h * 2) / 3) - CAM_BIAS;
     let nx = c.x;
     let ny = c.y;
     if (sx < x0) nx = s.x - x0;
@@ -917,7 +922,8 @@ export class CampGame {
     if (sy > y1) ny = s.y - y1;
     const ease = s.sit ? Math.min(1, dt * 2) : 1;
     c.x += (Math.max(0, Math.min(this.m.w - c.w, nx)) - c.x) * ease;
-    c.y += (Math.max(0, Math.min(this.m.h - c.h, ny)) - c.y) * ease;
+    // at the map's south edge it looks past it by the slot, so she never walks under the box
+    c.y += (Math.max(0, Math.min(this.m.h - c.h + CAM_SOUTH, ny)) - c.y) * ease;
   }
 
   // --- save and load ---

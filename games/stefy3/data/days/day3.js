@@ -190,7 +190,7 @@ export const DAY3 = {
     line('w_carry_guanciale', 'M', 'Guanciale! I did not taste it. Much.', WORK),
     line('w_carry_plates', 'M', 'Plates. Slow. Careful. Very careful.', WORK),
     line('w_carry_rope', 'S', 'Rope. Heavy. Strong. Like me.', WORK),
-    line('w3_rope_pick', 'S', 'A rope! It goes to the bridge, at the stream west of the upper pitches.', WORK),
+    line('w3_rope_pick', 'S', 'Rope! For the bridge, at the stream west of the upper pitches.', WORK),
     line('w3_wasp_start', 'S', 'Wasps! Off my jam. Now.', WORK),
     line('w3_wasp_won', 'S', 'Out. All of you. !ban.', { kind: 'work', day: 3, tags: ['joke:ban'] }),
     line('w3_wasp_block', 'M', 'Blocked! The tray works.', WORK),

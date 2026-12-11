@@ -17,7 +17,7 @@ const CARDS = {
       'Ollie signed with a paw. A drawn paw. I\'m keeping it.'],
     ['Andri writes "besos". I only read "bes". Close enough.', '"Mare calmo, pesce niente." The fisherman is a poet.', 'A drawing of a penguin. It looks like me. Dignified.',
       '"Brrrm!" The German kid wrote noise. Respect.', 'Dutch: "Dank je wel." I know that one! First Dutch!', 'Boss, they all wrote to you. I\'m in the margin. Maybe.',
-      'A card from Joel: "Pingu says hi to Mikkel." Pingu knows my name.'],
+      'Joel\'s card: "Pingu says hi to Mikkel." Pingu knows my name.'],
   ],
   3: [
     ['Ricky\'s card: "Carbonara, no cream. I approve. Grumpily."', 'Cyclist: "Senza panna! Il bar è un sogno."', 'A card from Tom: "Bridge good. Thanks." Tom wrote! Tom wrote!',
@@ -55,8 +55,8 @@ const CARDS = {
     ['All the cards come back today. Same words, bigger hearts.', 'A card for the festa: "Grazie, grazie, grazie!" Three!', 'Andri: "Gracias, jefa. El mejor verano." Best summer.',
       'Fisherman: "Il mare ti saluta. E anche io." Cute.', 'Card in German: "Beste Ferien. Ich werde Pilot!" Of course.', 'Dutch: "Tot volgend jaar!" Until next year. Yes.',
       'Card: "À l\'année prochaine!" Next year. I like it.'],
-    ['A card for the festa, signed by everyone. Even Ricky. Behind the rope.', 'Boss, the whole camp wrote to you. I\'m in the margin. Proud margin.',
-      '"Tot volgend jaar." I looked it up. Until next year. Yes.', 'Italian, Spanish, French, Dutch, German. Stefy\'s camp speaks everything.',
+    ['A festa card, signed by everyone. Even Ricky. Behind the rope.', 'Boss, the camp wrote to you. I\'m in the margin. Proud margin.',
+      '"Tot volgend jaar." I looked it up. Until next year. Yes.', 'Italian, Spanish, French, Dutch, German. Your camp speaks it all.',
       'Last postcard. I won\'t read it. It\'s yours. Okay, quickly.', 'I\'ll keep one card in my pocket. For a bad day.', 'Boss, the postbox is smiling. Look at it.'],
   ],
 };
