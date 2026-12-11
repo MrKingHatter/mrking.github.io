@@ -73,27 +73,28 @@ export function openPitchMap(g, o) {
       const art = !!getArt('ui:panel');
       const x0 = 40;
       const w = 240;
-      if (art) uiBox(ctx, 'panel', x0, 20, w, 140, COLORS.ui, COLORS.uiDark);
-      else drawBox(ctx, x0, 20, w, 140, COLORS.ui, COLORS.uiDark);
+      // above the key bar's row (the line box's slot under it stays empty under a modal)
+      if (art) uiBox(ctx, 'panel', x0, 8, w, 140, COLORS.ui, COLORS.uiDark);
+      else drawBox(ctx, x0, 8, w, 140, COLORS.ui, COLORS.uiDark);
       const ink = art ? inkOf('panel') : { text: COLORS.text, key: COLORS.key };
       // the guest's words, then their picture: the picture is what to match
       const ask = o.ask ? `${o.name}: ${o.ask}` : o.name;
-      drawText(ctx, ask, 160 - textWidth(ask) / 2, 25, ink.text);
+      drawText(ctx, ask, 160 - textWidth(ask) / 2, 13, ink.text);
       const wishW = iconArt(o.wish) ? iconArt(o.wish).w : 0;
       const lead = 'Their picture: ';
       const lw = textWidth(lead) + wishW + 4;
-      drawText(ctx, lead, 160 - lw / 2, 37, ink.key);
-      if (wishW) drawIcon(ctx, o.wish, 160 - lw / 2 + textWidth(lead) + 2, 38);
+      drawText(ctx, lead, 160 - lw / 2, 25, ink.key);
+      if (wishW) drawIcon(ctx, o.wish, 160 - lw / 2 + textWidth(lead) + 2, 26);
       else if (YARD_COLOURS[o.wish]) {
         ctx.fillStyle = YARD_COLOURS[o.wish];
-        ctx.fillRect(160 - lw / 2 + textWidth(lead) + 2, 38, 6, 6);
+        ctx.fillRect(160 - lw / 2 + textWidth(lead) + 2, 26, 6, 6);
       }
       const cw = cols === 3 ? 70 : 90;
       const ch = 40;
       const gx = 160 - (cols * cw + (cols - 1) * 6) / 2;
       o.pitches.forEach((p, i) => {
         const x = gx + (i % cols) * (cw + 6);
-        const y = 52 + Math.floor(i / cols) * (ch + 6);
+        const y = 40 + Math.floor(i / cols) * (ch + 6);
         const sel = i === this.ix;
         const fill = art ? (p.taken ? COLORS.uiDark : sel ? '#ffe9a8' : COLORS.ui) : p.taken ? '#b8b0a0' : sel ? '#ffe9a8' : '#e8dcc0';
         if (art) uiBox(ctx, 'choice', x, y, cw, ch, fill, COLORS.uiDark);
@@ -112,7 +113,7 @@ export function openPitchMap(g, o) {
       });
       const keys = 'Arrows: choose · Space: this pitch · Esc: later';
       const lit = this.ix < 0 && this.age - this.askedAt < 40 && Math.floor((this.age - this.askedAt) / 8) % 2 === 0;
-      drawText(ctx, keys, 160 - textWidth(keys) / 2, 146, lit ? ink.text : ink.key);
+      drawText(ctx, keys, 160 - textWidth(keys) / 2, 134, lit ? ink.text : ink.key);
     },
     keybar: () => CHECKIN_KEYS,
   };

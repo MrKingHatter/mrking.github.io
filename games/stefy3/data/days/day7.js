@@ -178,7 +178,7 @@ export const DAY7 = {
     line('j36_done', 'S', 'A whole stage. With lights. We did that.', REACT),
     line('j37_cook', 'S', 'Carbonara for the whole camp. No cream.', REACT),
     line('j37_pot', 'M', 'The pot is ready. E on it, E on the table.', REACT),
-    line('j37_done', 'S', 'Dinner on the festa table! Ricky wants a plate. From behind his rope.', REACT),
+    line('j37_done', 'S', 'Dinner on the festa table! Ricky wants a plate, behind his rope.', REACT),
     line('j38_done', 'S', 'The cake made it. Mostly. It wobbles.', REACT),
     line('j39_done', 'S', '!permaban. Everything back to the guests.', REACT),
     line('j39_r', 'S', 'And my R! Told you, bird. It goes up on the sign at dusk.', { ...REACT, tags: ['sure'] }),
