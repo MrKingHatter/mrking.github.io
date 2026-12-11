@@ -19,7 +19,7 @@ import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
 import { DISASTER_LINES, DISASTERS } from '../data/disasters.js';
 import { BUDGET } from '../data/pacing.js';
-import { CAM_BIAS, CAM_SOUTH, speakerName } from './linebox.js';
+import { CAM_BIAS, CAM_SOUTH, KEYBAR_Y, speakerName } from './linebox.js';
 
 const T = 16;
 const VIEW_W = 320;
@@ -890,7 +890,14 @@ export class CampGame {
   _camTo(x, y, snap) {
     const c = this.cam;
     const tx = Math.max(0, Math.min(this.m.w - c.w, x - c.w / 2));
-    const ty = Math.max(0, Math.min(this.m.h - c.h + CAM_SOUTH, y - c.h / 2 + CAM_BIAS));
+    let ty = Math.max(0, Math.min(this.m.h - c.h + CAM_SOUTH, y - c.h / 2 + CAM_BIAS));
+    // a framed place (the dusk pan) never puts her under the key bar or the box's slot: the frame looks further south,
+    // as far as the place itself stays in view
+    if (!snap) {
+      const s = this.m.stefy;
+      const low = s.y - (KEYBAR_Y - 6);
+      if (s.x >= tx && s.x <= tx + c.w && s.y - ty > KEYBAR_Y - 6 && y - low >= 12) ty = Math.min(this.m.h - c.h + CAM_SOUTH, low);
+    }
     if (snap) {
       c.x = tx;
       c.y = ty;

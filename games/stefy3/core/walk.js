@@ -78,6 +78,7 @@ const BODY_RY = 20;
 const BODY_PAD = 6;
 const AVOID_REPLAN_S = 0.3;
 const BODY_WAIT_S = 1;
+const ROOM_WAIT_S = 2.5;
 
 export const inBody = (p, x, y) => ((x - p.x) / BODY_RX) ** 2 + ((y - p.y) / BODY_RY) ** 2 < 1;
 
@@ -207,10 +208,17 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
   }
   // someone stepped onto the route since it was planned (she walks across his way between re-plans): the step that
   // would take him into a body is not taken; he waits and the route is planned again round them. Not into one his goal
-  // lies in, and not for long: after BODY_WAIT_S (she stands in the only way) he goes on as before
-  const into = list && list.some(p => inBody(p, a.x, a.y) && !inBody(p, x0, y0) && !inBody(p, goal.x, goal.y));
+  // lies in, and not for long: after BODY_WAIT_S (she stands in the only way) he goes on as before. A guest standing in the
+  // way is asked to step aside at BODY_WAIT_S and given ROOM_WAIT_S to do it: no walker goes through a guest standing still
+  const into = list && list.find(p => inBody(p, a.x, a.y) && !inBody(p, x0, y0) && !inBody(p, goal.x, goal.y));
   a.bodyWait = into ? (a.bodyWait || 0) + dt : 0;
-  if (into && a.bodyWait <= BODY_WAIT_S) {
+  const standing = !!into && into !== m.stefy && into !== m.mikkel && !into.goal && !into.pose && !into.sit && !into.aside;
+  if (standing && a.bodyWait > BODY_WAIT_S && !into.next) {
+    const l = Math.hypot(goal.x - x0, goal.y - y0) || 1;
+    const spot = asideSpot(m, into, a, { x: (goal.x - x0) / l, y: (goal.y - y0) / l });
+    if (spot) into.goal = spot;
+  }
+  if (into && a.bodyWait <= BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0)) {
     a.x = x0;
     a.y = y0;
     a.path = null;
@@ -497,7 +505,8 @@ function asideSpot(m, p, w, v) {
       if (!m.mask.fits(x, y) || others.some(o => ndOf(o, x, y) < 1.1)) continue;
       let clear = true;
       for (let t = 0; t <= 48 && clear; t += 8) clear = ndOf({ x: w.x + v.x * t, y: w.y + v.y * t }, x, y) >= 1.1;
-      if (clear && findPath(m.mask, p, { x, y })) return { x, y };
+      // the way there never leads through anyone (a guest stepping aside through their own company)
+      if (clear && findPath(maskAround(m, others.filter(o => o !== w), p, 0), p, { x, y })) return { x, y };
     }
   }
   return null;

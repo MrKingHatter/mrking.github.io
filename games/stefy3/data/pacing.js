@@ -14,7 +14,7 @@ export const BUDGET = {
   neededGapS: 2,
   bubbleShareMax: 0.5,
   // ambient lines wait while this share of the last AMBIENT_SHARE_WINDOW_S (core/bubbles.js) is bubble
-  ambientShareMax: 0.4,
+  ambientShareMax: 0.38,
   newBubblesPer60s: 10,
   ambientExchangesPerMin: 4,
   ambientCooldownS: 6,

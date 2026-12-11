@@ -182,7 +182,7 @@ export class Bubbles {
     return last === undefined || this.t - last >= BUDGET.ambientCooldownS;
   }
 
-  /** The part of the last `win` seconds a bubble was on screen. */
+  /** The part of the last `win` seconds (the day so far, in its first `win`) a bubble was on screen. */
   _recentShare(win) {
     const from = this.t - win;
     let on = 0;
@@ -192,7 +192,7 @@ export class Bubbles {
       if (e < from) break;
       on += Math.max(0, e - Math.max(from, r.start));
     }
-    return on / win;
+    return on / Math.max(1, Math.min(win, this.t));
   }
 
   _show(item) {

@@ -418,6 +418,10 @@ export class CampScene extends Scene {
     this._bake(g);
     const { x: cx, y: cy } = this._camPx(g);
     ctx.drawImage(this._layer.canvas, cx, cy, 320, 180, 0, 0, 320, 180);
+    // the camera looks past the map's south edge by the box's slot (core/linebox.js): that strip mirrors the ground above it
+    // instead of showing the frame's black
+    const past = cy + 180 - g.m.h;
+    for (let i = 0; i < past; i++) ctx.drawImage(this._layer.canvas, cx, g.m.h - 1 - i, 320, 1, 0, 180 - past + i, 320, 1);
     this._fadeA = this._fading ? g.fadeLevel() : 0;
     if (this._fadeA > 0) {
       ctx.globalAlpha = this._fadeA;
