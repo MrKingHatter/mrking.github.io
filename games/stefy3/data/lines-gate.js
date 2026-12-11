@@ -4,7 +4,7 @@ import { pools } from './lines-pools.js';
 export const GATE_LINES = [
   ...pools('sign', 'gate',
     [['C_MP_NG ST_FY. I can still read it. Barely.', 'My name on a sign. Mine. Remember that.', 'Sign, hang straight. I\'m watching you.'],
-      ['Another letter gone. Rude. Who takes them?', 'Camping Stefy. With holes. Like Mikkel\'s plans.', 'The wind took three more. The wind is fired.',
+      ['Another letter gone. Rude. Who takes them?', 'Camping Stefy. With holes. Like Mikkel\'s plans.', 'The wind took four more. The wind is fired.',
         'Three letters to find. I like treasure. Mikkel, go.', 'Almost whole. A smile with one tooth gone.', 'It\'s lit! Stefy, in lights. Finally.'],
       ['At night it needs lights. Soon. Very soon.', 'Even in the dark, it\'s mine.']],
     [['I could be the missing E. I\'m skinny enough.', 'It hangs straight. I checked. With one eye.', 'I measured twice. Still straight. My style.'],

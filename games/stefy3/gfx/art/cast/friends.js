@@ -129,7 +129,7 @@ const LIIV = folk({
   },
   poses: (g, bt) => ({
     charmie: [0, 1].map((k) => paint2(g, [
-      [5, bt + 1, '_v__v_'], [5, bt + 2, 'VevveV'], [5, bt + 3, 'vvvevv'], [5, bt + 4, 'svvvvs'], [11, bt + 3 - k, 'v'],
+      [5, bt + 1, '_R__R_'], [5, bt + 2, 'RevveR'], [5, bt + 3, 'vvvevv'], [5, bt + 4, 'svvvvs'], [11, bt + 3 - k, 'v'],
     ])),
   }),
 });

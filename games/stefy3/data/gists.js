@@ -28,7 +28,7 @@ const GISTS = {
   j16: 'Something is buzzing round the jam.',
   j17: 'A nest came down in the storm. Poor birds.',
   j18: GUEST,
-  j19: 'New guests, and their tents are still in bags.',
+  j19: 'The wind has the new guests\' tents.',
   j20: 'Charmie is scared. She needs something soft.',
   j21: 'The power is out. Someone needs light.',
   j22: 'Some plants are still out in the wind.',

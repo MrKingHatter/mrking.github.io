@@ -205,6 +205,11 @@ function day4Feature() {
         return true;
       }
       const tent = this._tentRef(t);
+      // her hands full at an open tent: she says so, the thing stays in her hands (blind P2-full-12: it was put down)
+      if (tent && this._tentOpen(g, tent) && m.stefy.carrying) {
+        g.say('w4_handsfull', 'reply', 'S');
+        return true;
+      }
       if (tent && this._tentOpen(g, tent) && !m.stefy.carrying) {
         const j = g.jobs.get('j19');
         if (g.jobs.isBlocked(j)) {
@@ -445,7 +450,9 @@ function day4Feature() {
       const ci = checkinKeys(g, t);
       if (ci) return ci;
       const tent = this._tentRef(t);
-      if (!tent || !this._tentOpen(g, tent) || g.m.stefy.carrying) return null;
+      if (!tent || !this._tentOpen(g, tent)) return null;
+      // his hold needs no free hands of hers: with her hands full the E stays
+      if (g.m.stefy.carrying) return this.holding === tent ? null : [{ key: 'E', text: 'Mikkel, hold it!' }];
       if (this.holding === tent) return [{ key: 'Space', text: 'peg it' }];
       return [{ key: 'E', text: 'Mikkel, hold it!' }, { key: 'Space', text: 'hold it yourself (windy!)', short: 'hold it' }];
     },

@@ -4,9 +4,11 @@ import { fightFeature } from './fights.js';
 import { notYours, drawStashR } from './day5.js';
 import { pitchSpot } from './day2.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
+import { offLane } from './nav.js';
 import { dropAt } from './orders.js';
 import { benchByStage } from './day6.js';
-import { keepStormTents } from './day4.js';
+import { keepStormTents, tentHome } from './day4.js';
+import { tentKey } from './pitches.js';
 
 const T = 16;
 // who walks beside whom at their pitch (px from the guest)
@@ -15,8 +17,11 @@ const SIDE = [-18, 4];
 // the French guest's company stands on her right, the side pitch 10 leaves free (zones.js); Liiv's on her left (on her right
 // the row closed the lane to pitch 7: Mikkel walked through them, p2b gate d7 overlaps)
 const SIDE_OF = { frenchGuest: [18, 2] };
-// Charmie sits at Liiv's feet, the other side
-const CHARMIE_DX = 20;
+// Charmie's spot (px from her tent's top left): in front of it, below its solid, by the door's left side
+const CHARMIE_DX = 6;
+const CHARMIE_DY = 22;
+// a festa spot keeps a body's width (px) off any lane (core/nav.js offLane)
+const FESTA_LANE_PX = 10;
 // Ricky's festa spot (tiles): at the bar's front, right of the stools. His days 3-6 spot at the yard's foot stood a body
 // from Emma's cove spot, so the walk from one to the other crossed him (D7 d7wrong overlap)
 const RICKY_AT = [43.8, 20.6];
@@ -81,17 +86,35 @@ function day7Feature() {
         p.next = null;
         p.pose = null;
       };
+      // the tents up first, so no one is set down in a lane between a tent and the hedge (blind P2-full-27: a festa
+      // guest in the only gap down to the beach; the walks past them went through them)
+      keepStormTents(g);
+      m.tents = new Set(tentKey(g).split(',').filter(Boolean));
+      rebuildMask(m);
+      const taken = [];
+      const spot = (x, y) => {
+        const at = offLane(m.mask, { x, y }, FESTA_LANE_PX, taken);
+        taken.push(at);
+        return at;
+      };
       for (const [guest, pitch] of Object.entries(g.checkins)) {
         const p = m.people.get(guest);
-        const at = p && pitchSpot(g, pitch);
-        if (!at) continue;
+        const at0 = p && pitchSpot(g, pitch);
+        if (!at0) continue;
+        const at = spot(at0.x, at0.y);
         put(p, at.x, at.y);
         const f = WITH[guest] && m.people.get(WITH[guest]);
         const [sx, sy] = SIDE_OF[guest] || SIDE;
-        if (f) put(f, at.x + sx, at.y + sy);
-        const dog = guest === 'liiv' && m.people.get('charmie');
-        if (dog) put(dog, at.x + CHARMIE_DX, at.y + 6);
+        if (f) {
+          const fa = spot(at.x + sx, at.y + sy);
+          put(f, fa.x, fa.y);
+        }
       }
+      // Charmie sits in front of her own tent, tent B (blind P2-full-27: "Charmie's tent" stood where she was not)
+      const dog = m.people.get('charmie');
+      const home = dog && g.checkins.liiv && tentHome(g, 'stormTentB');
+      const da = home && spot(home.x + CHARMIE_DX, home.y + CHARMIE_DY);
+      if (da) put(dog, da.x, da.y);
       const ricky = m.people.get('ricky');
       if (ricky) put(ricky, RICKY_AT[0] * T, RICKY_AT[1] * T);
       // Tom sleeps in his basket (its art); no second Tom beside it

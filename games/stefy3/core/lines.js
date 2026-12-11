@@ -45,7 +45,9 @@ export class Lines {
     const every = this.pools.get(obj + ':' + who) || [];
     const all = every.filter(l => fitsDone(l, done));
     if (!all.length) return null;
-    const eve = all.filter(l => l.time === 'eve');
+    // an evening line of one day (a day line that looks back on it, lines-pools.js) comes first on that day, never on another
+    const eveAll = all.filter(l => l.time === 'eve' && (l.day === null || l.day === day));
+    const eve = [...eveAll.filter(l => l.day !== null), ...eveAll.filter(l => l.day === null)];
     let pool = eve;
     if (time !== 'eve' || !eve.length) {
       const by = all.filter(l => l.time !== 'eve');

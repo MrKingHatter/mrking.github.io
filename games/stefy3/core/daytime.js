@@ -30,6 +30,8 @@ const PAN_ARRIVE_MAX_S = 3;
 const LIGHTS_MIN_S = 1;
 // the end card darkens in over this long
 export const END_FADE_S = 1.5;
+// a porch line or the nickname card is read this long before Space moves on (P2-full review: fast Space skipped them)
+export const BOX_READ_S = 0.5;
 
 /** The old time's weight in the time-of-day cross-dissolve: 1 at the change, eased down to 0 after TIME_FADE_S. */
 export function timeFade(g) {
@@ -347,6 +349,7 @@ export class Dusk {
       return true;
     }
     if ((this.phase === 'porch' || this.phase === 'card') && key === 'space') {
+      if (this.t - this.boxAt < BOX_READ_S) return true;
       this._nextPorch(g);
       return true;
     }
@@ -359,6 +362,12 @@ export class Dusk {
       return true;
     }
     return this.phase === 'pan' || this.phase === 'book' || this.phase === 'porch' || this.phase === 'card' || this.phase === 'end';
+  }
+
+  /** Opens a key-closed box (a porch line, the card) and notes when, for the read guard. */
+  _box(g, id, opts) {
+    this.boxAt = this.t;
+    g.box(id, opts);
   }
 
   _stopTarget(g, s) {
@@ -463,19 +472,19 @@ export class Dusk {
     this.phase = 'porch';
     this.porchIx = 0;
     g.bub.clear?.();
-    g.box(this.day.porch[0]);
+    this._box(g, this.day.porch[0]);
     g.save('porch');
   }
 
   _nextPorch(g) {
     this.porchIx++;
     if (this.phase === 'porch' && this.porchIx < this.day.porch.length) {
-      g.box(this.day.porch[this.porchIx]);
+      this._box(g, this.day.porch[this.porchIx]);
       return;
     }
     if (this.phase === 'porch' && this.day.nickname) {
       this.phase = 'card';
-      g.box(null, { card: this.day.nickname });
+      this._box(g, null, { card: this.day.nickname });
       return;
     }
     this.phase = 'end';

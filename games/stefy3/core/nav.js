@@ -83,6 +83,52 @@ export function nearestWalkable(mask, x, y, maxR = 12, reach = null) {
   return null;
 }
 
+// a lane: walkable ground at most LANE_CELLS cells across that goes on along it (a bridge, a hedge gap)
+const LANE_CELLS = 4;
+// feet this near a lane cell stand in it
+const LANE_BODY_PX = 4;
+
+/** True when the cell at (x, y) is on a lane: its walkable run one way is at most LANE_CELLS cells, the other way longer. */
+export function onLane(mask, x, y) {
+  const cx = Math.floor(x / CELL);
+  const cy = Math.floor(y / CELL);
+  if (!mask.walkableCell(cx, cy)) return false;
+  const run = (dx, dy) => {
+    let n = 1;
+    for (const sg of [1, -1]) for (let i = 1; i <= LANE_CELLS && mask.walkableCell(cx + dx * i * sg, cy + dy * i * sg); i++) n++;
+    return n;
+  };
+  const h = run(1, 0);
+  const v = run(0, 1);
+  return (h <= LANE_CELLS && v > LANE_CELLS) || (v <= LANE_CELLS && h > LANE_CELLS);
+}
+
+/** True when feet at (x, y) stand in a lane (within `r` px of a lane cell). */
+export function inLane(mask, x, y, r = LANE_BODY_PX) {
+  for (let dy = -r; dy <= r; dy += Math.min(r, 4)) {
+    for (let dx = -r; dx <= r; dx += Math.min(r, 4)) if (onLane(mask, x + dx, y + dy)) return true;
+  }
+  return false;
+}
+
+/**
+ * A settled spot (a guest's pitch spot) moved off any lane (feet within `r` px of it) to the nearest open ground within
+ * 48 px, a body clear of the spots in `taken`; else the spot as given.
+ */
+export function offLane(mask, at, r = LANE_BODY_PX, taken = []) {
+  const clear = (x, y) => taken.every(q => Math.hypot(q.x - x, q.y - y) >= 14);
+  if (!inLane(mask, at.x, at.y, r) && clear(at.x, at.y)) return at;
+  for (let d = 8; d <= 48; d += 8) {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const x = at.x + Math.cos(a) * d;
+      const y = at.y + Math.sin(a) * d;
+      if (mask.fits(x, y) && !inLane(mask, x, y, r) && clear(x, y)) return { x, y };
+    }
+  }
+  return at;
+}
+
 /**
  * A* over the mask (8-way, no corner cutting), string-pulled at foot half-width hw; returns pixel waypoints or null.
  * The last point is the exact goal when his feet fit there, else the nearest walkable cell centre.

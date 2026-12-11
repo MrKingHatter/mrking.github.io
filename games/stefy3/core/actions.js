@@ -1,11 +1,14 @@
 /** actions.js - Stefy's Space: pick up, put on, talk, use, sit, ring, and her wrong tries on his jobs and things (gate 2 §1) */
-import { refName, rebuildMask } from './model.js';
+import { refName, rebuildMask, boxOf, distToBox } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
 import { canGive, busyRead } from './keybar.js';
+import { refOfPlace } from './jobs.js';
 import { line as makeLine } from '../data/line.js';
 
 const TALK_MAX_S = 9;
+// a carried job thing goes on its own place from this far (her feet to its box), not down beside it
+const OWN_PLACE_REACH = 24;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Space on the current target; returns true when something happened. */
@@ -27,11 +30,24 @@ export function pressSpace(g, target) {
     g.ev('sign-up', up.build);
     return true;
   }
+  // a letter in her bag that goes up only with the dusk tour: the sign says why it waits (blind P2-full-22: the E refused)
+  const wait = target?.type === 'obj' && target.id === 'sign' && !s.carrying && !s.pose
+    && (g.day.pan || []).find(p => p.obj === 'sign' && p.wait && g.bag?.[p.spend] && !m.built.has(p.add));
+  if (wait) {
+    g.say(wait.wait, 'reply', 'S');
+    g.ev('look', 'sign');
+    return true;
+  }
   if (s.busy && !s.pose && busyRead(g)) {
     g.bub.next();
     return true;
   }
   if (s.pose || s.busy) return false;
+  // a carried job thing beside its own place goes there, not down beside it (blind P2-full-01: the C dropped at the sign's post)
+  if (s.carrying && target?.type !== 'person' && target?.type !== 'mikkel') {
+    const own = ownPlaceNear(g, s.carrying);
+    if (own && !(target && g.jobs.evaluate('S', s.carrying, target).type !== 'none')) target = own;
+  }
   if (!target) {
     if (s.carrying) {
       dropAt(g, s.carrying, s.x, s.y + 6);
@@ -157,8 +173,30 @@ export function pressSpace(g, target) {
     g.ev('look', id);
     return true;
   }
+  // a hidden flower of another day: a look of its own when it has no pool line (never a silent press)
+  if (target.type === 'obj' && m.objects.get(target.id)?.hidden) {
+    g.say(makeLine(`w_look_${target.id}`, 'S', `${cap(refName(m, target))}. It stays where it grows.`, { kind: 'refusal' }), 'reply', 'S');
+    g.ev('look', id);
+    return true;
+  }
   g.ev('look', refName(m, target));
   return false;
+}
+
+/**
+ * The place a carried thing of hers goes for an open job, when her feet are within OWN_PLACE_REACH of it (one rule for every
+ * day: Space there puts it on, as a press aimed at the place would); else null.
+ */
+export function ownPlaceNear(g, thing) {
+  const m = g.m;
+  for (const j of g.jobs.openJobs()) {
+    for (const st of j.steps.filter(x => !x.done && x.thing === thing && x.place)) {
+      const ref = refOfPlace(st.place, m);
+      const b = boxOf(m, ref);
+      if (b && ref.type !== 'person' && distToBox(m.stefy.x, m.stefy.y, b) <= OWN_PLACE_REACH && g.jobs.evaluate('S', thing, ref).type === 'step') return ref;
+    }
+  }
+  return null;
 }
 
 /**

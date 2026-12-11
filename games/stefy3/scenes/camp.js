@@ -1138,15 +1138,14 @@ export class CampScene extends Scene {
       // (rows above the key bar's row: the line box's slot and the key bar stay clear)
       const rows = [44, 28, 60, 76, 92, 108, 124];
       const covered = (y, x0 = 160 - w / 2) => [...bodies, ...(bb ? [bb] : [])].reduce((n, a) => n + Math.max(0, Math.min(x0 + w, a.x + a.w) - Math.max(x0, a.x)) * Math.max(0, Math.min(y + 14, a.y + a.h) - Math.max(y, a.y)), 0);
-      const free = (y) => covered(y) === 0;
-      const prev = this._flashAt?.fl === fl ? this._flashAt.y : null;
-      const by = prev !== null && free(prev) ? prev : rows.find(free) ?? rows.reduce((b, y) => (covered(y) < covered(b) ? y : b));
-      // no free row in the middle: it slides to a screen edge where nobody stands
-      let bx = 160 - w / 2;
-      if (!free(by)) {
-        const side = [4, 316 - w].find(x => covered(by, x) === 0);
-        if (side !== undefined) bx = side;
-      }
+      // every row in the middle first, then nearer either screen edge (a crowd round the mess: blind P2-full d7 festa)
+      const xs = [160 - w / 2, 4, 316 - w, Math.max(4, 80 - w / 2), Math.min(316 - w, 240 - w / 2)];
+      const spots = xs.flatMap(x => rows.map(y => ({ x, y })));
+      const prev = this._flashAt?.fl === fl ? this._flashAt : null;
+      const at = (prev && covered(prev.y, prev.x) === 0 ? prev : null) || spots.find(p => covered(p.y, p.x) === 0)
+        || spots.reduce((b, p) => (covered(p.y, p.x) < covered(b.y, b.x) ? p : b));
+      const by = at.y;
+      const bx = at.x;
       this._flashAt = { fl, y: by, x: bx };
       uiBox(ctx, 'polaroid', bx, by, w, 14, '#ffffff', COLORS.uiDark);
       drawText(ctx, text, bx + 5, by + 2, COLORS.text);

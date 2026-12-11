@@ -13,6 +13,11 @@ const STORM_SINCE = { 4: 'j19' };
 const WEATHER = /\b(rain\w*|wet|puddles?|thunder|soaked|drips?|dripping|storm(?! (lamp|rose|once)))\b/i;
 export const weather = (day, text) => (STORM_SINCE[day] && WEATHER.test(text) ? { since: STORM_SINCE[day] } : {});
 
+// a day's line that looks back on the day ("We did good today", "After the day we had") fits only in the evening (blind
+// P2-full-16: said on the porch at noon with eight jobs open). The check is dev/camp/harness/class-checks.mjs
+export const END_OF_DAY = /\b(the day we had|after (the|a|this) day|(did|went|was|were|had|carried|made|worked) [\w\s,]{0,24}\btoday)\b/i;
+const dayEnd = (text) => (END_OF_DAY.test(text) ? { time: 'eve' } : {});
+
 // side: [any, days, eve]. any: 3 texts (served after the day's line); days: a text per day (7, or 6 for days 2-7 where
 // day 1's lines already exist in lines-camp.js); eve: 2 texts (dusk and night)
 const side = (obj, area, who, [any, days, eve]) => {
@@ -20,7 +25,7 @@ const side = (obj, area, who, [any, days, eve]) => {
   const base = { kind: 'object', area, obj };
   const first = DAYS - days.length + 1;
   return [
-    ...days.map((t, i) => line(`o_${obj}_${w}_d${first + i}`, who, t, { ...base, day: first + i, ...weather(first + i, t) })),
+    ...days.map((t, i) => line(`o_${obj}_${w}_d${first + i}`, who, t, { ...base, day: first + i, ...weather(first + i, t), ...dayEnd(t) })),
     ...any.map((t, i) => line(`o_${obj}_${w}_a${i + 1}`, who, t, { ...base, ...festaDay(t) })),
     ...eve.map((t, i) => line(`o_${obj}_${w}_e${i + 1}`, who, t, { ...base, time: 'eve' })),
   ];

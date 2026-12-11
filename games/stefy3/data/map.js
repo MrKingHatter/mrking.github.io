@@ -52,6 +52,10 @@ export const OPEN_EDGES = [
   // the lawn below reception's sand, and (day 1, before day 2 opens it) the lawn strip west of it with the lights pole
   [32, 10.5, 11.5, 0.6],
   [33.9, 7, 0.6, 4],
+  // the grey rock below the oleander path, its north edge and its east edge by the bar path (blind P2-full-12: a flat
+  // grey slab that refused her silently; its west edge has its chip from day 2)
+  [30, 21.4, 6, 0.8, 'no way: rocks'],
+  [35.6, 22, 1, 4, 'no way: rocks'],
 ];
 
 // Day 2 on (boot.js mapFor): the lower pitches are open grass from the morning; the boulder (objects-later.js) stands on
@@ -80,6 +84,8 @@ export const DAY2_ADDS = {
     [19, 30, 11, 0.6, 'no way up'],
     // the rocks east of the lower pitches (blind D9-full-08: read as the way to the cove, a third time)
     [30, 22, 0.6, 7, 'no way: rocks'],
+    // the same rocks at the beach's east end
+    [29.6, 30, 0.8, 4, 'no way: rocks'],
   ],
   SPOTS: {
     // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)

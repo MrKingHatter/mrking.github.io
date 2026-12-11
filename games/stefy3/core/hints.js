@@ -1,6 +1,7 @@
 /** hints.js - H: a spoken hint about the nearest open problem, general first, then with its place; R recalls the job */
 // The first H on a job says the job's `gist` (what kind of problem, no place), the next H the job's own hint with its
-// place; no banner, no arrow (Mikkel, 10 Dec: the GUI hinting what is next was handholding). After NUDGE_AFTER_S without
+// place and the way there from her ("Go left, to the beach."); no banner, no arrow (Mikkel, 10 Dec: the GUI hinting what is
+// next was handholding). After NUDGE_AFTER_S without
 // progress or a Space/E press the key bar only draws her eye to H, once per job; Space on Mikkel gets a hint in a line of
 // his own (talk), and R says what the open job was (recall).
 import { boxOf, areaAt, areaName, dirWord, firstLeg } from './model.js';
@@ -113,15 +114,23 @@ export class Hints {
 
   /** A porch line at night (H or R only) with the way to the porch bench from her added (blind d3-3: nothing pointed to it). */
   porchWay(g, id) {
+    if (id !== 'h_porch' && id !== 'r_porch') return id;
+    return this.wayLine(g, id, { type: 'obj', id: g.porchId });
+  }
+
+  /**
+   * A line with the way to `ref` from her added: "Go <first leg>, to <area>." or "Right here." (the porch line at night, and
+   * every H answer after a job's gist: blind P2-full-23/25/26, the second H named a place she could not place).
+   */
+  wayLine(g, id, ref) {
     const l = g.lines.get(id);
-    const o = g.m.objects.get(g.porchId);
-    if (!l || !o || (id !== 'h_porch' && id !== 'r_porch')) return id;
+    const b = boxOf(g.m, ref);
+    if (!l || !b) return id;
     const s = g.m.stefy;
-    const dx = o.x + o.w / 2 - s.x;
-    const dy = o.y + o.h - s.y;
-    const near = Math.hypot(dx, dy) < 48;
-    const v = firstLeg(g, { type: 'obj', id: g.porchId });
-    const where = areaAt(g.m, o.x + o.w / 2, o.y + o.h - 1);
+    const cx = b.x + b.w / 2;
+    const near = Math.hypot(cx - s.x, b.y + b.h - s.y) < 48;
+    const v = firstLeg(g, ref);
+    const where = areaAt(g.m, cx, b.y + b.h - 1);
     const to = where ? `, to ${areaName(g.m, where).replace(/^the /, '')}` : '';
     return { ...l, text: `${l.text} ${near ? 'Right here.' : `Go ${dirWord(v.dx, v.dy)}${to}.`}` };
   }
@@ -202,13 +211,15 @@ export class Hints {
     // the thing already in someone's hands: the hint names where it goes, not where it lies
     const inHand = n.step.thing && [k.held, k.carrying, g.m.stefy.carrying].includes(n.step.thing);
     const hintId = lineId || (general && gist) || (inHand && heldLine(n.job, n.step, 'hintHeld')) || n.step.hint || n.job.hint;
-    if (ready) g.say(hintId, 'reply', k.present ? 'M' : 'S');
-    else g.bub.sayAfter(hintId, 'reply', k.present ? 'M' : 'S');
+    // H after the gist adds the way there from her (the first H stays the gist; talk and R stay as they are)
+    const said = why === 'key' && !lineId && !general ? this.wayLine(g, hintId, n.ref) : hintId;
+    if (ready) g.say(said, 'reply', k.present ? 'M' : 'S');
+    else g.bub.sayAfter(said, 'reply', k.present ? 'M' : 'S');
     // H's answer is drawn as a hint, not as one of his lines (Space on him, `talk`, stays his own words)
     if (why === 'key') g.bub.markHint(hintId);
     if (why === 'key' && k.present && this.canTalk(g)) g.keyHints.show('talk');
     const st = n.step;
-    const rec = { t: g.t, job: id, why, line: hintId, general, area: areaAt(g.m, n.x, n.y), thing: st.thing || null, place: st.place,
+    const rec = { t: g.t, job: id, why, line: hintId, general, way: typeof said === 'object' ? said.text : null, area: areaAt(g.m, n.x, n.y), thing: st.thing || null, place: st.place,
       from: k.present ? { x: k.x, y: k.y } : null, to: { x: n.x, y: n.y } };
     this.fired.push(rec);
     g.ev('hint', id);

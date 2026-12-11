@@ -88,7 +88,7 @@ export const DAY6 = {
 
   // The dusk pan: the sign's E, the shed, the dummy, the bins, Tom's basket, the half stage
   pan: [
-    { add: 'signE', obj: 'sign', say: 'p6_sign', spend: 'letter E' },
+    { add: 'signE', obj: 'sign', say: 'p6_sign', spend: 'letter E', wait: 'w6_sign_wait' },
     { add: 'shed', obj: 'firstaid', say: 'p6_shed' },
     { add: 'towelMannequin', obj: 'mannequin', say: 'p6_mannequin' },
     { add: 'binProof', obj: 'bin', say: 'p6_bin' },
@@ -125,6 +125,7 @@ export const DAY6 = {
     line('j31_key', 'S', 'Got the key! Cold, shiny. First-aid shed next.', REACT),
     line('j31_open', 'S', 'Click! First-aid shed open. Something shiny.', REACT),
     line('j31_e', 'S', 'The sign\'s E! In the first-aid shed.', REACT),
+    line('w6_sign_wait', 'S', 'The E goes up when the night\'s work is done.', { kind: 'work', day: 6 }),
     line('j32_done', 'S', 'A dummy with a towel face. Perfect.', REACT),
     line('j33_done', 'S', 'The boar is gone. Bins up high. Good.', REACT),
     line('j34_done', 'S', 'Tom is asleep on Duckie. Shh.', REACT),
@@ -180,7 +181,7 @@ export const DAY6 = {
     line('h6_j32_held', 'M', '...that towel, onto the mannequin? Space on it.', WORK),
     line('h6_j33', 'M', '...the boar, at the bins by the bar? Space, boss.', WORK),
     line('h6_j34', 'M', '...Duckie\'s fluff, a trail to reception? One glowing tuft at a time.', WORK),
-    line('h6_j34a', 'M', '...the glowing tuft of fluff, below the board? Space.', WORK),
+    line('h6_j34a', 'M', '...the glowing fluff, on the main path below reception? Space.', WORK),
     line('h6_j34b', 'M', '...the next glowing tuft, back toward reception? Space.', WORK),
     line('h6_j34c', 'M', '...the last glowing tuft, by the reception step? Space.', WORK),
     line('h6_j34t', 'M', '...Tom\'s basket, right of the step? Space: Duckie is under Tom.', WORK),

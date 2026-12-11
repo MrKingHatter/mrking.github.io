@@ -249,8 +249,10 @@ export function register(registerArt) {
   }
   // 1 the gate
   registerArt('obj:sign', { frames: [makeSign(false), makeSign(true), makeSign(true, true), makeSign(true, true, true), makeSign(true, true, true, true),
-    makeSign(true, true, true, false, true), makeSign(true, true, true, false, true, true)],
-    bake: true, frame: (g) => (g.m.built.has('signLit') ? 6 : g.m.built.has('signR') ? 5 : g.m.built.has('signStorm') && !g.m.built.has('signMPG') ? 4 : g.m.built.has('signMPG') ? 3 : g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
+    makeSign(true, true, true, false, true), makeSign(true, true, true, false, true, true), makeSign(true, true, true, 'e')],
+    // the storm's four letters gone (4), the M, P, G back but not the E (7) until day 6's dusk hangs it (signE)
+    bake: true, frame: (g) => (g.m.built.has('signLit') ? 6 : g.m.built.has('signR') ? 5 : g.m.built.has('signStorm') && !g.m.built.has('signMPG') ? 4
+      : g.m.built.has('signMPG') && !g.m.built.has('signE') ? 7 : g.m.built.has('signMPG') ? 3 : g.m.built.has('signI') ? 3 : g.m.built.has('signA') ? 2 : g.m.built.has('signC') ? 1 : 0) });
   registerArt('obj:letterC', { frames: [LETTER_C] });
   registerArt('obj:postbox', { frames: [makePostbox()], bake: true });
   registerArt('obj:arch', { frames: [makeArch()], bake: true });

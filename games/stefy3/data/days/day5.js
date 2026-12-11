@@ -17,7 +17,7 @@ export const DAY5 = {
   mostOpen: 3,
   flower: 'cyclamen',
   nickname: 'pusling',
-  // the three letters the storm took on day 4 go back up with job 27 (core/day5.js); the dusk pan shows the sign whole again
+  // three of the four letters the storm took on day 4 go back up with job 27 (core/day5.js); the E stays gone until day 6
   signLetter: 'MPG',
   hiddenFlower: 'cyclamen',
   noneHint: 'h5_none',
@@ -162,7 +162,7 @@ export const DAY5 = {
     line('j23_done', 'S', 'Clean. Cleaner than before the storm.', REACT),
     line('j24_done', 'M', 'A pier. Straight. Mostly. We built a pier!', REACT),
     line('j25b_done', 'M', 'Charmie\'s tent: done. The spare canvas? A hammock.', REACT),
-    line('j27_done', 'S', 'M, P, G: back. The R? The seagull has it. Hi, sign.', REACT),
+    line('j27_done', 'S', 'M, P, G: back. No E yet. The R? The seagull has it.', REACT),
     line('j28_done', 'S', 'The lanterns are up. The beach glows tonight.', REACT),
     line('q5_done', 'S', 'The path is open. Steps to the lookout!', REACT),
     // the carry, her solo try, his far end
@@ -195,7 +195,7 @@ export const DAY5 = {
     line('w5_gull_r', 'S', 'My R! In the half it kept. Rematch, bird.', { kind: 'work', day: 5, tags: ['sure'] }),
     // the dusk, the pan, the book, the stars, the porch
     line('b5_dusk', 'S', 'Lanterns lit. Let\'s see what we built.', STORY),
-    line('p5_sign', 'S', 'My sign. M, P, G: home. No R yet.', { kind: 'story', ...N }),
+    line('p5_sign', 'S', 'My sign. M, P, G: home. No E, no R yet.', { kind: 'story', ...N }),
     line('p5_pier', 'S', 'Our pier. From storm wood.', { kind: 'story', ...N }),
     line('p5_lanterns', 'S', 'Lit for tonight. Look at the beach.', { kind: 'story', ...N }),
     line('p5_hammock', 'S', 'A hammock from a torn tent.', { kind: 'story', ...N }),

@@ -20,7 +20,7 @@ export const DAY4 = {
   nickname: 'solstråle',
   // The sign loses letters today: no letter goes up in the guest book
   // The fallen letters are tomorrow's job (their lines say so, the dusk pan says so); the day closes without them.
-  // Known open item: the sign loses M, P and G here (not N): day 5's job 27 must gather M, P, G.
+  // Known open item: the sign loses M, P, G and E here (not N): day 5's job 27 gathers M, P, G; the E waits in day 6's shed.
   signLetter: '-',
   hiddenFlower: 'daisy',
   noneHint: 'h4_none',
@@ -107,7 +107,7 @@ export const DAY4 = {
     h4_j22: { held: 'flytrap' },
   },
 
-  // The dusk pan: the sign (three letters gone), the new pitches, the lighthouse rock, the rose, the driftwood
+  // The dusk pan: the sign (four letters gone), the new pitches, the lighthouse rock, the rose, the driftwood
   pan: [
     { add: 'signStorm', obj: 'sign', say: 'p4_sign' },
     { add: 'pitches4', obj: 'stormTentA', say: 'p4_pitches' },
@@ -157,8 +157,9 @@ export const DAY4 = {
     line('w4_letgo', 'M', 'I let go. It is flying again.', WORK),
     line('w4_calm', 'S', 'It is calm now. No pegs needed yet.', WORK),
     line('w4_holdwarn', 'S', 'Windy! Mikkel holds it. Space again: I hold it myself.', WORK),
+    line('w4_handsfull', 'S', 'Hands full.', WORK),
     line('b4_dusk', 'S', 'No power, no lights. Storm\'s tired. A look round, then the bench.', STORY),
-    line('p4_sign', 'S', 'My sign. The wind took three letters. Tomorrow.', { kind: 'story', ...N }),
+    line('p4_sign', 'S', 'My sign. The wind took four letters. Tomorrow.', { kind: 'story', ...N }),
     line('p4_pitches', 'S', 'Two new pitches. Both tents still up.', { kind: 'story', ...N }),
     line('p4_rock', 'S', 'The rock. My lighthouse stood there.', { kind: 'story', ...N }),
     line('p4_rose', 'S', 'The rose. Saved from the storm.', { kind: 'story', ...N }),

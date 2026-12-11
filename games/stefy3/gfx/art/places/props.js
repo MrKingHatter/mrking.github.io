@@ -12,9 +12,11 @@ export function pad(rows) {
 
 const SIGN_TEXT = 'CAMPEGGIO GARA';
 const SIGN_GONE = [1, 7, 12];
-const SIGN_BLOWN = [2, 3, 5];
+// day 4's storm blows off the M, the P, the first G and the E; day 5 hangs the M, P and G back, day 6's dusk the E
+const SIGN_BLOWN = [2, 3, 4, 5];
+const SIGN_E = 4;
 
-/** The camp sign on two posts: "C_MPEGGIO GA_A", the C back on it when withC. */
+/** The camp sign on two posts: "C_MPEGGIO GA_A", the C back on it when withC; blown: true (the storm's four) or 'e' (the E only). */
 export function makeSign(withC, withA = false, withI = false, blown = false, withR = false, lit = false) {
   const s = spr(70, 22);
   const bw = 66;
@@ -27,8 +29,8 @@ export function makeSign(withC, withA = false, withI = false, blown = false, wit
   s.rect(2, 12, bw, 1, P.W2);
   for (let x = 4; x < bw; x += 13) s.rect(x, 6, 1, 1, P.W2);
   // a gone letter: the C until day 1's job 1, the A until day 2's dusk, the I until day 3's, the R until day 7's (the seagull's stash)
-  // day 4's storm blows off the M, the P and the first G (lown)
-  const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA) && !(i === 7 && withI) && !(i === 12 && withR)) || (i === 0 && !withC) || (blown && SIGN_BLOWN.includes(i));
+  const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA) && !(i === 7 && withI) && !(i === 12 && withR)) || (i === 0 && !withC)
+    || (blown === 'e' ? i === SIGN_E : !!blown && SIGN_BLOWN.includes(i));
   const tx = 2 + Math.floor((bw - font3Width(SIGN_TEXT)) / 2);
   font3(s, SIGN_TEXT, tx, 5, P.TEXT_SHADOW, gone);
   font3(s, SIGN_TEXT, tx, 4, P.P0, gone);
@@ -48,16 +50,17 @@ export function makeSign(withC, withA = false, withI = false, blown = false, wit
   return s;
 }
 
-/** The fallen C: a cream wooden letter. */
+/** The fallen C: a cream wooden letter, the sign's own blocky C (blind P2-full-01: the old curl read as a spiral). */
 export const LETTER_C = pad([
-  '..wwww',
-  '.wwwwW',
-  'wwW..W',
-  'ww....',
-  'ww....',
-  'wwW..W',
-  '.wwwwW',
-  '..WWW.',
+  '.wwwwwW',
+  'wwwwwwW',
+  'wwW..WW',
+  'ww.....',
+  'ww.....',
+  'ww.....',
+  'wwW..WW',
+  'wwwwwwW',
+  '.WWWWW.',
 ]);
 
 export function makePostbox() {

@@ -457,6 +457,8 @@ const ASIDE_RADII = [20, 26, 32, 40];
 // a body standing on her, or in her way while she pushes at it stuck, steps aside after this long (playtest 2 tried 1 s
 // against "guests avoid her": bodies then stood on each other for a lasting overlap, d7 gate; kept at 0.5 s)
 const ROOM_S = 0.5;
+// how far along her line a lane is looked down for where it opens (laneSpot)
+const LANE_LOOK = 96;
 
 /** `o` makes way for `p`: a later guest of the day (core/day2.js ranks them), walking. */
 const yieldsTo = (o, p) => !!o.yields && !!o.goal && o.yieldRank > p.yieldRank;
@@ -546,11 +548,44 @@ export function makeRoom(g, dt, dx, dy, moved) {
     if (p._roomT < ROOM_S) continue;
     p._roomT = 0;
     const l = Math.hypot(s.fx, s.fy) || 1;
-    const spot = asideSpot(m, p, s, { x: s.fx / l, y: s.fy / l });
+    const v = { x: s.fx / l, y: s.fy / l };
+    // no room beside her line (a bridge, a hedge gap): on along it to where the lane opens, else back past her
+    const spot = asideSpot(m, p, s, v) || laneSpot(m, p, s, v) || laneSpot(m, p, s, { x: -v.x, y: -v.y });
     if (!spot) continue;
-    if (p === k) k.script = spot;
-    else p.goal = spot;
+    if (p === k) {
+      k.script = spot;
+      k.path = null;
+      k.following = false;
+    } else p.goal = spot;
   }
+}
+
+/**
+ * On a lane too narrow to step aside (blind P2-full-16: Mikkel on the bridge), a spot further along `v` from the one in
+ * her way where the lane opens: beside the line there, off her line and clear of every body; or null.
+ */
+function laneSpot(m, p, w, v) {
+  const others = [...bodiesOf(m, p)];
+  const nx = -v.y;
+  const ny = v.x;
+  const free = (x, y) => m.mask.fits(x, y) && !others.some(o => ndOf(o, x, y) < 1.1);
+  for (let t = 8; t <= LANE_LOOK; t += 8) {
+    const cx = p.x + v.x * t;
+    const cy = p.y + v.y * t;
+    if (!m.mask.fits(cx, cy)) return null;
+    for (const r of ASIDE_RADII) {
+      for (const sd of [1, -1]) {
+        const x = cx + nx * sd * r;
+        const y = cy + ny * sd * r;
+        if (!free(x, y)) continue;
+        // off her line, and its way there not through her
+        let clear = true;
+        for (let u = 0; u <= 48 && clear; u += 8) clear = ndOf({ x: w.x + v.x * u, y: w.y + v.y * u }, x, y) >= 1.1;
+        if (clear && findPath(maskAround(m, others, p, 0), p, { x, y })) return { x, y };
+      }
+    }
+  }
+  return null;
 }
 
 /** The yield rule for this frame; true when it moved (or held) the guest itself. */

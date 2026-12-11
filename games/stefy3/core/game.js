@@ -194,6 +194,8 @@ export class CampGame {
     for (const f of this.features) f.init?.(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
+    // a hidden flower of another day only looks (blind P2-full-16/20: day 3's basil was picked and ordered on day 5)
+    for (const x of this.m.objects.values()) if (x.hidden && x.id !== this.day.hiddenFlower) x.carry = false;
     this._syncTents();
     this._camTo(s.x, s.y, true);
   }

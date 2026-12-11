@@ -1,7 +1,7 @@
 /** day2.js - day 2's own mechanics: the check-ins on the picture map, the guests walking to their pitches, the gull's nest, the boulder and the A, the bag */
 import { openPitchMap } from './checkin.js';
 import { gatherFeature } from './gather.js';
-import { nearestWalkable, findPath } from './nav.js';
+import { nearestWalkable, findPath, offLane } from './nav.js';
 import { standPoint, rebuildMask } from './model.js';
 import { walkMikkel } from './walk.js';
 import { placeThing } from './orders.js';
@@ -47,7 +47,8 @@ export function pitchSpot(g, zoneId) {
   const z = g.m.zones.get(zoneId);
   if (!z) return null;
   const [gx, gy] = z.guest || [z.w + 8, z.h - 2];
-  return nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h };
+  // never in a lane (blind P2-full-27: a festa guest stood in the only gap down to the beach)
+  return offLane(g.m.mask, nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h });
 }
 
 /**

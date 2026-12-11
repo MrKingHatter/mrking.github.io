@@ -2,28 +2,29 @@
 // Keys from CHAR_PAL. Side-on frames face left (right is mirrored by the registry); flying and diving frames face us.
 import { swap } from './kit.js';
 
-// Charmie: Liiv's little white dog (the storm dog under the pillow, day 4), sitting facing us, and side on
+// Charmie: Liiv's little white dog (the storm dog under the pillow, day 4), sitting facing us, and side on; brown floppy
+// ears, a dark nose and a tail up, no pink (blind P2-full-27: the round pink-white one read as a piglet)
 const CHARMIE_FRONT = [
   '..........',
-  '.V......V.',
-  '.vV....Vv.',
-  '.vvvvvvvv.',
-  '.vevvvvev.',
-  '..vveevv..',
-  '..vvccvv..',
-  '.vvVvvVvv.',
-  '.vvvvvvvv.',
+  '..vvvvvv..',
+  '.RvvvvvvR.',
+  'RRvevvevRR',
+  'RRvvvvvvRR',
+  '.R.veev.R.',
+  '..vvvvvv..',
+  '.vvvvvvvvV',
+  '.vvVvvVvvV',
   '..vV..Vv..',
   '..........',
 ];
 const CHARMIE_TOP = [
   '............',
-  '..VV........',
-  '.vvvV.......',
-  'vevvvV....V.',
-  'evvvvvvvvvV.',
+  '............',
+  '..vvR.....V.',
+  '.vevRR....V.',
+  'evvvvRvvvvV.',
   '..vvvvvvvvv.',
-  '..vVvvvvVv..',
+  '..vVvRRvVv..',
 ];
 const dogLegs = (a) => [...CHARMIE_TOP, a, '............'];
 const CHARMIE_LEFT = dogLegs('..vv....vv..');
@@ -32,7 +33,7 @@ const blinkDog = (g) => swap(g, { e: 'v' }, 3, 3);
 /** Charmie (8 frames): idle front and side (a blink), walk 4 side on. */
 export const CHARMIE = {
   actions: {
-    idle: { front: [CHARMIE_FRONT, swap(CHARMIE_FRONT, { e: 'v' }, 4, 4)], left: [CHARMIE_LEFT, blinkDog(CHARMIE_LEFT)] },
+    idle: { front: [CHARMIE_FRONT, swap(CHARMIE_FRONT, { e: 'v' }, 3, 3)], left: [CHARMIE_LEFT, blinkDog(CHARMIE_LEFT)] },
     walk: { left: [dogLegs('..v.v..v.v..'), CHARMIE_LEFT, dogLegs('...vv..vv...'), CHARMIE_LEFT] },
   },
 };
