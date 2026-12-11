@@ -1136,7 +1136,7 @@ export class CampScene extends Scene {
         });
       const bb = this.bubbleBox;
       // (rows above the key bar's row: the line box's slot and the key bar stay clear)
-      const rows = [44, 28, 60, 76, 92, 108, 124];
+      const rows = [44, 28, 60, 76, 92, 108, 124, 20];
       const covered = (y, x0 = 160 - w / 2) => [...bodies, ...(bb ? [bb] : [])].reduce((n, a) => n + Math.max(0, Math.min(x0 + w, a.x + a.w) - Math.max(x0, a.x)) * Math.max(0, Math.min(y + 14, a.y + a.h) - Math.max(y, a.y)), 0);
       // every row in the middle first, then nearer either screen edge (a crowd round the mess: blind P2-full d7 festa)
       const xs = [160 - w / 2, 4, 316 - w, Math.max(4, 80 - w / 2), Math.min(316 - w, 240 - w / 2)];
