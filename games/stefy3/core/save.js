@@ -55,7 +55,7 @@ export function weekOf(g) {
   return { days: [...(g.prev?.days || []), g.day.day], done: s.done, built: s.built, things: s.things,
     jar: g.rent ? g.rent.jarCount() : g.prev?.jar || 0,
     guests: g.guests?.save() || g.prev?.guests || null,
-    checkins: g.checkins || g.prev?.checkins || {},
+    checkins: { ...(g.prev?.checkins || {}), ...(g.checkins || {}) },
     people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })) };
 }
 
@@ -65,7 +65,7 @@ export function weekOfSave(d) {
   return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things,
     jar: (d.prev?.jar || 0) + (d.rent?.paid ? 1 : 0),
     guests: d.guests || d.prev?.guests || null,
-    checkins: Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || d.prev?.checkins || {},
+    checkins: { ...(d.prev?.checkins || {}), ...(Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || {}) },
     people: d.people || null };
 }
 

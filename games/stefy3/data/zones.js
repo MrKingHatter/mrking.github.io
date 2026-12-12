@@ -8,6 +8,8 @@ export const ZONES = [
   { id: 'sea', name: 'the sea', rect: [34, 30, 14, 4], kind: 'sea', area: 'cove' },
   { id: 'pitch1', name: 'pitch 1', rect: [15, 14, 3, 2], kind: 'pitch', area: 'upper' },
   { id: 'pitch2', name: 'pitch 2', rect: [22, 15, 3, 2], kind: 'pitch', area: 'upper', tent: [3, 3, 38, 25] },
+  // pitch 11 by the gate: the cyclist's on day 1 ("on the road at six")
+  { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper', tent: [8, 3, 38, 25] },
 ];
 
 // Day 2's pitches (the check-ins pick them on the picture map) and the beach's sea; only day 2 on loads them (boot.js)
@@ -37,7 +39,6 @@ export const ZONES_D4 = [
 // (boot.js). Pitch 10's guests stand above its tent, off pitch 7's
 export const ZONES_D5 = [
   { id: 'pitch10', name: 'pitch 10', rect: [27.0, 26.9, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [26, -6] },
-  { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper', tent: TENT },
 ];
 
 export const LOCKED = [

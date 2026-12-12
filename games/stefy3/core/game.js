@@ -166,11 +166,13 @@ export class CampGame {
     s.y = start[1] * T;
     // the days before this one: what they built stays (a day 2 save carries them too)
     this.prev = o.prev || o.save?.prev || null;
-    // the week's changing things as this day starts (data/ledger.js), and the fixtures seen from opening day on
+    // the week's changing things as this day starts (data/ledger.js), and the fixtures seen from opening day on; what
+    // stands from the morning (`startBuilt`: day 1's lights and shower, no jobs of theirs any more)
     this.ledger = ledgerStart(this.day.day);
+    for (const b of this.day.startBuilt || []) this.m.built.add(b);
     for (const id of FIXTURES) {
       const f = this.m.objects.get(id);
-      if (f && f.tag === 'place' && !f.from) f.visible = true;
+      if (f && f.tag === 'place' && (!f.from || this.day.day > 1)) f.visible = true;
     }
     if (this.prev) this._applyPrev(this.prev);
     // from day 3 the bar vase holds her blue tulip (the bench's "blue tulip from the bar", Mikkel 8 Dec)
@@ -409,10 +411,8 @@ export class CampGame {
     const spots = new Set(job.steps.flatMap(s => [s.thing, s.place]).filter(Boolean));
     for (const h of this.keyHints.list(true)) if (spots.has(h.on)) this.keyHints.drop(h.id);
     if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
-    if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
     // a job that puts a guest on a spot (`places`: Emma's tent at the cove) places them: their heart if it is their spot
     if (job.places) this.guests.place(job.places, job.steps[job.steps.length - 1].place);
-    if (job.id === 'j2') this.keyHints.use('e');
     if (job.id === 'j3') {
       this.keyHints.use('eThis');
       this.keyHints.use('eThere');
@@ -486,10 +486,11 @@ export class CampGame {
     if (!p) return;
     p.visible = true;
     if (who === 'emma') {
-      p.x = SP.emmaPine[0] * T;
-      p.y = SP.emmaPine[1] * T;
-      const tent = m.objects.get('tent');
-      if (tent) tent.visible = true;
+      // she walks in from the gate to the pine, her tent bag and chair with her (core/day1.js sets them down there)
+      const from = SP.emmaFrom || SP.emmaPine;
+      p.x = from[0] * T;
+      p.y = from[1] * T;
+      p.goal = { x: SP.emmaPine[0] * T, y: SP.emmaPine[1] * T };
       this.keyHints.show('eThis');
     } else if (who === 'cyclist') {
       p.x = 30 * T;
@@ -934,10 +935,11 @@ export class CampGame {
     for (const p of m.people.values()) {
       if (!p.visible) continue;
       // the days after day 1 put their cast where the day says (a reload put Emma back by the pine on day 2 on)
-      const spot = this.day.cast?.[p.id] || (p.id === 'cyclist' ? (m.done.has('j5') ? 'cyclistPitch' : 'cyclistDesk') : p.id === 'emma' ? (m.done.has('j4') ? 'covePitch' : 'emmaPine') : null);
+      const spot = this.day.cast?.[p.id] || (p.id === 'cyclist' ? (m.done.has('j5') ? null : 'cyclistDesk') : p.id === 'emma' ? (m.done.has('j4') ? 'covePitch' : 'emmaPine') : null);
       if (spot) {
         p.x = this.data.map.SPOTS[spot][0] * T;
         p.y = this.data.map.SPOTS[spot][1] * T;
+        p.goal = null;
       }
     }
     if (d.point === 'dusk' || d.point === 'porch') {

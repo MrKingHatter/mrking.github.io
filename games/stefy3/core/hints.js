@@ -202,6 +202,11 @@ export class Hints {
     const ready = this.nearest(g, false, why === 'key');
     const n = ready || this.nearest(g, true, why === 'key');
     if (!n) {
+      // the rent due or in her hand: H says its step, as R and the notebook do
+      if (g.rent && (g.rent.phase === 'due' || g.rent.phase === 'held')) {
+        g.say(line('h_rent', 'S', g.rent.note(), { kind: 'work' }), 'hint', 'S');
+        return null;
+      }
       const noneId = g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
       g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
       if (why === 'key') g.bub.markHint(noneId);

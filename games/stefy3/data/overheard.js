@@ -5,15 +5,13 @@ import { line } from './line.js';
 const DAY_ROWS = {
   1: [
     ['c', { since: 'j1' }, 'S', 'The C is back. Camping Stefy. Almost. Be proud, sign.'],
-    ['lights', { since: 'j2' }, 'M', 'The lights work! Say nothing, boss. Just clap.', 'S', 'Clap clap. Slowly. Like a coach.'],
     ['pine', { since: 'j3' }, 'emma', 'The tall one holds a ladder like a tree. Cute.', 'S', 'Tall one has a name. Mikkel. Still fired.'],
     ['chair', { since: 'jChair' }, 'S', 'A chair for Emma. A throne. Five-star staff. Respect.'],
-    ['showers', { area: 'showers', since: 'j2' }, 'S', 'The showers. Cold water. Hot opinions.', 'M', 'Hot opinions, I can fix. Cold water, no.'],
-    ['bar', { area: 'bar', since: 'j2' }, 'S', 'A bar counter with no bar. Dreams, Mikkel. Dreams.', 'M', 'I can sell air. Cheap. Tall air.'],
-    ['oleander', { area: 'oleander', since: 'j2' }, 'S', 'Oleander. Pink. Pretty. Poison. Like me.', 'M', 'Pretty, yes. Poison, a little. Okay.'],
+    ['showers', { area: 'showers', since: 'j1' }, 'S', 'The showers. Cold water. Hot opinions.', 'M', 'Hot opinions, I can fix. Cold water, no.'],
+    ['bar', { area: 'bar', since: 'j1' }, 'S', 'A bar counter with no bar. Dreams, Mikkel. Dreams.', 'M', 'I can sell air. Cheap. Tall air.'],
+    ['oleander', { area: 'oleander', since: 'j1' }, 'S', 'Oleander. Pink. Pretty. Poison. Like me.', 'M', 'Pretty, yes. Poison, a little. Okay.'],
     ['upper', { area: 'upper', since: 'j1' }, 'S', 'Pines, pine needles, pine nuts. Free snacks.'],
-    ['gate', { area: 'gate', since: 'j2' }, 'S', 'Hello road. Nobody yet. Be patient.', 'M', 'Patient, boss. I\'m very patient. Ask the road.'],
-    ['shower', { since: 'j6' }, 'cyclist', 'La doccia funziona! Il capo è un genio.', 'S', 'Genio? Grazie. But the staff fixed it. Shh.'],
+    ['gate', { area: 'gate', since: 'j1' }, 'S', 'Hello road. Nobody yet. Be patient.', 'M', 'Patient, boss. I\'m very patient. Ask the road.'],
   ],
   2: [
     ['gate', { area: 'gate', since: 'j7a' }, 'S', 'Joel left one shoe at my gate. One. Mystery.', 'M', 'One shoe, one happy foot. Statistics.'],

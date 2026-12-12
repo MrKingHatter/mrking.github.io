@@ -172,14 +172,11 @@ export function isWaiting(g, guest) {
   return !!desk && !p.next && Math.hypot(p.goal.x - desk[0] * T, p.goal.y - desk[1] * T) < DESK_NEAR_PX;
 }
 
-/** The key bar on a guest waiting to check in: Space for her, E to send him. */
+/** The key bar on a guest waiting to check in: Space, hers (E on them is his refusal: guests are hers). */
 export function checkinKeys(g, t) {
   if (t?.type !== 'person' || !g.day.checkins?.[t.id] || !isWaiting(g, t.id) || g.m.stefy.carrying) return null;
   const name = g.m.people.get(t.id).name.replace(/^the /, '');
-  const items = [{ key: 'Space', text: `check in ${name}`, short: 'check in' }];
-  // his check-in is always a mix-up (every check-in's `wrong: M`): the bar says it is a risk (blind D9-full-04)
-  if (g.m.mikkel.present && !g.m.mikkel.held) items.push({ key: 'E', text: `let Mikkel check in ${name} (risky)`, short: 'Mikkel (risky)' });
-  return items;
+  return [{ key: 'Space', text: `check in ${name}`, short: 'check in' }];
 }
 
 /** Where a checked-in guest stands at their pitch: the zone's `guest` spot, else just right of it, on open ground. */
@@ -200,7 +197,7 @@ export function openCheckin(g, guest, ci, job, picked, around = false) {
   const p = m.people.get(guest);
   const ask = g.lines.get(ci.ask);
   if (ask) g.bub.log.push({ id: ask.id, who: ask.who, text: ask.text });
-  const taken = new Set(Object.values(g.checkins));
+  const taken = new Set(Object.values({ ...(g.prev?.checkins || {}), ...g.checkins }));
   g.ev('checkin-open', guest);
   openPitchMap(g, {
     guest, name: p.name.replace(/^the /, 'The '), ask: ask?.text || '', wish: ci.wish,
@@ -398,4 +395,45 @@ export class Guests {
     this.hearts = new Set(d.hearts || []);
     this.bench = new Set(d.bench || []);
   }
+}
+
+/**
+ * A day's check-ins (`day.checkins`, `day.pitches`) for a day with no mechanics of its own (day 1's cyclist): Space on a
+ * waiting guest opens the picture map; who came with a guest walks with them; saved with the day.
+ */
+export function checkinDayFeature() {
+  return {
+    id: 'checkins',
+    init(g) {
+      g.checkins ||= {};
+    },
+    onSpace(g, t) {
+      if (t?.type !== 'person' || !g.day.checkins?.[t.id] || !isWaiting(g, t.id)) return false;
+      const s = g.m.stefy;
+      if (s.busy || s.pose || s.carrying) return false;
+      const ci = g.day.checkins[t.id];
+      openCheckin(g, t.id, ci, g.jobs.get(ci.job));
+      return true;
+    },
+    keybar(g, t) {
+      return checkinKeys(g, t);
+    },
+    update(g) {
+      walkWithGuests(g);
+    },
+    save(g) {
+      return { checkins: { ...g.checkins } };
+    },
+    load(g, d) {
+      g.checkins = { ...(d?.checkins || {}) };
+      for (const [guest, pitch] of Object.entries(g.checkins)) {
+        const p = g.m.people.get(guest);
+        const at = p?.visible && pitchSpot(g, pitch);
+        if (!at) continue;
+        p.x = at.x;
+        p.y = at.y;
+        p.goal = null;
+      }
+    },
+  };
 }

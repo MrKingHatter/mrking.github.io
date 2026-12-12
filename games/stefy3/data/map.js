@@ -19,6 +19,8 @@ export const AREAS = [
 
 // Walkable ground on day 1 (kind = how the greybox paints it).
 export const WALK = [
+  // the lawn west of the main path above the upper pitches, pitch 11's (the cyclist's, by the road) from day 1
+  { rect: [14, 7, 14, 4], kind: 'grass' },
   { rect: [26, 2, 10, 5], kind: 'path' },
   { rect: [34, 6, 14, 5], kind: 'path' },
   { rect: [28, 6, 4, 13], kind: 'path' },
@@ -106,9 +108,6 @@ export const DAY2_ADDS = {
 export const DAY3_ADDS = {
   WALK: [
     { rect: [9, 14, 5, 2], kind: 'grass' },
-    // the lawn west of the main path above the upper pitches looked open from the sign down to the pitches (blind d3-1:
-    // stuck at its edge for 25 s)
-    { rect: [14, 7, 14, 4], kind: 'grass' },
   ],
   OPEN_EDGES: [
     // the lawn beside the camp sign, north of that strip: thick hedge growth, so the chip says what stops her
@@ -153,7 +152,7 @@ export const DAY5_ADDS = {
 
 // Beat barriers: bushes on the path that clear when the job is done ("only the path to reception is open").
 export const BARRIERS = [
-  { id: 'bushes', rect: [28, 11, 4, 1], until: 'j2', name: 'the bushes' },
+  { id: 'bushes', rect: [28, 11, 4, 1], until: 'j1', name: 'the bushes' },
 ];
 
 // Buildings drawn in the ground (gfx/art/places/ports.js RECEPTION): solid down to the walk in front of the counter
@@ -173,6 +172,10 @@ export const SPOTS = {
   start: [30, 3],
   mikkelGate: [31, 3.2],
   emmaPine: [21, 15],
+  // Emma walks in from the gate with her tent bag and chair (core/day1.js sets them down by the pine)
+  emmaFrom: [30, 2.6],
+  // the cyclist waits at the desk to check in (core/checkin.js isWaiting)
+  cyclist: [39, 9],
   cyclistDesk: [39, 9],
   // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)
   cyclistPitch: [21.4, 16.8],

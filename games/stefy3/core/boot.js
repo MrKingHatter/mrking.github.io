@@ -34,6 +34,7 @@ import { YARD } from '../data/yard.js';
 import { SFX } from '../data/sfx.js';
 import { TRACKS } from '../data/music.js';
 import { yardFeatures } from './yard.js';
+import { day1Features } from './day1.js';
 import { day2Features } from './day2.js';
 import { day3Features } from './day3.js';
 import { day4Features } from './day4.js';
@@ -44,7 +45,7 @@ import { day7Features } from './day7.js';
 const LINES = [OBJECT_LINES, GATE_LINES, RECEPTION_LINES, SHOWERS_LINES, UPPER_LINES, BAR_LINES, BEACH_LINES, WOOD_LINES,
   SIT_LINES, TOY_LINES, SEAGULL_LINES, WALKTALK_LINES, CHATTER_LINES, POSTCARD_LINES, OVERHEARD_LINES];
 
-export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: LINES };
+export const CAMP_DATA = { map: MAP, objects: OBJECTS, people: PEOPLE, zones: ZONES, day: DAY1, lines: LINES, features: day1Features };
 
 /** The map as it stands on a day: day 2 on adds the lower pitches, the beach and the day's spots. */
 export function mapFor(day) {

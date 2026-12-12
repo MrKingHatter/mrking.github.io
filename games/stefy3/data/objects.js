@@ -21,20 +21,20 @@ export const OBJECTS = [
   // porch bench ("Don't touch. Day seven.")
   { id: 'jar', name: 'the rent jar', tag: 'place', area: 'reception', at: [40.7, 4.7], size: [14, 12], foot: 0 },
   { id: 'rentFlower', name: 'the rent flower', tag: 'thing', area: 'reception', at: [40.7, 6], size: [7, 11], from: 'rent', carry: false },
-  { id: 'fmnPot', name: 'his little pot', tag: 'place', area: 'reception', at: [45.5, 8.6], size: [10, 10], foot: 0 },
+  { id: 'fmnPot', name: 'his little pot', tag: 'place', area: 'reception', at: [45.5, 8.6], size: [10, 10], foot: 0, from: 'pot' },
   { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },
   { id: 'lights', name: 'the string lights', tag: 'place', area: 'reception', at: [33.2, 7.3], size: [8, 28], foot: 6, feet: [[1.5, 2.4]], icon: 'Lights' },
   // 4 Showers and the shed
   { id: 'shed', name: 'the tool shed', tag: 'place', area: 'showers', at: [48.5, 10], size: [56, 26], foot: 20, solid: [0, -20, 56, 46] },
   { id: 'ladder', name: 'the ladder', tag: 'thing', area: 'showers', at: [46.4, 12.2], size: [10, 20], icon: 'Ladder', his: true },
-  { id: 'wrench', name: 'the wrench', tag: 'thing', area: 'reception', at: [35.2, 9.4], size: [10, 6], icon: 'Wrench', verb: 'fix' },
+  { id: 'wrench', name: 'the wrench', tag: 'thing', area: 'reception', at: [35.2, 9.4], size: [10, 6], icon: 'Wrench', verb: 'fix', from: 'shower' },
   { id: 'shower', name: 'the shower', tag: 'place', area: 'showers', at: [53, 13], size: [36, 28], foot: 18, solid: [0, -12, 36, 40], icon: 'Shower' },
   { id: 'demure', name: 'the shower sign', tag: 'place', area: 'showers', at: [50.4, 14.6], size: [14, 10], foot: 4 },
   // 3 Upper pitches
   { id: 'pine', name: 'the washing-line pine', tag: 'place', area: 'upper', at: [17.5, 11], size: [26, 36], foot: 10, icon: 'Pine' },
-  { id: 'tent', name: 'Emma\'s tent', tag: 'thing', area: 'upper', at: [19.1, 13.5], size: [16, 12], icon: 'Tent', from: 'j2', his: true, pitchable: true,
+  { id: 'tent', name: 'Emma\'s tent', tag: 'thing', area: 'upper', at: [19.1, 13.5], size: [16, 12], icon: 'Tent', from: 'emmaBags', his: true, pitchable: true,
     solid: [-11, -14, 38, 25] },
-  { id: 'chair', name: 'Emma\'s chair', tag: 'thing', area: 'upper', at: [23.8, 13.4], size: [10, 8], icon: 'Chair', from: 'chair' },
+  { id: 'chair', name: 'Emma\'s chair', tag: 'thing', area: 'upper', at: [23.8, 13.4], size: [10, 8], icon: 'Chair', from: 'emmaBags' },
   { id: 'tap', name: 'the tap', tag: 'place', area: 'upper', at: [26.3, 12], size: [8, 12], foot: 5 },
   // 6 Oleander path
   { id: 'bench', name: 'the bench', tag: 'place', area: 'oleander', at: [24.6, 18.1], size: [28, 10], foot: 6, sit: true, sitKey: 'hedgeBench' },
