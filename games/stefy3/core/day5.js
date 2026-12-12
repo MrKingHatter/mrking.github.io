@@ -11,7 +11,7 @@ const PIER_REACH = 34;
 const BRANCH_AT = [28.3, 13.0];
 // day 2 leaned the hammer on the cairn; it is still there this morning (the ledger)
 const HAMMER_BY_CAIRN = [21.5, 31.0];
-// what the cut day 5 left on the map from the days before (the chores, the letters, the cliff path, the hammock, the loot)
+// what the cut day 5 left on the map from the days before (the chores, the letters, the cliff path, the loot)
 const GONE = ['mess1', 'mess2', 'mess3', 'mess4', 'driftwood', 'fallenM', 'fallenP', 'fallenG', 'bramble', 'cliffRocks', 'cliffSteps',
   'lookoutBench', 'stash', 'lanternCrates', 'stormTentA', 'stormTentB'];
 const LANTERNS = ['lantern1', 'lantern2', 'lantern3'];

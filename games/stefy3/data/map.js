@@ -129,7 +129,7 @@ export const DAY4_ADDS = {
   },
 };
 
-// Day 5 on (boot.js mapFor): the French guest and Ju walk in; the pine wood's clearing over the bridge (the hammock);
+// Day 5 on (boot.js mapFor): the French guest and Ju walk in; the pine wood's clearing over the bridge;
 // the pier's planks out over the water, walkable once its job is done (BARRIERS); the cliff path is no job any more
 export const DAY5_ADDS = {
   WALK: [

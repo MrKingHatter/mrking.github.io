@@ -39,7 +39,7 @@ export const LATER = [
   // 3 Upper pitches and the oleander path
   place('washingLine', 'the washing line', 'upper', [18.6, 10.6], [60, 14]),
   thing('sock', 'the sock', 'upper', [21.6, 11.6], [6, 6]),
-  place('emmaChair', 'Emma\'s hammock chair', 'upper', [21.8, 12.8], [14, 12], { foot: 4, sit: true }),
+  place('emmaChair', 'Emma\'s hanging chair', 'upper', [21.8, 12.8], [14, 12], { foot: 4, sit: true }),
   place('plush', 'the crocheted plush', 'upper', [16.6, 14.6], [8, 8], { toy: true, sfx: 'pickup' }),
   place('lamp', 'the oleander lamp', 'oleander', [33.2, 18.6], [8, 22], { foot: 4 }),
   // 4 Showers
