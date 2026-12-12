@@ -69,6 +69,7 @@ function day5Feature() {
       const beam = m.objects.get('beam');
       if (beam) beam.visible = true;
       this._sync(g);
+      this.ready = true;
     },
 
     save() {
@@ -96,6 +97,8 @@ function day5Feature() {
         const o = m.objects.get(id);
         if (!o || o.visible === v || o.heldBy) continue;
         o.visible = v;
+        // the cause, logged (class 2: nothing appears or vanishes without one)
+        if (this.ready) g.ev('show', id);
         changed = true;
       }
       // the lanterns he lit glow from game night on

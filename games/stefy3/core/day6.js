@@ -65,6 +65,7 @@ function day6Feature() {
       this.t0 = g.t;
       rebuildMask(m);
       this._sync(g);
+      this.ready = true;
     },
 
     save() {
@@ -123,6 +124,8 @@ function day6Feature() {
         const o = m.objects.get(id);
         if (!o || o.visible === v || (o.heldBy && !handed)) continue;
         o.visible = v;
+        // the cause, logged (class 2: nothing appears or vanishes without one)
+        if (this.ready) g.ev('show', id);
         changed = true;
       }
       if (changed) rebuildMask(m);
@@ -144,11 +147,11 @@ function day6Feature() {
       } else if (this.tom === 'run' && !tom.goal) {
         this._at(tom, { x: tom.x, y: tom.y }, 'nap');
         this.tom = 'bins';
-        // Duckie under him, seen: the end of the run
+        // Duckie under him, seen: the end of the run (just behind his feet, so he is drawn curled on it)
         const d = m.objects.get('duckieLoose');
         if (d) {
-          d.x = Math.round(tom.x - d.w / 2);
-          d.y = Math.round(tom.y - d.h + 2);
+          d.x = Math.round(tom.x - d.w / 2 + 4);
+          d.y = Math.round(tom.y - d.h - 1);
           g.ev('show', 'duckieLoose');
         }
         this._sync(g);
