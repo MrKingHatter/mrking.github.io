@@ -2,7 +2,7 @@
 import { Scene } from '../engine.js';
 import { CampGame, EDGE_SHOW_S } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
-import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, bubble, bubbleSize, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
+import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto, pixelOf } from '../gfx/sprites.js';
 import { PALETTE } from '../gfx/palette.js';
@@ -13,7 +13,7 @@ import { keybarModel } from '../core/keybar.js';
 import { clearSave, weekOf, flowersOf } from '../core/save.js';
 import { hasDay } from '../data/days/index.js';
 import { readTime } from '../data/pacing.js';
-import { BOX_X, BOX_Y, BOX_W, BOX_H, BOX_PAD, KEYBAR_Y, inWorld, speakerName, nameInk, boxRows } from '../core/linebox.js';
+import { BOX_X, BOX_Y, BOX_W, BOX_H, BOX_PAD, KEYBAR_Y, PORTRAIT_W, PORTRAIT_SCALE, FACE_PX, speakerName, nameInk, boxRows, faceRect } from '../core/linebox.js';
 import { CampSound } from '../core/sound.js';
 import { END_FADE_S } from '../core/daytime.js';
 import { darkNow } from '../core/day6.js';
@@ -35,14 +35,9 @@ const PAUSE_CONFIRM = {
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
   'Q/Z: undo, forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
-// the bubble keeps its spot while the speaker wobbles this many px; further, it follows
-const BUBBLE_LEASH_PX = 3;
 // how long an area's name shows as she walks into it
 const AREA_SHOW_S = 2.5;
-// a bubble pushed further than this from its speaker's head goes back beside it once a near spot has stayed free this long
-const BUBBLE_NEAR_PX = 12;
-const BUBBLE_HOME_S = 0.8;
-// at most this many boxes float over the world at once: the speech bubble, the hint icons, the in-world key hints
+// at most this many boxes float over the world at once: the in-world key hints
 const MAX_FLOATS = 2;
 const HINT_NEAR_PX = 130;
 // the HUD's first-time captions (day 1, once each): how long they stay, and how long the bubbles must have been quiet
@@ -51,8 +46,6 @@ const HUD_TIP_S = 7;
 const HUD_TIP_QUIET_S = 1;
 // the stars chip (top-right): each star by name with its icon, filled once earned
 const STAR_ICONS = [['guests', 'heart'], ['flower', 'flower'], ['together', 'together']];
-// the speaker's face on the bubble (Round 16 E): line speaker -> face art id
-const FACE_OF = { S: 'stefy', M: 'mikkel' };
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
 // the festa's fireworks: [world tile x, y over the cove's water] and [screen x, y in the sky seen from the lookout]
@@ -132,7 +125,6 @@ export class CampScene extends Scene {
     this._ground = paintStatic(data.map, this.game.m, [], (kind) => getArt('ground:' + kind));
     this._static = this._ground;
     this._prev = new Map();
-    this._bubPin = null;
     this._hudTips = {};
     this._tipQuietAt = null;
     this._sound?.stop();
@@ -282,7 +274,9 @@ export class CampScene extends Scene {
     this._prev.set(id, { x: a.x, y: a.y, movedAt });
     const moving = movedAt >= 0 && g.t - movedAt < 0.15;
     // carrying: the walk with the arms up holding it ('carry'), standing still 'hold'
-    let action = a.pose || (sit ? 'sit' : a.carrying ? (moving ? 'carry' : 'hold') : moving ? 'walk' : 'idle');
+    // (what she holds up from her bag counts: core's carrying or not, it is in her hands)
+    const holds = a.carrying || (a === g.m.stefy && !!this._bagNow);
+    let action = a.pose || (sit ? 'sit' : holds ? (moving ? 'carry' : 'hold') : moving ? 'walk' : 'idle');
     // his torch is in his hand while the night shift is dark (audit d6: the light came from his empty hands)
     if (id === 'mikkel' && g.day?.nightShift && darkNow(g) && (action === 'walk' || action === 'idle')) action = action === 'walk' ? 'torchWalk' : 'torch';
     const f = actorFrame(id, action, facingOf(a.fx, a.fy), g.t);
@@ -329,7 +323,7 @@ export class CampScene extends Scene {
 
   /** An actor's drawn box in layer pixels (its frame, and what it carries) for the places drawn over it. */
   _actorRect(g, id, a) {
-    const action = a.pose || (a.sit ? 'sit' : a.carrying ? 'hold' : 'idle');
+    const action = a.pose || (a.sit ? 'sit' : a.carrying || (a === g.m.stefy && this._bagNow) ? 'hold' : 'idle');
     const f = actorFrame(id, action, facingOf(a.fx, a.fy), 0);
     const at = this._feet(g, a, this._prev.get(id)?.along);
     const r = f ? { x: at.x - f.ax, y: at.y - f.ay, w: f.sprite.w, h: f.sprite.h } : { x: Math.round(a.x - a.w / 2), y: Math.round(a.y - a.h), w: a.w, h: a.h };
@@ -468,6 +462,8 @@ export class CampScene extends Scene {
     }
     // a carried thing is drawn with its carrier, so whatever stands in front of the carrier is in front of it too
     const s = m.stefy;
+    this._bagNow = s.carrying ? null : this._bagHeld(g);
+    this.bagUp = null;
     // a big thing carried together is drawn where it is, between the two of them, not on her head (audit d5/d7: the
     // beam and the cake rode on her head while he walked behind empty-handed)
     const big = s.carrying && m.objects.get(s.carrying);
@@ -484,6 +480,7 @@ export class CampScene extends Scene {
     drawables.push({ y: s.y, id: 'stefy', rect: this._actorRect(g, 'stefy', s), draw: () => {
       this._actor(ctx, g, 'stefy', s, COLORS.stefy, 'Stefy', tx, ty, s.sit);
       if (s.carrying && !together) this._carried(ctx, m.objects.get(s.carrying), s, tx, ty, 'stefy');
+      else if (this._bagNow && !s.sit && !s.pose) this._bagUp(ctx, g, s, tx, ty);
       this._tool(ctx, g, s, tx, ty);
     } });
     const k = m.mikkel;
@@ -537,21 +534,15 @@ export class CampScene extends Scene {
       const b = f.screenBox?.(g);
       if (b) this.iconBoxes.push(b);
     }
-    const curB = g.bub.current;
-    // the held "this?": on the thing, or its order's icon over his head; while he says a world line it rides on top of his
-    // bubble, so the bubble can keep to his head (drawn after the bubble then); a boxed line leaves it at his head
-    // (a "this?" alone sits on the thing itself, where it still lies: blind D8 read it over him as "he carries it")
+    // his order's chip ("Ladder > where?") rides over his head, never on the thing or the place it names (playtest 3: it
+    // sat on the ladder); a "this?" with no order yet still marks the thing where it lies with an outline
     // (live state only: the day-end recap and the bench frames are flashbacks, sitting 20 W22)
-    const iconOnBubble = k.present && k.order && curB?.speaker === 'M' && !curB.at && inWorld(curB) && !g.bub.hidden;
-    if (k.present && (k.held || k.order) && !iconOnBubble && !g.dusk.active) this._thisIcon(ctx, g, tx, ty);
-    // the line first (the box, or a world bubble that keeps to its speaker). Then the in-world key hints (none once the day
-    // winds down: dusk, the porch and the end card), newest first, each shifted off the bubble, the icons and one another or
-    // left out; with the bubble (or the speaker's pip) and the hint icons never more than MAX_FLOATS boxes float over the world
+    if (k.present && (k.held || k.order) && !g.dusk.active) this._thisIcon(ctx, g, tx, ty);
+    // the line (in the box). Then the in-world key hints (none once the day winds down: dusk, the porch and the end card),
+    // newest first, each shifted off the icons and one another or left out; never more than MAX_FLOATS boxes float over the world
     this._bubbles(ctx, g, tx, ty, tgt);
-    const bb = this.bubbleBox;
-    if (iconOnBubble && !g.dusk.active) this._thisIcon(ctx, g, tx, ty, bb);
-    this.floatBoxes = bb ? [{ ...bb, what: 'bubble' }] : this.pipBox ? [{ ...this.pipBox, what: 'pip' }] : [];
-    const taken = [...(bb ? [bb] : []), ...this.iconBoxes];
+    this.floatBoxes = [];
+    const taken = [...this.iconBoxes];
     const clash = (b) => taken.some(a => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
     // a key hint also keeps off the people's faces and bodies and the outlined target (a pitch is ground: not avoided)
     const scr = (r) => ({ x: tx(r.x), y: ty(r.y), w: r.w, h: r.h });
@@ -701,6 +692,53 @@ export class CampScene extends Scene {
   }
 
   /**
+   * The thing of her bag she holds up (playtest 3: a pick was only a word in the HUD): the kind last put in it, while she
+   * still has one; another kind when that one is spent. Null with an empty bag.
+   */
+  _bagHeld(g) {
+    const bag = g.bag || {};
+    const was = this._bagWas || {};
+    for (const [k, n] of Object.entries(bag)) if (n > (was[k] || 0)) this._bagKey = k;
+    this._bagWas = { ...bag };
+    if (!(bag[this._bagKey] > 0)) this._bagKey = Object.keys(bag).filter(k => bag[k] > 0).pop() || null;
+    return this._bagKey;
+  }
+
+  /** A bag kind's world sprite: a gathered thing of that kind, else the thing of that name ('letter A': letterA), else its icon. */
+  _bagArt(g, key) {
+    const m = g.m;
+    const camel = key.replace(/[ -](\w)/g, (_, c) => c.toUpperCase());
+    const o = [...m.objects.values()].find(x => x.gather === key) || m.objects.get(camel);
+    const f = o && objectFrame(o, g);
+    if (f) return f.sprite;
+    const a = getArt('obj:' + camel);
+    return a?.frames?.[0] || iconArt(key.split(' ').pop());
+  }
+
+  /** Her bag's thing held up over her head like a carried one; a big sprite at half size, so it reads as in her hands. */
+  _bagUp(ctx, g, s, tx, ty) {
+    const sp = this._bagArt(g, this._bagNow);
+    const hold = actorFrame('stefy', 'hold', facingOf(s.fx, s.fy), 0);
+    const at = this._feet(g, s, false);
+    const bottom = hold ? at.y - hold.ay + 2 : Math.round(s.y - s.h + 4) - 1;
+    if (!sp) {
+      drawBox(ctx, tx(at.x - 3), ty(bottom - 6), 6, 6, COLORS.thing);
+      return;
+    }
+    const k = sp.w > 16 || sp.h > 12 ? 2 : 1;
+    const w = Math.ceil(sp.w / k);
+    const h = Math.ceil(sp.h / k);
+    if (k === 1) this._sprite(ctx, sp, at.x - Math.floor(w / 2), bottom - h, tx, ty);
+    else {
+      const c = spriteCanvas(sp);
+      const was = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      if (c) ctx.drawImage(c, tx(at.x - Math.floor(w / 2)), ty(bottom - h), w, h);
+      ctx.imageSmoothingEnabled = was;
+    }
+    this.bagUp = { key: this._bagNow, x: tx(at.x - Math.floor(w / 2)), y: ty(bottom - h), w, h };
+  }
+  /**
    * The stars chip's flower in the colour of the flower hidden today (playtest 2: it stayed pink while the day's flower was
    * a blue tulip or a white daisy): its petals recoloured, the centre and stem kept; the plain icon without one.
    */
@@ -790,13 +828,14 @@ export class CampScene extends Scene {
     ctx.fillRect(b.x + b.w - 1, b.y, 1, b.h);
   }
 
-  _thisIcon(ctx, g, tx, ty, above = null) {
+  /** His order's chip over his head: the thing and where it goes ("Ladder > where?"), and his work's bar under it. */
+  _thisIcon(ctx, g, tx, ty) {
     const k = g.m.mikkel;
     const o = k.order;
     const thing = k.held || o?.thing;
     const thingName = thing ? (g.m.objects.get(thing).icon || 'thing') : null;
     const place = o?.place ? refName(g.m, o.place).replace(/^the /, '') : null;
-    // a "this?" with no order yet: marked on the thing where it lies (outline and tag), its slot asking "where?"
+    // a "this?" with no order yet: the thing outlined where it lies, the chip on him asking "where?"
     const ob = k.held && !o ? g.m.objects.get(k.held) : null;
     const text = thingName ? (place ? `${thingName} > ${place}` : ob ? `${thingName} > where?` : `${thingName} > `) : place ? `> ${place}` : '';
     if (!text) return;
@@ -805,9 +844,8 @@ export class CampScene extends Scene {
     const ic = iconArt(thing && (g.m.objects.get(thing).icon || thing));
     const iw = ic ? ic.w + 2 : 0;
     const w = textWidth(there + text) + (place || ob ? 6 : 16) + iw;
-    const x = Math.max(2, Math.min(318 - w, tx((ob ? ob.x + ob.w / 2 : k.x) - w / 2)));
-    // on his bubble: above it, or under it when there is no room above (never over its words)
-    let y = above ? (above.y - 14 >= 20 ? above.y - 14 : above.y + above.h + 2) : Math.max(20, ob ? ty(ob.y) - 15 : ty(k.y - k.h - 26));
+    const x = Math.max(2, Math.min(318 - w, tx(k.x - w / 2)));
+    let y = Math.max(20, ty(k.y - k.h - 26));
     // never down on the key bar or the line box's slot
     y = Math.min(KEYBAR_Y - 14, y);
     if (ob) {
@@ -825,8 +863,7 @@ export class CampScene extends Scene {
     const hits = (yy) => (this.bodyRects || []).some(r => over(r, yy))
       || (!!ar && x < ar.x + ar.w && ar.x < x + w && yy < ar.y + ar.h && ar.y < yy + 12);
     if (hits(y)) {
-      const alts = (above ? [above.y - 14, above.y + above.h + 2, above.y - 28, above.y + above.h + 16, above.y + above.h + 30] : [y - 14, y - 28, y + 14, y + 28])
-        .filter(yy => yy >= 20 && yy <= KEYBAR_Y - 14);
+      const alts = [y - 14, y - 28, y + 14, y + 28].filter(yy => yy >= 20 && yy <= KEYBAR_Y - 14);
       // in a crowd, at least never on her (the one the player watches)
       const hers = (yy) => !!this.stefyRect && over(this.stefyRect, yy);
       y = alts.find(yy => !hits(yy)) ?? (hers(y) ? alts.find(yy => !hers(yy)) : undefined) ?? y;
@@ -850,131 +887,45 @@ export class CampScene extends Scene {
     }
   }
 
-  /**
-   * The line up: a boxed line in the line box at the view's bottom, with the speaker's face pip over their head (or at the
-   * screen's edge nearest them when they are out of view); a world line (overheard, chatter) as the one bubble above its
-   * speaker, then shifted sideways, raised, or beside the head; never over anyone's face, the outlined target or the "this?"
-   * and hint icons. If every place is taken, the one that covers least of them.
-   */
+  /** The line up, in the line box at the view's bottom (every line: playtest 3 dropped the world bubbles and the face pip). */
   _bubbles(ctx, g, tx, ty, tgt) {
     const cur = g.bub.current;
     this.bubbleBox = null;
     this.lineBox = null;
-    this.pipBox = null;
     this.bubbleHits = [];
     if (!cur || g.bub.hidden) return;
-    const m = g.m;
-    const sp = cur.speaker === 'S' ? m.stefy : cur.speaker === 'M' ? m.mikkel : m.people.get(cur.speaker);
-    if (!inWorld(cur)) {
-      this._lineBox(ctx, g, cur, tgt);
-      this._pip(ctx, g, cur, sp, tx, ty);
-      return;
-    }
-    const anchor = cur.at || (sp && (sp.present !== false) ? { x: sp.x, y: sp.y - (sp.h || 20) } : { x: m.stefy.x, y: m.stefy.y - 20 });
-    // the speaker's face at the bubble's left edge (Round 16 E: who is speaking), when there is art for it
-    const faceId = FACE_OF[cur.line.who] || cur.line.who;
-    const face = getArt('icon:face-' + faceId) ? faceId : null;
-    // a guest's bubble names them (blind d3-3: Ricky's and Tom's first lines read as nobody's)
-    const who = cur.line.who === 'S' || cur.line.who === 'M' ? null : m.people.get(cur.line.who)?.name;
-    const text = cur.line.text;
-    const nameTag = who ? who.replace(/^the /, 'The ') : null;
-    const { w, h } = bubbleSize(text, face);
-    const heads = [m.stefy, m.mikkel.present ? m.mikkel : null, ...m.people.values()].filter(a => a && a.visible !== false)
-      .map(a => ({ x: tx(a.x - 6), y: ty(a.y - (a.h || 20)), w: 12, h: 10 }));
-    const tb = tgt ? boxOf(m, tgt) : null;
-    const icons = this.iconBoxes || [];
-    const avoid = [...heads, ...icons, ...(tb ? [{ x: tx(tb.x), y: ty(tb.y), w: tb.w, h: tb.h, what: 'target' }] : [])];
-    const ax = tx(anchor.x);
-    const ay = ty(anchor.y);
-    // pinned: the spot is chosen once per bubble as an offset from the speaker, and follows the speaker on a loose leash
-    // (it stays put through small wobbles); it is chosen again only when it would cover something or its size changed
-    let pin = this._bubPin;
-    if (!pin || pin.item !== cur || pin.w !== w || pin.h !== h) {
-      pin = this._bubPin = { item: cur, w, h, lx: ax, ly: ay, off: null, at: pin && pin.item === cur ? pin.at : null };
-    }
-    const leash = (v, to) => (Math.abs(to - v) <= BUBBLE_LEASH_PX ? v : to - Math.sign(to - v) * BUBBLE_LEASH_PX);
-    pin.lx = leash(pin.lx, ax);
-    pin.ly = leash(pin.ly, ay);
-    const lx = pin.lx;
-    const ly = pin.ly;
-    const clamp = (c) => ({ x: Math.max(2, Math.min(318 - w, Math.round(c.x))), y: Math.max(22, Math.min(KEYBAR_Y - 2 - h, Math.round(c.y))) });
-    const over = (c, a) => Math.max(0, Math.min(c.x + w, a.x + a.w) - Math.max(c.x, a.x)) * Math.max(0, Math.min(c.y + h, a.y + a.h) - Math.max(c.y, a.y));
-    const hit = (c) => avoid.some(a => over(c, a) > 0);
-    // how far a spot on screen is from the speaker's head (0 on it, 4 just above it); higher up counts half, as a bubble
-    // straight above still reads as his, and beside the head is where a companion's head walks into it
-    const gap = (c) => Math.hypot(Math.max(c.x - lx, 0, lx - (c.x + w)), Math.max(c.y - ly, 0) + Math.max(0, ly - (c.y + h)) / 2);
-    const candidates = () => {
-      // offsets from the speaker's head: close above it first, then beside it, then further out
-      const offs = [];
-      for (const dy of [0, -10, -20]) for (const dx of [0, -20, 20, -40, 40]) offs.push({ x: -w / 2 + dx, y: -h - 4 + dy });
-      offs.push({ x: 10, y: -4 }, { x: -w - 10, y: -4 });
-      for (const dy of [-34, -48]) for (const dx of [0, -40, 40, -80, 80]) offs.push({ x: -w / 2 + dx, y: -h - 4 + dy });
-      for (const dx of [0, -40, 40, -80, 80]) offs.push({ x: -w / 2 + dx, y: 30 });
-      const cands = offs.map(o => ({ off: o, c: clamp({ x: lx + o.x, y: ly + o.y }) }));
-      // anywhere on screen (a speaker off-screen or boxed in): the top band first
-      for (const y of [16, 30, 44, 58, 110, 130]) for (const x of [2, 82, 162, 318 - w]) cands.push({ off: { x: x - lx, y: y - ly }, c: { x, y } });
-      return cands;
-    };
-    // a pick stays near the speaker first, then near where the bubble was, so it detaches and moves as little as it can
-    const cost = (k) => gap(k.c) + (pin.at ? 0.5 * Math.hypot(k.c.x - pin.at.x, k.c.y - pin.at.y) : 0);
-    const nearest = (list) => list.reduce((b, k) => (cost(k) < cost(b) ? k : b));
-    let pick = pin.off ? clamp({ x: lx + pin.off.x, y: ly + pin.off.y }) : null;
-    this.bubbleCovers = false;
-    if (!pick || hit(pick)) {
-      pin.homeAt = null;
-      const cands = candidates();
-      const free = cands.filter(k => !hit(k.c));
-      let best;
-      if (free.length) best = nearest(free);
-      else {
-        this.bubbleCovers = true;
-        // (the fight's goal banner counts four times: it is the only line that says how far the fight is, sitting 22 W26)
-        const covered = (c) => avoid.reduce((n, a) => n + over(c, a) * (a.what === 'goal' ? 4 : 1), 0);
-        // the least covering spot near the speaker (cover a little rather than drift: blind D8, tails across the screen)
-        const near = cands.filter(k => gap(k.c) <= BUBBLE_NEAR_PX);
-        best = (near.length ? near : cands).reduce((b, k) => (covered(k.c) < covered(b.c) ? k : b));
-      }
-      pin.off = best.off;
-      pick = best.c;
-    } else if (gap(pick) > BUBBLE_NEAR_PX) {
-      // pushed away from the speaker: back beside it once a near spot has been free for a moment (not on every gap)
-      const near = candidates().filter(k => gap(k.c) <= BUBBLE_NEAR_PX && !hit(k.c));
-      if (!near.length) pin.homeAt = null;
-      else if (pin.homeAt === null || pin.homeAt === undefined) pin.homeAt = g.t;
-      else if (g.t - pin.homeAt >= BUBBLE_HOME_S) {
-        const best = nearest(near, 1);
-        pin.off = best.off;
-        pick = best.c;
-        pin.homeAt = null;
-      }
-    } else pin.homeAt = null;
-    pin.at = pick;
-    this.bubbleHits = avoid.filter(a => over(pick, a) > 0).map(a => a.what || 'head');
-    this.bubbleBox = bubble(ctx, text, pick.x, pick.y, ax, ay, face, !!cur.hint);
-    this._nameTag(ctx, nameTag, this.bubbleBox);
+    this._lineBox(ctx, g, cur, tgt);
   }
 
   /**
-   * The line box: the line in the fixed slot at the view's bottom, full width, led by the speaker's name in their own ink
-   * (an H hint in the hint's gold frame). A line too long for one row (a runtime one; the data is checked) grows upward.
-   * The outlined target stays over it.
+   * The line box: the line in the fixed slot at the view's bottom, full width, the speaker's portrait at its left and their
+   * name in their own ink (an H hint in the hint's gold frame). The line types out (core/bubbles.js `typed`) over rows
+   * wrapped once for the whole line, so no word jumps as it types. The outlined target stays over it.
    */
   _lineBox(ctx, g, cur, tgt) {
     const who = cur.line.who;
     const name = speakerName(who, g.m.people);
     const rows = boxRows(name, cur.line.text);
-    const h = rows.length * LINE_HEIGHT + 4;
+    const h = Math.max(BOX_H, rows.length * LINE_HEIGHT + 4);
     const y = BOX_Y + BOX_H - h;
     const kind = cur.hint ? 'hint' : 'bubble';
     uiBox(ctx, kind, BOX_X, y, BOX_W, h, cur.hint ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
     const ink = inkOf(kind);
     const nameC = ink === INK_LIGHT ? nameInk(who) : ink.key;
+    const portrait = this._portrait(ctx, g, who, BOX_X + 2, y + 2);
+    const textX = BOX_X + BOX_PAD + PORTRAIT_W;
+    // the name leads whole; the words after it come as they are typed
+    let left = g.bub.typed(cur);
+    const top = y + 2 + (rows.length === 1 ? Math.floor((h - 4 - LINE_HEIGHT) / 2) : 0);
     rows.forEach((r, i) => {
-      const ly = y + 2 + i * LINE_HEIGHT;
-      if (i) drawText(ctx, r, BOX_X + BOX_PAD, ly, ink.text);
-      else drawText(ctx, r.slice(name.length + 1), drawText(ctx, name + ':', BOX_X + BOX_PAD, ly, nameC), ly, ink.text);
+      const ly = top + i * LINE_HEIGHT;
+      const words = i ? r : r.slice(name.length + 2);
+      const shown = [...words].slice(0, Math.max(0, left)).join('');
+      left -= [...words].length + 1;
+      const x = i ? textX : drawText(ctx, name + ':', textX, ly, nameC);
+      if (shown) drawText(ctx, i ? shown : ' ' + shown, x, ly, ink.text);
     });
-    this.lineBox = { x: BOX_X, y, w: BOX_W, h, rows: rows.length };
+    this.lineBox = { x: BOX_X, y, w: BOX_W, h, rows: rows.length, portrait, typed: g.bub.typed(cur), typing: g.bub.typing };
     const b = tgt && !g.dusk.active ? boxOf(g.m, tgt) : null;
     if (!b) return;
     const { x: cx, y: cy } = this._camPx(g);
@@ -984,43 +935,37 @@ export class CampScene extends Scene {
   }
 
   /**
-   * Who speaks, in the world: the speaker's face in a small chip over their head, or at the screen's edge nearest them
-   * while they are out of view (where they are, not a pointer: no arrow). Not for her own lines: she is the one in the middle.
+   * The speaker's portrait at (x, y): the FACE_PX square of their own idle sprite round the face (core/linebox.js faceRect),
+   * drawn PORTRAIT_SCALE times without smoothing; a speaker with no art yet gets the greybox face their body is drawn with.
+   * Returns { who, art: true | false, x, y, w, h }.
    */
-  _pip(ctx, g, cur, sp, tx, ty) {
-    const who = cur.line.who;
-    if (who === 'S' || !sp || sp.present === false || sp.visible === false) return;
-    const W = 12;
-    const head = { x: tx(sp.x), y: ty(sp.y - (sp.h || 20)) };
-    const maxY = KEYBAR_Y - 2 - W;
-    const clampP = (c) => ({ x: Math.max(2, Math.min(318 - W, Math.round(c.x))), y: Math.max(20, Math.min(maxY, Math.round(c.y))) });
-    const off = head.x < 0 || head.x > 320 || head.y < 0 || head.y > 180;
-    // over the head; a head too near the top for that has it beside the head instead (never over the face)
-    const home = !off && head.y - W - 2 < 20 ? clampP({ x: head.x + 8, y: head.y }) : clampP({ x: head.x - W / 2, y: head.y - W - 2 });
-    // at the edge it slides along it off the bodies there (her first)
-    const bodies = (this.bodyRects || []).map(r => ({ x: tx(r.x), y: ty(r.y), w: r.w, h: r.h }));
-    const hits = (c) => bodies.some(a => c.x < a.x + a.w && a.x < c.x + W && c.y < a.y + a.h && a.y < c.y + W);
-    const side = head.x < 0 || head.x > 320;
-    const c = off ? [0, -16, 16, -32, 32].map(d => clampP(side ? { x: home.x, y: home.y + d } : { x: home.x + d, y: home.y })).find(k => !hits(k)) || home : home;
-    uiBox(ctx, 'chip', c.x, c.y, W, W, COLORS.ui, COLORS.uiDark);
-    const fs = getArt('icon:face-' + (FACE_OF[who] || who))?.frames?.[0];
-    const fc = fs ? spriteCanvas(fs) : null;
-    if (fc) ctx.drawImage(fc, c.x + 1, c.y + 1);
-    else {
-      ctx.fillStyle = nameInk(who);
-      ctx.fillRect(c.x + 3, c.y + 3, W - 6, W - 6);
+  _portrait(ctx, g, who, x, y) {
+    const S = FACE_PX * PORTRAIT_SCALE;
+    const id = who === 'S' ? 'stefy' : who === 'M' ? 'mikkel' : who;
+    ctx.fillStyle = COLORS.uiDark;
+    ctx.fillRect(x, y, S + 2, S + 2);
+    ctx.fillStyle = '#c8d8e8';
+    ctx.fillRect(x + 1, y + 1, S, S);
+    const f = actorFrame(id, 'idle', 'front', 0);
+    const c = f && spriteCanvas(f.sprite);
+    if (c) {
+      const r = faceRect(f.sprite);
+      const was = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(c, r.x, r.y, r.w, r.h, x + 1 + (S - r.w * PORTRAIT_SCALE) / 2, y + 1, r.w * PORTRAIT_SCALE, r.h * PORTRAIT_SCALE);
+      ctx.imageSmoothingEnabled = was;
+    } else {
+      // the greybox face: the skin square and the eyes of _drawActor, made big
+      const p = g.m.people.get(who);
+      ctx.fillStyle = p?.color || COLORS.thing;
+      ctx.fillRect(x + 1, y + 1 + S / 2, S, S / 2);
+      ctx.fillStyle = '#f2d2b0';
+      ctx.fillRect(x + 4, y + 3, S - 6, S - 6);
+      ctx.fillStyle = '#3a2a20';
+      ctx.fillRect(x + 7, y + 8, 2, 2);
+      ctx.fillRect(x + S - 7, y + 8, 2, 2);
     }
-    this.pipBox = { x: c.x, y: c.y, w: W, h: W, edge: off };
-    this.iconBoxes.push({ ...this.pipBox, what: 'pip' });
-  }
-
-  /** The speaker's name on a small tag at the bubble's top-left corner (above it, or below when there is no room). */
-  _nameTag(ctx, name, box) {
-    if (!name || !box) return;
-    const w = textWidth(name) + 6;
-    const y = box.y - 11 >= 18 ? box.y - 11 : box.y + box.h - 1;
-    uiBox(ctx, 'chip', box.x + 2, y, w, 12, '#ffe9a8', COLORS.uiDark);
-    drawText(ctx, name, box.x + 5, y + 1, inkOf('chip').text);
+    return { who, art: !!c, x, y, w: S + 2, h: S + 2 };
   }
 
   _hud(ctx, g) {

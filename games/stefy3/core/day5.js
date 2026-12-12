@@ -68,13 +68,6 @@ function day5Feature() {
     init(g) {
       const m = g.m;
       g.checkins = { ...(g.prev?.checkins || {}) };
-      Object.keys(g.day.checkins).forEach((id, i) => {
-        for (const p of [m.people.get(id), m.people.get(g.day.checkins[id].with)]) {
-          if (!p) continue;
-          p.yields = true;
-          p.yieldRank = i;
-        }
-      });
       for (const [id, [x, y]] of Object.entries(LETTER_AT)) {
         const o = m.objects.get(id);
         if (!o) continue;

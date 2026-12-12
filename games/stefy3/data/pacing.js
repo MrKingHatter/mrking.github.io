@@ -2,10 +2,18 @@
 
 export const READ_CPS = 9;
 export const READ_BASE = 1.5;
+// the box types a line out at this many characters a second (playtest 3: Pokemon-like, a blip every BLIP_EVERY)
+export const TYPE_CPS = 45;
+export const BLIP_EVERY = 3;
 
-/** Reading time of a line: 1.5 s + characters / 9. */
+/** Reading time of a line: 1.5 s + characters / 9 (always longer than its typing, chars / TYPE_CPS: read as it types). */
 export function readTime(text) {
   return READ_BASE + [...text].length / READ_CPS;
+}
+
+/** How long a line takes to type out in the box. */
+export function typeTime(text) {
+  return [...text].length / TYPE_CPS;
 }
 
 export const BUDGET = {

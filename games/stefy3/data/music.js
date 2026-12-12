@@ -56,18 +56,27 @@ const bars = (chords, make) => chords.flatMap(c => make(CHORD[c]));
 const lift = (steps, k) => steps.map(s => (Array.isArray(s) ? [s[0] + k, s[1]] : s ? s + k : 0));
 const late = (steps, n) => steps.map((_, i) => steps[(i - n + steps.length) % steps.length]);
 const V = (type, vol, len, a, d, s, r) => ({ type, vol, len, env: { a, d, s, r } });
+// F major to F minor: the third, sixth and seventh of the scale (A, D, E) a semitone down; the storm's darker tune
+const MINOR_DOWN = new Set([2, 4, 9]);
+const minor = (steps) => steps.map(s => {
+  const p = Array.isArray(s) ? s[0] : s;
+  const q = p && MINOR_DOWN.has(p % 12) ? p - 1 : p;
+  return Array.isArray(s) ? [q, s[1]] : q;
+});
 
 /**
  * One variant: `voices` by name; `parts` per voice: 'melody' | { bass } | { harm } | { hat } | { kick } | { echo: n }
- * (the melody n steps late) with an optional `lift` in semitones; `level` scales every voice (the loudness match).
+ * (the melody n steps late) with an optional `lift` in semitones; `level` scales every voice (the loudness match);
+ * `inMinor`: the tune in F minor (its tonal voices, not the drums).
  */
-function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1 }) {
+function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1, inMinor = false }) {
   const section = (mel, chords) => {
     const out = { steps: mel.length };
     for (const [name, p] of Object.entries(parts)) {
       let steps = p.melody ? mel : p.echo ? late(mel, p.echo) : p.bass ? held(bars(chords, BASS[p.bass]), p.hold) :
         p.harm ? bars(chords, HARM[p.harm]) : p.hat ? bars(chords, HAT[p.hat]) : bars(chords, KICK[p.kick]);
       if (p.lift) steps = lift(steps, p.lift);
+      if (inMinor && !p.hat && !p.kick) steps = minor(steps);
       out[name] = steps;
     }
     return out;
@@ -166,6 +175,15 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true }, echo: { echo: 3, lift: 12 }, bass: { bass: 'half' }, harm: { harm: 'slow' } },
   }),
+  // Day 4, the storm: the tune slowed into F minor, low and soft, no drums; rain and wind under it (core/sound.js)
+  storm: variant({
+    bpm: 78, level: 0.62, inMinor: true,
+    voices: {
+      lead: V('triangle', 0.2, 1.4, 0.02, 0.2, 0.5, 0.2), bass: V('triangle', 0.26, 7.6, 0.03, 0.5, 0.5, 0.3),
+      harm: V('sine', 0.07, 1.6, 0.02, 0.15, 0.5, 0.2),
+    },
+    parts: { lead: { melody: true, lift: -12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
+  }),
   // The nap dream: a music box an octave up with its own echo, over a soft floor.
   dream: variant({
     bpm: 84, order: ['A'], level: 0.93,
@@ -178,4 +196,4 @@ export const TRACKS = {
 };
 
 /** The music variant for a time of day (the grade's time names); the dream is played by the nap scene. */
-export const MUSIC_BY_TIME = { morning: 'morning', noon: 'day', dusk: 'dusk', night: 'night', storm: 'day' };
+export const MUSIC_BY_TIME = { morning: 'morning', noon: 'day', dusk: 'dusk', night: 'night', storm: 'storm' };

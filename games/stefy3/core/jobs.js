@@ -107,6 +107,12 @@ export class Jobs {
     return { type: 'none' };
   }
 
+  /** His heavy tool held by an open mess of `who` (her sledgehammer spin): its id until Q puts it down, else null. */
+  heldTool(who) {
+    const d = this.disasters.find(x => !x.short && DISASTERS[x.id]?.holds && (DISASTERS[x.id].who || 'S') === who);
+    return d ? DISASTERS[d.id].holds : null;
+  }
+
   /** Her try at his heavy tool where it lies: the open job's mess that needs it in her hands (`holds`), else null. */
   toolMess(id) {
     for (const job of this.openJobs()) {

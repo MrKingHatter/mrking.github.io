@@ -18,6 +18,8 @@ export const WORK_LINES = [
   line('w_right_S', 'M', 'That one is yours, boss.', W),
   line('w_right_M', 'M', 'Let me do that one.', W),
   line('w_heavy', 'S', 'Too heavy. Mikkel?', W),
+  // she holds his heavy tool (a mess): she cannot walk with it, and the line says the key (playtest 3: no pointer)
+  line('w_heavy_hold', 'S', 'Too heavy to walk with it! Q: put it down.', { kind: 'refusal', needed: true }),
   line('w_his', 'S', 'That\'s Mikkel\'s job.', W),
   line('w_his_none', 'S', 'I can\'t lift that. I need tall staff.', W),
   line('w_his_here', 'M', 'Here. I hold it, you point, boss.', W),

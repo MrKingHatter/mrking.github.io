@@ -17,11 +17,6 @@ function day3Feature() {
     init(g) {
       const m = g.m;
       g.checkins = { ...(g.prev?.checkins || {}) };
-      const ricky = m.people.get('ricky');
-      if (ricky) {
-        ricky.yields = true;
-        ricky.yieldRank = 0;
-      }
       for (const id of ['basil', 'bridge', 'stools', 'plates', 'menuboard', 'stove', 'pizzaOven']) {
         const o = m.objects.get(id);
         if (o) o.visible = true;

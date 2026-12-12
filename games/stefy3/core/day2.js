@@ -173,14 +173,6 @@ function day2Feature() {
     init(g) {
       g.checkins = {};
       const m = g.m;
-      // the day's guests let the walkers pass (core/walk.js), the earlier guests in the day's order first
-      Object.entries(g.day.checkins).forEach(([id, ci], i) => {
-        for (const p of [m.people.get(id), ci.with && m.people.get(ci.with)]) {
-          if (!p) continue;
-          p.yields = true;
-          p.yieldRank = i;
-        }
-      });
       // a fresh day 2: its things lie where the day starts them (a save puts them back where they were)
       for (const id of ['sledgehammer', 'parasol', 'penguin', 'hibiscus']) {
         const o = m.objects.get(id);

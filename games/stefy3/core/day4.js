@@ -64,13 +64,6 @@ function day4Feature() {
     init(g) {
       const m = g.m;
       g.checkins = { ...(g.prev?.checkins || {}) };
-      Object.keys(g.day.checkins).forEach((id, i) => {
-        for (const p of [m.people.get(id), ...['brambuska', 'charmie'].map(x => m.people.get(x))]) {
-          if (!p) continue;
-          p.yields = true;
-          p.yieldRank = i;
-        }
-      });
       const charmie = m.people.get('charmie');
       if (charmie) {
         charmie.follows = 'brambuska';

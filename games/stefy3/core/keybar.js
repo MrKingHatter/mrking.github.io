@@ -162,7 +162,8 @@ export function keybarModel(g, target) {
   }
   // Q
   if (g.jobs.disasters.some(d => !d.short)) {
-    if (!items.some(i => i.key === 'Q')) items.push({ key: 'Q', text: 'tidy up the mess' });
+    const tool = g.jobs.heldTool?.('S');
+    if (!items.some(i => i.key === 'Q')) items.push(tool ? { key: 'Q', text: `put ${short(refName(m, { type: 'obj', id: tool }))} down`, short: 'put it down' } : { key: 'Q', text: 'tidy up the mess' });
   } else if (k.held) {
     items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
   } else if (k.present && k.order) {

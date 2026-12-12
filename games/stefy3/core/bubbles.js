@@ -1,22 +1,24 @@
 /**
  * bubbles.js - one line at a time: priorities, the needed queue, reading time, R to repeat, the line log, the text
- * measures. Every worded line is said in the line box (core/linebox.js) wherever its speaker is; overheard talk and chatter
- * are small world bubbles, said only while their speaker is in view. A line lives while its moment does (the game's `over`
+ * measures. Every worded line is said in the line box (core/linebox.js), typed out (TYPE_CPS); overheard talk and chatter
+ * are said there too, but only while their speaker is in view. A line lives while its moment does (the game's `over`
  * / `obsolete`): it closes the moment that ends, and a waiting one whose moment passed is dropped, never shown late. Lines
  * said together (an opener and its reply) share a `conv`: they show in order, and when one is dropped or cut the rest go
  * with it. Under a modal, a nap or the day's end card the box is hidden and the line's clock stands still.
  */
-import { readTime, PRIORITY, BUDGET } from '../data/pacing.js';
-import { BOX_ROWS, boxRows, inWorld } from './linebox.js';
+import { readTime, typeTime, PRIORITY, BUDGET, TYPE_CPS } from '../data/pacing.js';
+import { BOX_ROWS, boxRows, heardNear } from './linebox.js';
 
 const LOG_MAX = 30;
 const AMBIENT_SHARE_WINDOW_S = 90;
 const STAY_MOVE_PX = 48;
 const STAY_CAP_S = 1;
-// a world bubble whose speaker walks out of view closes after this
+// an overheard line whose speaker walks out of view closes after this
 const WALKED_S = 0.5;
-// a needed or done line stays up at least this long: her own key reply waits for it instead of cutting it short
+// a needed or done line stays up at least this long (and until it has typed out): her own key reply waits for it instead
+// of cutting it short
 const HOLD_S = 1.5;
+const holdOf = (item) => Math.max(HOLD_S, typeTime(item.line.text) + 0.3);
 
 export class Bubbles {
   /** @param {Map<string, object>} lines - every line by id */
@@ -109,7 +111,7 @@ export class Bubbles {
       // her press while needed lines still wait (or cutting one short): she acts faster than she reads
       const cur = this.current;
       // a needed or done line just shown is read first: her reply comes once it has had HOLD_S (not in a nap or modal)
-      if (cur && cur.kind === 'needed' && !cur.reshow && this.t - cur.start < HOLD_S && !this.frozen?.()) {
+      if (cur && cur.kind === 'needed' && !cur.reshow && this.t - cur.start < holdOf(cur) && !this.frozen?.()) {
         this.held = item;
         return true;
       }
@@ -143,7 +145,7 @@ export class Bubbles {
       return true;
     }
     // a world bubble from someone out of view is let go, never held for them (the box says every other line wherever they are)
-    if (inWorld(item) && this.inView && !this.inView(item, true)) return false;
+    if (heardNear(item) && this.inView && !this.inView(item, true)) return false;
     if (this.blocked?.() && !this.current) {
       // a modal about the actors is open: nothing else speaks over it
       if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
@@ -315,6 +317,24 @@ export class Bubbles {
     return !!this.current || this.queue.length > 0;
   }
 
+  /** The characters of a line up typed so far (all of them once Space revealed it); its clock stands still while hidden. */
+  typed(item = this.current) {
+    if (!item) return 0;
+    const n = [...item.line.text].length;
+    return item.full ? n : Math.max(0, Math.min(n, Math.floor((this.t - item.start) * TYPE_CPS)));
+  }
+
+  /** The box is still typing the line up (Space shows it whole). */
+  get typing() {
+    const cur = this.current;
+    return !!cur && !this.hidden && this.typed(cur) < [...cur.line.text].length;
+  }
+
+  /** Space while it types: the whole line at once. */
+  reveal() {
+    if (this.current) this.current.full = true;
+  }
+
   /** The box is hidden (a modal, a nap, the end card) over the line up, unless it is her own answer to a key pressed there. */
   get hidden() {
     const cur = this.current;
@@ -347,7 +367,7 @@ export class Bubbles {
       const age = this.t - cur.start;
       let done = age >= cur.min;
       // a world bubble whose speaker walked out of view goes with them
-      const flavour = inWorld(cur) && !cur.needed && cur.kind !== 'reply' && !cur.keep;
+      const flavour = heardNear(cur) && !cur.needed && cur.kind !== 'reply' && !cur.keep;
       if (flavour && this.inView && !this.inView(cur)) {
         cur.outFor = (cur.outFor || 0) + dt;
         if (cur.outFor >= WALKED_S) {
@@ -362,7 +382,7 @@ export class Bubbles {
       }
       if (done) this._close(true);
     }
-    if (this.held && (!this.current || this.current.kind !== 'needed' || this.t - this.current.start >= HOLD_S || this.frozen?.())) {
+    if (this.held && (!this.current || this.current.kind !== 'needed' || this.t - this.current.start >= holdOf(this.current) || this.frozen?.())) {
       const h = this.held;
       this.held = null;
       this._say(h);
@@ -382,7 +402,7 @@ export class Bubbles {
         continue;
       }
       // a world bubble whose speaker is out of view by its turn is let go (an overheard reply with them)
-      const out = this.queue.filter(q => inWorld(q) && this.inView && !this.inView(q));
+      const out = this.queue.filter(q => heardNear(q) && this.inView && !this.inView(q));
       if (out.length) {
         this.offscreenDropped += out.length;
         this.queue = this.queue.filter(q => !out.includes(q));

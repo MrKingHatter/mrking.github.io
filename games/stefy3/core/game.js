@@ -43,6 +43,8 @@ export const EDGE_SHOW_S = 1.5;
 const PORCH_GIVE_PX = 12;
 // the flower's star line is dropped when it has waited this long behind other lines (sitting 18 W17)
 const STAR_WAIT_S = 6;
+// rooted by his heavy tool, a walk key says why at most this often
+const ROOTED_SAY_S = 5;
 
 export class CampGame {
   /**
@@ -71,9 +73,9 @@ export class CampGame {
       // or, still waiting, its beat's jobs are already under way (a rushed opening)
       (!!item && !item.keep && !l.tags?.includes('sure') && this.beats.passedSince(item.bornAt + (l.kind === 'job' ? MOMENT_GRACE_S : 0))) ||
       (!!item && !up && this._beatJobsUnderWay(l.id));
-    // a world bubble (overheard, chatter: core/linebox.js) is said only while its speaker is in view; her own and one at a
-    // point always. `start`: it starts only once its speaker is well inside the view, room above the head for the bubble
-    // (not at the edge they walk in from, where it would sit below them and jump as they come in)
+    // a line heard near its speaker (overheard, chatter: core/linebox.js heardNear) is said only while they are in view;
+    // her own and one at a point always. `start`: it starts only once its speaker is well inside the view (not at the edge
+    // they walk in from)
     this.bub.inView = (item, start = false) => {
       if (item.at || item.speaker === 'S') return true;
       const a = item.speaker === 'M' ? (this.m.mikkel.present ? this.m.mikkel : null) : this.m.people.get(item.speaker);
@@ -641,6 +643,10 @@ export class CampGame {
         this.openPause();
         return;
       }
+      if (inp.space && this.bub.typing) {
+        this.bub.reveal();
+        return;
+      }
       if (inp.space && this.dusk.key(this, 'space')) return;
       if (inp.r && this.dusk.phase === 'end') this.dusk.key(this, 'r');
       else if (inp.r) this.bub.repeat();
@@ -656,9 +662,13 @@ export class CampGame {
       return;
     }
     const target = this.targeting.target;
-    if (inp.space) {
+    if (inp.space && this.bub.typing) {
+      // Space while the box types: the whole line now; Space again goes on (playtest 3: Pokemon-like text)
+      this.bub.reveal();
+    } else if (inp.space) {
       this.hints.reset();
       if (pressSpace(this, target)) this.keyHints.use('space');
+      else if (this.bub.current && !this.bub.hidden && !this.m.stefy.busy && !this.m.stefy.pose) this.bub.next();
     } else if (inp.e) {
       this.hints.reset();
       pressE(this, target);
@@ -720,7 +730,14 @@ export class CampGame {
       }
       // the last moment a walk key was held (the nap waits for her to stand still, even pushed against a wall)
       if (axes.dx || axes.dy) this.walkKeyAt = this.t;
-      moved = walkStefy(this.m, axes.dx, axes.dy, dt);
+      // his heavy tool in her hands (the sledgehammer's spin) roots her to the spot until Q puts it down; a walk key says
+      // so in a line, with the key (playtest 3: she walked about swinging it)
+      const rooted = this.jobs.heldTool('S');
+      if (rooted && (axes.dx || axes.dy) && this.t - (this._rootedSaidAt ?? -Infinity) > ROOTED_SAY_S) {
+        this._rootedSaidAt = this.t;
+        this.say('w_heavy_hold', 'needed', 'S');
+      }
+      moved = rooted ? 0 : walkStefy(this.m, axes.dx, axes.dy, dt);
       if (moved > 0 && !this._wasMoving) this.keyHints.use('move');
       this._wasMoving = moved > 0;
       // pressing into a barrier that is still up: a short hint, once

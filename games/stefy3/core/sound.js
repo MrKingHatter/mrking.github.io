@@ -1,6 +1,10 @@
-/** sound.js - the camp's sound beside the game: the music variant by the time of day, her steps by the ground, ambience */
+/**
+ * sound.js - the camp's sound beside the game: the music variant by the time of day, her steps by the ground, ambience (the
+ * storm's rain and wind), and the box's typing blips in each speaker's own pitch
+ */
 import { kindTiles, KINDS } from '../gfx/ground.js';
 import { MUSIC_BY_TIME } from '../data/music.js';
+import { BLIP_EVERY } from '../data/pacing.js';
 import { TIME_FADE_S } from './daytime.js';
 
 const T = 16;
@@ -12,6 +16,17 @@ const STEP_BY_KIND = { grass: 'stepGrass', pitch: 'stepGrass', path: 'stepSand',
 const WAVE_BANDS = [[4, 'wavesNear'], [10, 'wavesMid'], [18, 'wavesFar']];
 const HYST = 1;
 const CRICKET_TIMES = new Set(['dusk', 'night']);
+// the typing blip's pitch (MIDI) by speaker: hers high, his low, each guest a step of their own between
+const BLIP_PITCH = { S: 79, M: 67 };
+const BLIP_GUEST = [70, 72, 74, 75, 77, 69, 73];
+
+/** A speaker's blip pitch: theirs, or a guest's from their id (the same guest always sounds the same). */
+export function blipPitch(who) {
+  if (BLIP_PITCH[who]) return BLIP_PITCH[who];
+  let h = 0;
+  for (const c of String(who)) h = (h * 31 + c.charCodeAt(0)) % 997;
+  return BLIP_GUEST[h % BLIP_GUEST.length];
+}
 
 export class CampSound {
   /** @param {{ audio: object, sfx: object, map: object, zones: object[] }} o */
@@ -25,6 +40,9 @@ export class CampSound {
     this.walked = 0;
     this.last = null;
     this.loops = {};
+    this.blips = new Map();
+    this.blipItem = null;
+    this.blipN = -1;
   }
 
   _play(name) {
@@ -70,6 +88,30 @@ export class CampSound {
     this.last = { x: s.x, y: s.y };
     this._loop('crickets', CRICKET_TIMES.has(g.time) ? 'crickets' : null);
     this._loop('waves', this._waves(s));
+    // the storm makes its own noise under its music (playtest 3: a joyful tune alone while it blew)
+    this._loop('rain', g.time === 'storm' ? 'rain' : null);
+    this._loop('wind', g.time === 'storm' ? 'wind' : null);
+    this._blip(g);
+  }
+
+  /** A short blip every BLIP_EVERY characters the box types (none once Space showed the line whole, none while hidden). */
+  _blip(g) {
+    const b = g.bub;
+    const cur = b?.current;
+    if (cur !== this.blipItem) {
+      this.blipItem = cur;
+      this.blipN = -1;
+    }
+    if (!cur || cur.full || b.hidden || !this.sfx.blip) return;
+    const n = b.typed(cur);
+    const k = Math.floor((n - 1) / BLIP_EVERY);
+    if (n <= 0 || k <= this.blipN) return;
+    this.blipN = k;
+    // a little lilt: every other blip a step up
+    const pitch = blipPitch(cur.line.who) + (k % 2 ? 2 : 0);
+    if (!this.blips.has(pitch)) this.blips.set(pitch, { ...this.sfx.blip, notes: [[pitch, 0, this.sfx.blip.notes[0][2]]] });
+    this.blipsPlayed = (this.blipsPlayed || 0) + 1;
+    this.audio?.playSfx?.(this.blips.get(pitch));
   }
 
   _waves(s) {

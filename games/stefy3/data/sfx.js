@@ -25,4 +25,9 @@ export const SFX = {
   wavesNear: { version: 2, voice: V('noise', 0.24, 1.2, 0.5, 0.6, 1.5), loop: 4.2, notes: [[70, 0, 1.6], [79, 0.4, 0.8]] },
   wavesMid: { version: 2, of: 'wavesNear', voice: V('noise', 0.12, 1.2, 0.5, 0.6, 1.5), loop: 4.2, notes: [[70, 0, 1.6], [79, 0.4, 0.8]] },
   wavesFar: { version: 2, of: 'wavesNear', voice: V('noise', 0.06, 1.2, 0.5, 0.6, 1.5), loop: 4.2, notes: [[70, 0, 1.6], [79, 0.4, 0.8]] },
+  // the storm (day 4): a steady hiss of rain, and the wind rising and falling under it
+  rain: { version: 2, voice: V('noise', 0.1, 0.6, 0.2, 0.9, 0.6), loop: 2, notes: [[110, 0, 1.4], [116, 1, 1.4]] },
+  wind: { version: 2, voice: V('noise', 0.14, 1.8, 0.8, 0.5, 2), loop: 6.4, notes: [[52, 0, 2.6], [58, 2.8, 2.2]] },
+  // the box typing a line: one short tick (core/sound.js sets its pitch by the speaker)
+  blip: { version: 2, voice: V('square', 0.05, 0.002, 0.02, 0, 0.01), notes: [[76, 0, 0.03]] },
 };
