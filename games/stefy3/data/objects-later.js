@@ -143,10 +143,10 @@ export const LATER = [
   thing('festaLights', 'the festa lights', 'reception', [34.4, 9.8], [10, 8], { icon: 'lights', his: true, ...D7 }),
   place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, solid: [0, -8, 32, 22], icon: 'plate', ...D7 }),
   thing('festaPot', 'the risotto pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
-  // the stage's planks from the woodpile by the shed (day 5's storm wood), two loads; the delivery van at the gate with
+  // the stage's planks beside day 5's woodpile by the shed (its storm wood), two loads; the delivery van at the gate with
   // the new crate for the risotto, carried to the store by the bar (day 3's crate there is empty)
-  thing('plankA', 'the planks', 'showers', [48.0, 12.5], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
-  thing('plankB', 'the planks', 'showers', [48.0, 13.1], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
+  thing('plankA', 'the planks', 'showers', [46.8, 14.5], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
+  thing('plankB', 'the planks', 'showers', [46.8, 15.1], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
   place('van', 'the delivery van', 'gate', [30.8, 1.4], [36, 20], { foot: 4, ...D7 }),
   thing('newCrate', 'the new crate', 'gate', [33.4, 3.4], [12, 10], { icon: 'crate', his: true, ...D7 }),
   place('pantry', 'the store by the bar', 'bar', [36.7, 17.8], [12, 10], { foot: 0, ...D7 }),
