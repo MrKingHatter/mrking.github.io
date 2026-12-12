@@ -150,7 +150,8 @@ export function registerDay7(registerArt) {
     } });
   registerArt('obj:plankA', { frames: [makePlanks()] });
   registerArt('obj:plankB', { frames: [makePlanks()] });
-  registerArt('obj:van', { frames: [makeVan()], bake: true });
+  // not baked: it drives off
+  registerArt('obj:van', { frames: [makeVan()] });
   registerArt('obj:newCrate', { frames: [makeCrate(5)] });
   // the store's crate: day 3's emptied one until the new one is in, then the risotto's things leave it one by one
   registerArt('obj:pantry', { frames: [0, 1, 2, 3, 4, 5].map(makeCrate), frame: (g) => {

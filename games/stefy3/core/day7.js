@@ -10,7 +10,7 @@ import { makeJar, makeHeldFlower } from '../gfx/art/places/rent.js';
 import { makeTulip } from '../gfx/art/places/day7.js';
 
 // the van drives off up the road and out of the map once its crate is out (px/s), gone this far from where it stood
-const VAN_SPEED = 30;
+const VAN_SPEED = 16;
 const VAN_GONE_PX = 48;
 // the festa's seats round the table: rows below and above it (px from its top left), the nearest free ones first
 const SEAT_ROWS = [30, 44, -16, 58, -30];
