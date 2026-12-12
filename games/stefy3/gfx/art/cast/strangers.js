@@ -47,7 +47,7 @@ const STRANGERS = {
   // the old Italian couple (day 3) who play cards all day
   nonno: make('nonno', 25, 'bald', { 1: 'W', 2: 'K', 3: 's', 4: 'K', 5: 'Z', 6: 'R', 8: 'V' }, cards),
   nonna: make('nonna', 23, 'bun', { 1: 'G', 2: 'P', 3: 's', 4: 's', 5: 's', 6: 'R', 7: 'V', 8: 'V' }, cards, { torso: 7, skirt: 2 }),
-  // the backpacker in a hammock (day 3): reading, a page turning
+  // the backpacker in a sling chair (day 3): reading, a page turning
   backpacker: make('backpacker', 26, 'short', { 1: 'G', 2: 'K', 3: 's', 4: 'K', 5: 'Z', 6: 'Z', 7: 'R', 8: 'r' }, (g, bt) => [
     paint2(g, [[5, bt + 2, 'EEvvEE'], [5, bt + 3, 'EvvvvE'], [4, bt + 4, 'ss____ss']]),
     paint2(g, [[5, bt + 2, 'EEv_EE'], [5, bt + 3, 'Evvv_E'], [8, bt + 1, 'v'], [4, bt + 4, 'ss____ss']]),

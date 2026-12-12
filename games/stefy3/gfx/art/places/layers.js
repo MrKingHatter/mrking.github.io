@@ -1,8 +1,8 @@
 /** layers.js - the day layers of days 2-7 (A2): each day's additions placed on the same map, and the storm's mess */
 // Drawn by code in the sample's style. Day 2: the word board, pitch posts 3-9, Joel's penguins, the flower box, the
 // sign's letters. Day 3: stools, the menu board, the oven and its smoke, his name tag, planks. Day 4: the nest, the
-// flytrap, the rose in the vase, driftwood, the storm's mess. Day 5: lantern posts, the hammock, crates, the seagull's
-// stash. Day 6: the first-aid shed, the mannequin, the bin, Tom's basket, the stage, the bunting.
+// flytrap, the rose in the vase, driftwood, the storm's mess. Day 5: lantern posts, crates, the seagull's
+// stash. Day 6: the first-aid shed, the bin, Tom's basket, the stage, the bunting.
 import { P, hsh, spr, inEllipse, grid, font3, font3Width } from './kit.js';
 
 const DIGITS = {
@@ -341,25 +341,6 @@ export function makeLanternPost(lit) {
   return s;
 }
 
-/** The hammock from the storm's torn canvas (day 5), slung between two posts. */
-export function makeHammock() {
-  const s = spr(46, 22);
-  for (const x of [2, 42]) {
-    s.rect(x, 2, 2, 19, P.W1);
-    s.rect(x + 1, 2, 1, 19, P.W2);
-  }
-  for (let x = 4; x < 42; x++) {
-    const sag = Math.round(7 * Math.sin(((x - 4) / 38) * Math.PI));
-    s.set(x, 6 + sag, P.GUY_LINE);
-    if (x > 9 && x < 37) {
-      s.set(x, 7 + sag, (x >> 2) % 2 ? P.T1 : P.P0);
-      s.set(x, 8 + sag, (x >> 2) % 2 ? P.T3 : P.P1);
-    }
-  }
-  s.outline();
-  return s;
-}
-
 /** The lantern crates (day 5's haul over the sand, together). */
 export function makeCrates() {
   const s = spr(30, 18);
@@ -413,25 +394,6 @@ export function makeFirstAid(open, e = false) {
     s.rect(13, 20, 12, 14, P.W1);
     s.rect(13, 20, 12, 1, P.W0);
     s.set(22, 27, P.GOLD);
-  }
-  s.outline();
-  return s;
-}
-
-/** The first-aid mannequin: bare (frame 0), then with the towel over its face (frame 1). */
-export function makeMannequin(towel) {
-  const s = spr(14, 30);
-  for (let y = 1; y < 8; y++) for (let x = 0; x < 14; x++) if (inEllipse(x, y, 7, 4.5, 3.5, 3.5)) s.set(x, y, P.P1);
-  s.rect(6, 8, 2, 2, P.P2);
-  s.rect(3, 10, 8, 10, P.P1);
-  s.rect(9, 10, 2, 10, P.P2);
-  s.rect(6, 20, 2, 7, P.ST2);
-  s.rect(3, 27, 8, 2, P.ST2);
-  if (towel) {
-    for (let y = 0; y < 12; y++) for (let x = 0; x < 14; x++) if (inEllipse(x, y, 7, 5, 5, 5) || (y > 6 && x > 1 && x < 12)) s.set(x, y, (y >> 1) % 2 ? P.CHAR_D : P.CHAR_N_LC);
-  } else {
-    s.set(5, 4, P.P2);
-    s.set(8, 4, P.P2);
   }
   s.outline();
   return s;
