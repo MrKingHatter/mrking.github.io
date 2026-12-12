@@ -138,6 +138,8 @@ function day2Feature() {
           hammer.x = Math.round(cairn.x + cairn.w + 1);
           hammer.y = Math.round(cairn.y + cairn.h - hammer.h);
           g.ev('show', 'cairn');
+          g.ev('show', 'boulder');
+          g.ev('show', 'shadePine');
         }
       }
       if (job.id === 'j10') {
@@ -186,6 +188,11 @@ function day2Feature() {
       this._sync(g);
       const h = g.keyHints.active.get('checkin');
       if (h) h.on = Object.keys(g.day.checkins).find(id => isWaiting(g, id)) || null;
+    },
+
+    /** The picture map for a waiting guest (the key sweep opens it this way too). */
+    _open(g, guest, ci, job) {
+      openCheckin(g, guest, ci, job, () => this._sync(g));
     },
 
     keybar(g, t) {

@@ -130,7 +130,6 @@ export const DAY3 = {
     line('j12_done', 'S', 'CARBONARA. NO CREAM. Fits. Just.', { ...REACT, tags: ['joke:carbonara'] }),
     line('w3_crate', 'M', 'Crate at the stove. Chef, it\'s yours.', WORK),
     line('w3_plate', 'S', 'A plate. Now the pan.', WORK),
-    line('w3_portion', 'S', 'Portioned. Now a hungry man.', WORK),
     line('w3_served_ricky', 'ricky', 'Hm. It smells right. I will judge.', WORK),
     line('w3_served_mikkel', 'M', 'My salary. Finally.', WORK),
     line('w3_plate_first', 'S', 'A plate first. From the shelf.', WORK),

@@ -74,9 +74,9 @@ export const DAY2 = {
     { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_second'], exchange: true, spawn: ['joel', 'ollie'] },
     // Ollie wants the beach; the boulder from day 1 blocks it: Mikkel's
     { id: 'boulder', on: { after: 'morning', read: true }, say: ['b2_beach', 'b2_hammer'], exchange: true, open: ['j8'] },
-    // the way down is open: Joel and Ollie cheer, then their check-in; Andri walks in
+    // the way down is open: Joel and Ollie cheer, then their check-in; Andri walks in once they are off the desk
     { id: 'beach', on: { job: 'j8' }, say: ['b2_cheer', 'b2_checkin'], exchange: true, open: ['j7a'] },
-    { id: 'andriIn', on: { after: 'beach', read: true, wait: 4 }, spawn: ['andri'], say: ['b2_andri'], open: ['j7b'] },
+    { id: 'andriIn', on: { job: 'j7a' }, spawn: ['andri'], say: ['b2_andri'], open: ['j7b'] },
     // the fisherman, once the beach is open and Andri has stepped off the desk spot
     { id: 'fisher', on: { after: 'andriIn', wait: 14 }, spawn: ['fisherman'], say: ['b2_fisher'], open: ['j7c'] },
     // (Pingu: core/day2.js opens j10 when the gull has swooped, on screen, near her)

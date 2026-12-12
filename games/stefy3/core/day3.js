@@ -12,6 +12,8 @@ const PLATE = 'plate';
 // an ingredient she takes from the crate is held up this long before it goes in the pan
 const HELD_UP_S = 0.8;
 // what the days before left that day 3 never shows (their jobs were cut: playtest 3)
+// what day 2 left that stays all week (outline-week-ledger.md)
+const KEEP = ['cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer'];
 const CUT = ['wordboard', 'parasol', 'jam', 'bridge', 'rope', 'fallenPine', 'guanciale', 'radio', 'vase'];
 
 /** The counter spot where plate n (0 Ricky's, 1 Mikkel's) stands once served: on the bar, over the stools. */
@@ -32,7 +34,8 @@ function day3Feature(cook) {
       registerArt('obj:crate', { frames: [makePantryCrate(false), makePantryCrate(true)], frame: () => (cook.recipe.toAdd.length ? 0 : 1) });
       registerArt('obj:' + PLATE, { frames: [makePlate(false), makePlate(true)], frame: () => (this.plateFull ? 1 : 0) });
       const m = g.m;
-      for (const id of ['stools', 'menuboard', 'stove', 'plates', 'basil', 'crate']) {
+      // today's bar, and what day 2 left (the cairn with his hammer, the gull's nest, the hibiscus, the pines): the ledger
+      for (const id of ['stools', 'menuboard', 'stove', 'plates', 'basil', 'crate', ...KEEP]) {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
@@ -135,7 +138,6 @@ function day3Feature(cook) {
         p.heldBy = 'S';
         s.carrying = PLATE;
         this.plateFull = false;
-        g.say('w3_plate', 'reply', 'S');
         g.sfx('pickup');
         g.ev('pick', PLATE);
         rebuildMask(m);
@@ -178,7 +180,6 @@ function day3Feature(cook) {
       if (step.do === 'add') this.up = { thing: step.thing, t: g.t };
       if (step.do === 'portion') {
         this.plateFull = true;
-        g.say('w3_portion', 'reply', 'S');
       }
       const cookStep = this._step(g, 1);
       if (cookStep && !cookStep.done && recipe.step?.do === 'portion') g.jobs.completeStep(g.jobs.get('j13'), cookStep);

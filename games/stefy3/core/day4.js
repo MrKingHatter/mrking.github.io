@@ -63,7 +63,8 @@ function day4Feature() {
         charmie.follows = 'brambuska';
         charmie.side = -1;
       }
-      for (const id of ['radio', 'pillow', 'flytrap', 'rose', 'shelf']) {
+      // today's things, and what days 2 and 3 left (the ledger: the cairn and hammer, the bar, the stove, the crate)
+      for (const id of ['radio', 'pillow', 'flytrap', 'rose', 'shelf', 'cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer', 'stools', 'menuboard', 'stove', 'plates', 'basil', 'crate']) {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
@@ -116,6 +117,7 @@ function day4Feature() {
       const bagOut = !!j19 && j19.state !== 'hidden' && !j19.steps[0].done;
       if (bag && bag.visible !== (bagOut || !!bag.heldBy)) {
         bag.visible = bagOut || !!bag.heldBy;
+        if (bag.visible) g.ev('show', 'tentBag');
         changed = true;
       }
       const tent = m.objects.get(TENT);

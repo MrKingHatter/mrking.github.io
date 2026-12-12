@@ -98,7 +98,7 @@ export const DAY2_ADDS = {
     germanKidFrom: [32.6, 2.6], dutchWomanFrom: [29.4, 2.8], dutchManFrom: [30.8, 2.9],
     // the desk spots wait below the gap in, off the ways to the bell, the porch and the showers; the Dutch couple north
     // of the porch bench (the bench's south side is the only way to the showers)
-    joel: [38.4, 9.9], ollie: [37, 10.2], andri: [36.0, 10.6], fisherman: [43.8, 7.2], germanKid: [38.4, 9.9], dutchWoman: [43.8, 7.2], dutchMan: [45.2, 7.4],
+    joel: [38.4, 9.9], ollie: [37, 10.2], andri: [38.4, 9.9], fisherman: [43.8, 7.2], germanKid: [38.4, 9.9], dutchWoman: [43.8, 7.2], dutchMan: [45.2, 7.4],
     // Joel comes back to reception to say the seagull took Pingu: in the corner left of the desk
     joelAsk: [36.0, 10.6],
   },
