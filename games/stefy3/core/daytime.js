@@ -94,6 +94,8 @@ export class Beats {
     for (const b of this.list) {
       if (this.fired.has(b.id)) continue;
       if (!this._ready(g, b)) continue;
+      // the dusk waits for the rent: the day's flower in the jar (core/rent.js)
+      if (b.dusk && g.rent && !g.rent.letDusk()) continue;
       this.fire(g, b);
     }
   }

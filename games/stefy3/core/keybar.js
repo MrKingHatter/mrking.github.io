@@ -75,10 +75,13 @@ export function keybarModel(g, target) {
   // Space
   // her step under way says so, never the same action again (blind D8: the second Space at the shed did nothing); its
   // read line goes on with Space
-  if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
+  const rent = g.rent?.phase;
+  if (rent === 'held') items.push(target?.type === 'obj' && target.id === 'jar' ? { key: 'Space', text: 'put the rent in the jar', short: 'pay the rent' }
+    : { key: g.m.objects.get('rentFlower')?.name.replace(/^the /, '') || 'flower', text: 'to the jar at reception' });
+  else if (rent === 'due' && target?.type === 'mikkel' && g.rent.atSpot()) items.push({ key: 'Space', text: 'take the rent', short: 'rent' });
+  else if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
   // while he lifts her (on purpose) Space does nothing, so the bar offers none (sitting 19 W18)
-  else if (s.pose) items.length += 0;
-  else if (target) {
+  else if (target && !s.pose) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
     else if (o && o.tag === 'thing' && o.carry !== false) {
@@ -119,7 +122,7 @@ export function keybarModel(g, target) {
       items.push(now ? { key: 'Space', text: `pick up ${name}`, short: 'pick up' } : { key: 'Space', text: `use ${name}`, short: 'use' });
     }
     else items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
-  } else if (s.carrying) items.push({ key: 'Space', text: 'put down' });
+  } else if (s.carrying && !s.pose) items.push({ key: 'Space', text: 'put down' });
   // E
   if (k.present && !s.pose) {
     if (!k.held) {

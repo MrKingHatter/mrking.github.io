@@ -14,6 +14,7 @@ import { tentKey } from './pitches.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, timeFade } from './daytime.js';
+import { Rent } from './rent.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
@@ -170,12 +171,19 @@ export class CampGame {
       rebuildMask(this.m);
     }
     for (const f of this.features) f.init?.(this);
+    // the day's rent (core/rent.js): the gate before the dusk
+    this.rent = this.day.rent ? new Rent(this, this.day.rent) : null;
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
     // a flower of the old hidden-flower hunt only looks (the hunt is cut)
     for (const x of this.m.objects.values()) if (x.hidden) x.carry = false;
     this._syncTents();
     this._camTo(s.x, s.y, true);
+  }
+
+  /** Today's rent went into the jar (a day without rent data has none to pay). */
+  get rentPaid() {
+    return this.rent ? this.rent.paid : true;
   }
 
   // --- hooks used by the modules ---
@@ -908,6 +916,7 @@ export class CampGame {
     }
     rebuildMask(m);
     for (const f of this.features) f.load?.(this, d.feat?.[f.id]);
+    this.rent?.load(d.rent);
     this.ev('loaded', d.point);
   }
 

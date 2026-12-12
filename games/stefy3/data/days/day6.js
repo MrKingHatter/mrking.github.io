@@ -10,6 +10,8 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 6 });
 
 export const DAY6 = {
   day: 6,
+  // the rent (core/rent.js): a stub until this day's package; Mikkel waits at `spot`, the flower goes in the jar
+  rent: { flower: 'moonflower', name: 'moonflower', spot: 'boat', spotName: 'the rowing boat', ask: 'rent6_ask', give: ['rent6_give1', 'rent6_give2'] },
   minutes: 7,
   mostOpen: 3,
   flower: 'moonflower',
@@ -105,6 +107,9 @@ export const DAY6 = {
   ],
 
   lines: [
+    line('rent6_ask', 'M', 'Boss. Rent. It opened tonight.', STORY),
+    line('rent6_give1', 'M', 'Moonflower. For Duckie\'s night out.', STORY),
+    line('rent6_give2', 'S', 'Tom says sorry. Tom lies.', STORY),
     line('b6_open', 'S', 'Night shift. It\'s getting dark.', STORY),
     line('b6_open_m', 'M', 'The torch is by reception. E on it: I take it.', STORY),
     line('b6_torch', 'S', 'I only see where his torch is.', STORY),

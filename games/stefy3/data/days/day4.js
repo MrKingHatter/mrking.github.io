@@ -12,6 +12,8 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 4 });
 
 export const DAY4 = {
   day: 4,
+  // the rent (core/rent.js): a stub until this day's package; Mikkel waits at `spot`, the flower goes in the jar
+  rent: { flower: 'rose', name: 'rose', spot: 'peach', spotName: 'the desk by Peach', ask: 'rent4_ask', give: ['rent4_give1', 'rent4_give2'] },
   minutes: 8,
   // the storm day may have four problems open at once (plan 2.3, faces row)
   mostOpen: 4,
@@ -122,6 +124,9 @@ export const DAY4 = {
   ],
 
   lines: [
+    line('rent4_ask', 'M', 'Boss. Rent. I saved one.', STORY),
+    line('rent4_give1', 'M', 'Your rose. The storm took the flytrap.', STORY),
+    line('rent4_give2', 'S', 'The storm lost. Good.', STORY),
     line('b4_open', 'S', 'Wind in the night. A nest fell out of the pine!', STORY),
     line('b4_open_m', 'M', 'Too high for you, boss. You carry it, I lift you.', STORY),
     line('b4_guests', 'liiv', 'Hi! Liiv, brambuska, and Charmie. A pitch, please?', STORY),

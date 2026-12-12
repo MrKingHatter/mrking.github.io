@@ -52,6 +52,8 @@ const MARKS = [
 
 export const DAY7 = {
   day: 7,
+  // the rent (core/rent.js): a stub until this day's package; Mikkel waits at `spot`, the flower goes in the jar
+  rent: { flower: 'forgetmenot', name: 'forget-me-not', spot: 'fmnPot', spotName: 'his little pot by the porch', ask: 'rent7_ask', give: ['rent7_give1'], builds: ['fmnPicked'] },
   minutes: 10,
   mostOpen: 3,
   // the guest book's last page: the week's seven pressed flowers together (gfx/art/ui/guestbook.js `seven`)
@@ -157,6 +159,8 @@ export const DAY7 = {
   recalls: GUEST_RECALLS.map(([who]) => who),
 
   lines: [
+    line('rent7_ask', 'M', 'Rent. The last one. Forget-me-not.', STORY),
+    line('rent7_give1', 'S', 'As if I could.', STORY),
     line('b7_open', 'S', 'Festa day! Everyone is back. The stage, the dinner.', STORY),
     line('b7_open_m', 'M', 'Planks and lights: me. Flowers and cooking: you.', STORY),
     line('b7_cake', 'S', 'Stage and dinner done. Now the cake! It\'s huge.', STORY),

@@ -123,6 +123,7 @@ export function pressE(g, target) {
   const m = g.m;
   const k = m.mikkel;
   if (!k.present) return false;
+  if (g.rent?.onE()) return true;
   for (const f of g.features) if (f.onE?.(g, target)) return true;
   if (!k.held) {
     if (!target) return false;
@@ -272,6 +273,7 @@ function stepMikkel(g, dt) {
   const m = g.m;
   const k = m.mikkel;
   if (!k.present) return;
+  if (g.rent?.drivesMikkel(dt)) return;
   for (const f of g.features) if (f.drivesMikkel?.(g, dt)) return;
   if (k.script) {
     const r = walkMikkel(g, k.script, dt);

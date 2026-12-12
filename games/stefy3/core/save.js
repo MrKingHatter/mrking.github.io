@@ -39,6 +39,9 @@ export function snapshot(g, point) {
     pools: { ...g.lines.pos },
     people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })),
     dusk: g.dusk?.phase || null,
+    // the rent (core/rent.js): its phase, and whether today's flower is in the jar
+    rent: g.rent?.save() || null,
+    rentPaid: !!g.rentPaid,
     // the days before this one (weekOf), and the day's own mechanics' state (the check-ins, the bag)
     prev: g.prev || null,
     feat: Object.fromEntries((g.features || []).filter(f => f.save).map(f => [f.id, f.save(g)])),
@@ -49,6 +52,7 @@ export function snapshot(g, point) {
 export function weekOf(g) {
   const s = snapshot(g, 'week');
   return { days: [...(g.prev?.days || []), g.day.day], done: s.done, built: s.built, things: s.things,
+    jar: g.rent ? g.rent.jarCount() : g.prev?.jar || 0,
     checkins: g.checkins || g.prev?.checkins || {},
     people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })) };
 }
@@ -57,6 +61,7 @@ export function weekOf(g) {
 export function weekOfSave(d) {
   if (!d || d.dusk !== 'end') return null;
   return { days: [...(d.prev?.days || []), d.day], done: d.done, built: d.built, things: d.things,
+    jar: (d.prev?.jar || 0) + (d.rent?.paid ? 1 : 0),
     checkins: Object.values(d.feat || {}).find(f => f?.checkins)?.checkins || d.prev?.checkins || {},
     people: d.people || null };
 }

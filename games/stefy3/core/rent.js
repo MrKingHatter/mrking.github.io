@@ -1,0 +1,204 @@
+/** rent.js - staff pays rent, one flower a day: the gate before the dusk (Mikkel waits at the day's spot, the jar takes it) */
+import { standPoint, rebuildMask, boxOf, distToBox, REACH } from './model.js';
+import { walkMikkel } from './walk.js';
+import { rentIndex } from '../gfx/art/places/rent.js';
+
+const T = 16;
+// the held flower in the world: an object the carry code draws held up over her head
+export const RENT_THING = 'rentFlower';
+const JAR = 'jar';
+// he is at the spot within this many px; a walk stopped short this long counts as there
+const SPOT_PX = 10;
+const STUCK_S = 3;
+
+/**
+ * The day's rent (`day.rent`: { flower, name, spot, spotName, ask, give: [], jar, builds }). Phases: 'later' until the day's
+ * last job is done and the dusk would come; 'due' while Mikkel walks to `spot` and waits there (saved: a reload puts him
+ * back); 'held' once Space on him gave her the flower; 'paid' from the frame the jar's count goes up (`paid`).
+ */
+export class Rent {
+  constructor(g, def) {
+    this.g = g;
+    this.def = def;
+    this.phase = 'later';
+    this.paid = false;
+    this.paidAt = null;
+  }
+
+  /** The jar's count on screen: the flowers of the days before, and today's once it went in. */
+  jarCount() {
+    return (this.g.prev?.jar || 0) + (this.paid ? 1 : 0);
+  }
+
+  /** The dusk may come: the rent is paid. The first ask makes it due (his walk to the spot, his line). */
+  letDusk() {
+    if (this.paid) return true;
+    if (this.phase === 'later') this._due();
+    return false;
+  }
+
+  _due() {
+    const g = this.g;
+    this.phase = 'due';
+    const k = g.m.mikkel;
+    k.order = null;
+    k.pending = null;
+    k.held = null;
+    if (this.def.ask) g.say(this.def.ask, 'needed', g.lineWho(this.def.ask));
+    g.onRentLine?.();
+    g.ev('rent', 'due');
+    g.save('rent');
+  }
+
+  /** Where he waits: the stand point of the spot's object, or a tile pair. */
+  spotPoint() {
+    const sp = this.def.spot;
+    if (Array.isArray(sp)) return { x: sp[0] * T, y: sp[1] * T };
+    return standPoint(this.g.m, { type: 'obj', id: sp }) || { x: this.g.m.stefy.x, y: this.g.m.stefy.y };
+  }
+
+  /** He is at the spot (within a few px of its point, or as near as his walk got: a spot he cannot reach never strands the day). */
+  atSpot() {
+    const k = this.g.m.mikkel;
+    const p = this.spotPoint();
+    return Math.hypot(k.x - p.x, k.y - p.y) <= SPOT_PX || this._stoppedAt === this.phase;
+  }
+
+  /** While the rent is due he walks to the spot and stays there; no order moves him (orders.js asks this first). */
+  drivesMikkel(dt) {
+    if (this.phase !== 'due') return false;
+    const k = this.g.m.mikkel;
+    if (!k.present) return false;
+    if (!this.atSpot()) {
+      const r = walkMikkel(this.g, this.spotPoint(), dt);
+      this._stillT = r === 'moving' ? 0 : (this._stillT || 0) + dt;
+      if (this._stillT > STUCK_S) this._stoppedAt = this.phase;
+    } else {
+      k.path = null;
+      const s = this.g.m.stefy;
+      const dx = s.x - k.x;
+      const dy = s.y - k.y;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        k.fx = Math.sign(dx);
+        k.fy = 0;
+      } else {
+        k.fx = 0;
+        k.fy = Math.sign(dy) || 1;
+      }
+    }
+    return true;
+  }
+
+  /** E while he waits for the rent: he stays at the spot and says so. */
+  onE() {
+    if (this.phase !== 'due') return false;
+    this.g.say(this.def.wait || 'rent_wait', 'reply', 'M');
+    return true;
+  }
+
+  /** Space: on him at the spot takes the flower; with it, on the jar it goes in; anything else waits for the jar. */
+  onSpace(target) {
+    const g = this.g;
+    const s = g.m.stefy;
+    if (this.phase === 'due' && target?.type === 'mikkel' && this.atSpot()) {
+      if (s.carrying) {
+        g.say('rent_hands', 'reply', 'S');
+        return true;
+      }
+      this._take();
+      return true;
+    }
+    if (this.phase !== 'held') return false;
+    if (target?.type === 'obj' && target.id === JAR) {
+      this._pay();
+      return true;
+    }
+    g.say('rent_hold', 'reply', 'S');
+    return true;
+  }
+
+  _take() {
+    const g = this.g;
+    const m = g.m;
+    const o = m.objects.get(RENT_THING);
+    if (o) {
+      o.name = 'the ' + (this.def.name || this.def.flower);
+      o.flower = rentIndex(this.def.flower);
+      o.heldBy = 'S';
+      m.stefy.carrying = RENT_THING;
+    }
+    this.phase = 'held';
+    for (const b of this.def.builds || []) m.built.add(b);
+    for (const id of this.def.give || []) g.say(id, 'needed', g.lineWho(id), null, 'rent');
+    g.sfx('pickup');
+    g.onRentLine?.();
+    g.ev('rent', 'held');
+    rebuildMask(m);
+    g.save('rent');
+  }
+
+  _pay() {
+    const g = this.g;
+    const m = g.m;
+    const o = m.objects.get(RENT_THING);
+    if (o) {
+      o.heldBy = null;
+      o.visible = false;
+    }
+    if (m.stefy.carrying === RENT_THING) m.stefy.carrying = null;
+    this.phase = 'paid';
+    this.paid = true;
+    this.paidAt = g.t;
+    if (this.def.jar) g.say(this.def.jar, 'needed', g.lineWho(this.def.jar));
+    g.sfx('place');
+    g.onRentLine?.();
+    g.ev('rent', 'paid');
+    g.save('rent');
+  }
+
+  /** The jar is within her reach (the notebook and bots read it). */
+  nearJar() {
+    const b = boxOf(this.g.m, { type: 'obj', id: JAR });
+    return !!b && distToBox(this.g.m.stefy.x, this.g.m.stefy.y, b) <= REACH;
+  }
+
+  save() {
+    return { phase: this.phase, paid: this.paid };
+  }
+
+  /** A save puts the rent back: him at the spot when it is due, the flower in her hand when she held it. */
+  load(d) {
+    if (!d) return;
+    this.phase = d.phase || 'later';
+    this.paid = !!d.paid;
+    const g = this.g;
+    const m = g.m;
+    const k = m.mikkel;
+    if (this.phase === 'due' && k.present) {
+      const p = this.spotPoint();
+      k.script = null;
+      k.path = null;
+      k.order = null;
+      k.x = p.x;
+      k.y = p.y;
+    }
+    if (this.phase === 'held') {
+      const o = m.objects.get(RENT_THING);
+      if (o) {
+        o.name = 'the ' + (this.def.name || this.def.flower);
+        o.flower = rentIndex(this.def.flower);
+        o.heldBy = 'S';
+        m.stefy.carrying = RENT_THING;
+      }
+    }
+  }
+
+  /** The notebook's rent line for the phase (core/notebook.js). */
+  note() {
+    const d = this.def;
+    if (this.phase === 'later') return 'Rent: one flower, due tonight.';
+    if (this.phase === 'due') return `Rent: Mikkel is at ${d.spotName || 'his spot'}. Space on him.`;
+    if (this.phase === 'held') return `Rent: put the ${d.name || d.flower} in the jar at reception (Space).`;
+    return `Rent: paid. ${this.jarCount()} of 7 in the jar.`;
+  }
+}

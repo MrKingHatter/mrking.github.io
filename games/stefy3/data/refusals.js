@@ -28,6 +28,10 @@ export const WORK_LINES = [
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),
   // the day's fallbacks (hints.js, daytime.js): nothing open yet, and the porch once the day's jobs are done
+  // the rent (core/rent.js): him waiting at the flower, her hands full, the flower on its way to the jar
+  line('rent_wait', 'M', 'I wait here, boss. Rent first.', W),
+  line('rent_hands', 'S', 'Hands full. Rent after.', W),
+  line('rent_hold', 'S', 'This one goes in my jar.', W),
   line('h_porch', 'M', '...the porch, boss?', { kind: 'work' }),
   line('h_none', 'M', 'Nothing yet, boss. Something will break soon.', { kind: 'work' }),
   line('h_none_s', 'S', 'Nothing to do yet. Reception, maybe?', { kind: 'work' }),

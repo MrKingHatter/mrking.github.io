@@ -16,6 +16,8 @@ const checkin = (id, guest, wrongM, more) => ({ id, area: 'reception', guest, ne
 
 export const DAY2 = {
   day: 2,
+  // the rent (core/rent.js): a stub until this day's package; Mikkel waits at `spot`, the flower goes in the jar
+  rent: { flower: 'hibiscus', name: 'hibiscus', spot: 'tap', spotName: 'the tap by the upper pitches', ask: 'rent2_ask', give: ['rent2_give1', 'rent2_give2'] },
   minutes: 7,
   mostOpen: 3,
   flower: 'hibiscus',
@@ -146,6 +148,9 @@ export const DAY2 = {
   ],
 
   lines: [
+    line('rent2_ask', 'M', 'Boss. Rent. A hibiscus.', STORY),
+    line('rent2_give1', 'M', 'The godmorgen race. You won. Again.', STORY),
+    line('rent2_give2', 'S', 'I was the firstt.', STORY),
     // the morning race and the day's word
     // 'firstt': her own spelling, on purpose
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { kind: 'story', day: 2, tags: ['joke:first'] }),

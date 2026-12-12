@@ -1,30 +1,29 @@
-/** credits.js - the credits after the ending (plan 2.1): the week's mix-ups one by one in a polaroid under the rolling names, then the title */
+/** credits.js - the credits after the ending: the seven rent flowers with their captions, then the names, then the title */
 import { Scene } from '../engine.js';
-import { drawText, textWidth, wrap, LINE_HEIGHT } from '../core/font.js';
+import { drawText, textWidth } from '../core/font.js';
 import { uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
 
-// the names roll up between the garland and the album's polaroid, this fast
+// the rows roll up under the garland, this fast
 const TOP = 32;
-const BOTTOM = 106;
+const BOTTOM = 160;
 const ROLL_PX_S = 9;
 const ROW = 11;
-// the week's mix-ups: one framed polaroid at a time, bottom left (clear of Duckie at the foot), its title just above it
-const PHOTO_X = 10;
-const PHOTO_W = 136;
-const PHOTO_BOTTOM = 161;
-const PHOTO_LINES = 2;
-const ALBUM_TITLE = 'The week\'s mix-ups';
-// each album photo stays this long; the title comes this long after the last name has rolled off
-const PHOTO_S = 3.2;
+// the title comes this long after the last row has rolled off
 const AFTER_S = 3;
 // keys do nothing for this long (a Space tapped through the end card must not skip the credits)
 const DEAF_S = 1.2;
 const KEYS = 'Space: back to the title';
 
+// the rent's seven flowers with what each was for (outline-d7-ending.md)
+const FLOWER_ROWS = ['Oleander. Emma\'s fault.', 'Hibiscus. I was the firstt.', 'Basil. MY basil.', 'The rose. The storm lost.',
+  'Cyclamen. I scream strategically.', 'Moonflower. Tom says sorry.', 'Forget-me-not. Three bouquets now.'];
+
 /** The credits' rows (an empty string is a gap). */
 function creditRows() {
   return [
+    'Seven flowers, seven days of rent:', '',
+    ...FLOWER_ROWS, '',
     'Campeggio Gara', '', 'A camp for Stefy,', 'built by Mikkel.', '',
     'The boss: Stefy', 'Staff, fired every day: Mikkel', '',
     'Guests: Emma, Joel and Ollie, Andri,', 'Ricky (behind the rope), Liiv,', 'brambuska, Charmie, Ju, Tom', 'and Duckie, of course.', '',
@@ -37,13 +36,9 @@ export class CreditsScene extends Scene {
     super('credits');
   }
 
-  /**
-   * @param {{ album?: { caption: string, day: number }[], flowers?: number[], done?: number }} params - the week's album,
-   *   the days whose hidden flower she found (the garland; all seven when not given), the last day played
-   */
+  /** @param {{ jar?: number, done?: number }} params - the flowers in the rent jar (the garland's days), the last day played */
   enter(params = {}) {
-    this._album = params.album || [];
-    this._flowers = params.flowers || null;
+    this._flowers = params.jar !== undefined ? Array.from({ length: params.jar }, (_, i) => i + 1) : null;
     this._done = params.done || 7;
     this._rows = creditRows();
     this._t = 0;
@@ -88,25 +83,6 @@ export class CreditsScene extends Scene {
       drawText(ctx, r, 160 - textWidth(r) / 2, y, i === 0 ? '#ffe9a8' : '#f6ecd8', '#120c18');
       ctx.restore();
     });
-    // the week's mix-ups under the names, clear of their roll: one caption at a time in a framed polaroid's photo window
-    // (the window is dark, a photo: its caption in light ink)
-    {
-      const a = this._album.length ? this._album[Math.floor(this._t / PHOTO_S) % this._album.length] : null;
-      // a week with no mix-ups keeps an empty album: the polaroid says so
-      const text = a ? a.caption : 'The album: no mix-ups all week. Suspicious.';
-      const rows = wrap(text, PHOTO_W - 10).slice(0, PHOTO_LINES);
-      const ph = PHOTO_LINES * LINE_HEIGHT + 4;
-      const h = ph + 14;
-      const y = PHOTO_BOTTOM - h;
-      drawText(ctx, ALBUM_TITLE, PHOTO_X + PHOTO_W / 2 - textWidth(ALBUM_TITLE) / 2, y - 13, '#ffe9a8', '#120c18');
-      uiBox(ctx, 'polaroid', PHOTO_X, y, PHOTO_W, h, '#ffffff', COLORS.uiDark);
-      const top = y + 3 + Math.floor((ph - rows.length * LINE_HEIGHT) / 2);
-      rows.forEach((r, i) => drawText(ctx, r, PHOTO_X + PHOTO_W / 2 - textWidth(r) / 2, top + i * LINE_HEIGHT, '#f6ecd8'));
-      if (a) {
-        const day = `day ${a.day}`;
-        drawText(ctx, day, PHOTO_X + PHOTO_W / 2 - textWidth(day) / 2, y + ph + 4, COLORS.text);
-      }
-    }
     if (this._t >= DEAF_S) {
       const ink = inkOf('keybar');
       const w = textWidth(KEYS) + 8;

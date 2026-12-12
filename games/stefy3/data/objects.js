@@ -17,6 +17,11 @@ export const OBJECTS = [
   { id: 'duckie', name: 'Duckie', tag: 'place', area: 'reception', sfx: 'quack', at: [39.5, 4.8], size: [10, 10], foot: 0 },
   { id: 'peach', name: 'Peach', tag: 'place', area: 'reception', at: [42, 4.7], size: [10, 12], foot: 0 },
   { id: 'guestbook', name: 'the guest book', tag: 'place', area: 'reception', at: [44.5, 5], size: [10, 6], foot: 0 },
+  // the rent: the jar on the counter (core/rent.js), the flower she holds on the way to it, his forget-me-not pot by the
+  // porch bench ("Don't touch. Day seven.")
+  { id: 'jar', name: 'the rent jar', tag: 'place', area: 'reception', at: [40.7, 4.7], size: [14, 12], foot: 0 },
+  { id: 'rentFlower', name: 'the rent flower', tag: 'thing', area: 'reception', at: [40.7, 6], size: [7, 11], from: 'rent', carry: false },
+  { id: 'fmnPot', name: 'his little pot', tag: 'place', area: 'reception', at: [45.5, 8.6], size: [10, 10], foot: 0 },
   { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },
   { id: 'lights', name: 'the string lights', tag: 'place', area: 'reception', at: [33.2, 7.3], size: [8, 28], foot: 6, feet: [[1.5, 2.4]], icon: 'Lights' },
   // 4 Showers and the shed

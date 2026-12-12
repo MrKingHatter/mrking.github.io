@@ -20,6 +20,7 @@ export function pressSpace(g, target) {
     g.onStand?.();
     return true;
   }
+  if (g.rent?.onSpace(target)) return true;
   for (const f of g.features) if (f.onSpace?.(g, target)) return true;
   // the day's letter in her bag goes back on the sign at once, as the C did (playtest 2: the bag came out of the blue)
   const up = target?.type === 'obj' && target.id === 'sign' && !s.carrying && !s.pose && g.dusk?.signStop?.(g);

@@ -21,6 +21,7 @@ import {
   makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
 import { pitchTent } from '../../core/pitches.js';
+import { makeJar, makeHeldFlower, makeFmnPot, RENT_FLOWERS } from './places/rent.js';
 import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 import { makeBeam, makePierPosts, makeBroom, makeShears } from './places/day5.js';
@@ -316,6 +317,10 @@ export function register(registerArt) {
   registerArt('obj:roseVase', { frames: [makeRoseVase()], anchor: [5, 31] });
   // the vases stand on the bar's counter: their feet are in front of the bar (so they draw over it), the art 14 px up, on the counter's ledge
   registerArt('obj:tulipVase', { frames: [makeTulipVase()], anchor: [5, 31] });
+  // the rent: the jar on the counter shows the flowers paid so far; the flower she holds; his pot on the porch grows
+  registerArt('obj:jar', { frames: Array.from({ length: 8 }, (_, n) => makeJar(n)), frame: (g) => g.rent?.jarCount() ?? g.prev?.jar ?? 0 });
+  registerArt('obj:rentFlower', { frames: RENT_FLOWERS.map((_, i) => makeHeldFlower(i)), frame: (g, o) => o?.flower || 0 });
+  registerArt('obj:fmnPot', { frames: [0, 1, 2, 3].map(makeFmnPot), frame: (g) => (g.m.built.has('fmnPicked') ? 3 : g.day.day >= 7 ? 2 : g.day.day >= 4 ? 1 : 0) });
   registerArt('obj:driftwood', { frames: [makeDriftwood()] });
   registerArt('obj:stormMess', { frames: makeStormMess() });
   registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });
