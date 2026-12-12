@@ -19,7 +19,6 @@ const RAIN_DUSK_N = 34;
 const LIGHTNING_S = 9;
 const FLASH_S = 0.034;
 // what day 3 left out that day 4 does not show
-const HIDE_D3 = ['guanciale', 'rope', 'letterI', 'fallenPine'];
 const LETTERS = ['fallenM', 'fallenP', 'fallenG'];
 const MESS = ['mess1', 'mess2', 'mess3', 'mess4'];
 // a plant in her hands goes on the small table from this far (the door's step is the nearest ground)
@@ -102,9 +101,7 @@ function day4Feature() {
       const storm = this._storm(g);
       const j21 = g.jobs.get('j21');
       // the saved rose stands on the reception table today; it is in the bar's vase from day 5 (playtest 2: two roses at once);
-      // no ladder at the pine today: the nest is "too high" and he lifts her (audit d4)
-      const want = { roseVase: false, driftwood: storm, ladder: false };
-      for (const id of HIDE_D3) want[id] = false;
+      const want = { roseVase: false, driftwood: storm };
       for (const id of [...LETTERS, ...MESS]) want[id] = storm;
       for (const id of TENTS) want[id] = !!g.checkins.liiv && m.done.has('j18');
       let changed = false;

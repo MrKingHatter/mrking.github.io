@@ -17,6 +17,7 @@ import { Beats, Dusk, timeFade } from './daytime.js';
 import { Rent } from './rent.js';
 import { Notebook } from './notebook.js';
 import { Guests } from './checkin.js';
+import { ledgerStart, FIXTURES } from '../data/ledger.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
@@ -165,6 +166,12 @@ export class CampGame {
     s.y = start[1] * T;
     // the days before this one: what they built stays (a day 2 save carries them too)
     this.prev = o.prev || o.save?.prev || null;
+    // the week's changing things as this day starts (data/ledger.js), and the fixtures seen from opening day on
+    this.ledger = ledgerStart(this.day.day);
+    for (const id of FIXTURES) {
+      const f = this.m.objects.get(id);
+      if (f && f.tag === 'place' && !f.from) f.visible = true;
+    }
     if (this.prev) this._applyPrev(this.prev);
     // from day 3 the bar vase holds her blue tulip (the bench's "blue tulip from the bar", Mikkel 8 Dec)
     const tulip = this.m.objects.get('tulipVase');
@@ -437,9 +444,19 @@ export class CampGame {
     // a place shown from a job done on a day before stands from the morning (the shade pine at pitch 9, from j8)
     for (const o of m.objects.values()) if (o.tag === 'place' && o.from && m.done.has(o.from)) o.visible = true;
     const SP = this.data.map.SPOTS;
+    // every person stays where the day before left them (the ledger); the day's `cast` only puts who the week has not seen
+    const kept = new Set();
+    for (const w of p.people || []) {
+      const q = m.people.get(w.id);
+      if (!q) continue;
+      q.visible = true;
+      q.x = w.x;
+      q.y = w.y;
+      kept.add(w.id);
+    }
     for (const [who, spot] of Object.entries(this.day.cast || {})) {
       const q = m.people.get(who);
-      if (!q || !SP[spot]) continue;
+      if (!q || !SP[spot] || kept.has(who)) continue;
       q.visible = true;
       q.x = SP[spot][0] * T;
       q.y = SP[spot][1] * T;

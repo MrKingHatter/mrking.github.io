@@ -31,7 +31,6 @@ const VERB = {
   cliffRocks: 'lift the rocks', bramble: 'cut the bramble', stove: 'cook the festa dinner', fireworks: 'light the fireworks',
 };
 // the day's places the days before left about that day 7 does not show
-const HIDE = ['torchStand', 'stagePlanks', 'keyStash', 'letterE', 'towel', 'fluff1', 'fluff2', 'fluff3', 'beam', 'lanternCrates', 'moonflower'];
 // what stays up all day 7 whatever the save said
 const SHOW = ['stage', 'stove', 'gullNest', 'stash', 'festaTable', 'pier', 'lanterns', 'tomBasket', 'firstaid', 'mannequin', 'bin', 'roseVase'];
 
@@ -158,7 +157,6 @@ function day7Feature() {
         cake: !m.done.has('j38'),
         fireworks: this._shown(g, 'j40'),
       };
-      for (const id of HIDE) want[id] = false;
       for (const id of SHOW) want[id] = true;
       let changed = keepStormTents(g);
       for (const [id, v] of Object.entries(want)) {

@@ -320,7 +320,7 @@ export function register(registerArt) {
   // the rent: the jar on the counter shows the flowers paid so far; the flower she holds; his pot on the porch grows
   registerArt('obj:jar', { frames: Array.from({ length: 8 }, (_, n) => makeJar(n)), frame: (g) => g.rent?.jarCount() ?? g.prev?.jar ?? 0 });
   registerArt('obj:rentFlower', { frames: RENT_FLOWERS.map((_, i) => makeHeldFlower(i)), frame: (g, o) => o?.flower || 0 });
-  registerArt('obj:fmnPot', { frames: [0, 1, 2, 3].map(makeFmnPot), frame: (g) => (g.m.built.has('fmnPicked') ? 3 : g.day.day >= 7 ? 2 : g.day.day >= 4 ? 1 : 0) });
+  registerArt('obj:fmnPot', { frames: [0, 1, 2, 3].map(makeFmnPot), frame: (g) => (g.m.built.has('fmnPicked') ? 3 : { sprout: 0, bud: 1, bloom: 2, picked: 3 }[g.ledger?.pot] ?? 0) });
   registerArt('obj:driftwood', { frames: [makeDriftwood()] });
   registerArt('obj:stormMess', { frames: makeStormMess() });
   registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });

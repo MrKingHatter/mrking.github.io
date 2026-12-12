@@ -11,7 +11,6 @@ const TENTS = ['stormTentA', 'stormTentB'];
 const LETTERS = { fallenM: 'letter M', fallenP: 'letter P', fallenG: 'letter G' };
 const MESS = ['mess1', 'mess2', 'mess3', 'mess4'];
 // what the days before left out that day 5 does not show
-const HIDE = ['guanciale', 'rope', 'letterI', 'fallenPine', 'jam'];
 // the places the camp keeps from day 4 (the plants' table, the lamp's rock, the rose)
 const KEEP_D4 = ['lighthouseRock', 'shelf'];
 // a carried thing goes down at the pier from this far (the sand at its root is the nearest ground)
@@ -105,7 +104,6 @@ function day5Feature() {
         bramble: !this._stepDone(g, 'q5cliff', 'bramble'), cliffRocks: !this._stepDone(g, 'q5cliff', 'cliffRocks'),
         cliffSteps: m.done.has('q5cliff'), lookoutBench: m.done.has('q5cliff'),
       };
-      for (const id of HIDE) want[id] = false;
       for (const id of KEEP_D4) want[id] = true;
       for (const id of MESS) want[id] = !this._stepDone(g, 'j23', id);
       for (const id of Object.keys(LETTERS)) want[id] = !this._stepDone(g, 'j27', id);
