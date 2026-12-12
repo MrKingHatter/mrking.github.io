@@ -137,14 +137,17 @@ export const LATER = [
   place('bin', 'the bins', 'bar', [44.4, 24.6], [14, 14], { ...D6 }),
   ...[[30.0, 12.6], [32.6, 9.4], [36.4, 9.0]].map(([x, y], i) => place('fluff' + (i + 1), 'Duckie\'s fluff', 'reception', [x, y], [8, 6], { icon: 'fluff', ...D6 })),
   place('stagePlanks', 'the festa stage planks', 'oleander', [25.2, 19.6], [24, 10], { ...D6 }),
-  place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { solid: [0, 0, 72, 28], ...D6 }),
+  place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { solid: [0, 0, 72, 28], ...D7 }),
   place('bunting', 'the bunting', 'oleander', [24.8, 18.0], [60, 10], { ...D6 }),
   // day 7's things and places (core/day7.js shows them by the day's state)
   thing('festaLights', 'the festa lights', 'reception', [34.4, 9.8], [10, 8], { icon: 'lights', his: true, ...D7 }),
   place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, solid: [0, -8, 32, 22], icon: 'plate', ...D7 }),
-  thing('festaPot', 'the festa pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
-  thing('cake', 'the cake', 'bar', [37.4, 24.2], [16, 14], { icon: 'cake', big: true, ...D7 }),
-  // on the sand below the lighthouse rock, a tile up from the waterline (audit d7: it stood on the water)
-  place('fireworks', 'the fireworks', 'cove', [37.3, 28.1], [12, 10], { icon: 'firework', ...D7 }),
-  thing('forgetmenot', 'a forget-me-not', 'cliff', [8.4, 2.4], [6, 6], { icon: 'Flower', carry: false, bloom: '#8cc4e6', ...D7 }),
+  thing('festaPot', 'the risotto pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
+  // the stage's planks from the woodpile by the shed (day 5's storm wood), two loads; the delivery van at the gate with
+  // the new crate for the risotto, carried to the store by the bar (day 3's crate there is empty)
+  thing('plankA', 'the planks', 'showers', [48.0, 12.5], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
+  thing('plankB', 'the planks', 'showers', [48.0, 13.1], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
+  place('van', 'the delivery van', 'gate', [30.8, 1.4], [36, 20], { foot: 4, ...D7 }),
+  thing('newCrate', 'the new crate', 'gate', [33.4, 3.4], [12, 10], { icon: 'crate', his: true, ...D7 }),
+  place('pantry', 'the store by the bar', 'bar', [36.7, 17.8], [12, 10], { foot: 0, ...D7 }),
 ];
