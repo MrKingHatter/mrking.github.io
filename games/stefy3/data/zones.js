@@ -50,6 +50,5 @@ export const LOCKED = [
   { id: 'stream', opensBy: 'j15' },
   { id: 'pineWood', opensBy: 'j15' },
   { id: 'pier', opensBy: 'j24' },
-  { id: 'cliffSteps', opensBy: 'q5cliff' },
   { id: 'firstAidShed', opensBy: 'j31' },
 ];

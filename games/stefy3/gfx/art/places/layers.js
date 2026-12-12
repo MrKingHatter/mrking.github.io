@@ -175,7 +175,7 @@ export function makePlanks() {
   return s;
 }
 
-/** The bird's nest (day 4, job 17): twigs round three pale blue eggs. */
+/** The gull's nest (day 2): twigs round three pale blue eggs. */
 export function makeNest() {
   const s = spr(16, 10);
   for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) if (inEllipse(x, y, 8, 6, 7, 3.5)) s.set(x, y, (x + y * 2) % 3 ? P.W1 : P.W2);

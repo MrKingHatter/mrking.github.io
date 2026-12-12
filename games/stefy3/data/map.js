@@ -36,7 +36,6 @@ export const SCENERY = [
   { rect: [20, 0, 40, 1], kind: 'road' },
   // the gate's top row: path under the arch, but she stops a tile short of the road so the camera frames heads there
   { rect: [26, 1, 10, 1], kind: 'path' },
-  { rect: [0, 0, 10, 5], kind: 'cliff', zone: 'cliffSteps' },
   { rect: [0, 6, 6, 22], kind: 'wood', zone: 'pineWood' },
   { rect: [6, 6, 3, 22], kind: 'water', zone: 'stream' },
   { rect: [10, 22, 20, 7], kind: 'locked', zone: 'lowerPitches' },
@@ -112,7 +111,7 @@ export const DAY3_ADDS = {
     [25.4, 2, 1.4, 5, 'no way: thick hedge'],
   ],
   SPOTS: {
-    // Ricky a step left of the pizza oven's corner (playtest 2 moved the oven out of the hedge, beside him)
+    // Ricky waits at the gate's side of the bar
     rickyFrom: [30, 2.6], ricky: [42.3, 24.3], tom: [48.4, 13.2],
     // the cyclist stands one tile further south than on day 2: her way to the planks passes his old spot
     cyclistPitch: [21.4, 18.2],
@@ -127,14 +126,12 @@ export const DAY4_ADDS = {
   },
 };
 
-// Day 5 on (boot.js mapFor): the French guest and Ju walk in; the pine wood's clearing over the bridge;
-// the pier's planks out over the water, walkable once its job is done (BARRIERS); the cliff path is no job any more
+// Day 5 on (boot.js mapFor): the French guest and Ju walk in; the pine wood's clearing beyond the stream;
+// the pier's planks out over the water, walkable once its job is done (BARRIERS)
 export const DAY5_ADDS = {
   WALK: [
     { rect: [1, 12, 5, 6], kind: 'grass' },
     { rect: [6, 14, 3, 2], kind: 'water' },
-    { rect: [9, 4, 7, 5], kind: 'path' },
-    { rect: [1, 1, 10, 5], kind: 'path' },
     { rect: [22, 36, 2, 2], kind: 'water' },
   ],
   BARRIERS: [
@@ -176,11 +173,11 @@ export const SPOTS = {
   // the guests stand beside their pitched tents, never on them (each tent is 40 px wide on its pitch's centre)
   cyclistPitch: [21.4, 16.8],
   // in front of her tent's door on the sand (playtest 2: at y 490 she stood in the sea), right of the middle; on days 4
-  // and 7 she keeps behind her tent (`emmaBack`): the strip in front of it is Mikkel's only way to the lighthouse rock
-  // (day 4) and to the fireworks (day 7), and the gap between her tent and the boat the cove's way down (D9 C9)
+  // and 7 she keeps behind her tent (`emmaBack`): the strip in front of it is Mikkel's way along the cove, and the
+  // gap between her tent and the boat the cove's way down (D9 C9)
   covePitch: [40.4, 29.75],
   emmaBack: [39.5, 26.75],
-  // day 7: the cove's east corner between the bar's bins and the boat, off the way down past the rock to the fireworks (behind her tent she stood
+  // day 7: the cove's east corner between the bar's bins and the boat, off the way down (behind her tent she stood
   // in it: Stefy and Mikkel squeezed through her, d7 gate overlaps)
   emmaFesta: [44.2, 27.1],
   porch: [44.5, 9.6],

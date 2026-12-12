@@ -1,4 +1,4 @@
-/** sitspots.js - the sit spots' small moments: Stefy's and Mikkel's pool each, a few lines per sit (the gate wall to the lookout bench) */
+/** sitspots.js - the sit spots' small moments: Stefy's and Mikkel's pool each, a few lines per sit (the gate wall to the pier's end) */
 import { line } from './line.js';
 
 const MOMENTS = {
@@ -17,7 +17,7 @@ const MOMENTS = {
       'My knees are somewhere around my ears.', 'Is that my step? I think it\'s a staff step.', 'Boss, Duckie winked. I swear. Left eye.',
       'I could ring the bell. I won\'t. I respect a no.', 'Quiet reception. I like it. Suspicious.']],
   emmaChair: ['upper',
-    ['Emma\'s hammock chair. Swing. Sleep. No.', 'A chair that swings. Mikkel, push.', 'Don\'t tell Emma. It is the best seat in camp.',
+    ['Emma\'s hanging chair. Swing. Sleep. No.', 'A chair that swings. Mikkel, push.', 'Don\'t tell Emma. It is the best seat in camp.',
       'Round and round. I\'m a happy spoon.', 'Smells like Emma. Sun cream and books.', 'Higher, Mikkel. No. Lower. No. Perfect.',
       'I could live here. Emma could pay rent.', 'Swing, pine, sky. My head is full of clouds.'],
     ['Pushing. Boss, hold on.', 'It\'s a swing. For someone small. Not me.', 'Boss, I pushed too hard. You are a bird now.',
@@ -51,20 +51,6 @@ const MOMENTS = {
     ['Sunset, boss. Don\'t talk. Just look.', 'It\'s beautiful. I mean the sea. Mostly.', 'The pier holds. I checked three times.',
       'Waves clap for the pier. They\'re polite.', 'I won\'t say anything. I\'m holding my breath.', 'Orange sky, blue sea, tall me. Okay, mostly sky.',
       'That seagull is back. Don\'t look. It looks back.', 'Boss, the sun goes to bed. Late. Like me.']],
-  hammock: ['wood',
-    ['The hammock. Swing. Sway. Sleep.', 'Stars through the pines. Nice.', 'A bit of owl. A bit of cricket. All of me.',
-      'Pine smell. Salt smell. Pasta smell. I miss pasta.', 'The ropes creak. A tiny lullaby.', 'I\'m a caterpillar. Soon a butterfly. Later.',
-      'No guests here. Only trees. Easy customers.', 'My eyes close. For research. Mikkel, research.'],
-    ['Rocking, boss. Close your eyes.', 'I\'ll hold the rope. Boss, relax.', 'Boss, you snore. Softly. Like a kitten.',
-      'The hammock is made for two. Don\'t ask me.', 'The pines whisper. I understand: nothing.', 'Don\'t move, boss. A firefly sits on your hair.',
-      'Sleep. I\'ll guard. Staff of the night.', 'One more swing. Then I stop. Maybe.']],
-  lookout: ['cliff',
-    ['The best bench. The sea at the end of the world.', 'Quiet. The wind. The moon. Mikkel, shh.', 'My camp, my sea, my wind. All mine.',
-      'The world is big. I like sitting at its edge.', 'Down there: tents. Little colourful dots. Mine.', 'The wind steals my words. Good. Quiet.',
-      'Far away, a ship. Far away, home. Both fine.', 'A bench with a chair name? Fine. Best seat.'],
-    ['I\'m here, boss. Just here.', 'You\'re still fired. Sit. Please.', 'From up here the camp looks small. And yours.',
-      'No jokes. Only wind. Only you. Okay, one joke.', 'The cliff is high. I keep my eyes on you.', 'I\'ll watch the sea. You watch the sunset.',
-      'Lookout duty. The only job I like.', 'Boss, the wind is cold. Take my shirt. Please.']],
 };
 
 export const SIT_LINES = Object.entries(MOMENTS).flatMap(([spot, [area, s, m]]) => [

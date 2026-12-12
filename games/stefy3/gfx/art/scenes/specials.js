@@ -1,4 +1,4 @@
-/** specials.js - the cooking card and the credits frame (A2 special scenes), and the effects: rain, the torch, fireworks */
+/** specials.js - the cooking card and the credits frame (A2 special scenes), and the effects: rain, the torch */
 // Full-screen pieces are 320 x 180 sprites (the game writes their words over them with its own font, so no line lives
 // in the art); effects are soft (no outline) and loop at fps.
 import { PALETTE as P } from '../../palette.js';
@@ -113,31 +113,6 @@ export function makeTorchPool(k) {
   return s;
 }
 
-/** Fireworks (the festa): a burst in three colours, 6 frames from the rising spark to the fading stars. */
-export function makeFireworks() {
-  const out = [];
-  const cols = [P.OL_PINK, P.GOLD, P.CHAR_D];
-  for (let k = 0; k < 6; k++) {
-    const s = canvas(48, 64);
-    if (k < 2) {
-      for (let t = 0; t < 4; t++) px(s, 24, 60 - k * 22 - t, t ? P.LAMP : P.BULB);
-    } else {
-      const r = 4 + (k - 2) * 5;
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const c = cols[i % 3];
-        const x = 24 + Math.cos(a) * r;
-        const y = 20 + Math.sin(a) * r + (k > 3 ? k - 3 : 0);
-        px(s, x, y, k === 5 && i % 2 ? P.CHAR_L_LC : c);
-        if (k < 5) px(s, 24 + Math.cos(a) * (r - 2), 20 + Math.sin(a) * (r - 2), P.BULB);
-      }
-      if (k === 2) ellipse(s, 24, 20, 2, 2, P.BULB);
-    }
-    out.push(s);
-  }
-  return out;
-}
-
 /** Registers the special scenes and the effects (put(ctx, sprite, x, y) draws a sprite). */
 export function registerSpecials(registerArt, put) {
   const card = makeCookingCard();
@@ -154,5 +129,4 @@ export function registerSpecials(registerArt, put) {
     draw: (ctx, opts = {}) => put(ctx, opts.flowers ? page(opts.flowers) : credits, 0, 0) });
   registerArt('scene:rain', { frames: [0, 1, 2, 3].map(makeRain), fps: 12, outline: null, anchor: [0, 0], tile: 64 });
   registerArt('scene:torch', { frames: [makeTorchPool(0), makeTorchPool(1)], fps: 6, on: 'M', anchor: [24, 12] });
-  registerArt('scene:fireworks', { frames: makeFireworks(), fps: 6, anchor: [24, 63] });
 }
