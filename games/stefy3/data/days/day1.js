@@ -144,12 +144,12 @@ export const DAY1 = {
     line('rent1_give2', 'S', 'Everything is Emma\'s fault.', STORY),
     line('rent1_jar', 'S', 'One. In my jar.', STORY),
     line('p_jar', 'S', 'One flower in my jar.', { kind: 'story', ...N }),
-    // the cyclist's check-in (optional): her word for each pitch, his answer
+    // the cyclist's check-in (optional): her word for each pitch, his answer (one pitch's line is said in a play)
     line('ci1_p11', 'S', 'Piazzola 11, vicino alla strada.', { ...JOB, tags: ['lang:it'] }),
-    line('ci1_p1', 'S', 'Piazzola 1, all\'ombra.', { ...JOB, tags: ['lang:it'] }),
-    line('ci1_p2', 'S', 'Piazzola 2, tra i fiori.', { ...JOB, tags: ['lang:it'] }),
+    line('ci1_p1', 'S', 'Piazzola 1, all\'ombra.', { ...REACT, tags: ['lang:it'] }),
+    line('ci1_p2', 'S', 'Piazzola 2, tra i fiori.', { ...REACT, tags: ['lang:it'] }),
     line('ci1_cyc_best', 'cyclist', 'Perfetto! Alle sei sono via.', { ...JOB, tags: ['lang:it'] }),
-    line('ci1_cyc_ok', 'cyclist', 'Va bene. Grazie!', { ...JOB, tags: ['lang:it'] }),
+    line('ci1_cyc_ok', 'cyclist', 'Va bene. Grazie!', { ...REACT, tags: ['lang:it'] }),
     line('b_arrive', 'S', 'Campeggio Gara. My own camp. Finally.', STORY),
     line('b_whereC', 'S', 'Wait. Where is my C?', STORY),
     line('j1_pick', 'S', 'Got you, C.', JOB),

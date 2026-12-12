@@ -48,7 +48,7 @@ export const OBJECTS = [
 ];
 
 export const PEOPLE = [
-  { id: 'emma', name: 'Emma', tag: 'place', area: 'upper', size: [12, 22], color: '#c070c8', from: 'j2' },
+  { id: 'emma', name: 'Emma', tag: 'place', area: 'upper', size: [12, 22], color: '#c070c8', from: 'emma' },
   { id: 'cyclist', name: 'the cyclist', tag: 'place', area: 'reception', size: [12, 22], color: '#50a060', from: 'j4' },
   // day 2's guests (spawned by its beats); `follows`: walks with that guest
   { id: 'joel', name: 'Joel', tag: 'place', area: 'reception', size: [12, 22], color: '#4a7ac8', from: 'day2' },

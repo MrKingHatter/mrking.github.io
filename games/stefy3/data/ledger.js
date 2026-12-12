@@ -37,3 +37,8 @@ const OPENING = { pot: 'sprout', branch: 'none', moonflower: 'bud', crate: 'full
 export function ledgerStart(n) {
   return { ...(n <= 1 ? OPENING : LEDGER[n - 1]), ...(OVERNIGHT[n] || {}) };
 }
+
+/** What the game shows of the ledger now (the harness's ledgerDiff reads it): the jar's count and his pot. */
+export function ledgerState(g) {
+  return { jar: g.rent ? g.rent.jarCount() : g.prev?.jar || 0, pot: g.m.built.has('fmnPicked') ? 'picked' : g.ledger?.pot };
+}
