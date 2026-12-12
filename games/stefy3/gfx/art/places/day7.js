@@ -134,3 +134,27 @@ export function makeTulip() {
   s.outline();
   return s;
 }
+
+/** The day 7 layer's art (core/day7.js shows each by the day's state): the stage, its planks and lights, the van and the crates, the table and the pot. */
+export function registerDay7(registerArt) {
+  registerArt('obj:festaLights', { frames: [makeFestaLights()] });
+  registerArt('obj:festaTable', { frames: [makeFestaTable(false), makeFestaTable(true)], bake: true, frame: (g) => (g.m.built.has('festaDinner') ? 1 : 0) });
+  registerArt('obj:festaPot', { frames: [makeFestaPot()] });
+  // the stage: staked out, half its deck, all of it; then the festa lights strung on it, unlit until the festa
+  registerArt('obj:stage', { frames: [makeFestaStage(0), makeFestaStage(1), makeFestaStage(2), makeFestaStage(2, 'off'), makeFestaStage(2, 'on')], bake: true,
+    frame: (g) => {
+      if (g.m.built.has('festaOn')) return 4;
+      if (g.m.built.has('stageFull')) return 3;
+      const st = g.jobs.get('j36')?.steps;
+      return st?.[1]?.done ? 2 : st?.[0]?.done ? 1 : 0;
+    } });
+  registerArt('obj:plankA', { frames: [makePlanks()] });
+  registerArt('obj:plankB', { frames: [makePlanks()] });
+  registerArt('obj:van', { frames: [makeVan()], bake: true });
+  registerArt('obj:newCrate', { frames: [makeCrate(5)] });
+  // the store's crate: day 3's emptied one until the new one is in, then the risotto's things leave it one by one
+  registerArt('obj:pantry', { frames: [0, 1, 2, 3, 4, 5].map(makeCrate), frame: (g) => {
+    const f = g.features?.find(x => x.id === 'recipe7');
+    return g.jobs.get('j37')?.steps[0]?.done && f ? Math.min(5, f.recipe.toAdd.length) : 0;
+  } });
+}
