@@ -1,9 +1,9 @@
 /**
- * sound.js - the camp's sound beside the game: the music variant by the time of day, her steps by the ground, ambience (the
+ * sound.js - the camp's sound beside the game: the music variant by the day and the time of day, her steps by the ground, ambience (the
  * storm's rain and wind), and the box's typing blips in each speaker's own pitch
  */
 import { kindTiles, KINDS } from '../gfx/ground.js';
-import { MUSIC_BY_TIME } from '../data/music.js';
+import { musicFor } from '../data/music.js';
 import { BLIP_EVERY } from '../data/pacing.js';
 import { TIME_FADE_S } from './daytime.js';
 
@@ -68,7 +68,8 @@ export class CampSound {
   }
 
   update(g) {
-    const music = g.day.music?.[g.time] || MUSIC_BY_TIME[g.time] || 'day';
+    // the day's own track for this time (data/music.js MUSIC_BY_DAY, or the day data's music key), else the time's
+    const music = musicFor(g.day, g.time);
     // a change of the time of day: the track crosses over through the light's whole slow fade (daytime.js timeFade),
     // from its first frame; the engine's opt-in long crossfade (Mikkel OK 3 Dec 22:23)
     if (music !== this.music) {

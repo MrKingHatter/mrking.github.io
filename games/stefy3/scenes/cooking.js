@@ -1,4 +1,5 @@
-/** cooking.js - the cooking card at the stove: fixed slots, the pan off the heat before the eggs or they scramble */
+/** cooking.js - the cooking drawings (pan states, ingredients, her recipe note); and the old card at the stove, until day 3 runs on core/recipe.js */
+import { drawText } from '../core/font.js';
 import { drawBox, COLORS, label } from '../gfx/greybox.js';
 
 export const SLOTS = [
@@ -166,4 +167,66 @@ export function cookingFeature(opts = {}) {
       return [{ key: 'Space', text: 'cook (open the card)' }, { key: 'E', text: 'send Mikkel to cook' }];
     },
   };
+}
+
+// What goes in the pan, each as a small icon: [main colour, detail colour]
+const INGREDIENT = {
+  guanciale: ['#e8b0a0', '#c05a4a'], pepper: ['#3a2a34', '#7a6a60'], pecorino: ['#f4e4b0', '#d8c080'],
+  pasta: ['#f0d080', '#d8b050'], eggs: ['#fff4d6', '#f0b030'], rice: ['#fff4e8', '#e0d8c8'],
+  stock: ['#d8a050', '#a87030'], butter: ['#f8e878', '#e0c040'], parmesan: ['#f0d890', '#c8a860'],
+};
+// The pan's contents by its state (data: core/recipe.js panState)
+const PAN_FILL = { browning: '#c07040', full: '#f0d080', half: '#f0d080' };
+
+/**
+ * The pan on a stove, its handle to the right: middle-x `cx`, rim at `y`. state: empty | browning | full | half; `heat`:
+ * the flame under it; t: the game clock (the flame flickers, a browning pan steams).
+ */
+export function drawPan(ctx, cx, y, state, heat, t) {
+  const x = Math.round(cx - 7);
+  if (heat) {
+    ctx.fillStyle = Math.floor(t * 8) % 2 ? '#f08030' : '#f0c040';
+    ctx.fillRect(x + 3, y + 5, 8, 2);
+  }
+  ctx.fillStyle = '#3a2a34';
+  ctx.fillRect(x, y, 14, 5);
+  ctx.fillRect(x + 14, y + 1, 6, 2);
+  const fill = PAN_FILL[state];
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(x + 1, y + (state === 'half' ? 2 : 1), state === 'half' ? 6 : 12, state === 'half' ? 2 : 3);
+  }
+  if (state === 'browning' && heat) {
+    // a puff of steam rising and drifting
+    const k = (t * 1.5) % 1;
+    ctx.fillStyle = '#f4ecd8';
+    ctx.fillRect(Math.round(x + 5 + Math.sin(t * 3) * 2), Math.round(y - 2 - k * 8), 2, 2);
+  }
+}
+
+/** One ingredient's icon, 6 x 5 px with its top-left at (x, y) (held up over her head or in the crate). */
+export function drawIngredient(ctx, x, y, thing) {
+  const [a, b] = INGREDIENT[thing] || ['#d0d0c0', '#a0a090'];
+  ctx.fillStyle = a;
+  ctx.fillRect(Math.round(x), Math.round(y), 6, 5);
+  ctx.fillStyle = b;
+  ctx.fillRect(Math.round(x) + 1, Math.round(y) + 1, 2, 2);
+  ctx.fillRect(Math.round(x) + 4, Math.round(y) + 3, 1, 1);
+}
+
+/** Her handwritten recipe card at (x, y): the title, then each line, struck through once done (a Recipe from core/recipe.js). */
+export function drawNote(ctx, x, y, recipe) {
+  const lines = recipe.noteLines();
+  const h = 14 + lines.length * 9;
+  drawBox(ctx, x, y, 120, h, '#fff4d6', COLORS.uiDark);
+  drawText(ctx, recipe.def.name.toUpperCase(), x + 4, y + 2, COLORS.key);
+  lines.forEach((l, i) => {
+    const ly = y + 12 + i * 9;
+    drawText(ctx, l.text, x + 4, ly, l.done ? '#a09080' : COLORS.text);
+    if (l.done) {
+      ctx.fillStyle = '#a09080';
+      ctx.fillRect(x + 3, ly + 3, 114, 1);
+    }
+  });
+  return h;
 }

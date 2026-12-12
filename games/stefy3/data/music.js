@@ -1,4 +1,4 @@
-/** music.js - Campeggio Gara's one summer theme (F major, by the sea) and its day 1 variants, in the engine's v2 format */
+/** music.js - Campeggio Gara's one summer theme (F major, by the sea), its variants by day and time, in the engine's v2 format */
 // One tune, two halves: A (the hook) and B (the bridge), eight bars of eighth notes each (stepsPerBeat 2). Every
 // variant plays the same melody; only the tempo, the voices and the accompaniment change. Each loops whole (loopFrom 0).
 
@@ -41,11 +41,19 @@ const BASS = {
   walk: ({ root: r }) => [r, 0, 0, r, r + 7, 0, r + 12, 0],
   half: ({ root: r }) => [[r, 4], 0, 0, 0, [r + 7, 4], 0, 0, 0],
   long: ({ root: r }) => [[r, 8], 0, 0, 0, 0, 0, 0, 0],
+  // a lilt in threes over the bar, like the swell on the shore (day 5's seaside)
+  sway: ({ root: r }) => [[r, 2], 0, 0, [r + 7, 2], 0, 0, [r + 12, 2], 0],
+  // a quiet tiptoe on every beat (day 6's night shift)
+  tiptoe: ({ root: r }) => [r, 0, r + 7, 0, r, 0, r + 7, 0],
 };
 const HARM = {
   offbeat: ({ tones: [a, b, c] }) => [0, b, 0, c, 0, b, 0, a],
   arp: ({ tones: [a, b, c] }) => [a, b, c, a + 12, c, b, a, b],
   slow: ({ tones: [a, b, c] }) => [[a, 2], 0, [b, 2], 0, [c, 2], 0, [b, 2], 0],
+  // rolling up and back down, the waves running in and out
+  roll: ({ tones: [a, b, c] }) => [a, b, c, a + 12, [c + 12, 2], 0, b, c],
+  // a short pluck off the beat, two to a bar
+  pluck: ({ tones: [, b, c] }) => [0, 0, b, 0, 0, 0, c, 0],
 };
 const HAT = { off: () => [0, 96, 0, 96, 0, 96, 0, 96], soft: () => [0, 0, 0, 96, 0, 0, 0, 96] };
 const KICK = { two: () => [36, 0, 0, 0, 36, 0, 0, 0] };
@@ -184,7 +192,53 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true, lift: -12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
   }),
+  // Day 5, game night by the sea: the tune unhurried and swaying, the harmony rolling like the swell, a soft echo up an
+  // octave like the light on the water
+  seaside: variant({
+    bpm: 96, level: 0.75,
+    voices: {
+      lead: V('triangle', 0.2, 0.9, 0.006, 0.12, 0.6, 0.08), echo: V('sine', 0.06, 0.6, 0.004, 0.15, 0.4, 0.12),
+      bass: V('triangle', 0.26, 1.8, 0.006, 0.2, 0.6, 0.08), harm: V('sine', 0.08, 0.7, 0.004, 0.08, 0.5, 0.06),
+      hat: V('noise', 0.018, 0.25, 0.002, 0.03, 0, 0.02),
+    },
+    parts: { lead: { melody: true }, echo: { echo: 3, lift: 12 }, bass: { bass: 'sway' }, harm: { harm: 'roll' }, hat: { hat: 'soft' } },
+  }),
+  // Day 6, the night shift: the tune low and on tiptoe in F minor, a quiet pluck and a ticking hat, the camp asleep
+  nightShift: variant({
+    bpm: 88, level: 0.66, inMinor: true,
+    voices: {
+      lead: V('square', 0.08, 0.5, 0.004, 0.1, 0.4, 0.06), bass: V('triangle', 0.24, 0.6, 0.003, 0.08, 0.5, 0.04),
+      harm: V('sine', 0.07, 0.4, 0.003, 0.08, 0.3, 0.05), hat: V('noise', 0.018, 0.2, 0.002, 0.02, 0, 0.02),
+    },
+    parts: { lead: { melody: true, lift: -12 }, bass: { bass: 'tiptoe' }, harm: { harm: 'pluck' }, hat: { hat: 'soft' } },
+  }),
 };
 
 /** The music variant for a time of day (the grade's time names). */
 export const MUSIC_BY_TIME = { morning: 'morning', noon: 'day', dusk: 'dusk', night: 'night', storm: 'storm' };
+
+/**
+ * The music by day and time of day (outline-week "Music"): a day's own variants for the times it plays them; the times
+ * it leaves out play MUSIC_BY_TIME (the porch's dusk and night, the storm). A day's data `music` key, when it has one,
+ * stands in for its row here (musicFor).
+ */
+export const MUSIC_BY_DAY = {
+  1: { morning: 'morning', noon: 'day' },
+  2: { morning: 'rush', noon: 'rush' },
+  3: { morning: 'cook', noon: 'cook' },
+  4: { morning: 'morning', noon: 'day' },
+  5: { morning: 'seaside', noon: 'seaside' },
+  6: { dusk: 'nightShift' },
+  7: { noon: 'festa', dusk: 'festa' },
+};
+
+/**
+ * The track for a day (its data: `day` number, optional `music`) at a time of day: the day data's `music` (a track name
+ * for every time but the storm, or a { time: track } map), else MUSIC_BY_DAY, else MUSIC_BY_TIME, else the day tune.
+ */
+export function musicFor(day, time) {
+  const own = day?.music;
+  if (typeof own === 'string' && time !== 'storm') return own;
+  const row = own && typeof own === 'object' ? own : MUSIC_BY_DAY[day?.day];
+  return row?.[time] || MUSIC_BY_TIME[time] || 'day';
+}
