@@ -1,22 +1,38 @@
-/** day3.js - day 3's own mechanics: the bar's cooking card, the planks and the bridge, the I, the wasps at the jam, day 2's places carried over */
-import { gatherFeature } from './gather.js';
-import { cookingFeature } from '../scenes/cooking.js';
+/** day3.js - day 3's own mechanics: the bar's stools and crate, her carbonara on the recipe machine, the plates from the shelf to the diners, the wasp, the optional check-ins */
+import { recipeFeature } from './recipe.js';
+import { waspFeature } from './wasp.js';
+import { openCheckin, isWaiting, checkinKeys, walkWithGuests, pitchSpot } from './checkin.js';
 import { rebuildMask } from './model.js';
+import { registerArt } from '../gfx/art.js';
+import { drawIngredient } from '../scenes/cooking.js';
+import { makePantryCrate, makePlate } from '../gfx/art/places/day3.js';
+import { RECIPES } from '../data/recipes.js';
 
-const BAG_I = 'letter I';
-const PLANKS = 6;
-// day 2's places stand where day 2 left them (the previous days' places are not part of the carried week)
-const KEEP_D2 = ['wordboard', 'gullNest', 'lowerPine', 'cairn', 'penguins', 'flowerBox'];
+const PLATE = 'plate';
+// an ingredient she takes from the crate is held up this long before it goes in the pan
+const HELD_UP_S = 0.8;
+// what the days before left that day 3 never shows (their jobs were cut: playtest 3)
+const CUT = ['wordboard', 'parasol', 'jam', 'bridge', 'rope', 'fallenPine', 'guanciale', 'radio', 'vase'];
 
-function day3Feature() {
+/** The counter spot where plate n (0 Ricky's, 1 Mikkel's) stands once served: on the bar, over the stools. */
+function platePoint(g, n) {
+  const st = g.m.objects.get('stools');
+  if (!st) return { x: 0, y: 0 };
+  return { x: Math.round(st.x + 4 + n * 14), y: Math.round(st.y - 3) };
+}
+
+function day3Feature(cook) {
   return {
     id: 'day3',
-    planksShown: false,
-    platesOut: false,
+    served: 0,
+    plateFull: false,
+    up: null,
     init(g) {
+      g.checkins ||= { ...(g.prev?.checkins || {}) };
+      registerArt('obj:crate', { frames: [makePantryCrate(false), makePantryCrate(true)], frame: () => (cook.recipe.toAdd.length ? 0 : 1) });
+      registerArt('obj:' + PLATE, { frames: [makePlate(false), makePlate(true)], frame: () => (this.plateFull ? 1 : 0) });
       const m = g.m;
-      g.checkins = { ...(g.prev?.checkins || {}) };
-      for (const id of ['basil', 'bridge', 'stools', 'plates', 'menuboard', 'stove', 'pizzaOven']) {
+      for (const id of ['stools', 'menuboard', 'stove', 'plates', 'basil', 'crate']) {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
@@ -24,164 +40,239 @@ function day3Feature() {
     },
 
     save(g) {
-      return { bag: { ...(g.bag || {}) }, planksShown: this.planksShown };
+      return { checkins: { ...g.checkins }, served: this.served, plateFull: this.plateFull, carrying: g.m.stefy.carrying === PLATE };
     },
 
     load(g, d) {
       if (!d) return;
-      g.bag = { ...(g.bag || {}), ...(d.bag || {}) };
-      this.planksShown = !!d.planksShown;
+      g.checkins = { ...(d.checkins || {}) };
+      this.served = d.served | 0;
+      this.plateFull = !!d.plateFull;
+      const p = g.m.objects.get(PLATE);
+      if (d.carrying && p) {
+        p.visible = true;
+        p.heldBy = 'S';
+        g.m.stefy.carrying = PLATE;
+      }
+      for (const [guest, pitch] of Object.entries(g.checkins)) {
+        const per = g.m.people.get(guest);
+        const at = per?.visible && g.day.checkins?.[guest] && pitchSpot(g, pitch);
+        if (!at) continue;
+        per.x = at.x;
+        per.y = at.y;
+        per.goal = null;
+      }
       this._sync(g);
     },
 
-    /** The day's places shown by its state (not saved: they follow the jobs). */
     _sync(g) {
       const m = g.m;
-      const j12 = g.jobs.get('j12');
-      const j13 = g.jobs.get('j13');
-      const j15 = g.jobs.get('j15');
-      const j16 = g.jobs.get('j16');
-      const open = (j) => !!j && j.state !== 'hidden';
-      const bridged = !!j15?.steps[2].done;
-      const want = {
-        boulder: false, letterA: false, radio: false, vase: false, guanciale: open(j13), plates: open(j13), rope: open(j15) && !m.done.has('j15'),
-        fallenPine: open(j15), letterI: bridged && j15.state !== 'done', jam: open(j16), stools: !!j12,
-      };
-      for (const id of KEEP_D2) want[id] = true;
-      for (let i = 1; i <= 5; i++) want['bloom' + i] = false;
-      if (!this.planksShown && j15?.steps[0].done) {
-        this.planksShown = true;
-        for (const o of m.objects.values()) if (o.gather === 'plank') o.visible = true;
-      }
-      if (bridged) for (const o of m.objects.values()) if (o.gather === 'plank') o.visible = false;
       let changed = false;
-      // the sledgehammer carried over from day 2 never lies in the sand gap to the beach and the cove (blind d3-2)
-      const hammer = m.objects.get('sledgehammer');
-      if (hammer && !hammer.heldBy && hammer.x < 336 && hammer.x + hammer.w > 256 && hammer.y < 496 && hammer.y + hammer.h > 448) {
-        hammer.x = 816;
-        hammer.y = 246;
-        changed = true;
-      }
-      for (const [id, v] of Object.entries(want)) {
+      for (const id of CUT) {
         const o = m.objects.get(id);
-        if (!o || o.visible === v) continue;
-        o.visible = v;
-        changed = true;
+        if (o?.visible) {
+          o.visible = false;
+          changed = true;
+        }
       }
-      // day 2's camper and Pingu on the pitches they were checked in to
+      for (let i = 1; i <= 6; i++) {
+        const o = m.objects.get('plank' + i);
+        if (o?.visible) {
+          o.visible = false;
+          changed = true;
+        }
+      }
+      // the camper parks on the Dutch couple's pitch; Pingu stays on Joel and Ollie's tent
       const place = (id, zoneId, dx, dy) => {
         const o = m.objects.get(id);
         const z = zoneId && m.zones.get(zoneId);
         if (!o || !z) return;
         const x = Math.round(z.x + z.w / 2 - o.w / 2 + dx);
         const y = Math.round(z.y + z.h - o.h + dy);
-        if (o.x === x && o.y === y) return;
+        if (o.x === x && o.y === y && o.visible) return;
         o.x = x;
         o.y = y;
+        o.visible = true;
         changed = true;
       };
       const cz = m.zones.get(g.checkins.dutchWoman);
-      place('camper', g.checkins.dutchWoman, ...(cz?.camper || [0, -2]));
-      place('penguins', g.checkins.joel, 14, 2);
-      // the finished plate lies in front of the stove until Mikkel takes it to the bar (blind d3-1: no plate to be seen)
-      const stove = m.objects.get('stove');
-      const plates = m.objects.get('plates');
-      if (stove && plates && j13?.steps[1].done && !j13.steps[2].done && !plates.heldBy && !this.platesOut) {
-        this.platesOut = true;
-        plates.x = Math.round(stove.x + stove.w / 2 - plates.w / 2);
-        plates.y = stove.y + stove.h + 3;
-        changed = true;
-      }
-      const camper = m.objects.get('camper');
-      if (camper && camper.visible !== !!g.checkins.dutchWoman) {
-        camper.visible = !!g.checkins.dutchWoman;
-        changed = true;
-      }
+      if (g.checkins.dutchWoman) place('camper', g.checkins.dutchWoman, ...(cz?.camper || [0, -2]));
+      if (m.done.has('j10') || g.prev?.checkins?.joel) place('penguins', g.checkins.joel, 14, 2);
       if (changed) rebuildMask(m);
     },
 
-    /** Once the dish is plated the stove is done: it never takes the outline from the plate beside it; at night the jam table is done too. */
-    limit(g, ref) {
-      const j13 = g.jobs.get('j13');
-      if (ref.type === 'obj' && ref.id === 'jam' && g.m.done.has('j16') && g.dusk?.phase) return false;
-      return !(ref.type === 'obj' && ref.id === 'stove' && j13?.steps[1].done);
+    _step(g, i) {
+      return g.jobs.get('j13')?.steps[i];
     },
 
-    /** Planks still missing for the bridge (0 once all are in the bag or it is built). */
-    _missing(g) {
-      const j15 = g.jobs.get('j15');
-      if (j15?.state !== 'open' || j15.steps[2].done) return 0;
-      return Math.max(0, PLANKS - (g.bag?.plank || 0));
+    /** The plate step now open (2: Ricky's, 3: Mikkel's), or null. */
+    _plateStep(g) {
+      const j = g.jobs.get('j13');
+      if (j?.state !== 'open' || !j.steps[1].done) return null;
+      return j.steps.find((s, i) => i >= 2 && !s.done) || null;
     },
 
-    /** The bridge without all its planks offers no action: it says how many are missing (blind d3-3: E floated them). */
-    keybar(g, t) {
-      if (!t || t.type !== 'obj' || t.id !== 'bridge' || !this._missing(g)) return null;
-      const j15 = g.jobs.get('j15');
-      const items = [];
-      if (g.m.stefy.carrying === 'rope' && !j15.steps[1].done) items.push({ key: 'Space', text: 'put rope on bridge', short: 'put rope' });
-      const n = this._missing(g);
-      items.push({ key: 'Bridge', text: `needs ${n} more plank${n === 1 ? '' : 's'}` });
-      return items;
-    },
-
-    onE(g, t) {
-      if (!t || t.type !== 'obj' || t.id !== 'bridge' || !this._missing(g) || g.m.mikkel.held) return false;
-      g.say(this._planksLine(g), 'reply', 'S');
-      return true;
-    },
-
-    /** Her "six planks first", with the number still missing. */
-    _planksLine(g) {
-      const l = g.lines.get('w3_planks');
-      const n = this._missing(g);
-      return l ? { ...l, text: `Six planks first. ${n === 1 ? 'One more' : `${n} more`}.` } : 'w3_planks';
+    _diner(g) {
+      return this.served === 0 ? { type: 'person', id: 'ricky' } : { type: 'mikkel', id: 'M' };
     },
 
     onSpace(g, t) {
-      if (!t || t.type !== 'obj') return false;
       const m = g.m;
-      const j15 = g.jobs.get('j15');
-      // the bridge wants all six planks before she builds
-      if (t.id === 'bridge' && j15?.state === 'open' && j15.steps[1].done && !j15.steps[2].done && this._missing(g) && !m.stefy.carrying) {
-        g.say(this._planksLine(g), 'reply', 'S');
+      const s = m.stefy;
+      // a waiting guest's check-in (the Dutch couple, Ricky after dinner)
+      if (t?.type === 'person' && g.day.checkins?.[t.id] && isWaiting(g, t.id) && !this._plateStep(g)) {
+        if (s.busy || s.pose || s.carrying) return false;
+        const ci = g.day.checkins[t.id];
+        openCheckin(g, t.id, ci, g.jobs.get(ci.job), () => this._sync(g));
         return true;
       }
-      // (the I in her bag goes up on the sign at once: core/actions.js)
+      const st = this._plateStep(g);
+      if (!st) return false;
+      // the shelf: a plate (held up)
+      if (t?.type === 'obj' && t.id === 'plates' && !s.carrying) {
+        const p = m.objects.get(PLATE);
+        p.visible = true;
+        p.heldBy = 'S';
+        s.carrying = PLATE;
+        this.plateFull = false;
+        g.say('w3_plate', 'reply', 'S');
+        g.sfx('pickup');
+        g.ev('pick', PLATE);
+        rebuildMask(m);
+        return true;
+      }
+      // the stove with no plate in her hands: a plate first (the recipe feature portions only onto one)
+      if (t?.type === 'obj' && t.id === 'stove' && (s.carrying !== PLATE || this.plateFull)) {
+        g.say(this.plateFull ? 'w3_plate_full' : 'w3_plate_first', 'reply', 'S');
+        return true;
+      }
+      // a full plate on its diner: Ricky first, then Mikkel
+      if (s.carrying === PLATE && this.plateFull && (t?.type === 'person' || t?.type === 'mikkel')) {
+        const want = this._diner(g);
+        if (t.type !== want.type || (t.type === 'person' && t.id !== want.id)) {
+          g.say('w3_plate_full', 'reply', 'S');
+          return true;
+        }
+        const p = m.objects.get(PLATE);
+        p.heldBy = null;
+        p.visible = false;
+        s.carrying = null;
+        this.plateFull = false;
+        g.say(this.served === 0 ? 'w3_served_ricky' : 'w3_served_mikkel', 'reply', this.served === 0 ? 'ricky' : 'M');
+        this.served++;
+        g.sfx('place');
+        g.ev('show', 'plate' + this.served);
+        g.jobs.completeStep(g.jobs.get('j13'), st);
+        rebuildMask(m);
+        return true;
+      }
+      if (s.carrying === PLATE && !this.plateFull && t?.type !== 'obj') {
+        g.say('w3_plate', 'reply', 'S');
+        return true;
+      }
       return false;
     },
 
-    onStepDone(g, job, step) {
-      if (job.id !== 'j15') return;
-      if (step === job.steps[2]) g.bag.plank = Math.max(0, (g.bag.plank || 0) - PLANKS);
-      this._sync(g);
+    /** The recipe's hook: an ingredient held up as it goes in; the portions fill her plate; the stove step ends at the first portion. */
+    onRecipeStep(g, step, recipe) {
+      if (step.do === 'add') this.up = { thing: step.thing, t: g.t };
+      if (step.do === 'portion') {
+        this.plateFull = true;
+        g.say('w3_portion', 'reply', 'S');
+      }
+      const cookStep = this._step(g, 1);
+      if (cookStep && !cookStep.done && recipe.step?.do === 'portion') g.jobs.completeStep(g.jobs.get('j13'), cookStep);
     },
 
-    onJobDone(g, job) {
-      g.bag ||= {};
-      if (job.id === 'j15') g.bag[BAG_I] = 1;
-      this._sync(g);
+    onStepDone(g, job, step) {
+      if (job.id === 'j13' && step === job.steps[0]) g.say('w3_crate', 'reply', 'M');
+    },
+
+    /** The wasp has reeled off over the hedge: Ricky has his say, and they eat. */
+    onWaspGone(g) {
+      const j = g.jobs.get('j16');
+      if (j?.state === 'open') g.jobs.completeStep(j, j.steps[0]);
+      const conv = 'eat:' + g.t.toFixed(2);
+      for (const [id, who] of [['j16_done', 'ricky'], ['j16_ban', 'S'], ['w3_eat_ricky', 'ricky'], ['w3_eat_mikkel', 'M']]) g.say(id, 'needed', who, null, conv);
+      this.ateAt = g.t;
     },
 
     update(g) {
+      // the second plate down: a wasp comes for Ricky's
+      if (this.served >= 2 && g.jobs.get('j16')?.state === 'hidden') {
+        g.jobs.openJob('j16');
+        g.say('b3_wasp', 'needed', 'S');
+      }
+      walkWithGuests(g);
       this._sync(g);
+    },
+
+    keybar(g, t) {
+      const ci = checkinKeys(g, t);
+      if (ci) return ci;
+      const s = g.m.stefy;
+      if (!this._plateStep(g)) return null;
+      if (t?.type === 'obj' && t.id === 'plates' && !s.carrying) return [{ key: 'Space', text: 'take a plate', short: 'plate' }];
+      if (s.carrying === PLATE && this.plateFull && (t?.type === 'person' || t?.type === 'mikkel')) return [{ key: 'Space', text: 'serve the plate', short: 'serve' }];
+      return null;
+    },
+
+    renderWorld(ctx, g, tx, ty) {
+      const m = g.m;
+      // the ingredient she took from the crate, held up over her head a moment
+      if (this.up && g.t - this.up.t < HELD_UP_S) drawIngredient(ctx, Math.round(tx(m.stefy.x) - 4), Math.round(ty(m.stefy.y - 34)), this.up.thing);
+      // the served plates on the counter; after the wasp they eat (the plates empty bite by bite)
+      for (let n = 0; n < this.served; n++) {
+        const p = platePoint(g, n);
+        const eaten = this.ateAt !== undefined && g.t - this.ateAt > 4 + n;
+        const x = Math.round(tx(p.x));
+        const y = Math.round(ty(p.y));
+        ctx.fillStyle = '#f4f0e8';
+        ctx.fillRect(x, y + 2, 10, 2);
+        ctx.fillStyle = '#9a948e';
+        ctx.fillRect(x + 1, y + 4, 8, 1);
+        if (!eaten) {
+          ctx.fillStyle = '#e8c030';
+          ctx.fillRect(x + 2, y, 6, 3);
+          ctx.fillStyle = '#d07080';
+          ctx.fillRect(x + 3, y + 1, 1, 1);
+          ctx.fillRect(x + 6, y, 1, 1);
+          // two eating frames each: a fork going up and down
+          if (this.ateAt !== undefined && Math.floor(g.t * 2) % 2) {
+            ctx.fillStyle = '#c0c0c8';
+            ctx.fillRect(x + 8, y - 3, 1, 3);
+          }
+        }
+      }
     },
   };
 }
 
-/** Day 3's features: the planks into the bag, the bar's cooking card, the wasps' fight, then the day's own mechanics. */
+/** Day 3's features: the wasp (its Space works beside it, off any target), the carbonara at the stove, the day's own mechanics. */
 export function day3Features() {
-  // her pick line counts the planks still missing (not "one more" with five to go)
-  const plankLine = (g) => {
-    const l = g.lines.get('w3_plank');
-    const n = Math.max(0, PLANKS - (g.bag?.plank || 0));
-    return l ? { ...l, text: n ? `Plank. ${n} more for the bridge.` : 'Six planks. Bridge time.' } : 'w3_plank';
-  };
-  const j13Fetched = (g) => !!g.jobs.get('j13')?.steps[0].done;
-  const j13Open = (g) => g.jobs.get('j13')?.state === 'open';
-  return [
-    gatherFeature({ yard: false, pick: plankLine, pickFirst: true }),
-    cookingFeature({ job: 'j13', fetched: j13Fetched, ready: j13Open, waitLine: 'w3_card_wait', platedLine: 'w3_plated', scrambledId: 'scrambledBar', startAtNext: true }),
-    day3Feature(),
-  ];
+  const j13 = (g) => g.jobs.get('j13');
+  let day = null;
+  const cook = recipeFeature({
+    id: 'recipe3',
+    recipe: RECIPES.carbonara,
+    stove: 'stove',
+    // the crate is at the stove: the recipe is hers, one step at a time; the portions wait for a plate in her hands
+    ready: (g) => j13(g)?.state === 'open' && !!j13(g).steps[0].done,
+    take: (g, thing) => g.ev('take', thing),
+    plate: (g) => g.m.stefy.carrying === PLATE && !day.plateFull,
+    onStep: (g, step, recipe) => day.onRecipeStep(g, step, recipe),
+  });
+  day = day3Feature(cook);
+  const counter = (n) => (g) => platePoint(g, n);
+  const wasp = waspFeature({
+    from: 'hedge',
+    plate: (g) => { const p = counter(0)(g); return { x: p.x + 5, y: p.y + 2 }; },
+    // it lands on the terrace floor in front of the stools, where she stands at them
+    floor: (g) => { const st = g.m.objects.get('stools'); return st ? { x: st.x + st.w / 2, y: st.y + st.h + 10 } : counter(0)(g); },
+    exit: [47 * 16, 16 * 16],
+    landLine: 'w3_landed',
+    startWhen: (g) => day.served >= 2 && g.jobs.get('j16')?.state === 'open',
+    onDone: (g) => day.onWaspGone(g),
+  });
+  return [wasp, cook, day];
 }

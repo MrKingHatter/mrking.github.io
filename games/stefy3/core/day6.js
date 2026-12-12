@@ -107,6 +107,8 @@ function day6Feature() {
       const handed = stepDone(g, 'jBasket', 2);
       const want = {
         torchStand: !m.done.has('j30'),
+        // where day 5 left them (the ledger): the pier and its lanterns, the woodpile, the cairn
+        pier: true, lanterns: true, woodpile: true, cairn: true,
         bin: true,
         moonflower: !picked,
         tomBasket: true,

@@ -1,6 +1,7 @@
-/** day5.js - the day 5 pieces drawn in the places style: the storm's branch, the woodpile, the driftwood beam, the pier, the lanterns and their posts, the cyclamen */
+/** day5.js - the day 5 pieces drawn in the places style: the storm's branch (day 4's art), the woodpile, the driftwood beam, the pier, the lanterns and their posts, the cyclamen */
 import { P, spr } from './kit.js';
 import { makePier, makeCliffSteps, makeLookout, makeBramble, makeRocks } from './areas.js';
+import { makeBranch } from './day4.js';
 
 /** How many lanterns hang on the posts (0-3): the lantern job's steps done (core/day5.js keeps the same count). */
 const lanternsHung = (g) => {
@@ -34,19 +35,6 @@ export function makePierPosts() {
     }
   }
   for (let x = 2; x < 34; x += 4) s.set(x, 68, P.TAP_WATER_LIGHT);
-  s.outline();
-  return s;
-}
-
-/** The storm's branch across the path: a bark limb with two forks and a few leaves still on. */
-export function makeBranch() {
-  const s = spr(28, 10);
-  s.rect(1, 5, 25, 3, P.W2);
-  s.rect(1, 5, 25, 1, P.W1);
-  for (let i = 0; i < 6; i++) s.set(18 + i, 4 - Math.floor(i / 2), P.W2);
-  for (let i = 0; i < 5; i++) s.set(8 + i, 4 - Math.floor(i / 2), P.W2);
-  for (const [x, y] of [[23, 1], [24, 2], [12, 1], [11, 2], [26, 4], [3, 4], [16, 8]]) s.set(x, y, P.G2);
-  s.set(24, 1, P.G1);
   s.outline();
   return s;
 }

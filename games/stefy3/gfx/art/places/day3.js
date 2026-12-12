@@ -109,3 +109,34 @@ export function makePlank() {
   s.outline();
   return s;
 }
+
+/** The pantry crate: a wooden box; full, the guanciale, cheese and eggs peep over its rim (empty once she cooked). */
+export function makePantryCrate(empty) {
+  const s = spr(12, 10);
+  s.rect(0, 3, 12, 7, P.W1);
+  s.rect(0, 3, 12, 1, P.W0);
+  s.rect(0, 6, 12, 1, P.W2);
+  s.rect(0, 9, 12, 1, P.W2);
+  if (!empty) {
+    s.rect(1, 1, 3, 2, P.OL_PINK);
+    s.rect(5, 0, 3, 3, P.GOLD);
+    s.rect(9, 1, 2, 2, P.P0);
+  }
+  s.outline();
+  return s;
+}
+
+/** One plate: empty, or with her carbonara on it. */
+export function makePlate(full) {
+  const s = spr(10, 5);
+  s.rect(0, 2, 10, 2, P.P0);
+  s.rect(1, 4, 8, 1, P.ST1);
+  if (full) {
+    s.rect(2, 0, 6, 3, P.GOLD);
+    s.set(3, 1, P.OL_PINK);
+    s.set(6, 0, P.OL_PINK);
+    s.set(5, 1, P.OL_DARK);
+  }
+  s.outline();
+  return s;
+}

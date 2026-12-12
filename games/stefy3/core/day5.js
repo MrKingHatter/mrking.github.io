@@ -7,13 +7,11 @@ import { drawText, textWidth } from './font.js';
 const T = 16;
 // a carried thing goes down at the pier from this far (the sand at its root is the nearest ground)
 const PIER_REACH = 34;
-// where the storm left its branch on day 4 (the ledger's "branch on the main path"), when the day before did not say
-const BRANCH_AT = [28.3, 13.0];
-// day 2 leaned the hammer on the cairn; it is still there this morning (the ledger)
-const HAMMER_BY_CAIRN = [21.5, 31.0];
+// where the storm left its branch on day 4 (day 4's stormBranch under the washing-line pine), when the day before did not say
+const BRANCH_AT = [18.4, 15.0];
 // what the cut day 5 left on the map from the days before (the chores, the letters, the cliff path, the loot)
 const GONE = ['mess1', 'mess2', 'mess3', 'mess4', 'driftwood', 'fallenM', 'fallenP', 'fallenG', 'bramble', 'cliffRocks', 'cliffSteps',
-  'lookoutBench', 'stash', 'lanternCrates', 'stormTentA', 'stormTentB'];
+  'lookoutBench', 'stash', 'lanternCrates', 'stormTentA', 'stormTentB', 'stormBranch'];
 const LANTERNS = ['lantern1', 'lantern2', 'lantern3'];
 const FUN = 'IT WAS SO MUCH FUNNNN';
 
@@ -54,13 +52,15 @@ function day5Feature() {
         br.x = Math.round(BRANCH_AT[0] * T);
         br.y = Math.round(BRANCH_AT[1] * T);
       }
-      // the hammer where he left it on day 2: at the cairn
+      // the hammer where he left it on day 2: leaning on the cairn's right (as core/day2.js leaves it)
       const h = m.objects.get('sledgehammer');
-      if (h && !m.done.has('j24')) {
+      const cairn = m.objects.get('cairn');
+      if (h && cairn && !m.done.has('j24')) {
         h.visible = true;
         h.carry = true;
-        h.x = Math.round(HAMMER_BY_CAIRN[0] * T);
-        h.y = Math.round(HAMMER_BY_CAIRN[1] * T);
+        h.placed = 'cairn';
+        h.x = Math.round(cairn.x + cairn.w + 1);
+        h.y = Math.round(cairn.y + cairn.h - h.h);
       }
       for (const id of LANTERNS) {
         const o = m.objects.get(id);

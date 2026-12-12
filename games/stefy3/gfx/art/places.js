@@ -16,13 +16,13 @@ import {
   makeTents, makeStormTent, TENT_SET, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
 } from './places/areas.js';
 import {
-  makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
+  makePitchPost, makeWordBoard, makePenguins, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
   makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeCrates, makeStash,
   makeFirstAid, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
 import { pitchTent } from '../../core/pitches.js';
 import { makeJar, makeHeldFlower, makeFmnPot, RENT_FLOWERS } from './places/rent.js';
-import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
+import { makePillow, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 import { registerDay5 } from './places/day5.js';
 import { registerDay6 } from './places/day6.js';
@@ -120,7 +120,6 @@ function registerDay2(registerArt) {
   }
   registerArt('obj:wordboard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true,
     frame: (g) => (Object.keys(g.checkins || {}).length >= 3 ? 1 : 0) });
-  registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true, frame: (g) => (g.m.built.has('flowerBox') ? 1 : 0) });
   registerArt('obj:penguins', { frames: [makePenguins(false), makePenguins(true)] });
   registerArt('obj:penguin', { frames: [grid(['.xx.', 'xvvx', 'xOvx', 'xvvx', '.OO.'], { name: 'penguin' })] });
   registerArt('obj:gullNest', { frames: [makeNest()] });
@@ -160,13 +159,11 @@ function registerDay3(registerArt) {
   registerArt('obj:menuboard', { frames: [makeMenuBoard('blank'), makeMenuBoard('her'), makeMenuBoard('his')], bake: true,
     frame: (g) => (g.jobs.get('j12')?.steps[1]?.done || g.m.built.has('bar') ? 1 : 0) });
   registerArt('obj:stove', { frames: [makeStove()] });
-  registerArt('obj:pizzaOven', { frames: [makeOven(false), makeOven(true)], bake: true, frame: (g) => (g.m.done.has('j14') ? 1 : 0) });
   registerArt('obj:guanciale', { frames: [makeGuanciale()] });
   registerArt('obj:plates', { frames: [makePlates()] });
   registerArt('obj:rope', { frames: [makeRope()] });
   registerArt('obj:fallenPine', { frames: [makeFallenPine()], bake: true });
   for (let i = 1; i <= 6; i++) registerArt('obj:plank' + i, { frames: [makePlank()] });
-  registerArt('obj:letterI', { frames: [makeLetter('I')] });
   registerArt('obj:jam', { frames: [makeJam(true), makeJam(false)], frame: (g) => (g.m.done.has('j16') ? 1 : 0) });
   registerArt('obj:basil', { frames: [makeBasil()] });
 }
@@ -177,10 +174,7 @@ function registerDay4(registerArt) {
   const flap = (g, o) => (g.features.find((f) => f.id === 'day4' || f.id === 'day5')?.flapping?.(g, o.id) ? 1 : 0);
   registerArt('obj:stormTentA', { frames: makeStormTent('A'), frame: flap });
   registerArt('obj:stormTentB', { frames: makeStormTent('B'), frame: flap });
-  registerArt('obj:birdNest', { frames: [makeNest()] });
   registerArt('obj:pillow', { frames: [makePillow()] });
-  registerArt('obj:stormLamp', { frames: [makeStormLamp(false), makeStormLamp(true)], frame: (g) => (g.m.done.has('j21') ? 1 : 0) });
-  registerArt('obj:lighthouseRock', { frames: [makeRock()], bake: true });
   registerArt('obj:shelf', { frames: [makeShelf()], bake: true });
   registerArt('obj:rose', { frames: [makeRose()] });
   for (const ch of ['M', 'P', 'G']) registerArt('obj:fallen' + ch, { frames: [makeLetter(ch)] });
@@ -263,7 +257,6 @@ export function register(registerArt) {
   // the day layers of days 2-7 (A2; new ids, placed on the same map by the day that builds them)
   registerArt('obj:pitchPosts', { frames: [3, 4, 5, 6, 7, 8, 9].map(makePitchPost), bake: true });
   registerArt('obj:wordBoard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true });
-  registerArt('obj:flowerBox', { frames: [makeFlowerBox(false), makeFlowerBox(true)], bake: true });
   for (const ch of ['A', 'I', 'E', 'M', 'P', 'N', 'R']) registerArt('obj:letter' + ch, { frames: [makeLetter(ch)] });
   registerArt('obj:stools', { frames: [makeStools()] });
   registerArt('obj:menuBoard', { frames: [makeMenuBoard('her'), makeMenuBoard('his')], bake: true });
@@ -271,7 +264,6 @@ export function register(registerArt) {
   registerArt('obj:smoke', { frames: [makeSmoke(0), makeSmoke(1)], outline: null });
   registerArt('obj:nameTag', { frames: [makeNameTag(false), makeNameTag(true)] });
   registerArt('obj:planks', { frames: [makePlanks()] });
-  registerArt('obj:nest', { frames: [makeNest()] });
   registerArt('obj:flytrap', { frames: [makeFlytrap()] });
   registerArt('obj:roseVase', { frames: [makeRoseVase()], anchor: [5, 31] });
   // the vases stand on the bar's counter: their feet are in front of the bar (so they draw over it), the art 14 px up, on the counter's ledge
