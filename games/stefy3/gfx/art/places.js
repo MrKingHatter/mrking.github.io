@@ -18,7 +18,7 @@ import {
 import {
   makePitchPost, makeWordBoard, makePenguins, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
   makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeCrates, makeStash,
-  makeFirstAid, makeBin, makeBasket, makeStage, makeBunting,
+  makeFirstAid, makeBin, makeBasket, makeBunting,
 } from './places/layers.js';
 import { pitchTent } from '../../core/pitches.js';
 import { makeJar, makeHeldFlower, makeFmnPot, RENT_FLOWERS } from './places/rent.js';
@@ -26,7 +26,7 @@ import { makePillow, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
 import { registerDay5 } from './places/day5.js';
 import { registerDay6 } from './places/day6.js';
-import { makeFestaLights, makeFestaTable, makeFestaPot, makeCake, makeFireworksBox, makeForgetMeNot } from './places/day7.js';
+import { registerDay7 } from './places/day7.js';
 
 const T = 16;
 /** The string lights' points: the reception roof, the pole top, the pine (the same as the scene's static lights). */
@@ -183,17 +183,6 @@ function registerDay4(registerArt) {
   for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [i % 2 ? mess[i - 1] : makeLeafHeap(i)], bake: true });
 }
 
-/** The day 7 layer's art (core/day7.js shows each by the day's state): the festa lights, table, pot, cake, fireworks, forget-me-not. */
-function registerDay7(registerArt) {
-  registerArt('obj:festaLights', { frames: [makeFestaLights()] });
-  registerArt('obj:festaTable', { frames: [makeFestaTable(false, false), makeFestaTable(true, false), makeFestaTable(false, true), makeFestaTable(true, true)], bake: true,
-    frame: (g) => (g.m.built.has('festaDinner') ? 1 : 0) + (g.m.built.has('cakeUp') ? 2 : 0) });
-  registerArt('obj:festaPot', { frames: [makeFestaPot()] });
-  registerArt('obj:cake', { frames: [makeCake()] });
-  registerArt('obj:fireworks', { frames: [makeFireworksBox(false), makeFireworksBox(true)], bake: true, frame: (g) => (g.m.built.has('fireworksUp') ? 1 : 0) });
-  registerArt('obj:forgetmenot', { frames: [makeForgetMeNot()] });
-}
-
 /** Registers the places' art (called once by the registry). */
 export function register(registerArt) {
   for (const [kind, paint] of Object.entries(GROUND_PAINT)) {
@@ -282,11 +271,6 @@ export function register(registerArt) {
   registerArt('obj:firstAid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true });
   registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true });
   registerArt('obj:basket', { frames: [makeBasket(false), makeBasket(true)], bake: true });
-  registerArt('obj:stage', { frames: [makeStage(0), makeStage(1), makeStage(1, true), makeStage(2, true)], bake: true,
-    frame: (g) => {
-      const st = g.jobs.get('j36')?.steps;
-      return g.m.built.has('stageFull') ? 3 : st?.[1]?.done ? 2 : st?.[0]?.done ? 1 : 0;
-    } });
   registerArt('obj:bunting', { frames: [makeBunting()], bake: true, overhead: true });
   // day 2's objects and pitches (after the layers above: the flower box's frame follows its job)
   registerDay2(registerArt);

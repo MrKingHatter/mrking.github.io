@@ -3,6 +3,7 @@ import { Scene } from '../engine.js';
 import { drawText, textWidth } from '../core/font.js';
 import { uiBox, inkOf, COLORS } from '../gfx/greybox.js';
 import { getArt } from '../gfx/art.js';
+import { festaNames } from '../core/day7.js';
 
 // the rows roll up under the garland, this fast
 const TOP = 32;
@@ -19,6 +20,13 @@ const KEYS = 'Space: back to the title';
 const FLOWER_ROWS = ['Oleander. Emma\'s fault.', 'Hibiscus. I was the firstt.', 'Basil. MY basil.', 'The rose. The storm lost.',
   'Cyclamen. I scream strategically.', 'Moonflower. Tom says sorry.', 'Forget-me-not. Three bouquets now.'];
 
+/** The guests who came this week (core/day7.js), a party a row; the week's festa table when day 7 did not run here. */
+function guestRows() {
+  const names = festaNames();
+  if (!names?.length) return ['Guests: everyone at the festa table.'];
+  return ['Guests:', ...names];
+}
+
 /** The credits' rows (an empty string is a gap). */
 function creditRows() {
   return [
@@ -26,7 +34,7 @@ function creditRows() {
     ...FLOWER_ROWS, '',
     'Campeggio Gara', '', 'A camp for Stefy,', 'built by Mikkel.', '',
     'The boss: Stefy', 'Staff, fired every day: Mikkel', '',
-    'Guests: Emma, Joel and Ollie, Andri,', 'Ricky (behind the rope), Liiv,', 'brambuska, Charmie, Ju, Tom', 'and Duckie, of course.', '',
+    ...guestRows(), 'And Duckie, of course.', '',
     'Seven flowers for Stefy.', 'Thank you for playing.', 'See u next summer.',
   ];
 }

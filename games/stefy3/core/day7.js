@@ -1,264 +1,333 @@
-/** day7.js - day 7's own mechanics: the festa (everyone at their spot), the cliff path if day 5 left it, the stage, the dinner, the cake carried together, the seagull rematch and the R, Charmie and the fireworks */
-import { carryFeature } from './carry.js';
-import { notYours, drawStashR } from './day5.js';
-import { pitchSpot } from './checkin.js';
-import { rebuildMask, boxOf, distToBox } from './model.js';
-import { offLane } from './nav.js';
-import { benchByStage } from './day6.js';
-import { keepStormTents, tentHome } from './day4.js';
-import { tentKey } from './pitches.js';
+/** day7.js - day 7's own mechanics: the van and the new crate, the stage, the risotto at the stove, the invites, the festa once all three are done, the recalls, the recital of the seven on the porch */
+import { recipeFeature } from './recipe.js';
+import { RECIPES } from '../data/recipes.js';
+import { GUESTS } from '../data/guests.js';
+import { GUEST_RECALLS } from '../data/days/day7.js';
+import { rebuildMask } from './model.js';
+import { nearestWalkable } from './nav.js';
+import { spriteCanvas } from '../gfx/art.js';
+import { makeJar, makeHeldFlower } from '../gfx/art/places/rent.js';
+import { makeTulip } from '../gfx/art/places/day7.js';
 
-const T = 16;
-// who walks beside whom at their pitch (px from the guest)
-const WITH = { joel: 'ollie', dutchWoman: 'dutchMan', liiv: 'brambuska', frenchGuest: 'ju' };
-const SIDE = [-18, 4];
-// the French guest's company stands on her right, the side pitch 10 leaves free (zones.js); Liiv's on her left (on her right
-// the row closed the lane to pitch 7: Mikkel walked through them, p2b gate d7 overlaps)
-const SIDE_OF = { frenchGuest: [18, 2] };
-// Charmie's spot (px from her tent's top left): in front of it, below its solid, by the door's left side
-const CHARMIE_DX = 6;
-const CHARMIE_DY = 22;
-// a festa spot keeps a body's width (px) off any lane (core/nav.js offLane)
-const FESTA_LANE_PX = 10;
-// Ricky's festa spot (tiles): at the bar's front, right of the stools. His days 3-6 spot at the yard's foot stood a body
-// from Emma's cove spot, so the walk from one to the other crossed him (D7 d7wrong overlap)
-const RICKY_AT = [43.8, 20.6];
-// a carried cake goes down on the festa table from this far
-const TABLE_REACH = 34;
-// the key bar's words for each of the day's use steps, by place
-const VERB = {
-  cliffRocks: 'lift the rocks', bramble: 'cut the bramble', stove: 'cook the festa dinner', fireworks: 'light the fireworks',
-};
-// the day's places the days before left about that day 7 does not show
-// what stays up all day 7 whatever the save said
-const SHOW = ['stage', 'stove', 'gullNest', 'stash', 'festaTable', 'pier', 'lanterns', 'tomBasket', 'firstaid', 'mannequin', 'bin', 'roseVase'];
+// the van drives off up the road and out of the map once its crate is out (px/s), gone this far from where it stood
+const VAN_SPEED = 16;
+const VAN_GONE_PX = 48;
+// the festa's seats round the table: rows below and above it (px from its top left), the nearest free ones first
+const SEAT_ROWS = [30, 44, -16, 58, -30];
+const SEAT_COLS = [-48, -36, -24, -12, 0, 12, 24, 36, 48, 60, 72];
+const SEAT_GAP = 11;
+// what stands all day 7 whatever the save said
+const SHOW = ['stage', 'festaTable', 'stove', 'pantry'];
+// the porch lines that name a rent flower, by the flower's place in the jar (0 the oleander)
+const RECITAL = ['po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_6', 'po7_7'];
+const TULIP_FROM = 'po7_tulip';
 
-/** The key bar's words for a step on the stage: his planks, her flowers. */
-const stageVerb = (job, st) => (st === job.steps[0] ? 'lay the last planks' : 'put flowers on the stage');
+// the guests who came this week, by party, as the credits name them (set while day 7 runs; null before)
+let festaParty = null;
 
-function day7Feature() {
+/** The guests who came this week, by party ("Joel and Ollie"), for the credits; null if day 7 never ran. */
+export function festaNames() {
+  return festaParty;
+}
+
+const lead = (id) => GUESTS[id]?.with || id;
+const isFesta = (g) => g.beats.fired.has('festa');
+
+/** The person a target is, for the invites and recalls: a guest, or Tom by his basket. */
+function guestOf(t) {
+  if (t?.type === 'person' && GUESTS[t.id]) return t.id;
+  if (t?.type === 'obj' && t.id === 'tomBasket') return 'tom';
+  return null;
+}
+
+/** A party's names: "Joel and Ollie", "Liiv, brambuska and Charmie". */
+function partyName(g, id, ids) {
+  const names = ids.filter(x => lead(x) === id).map(x => g.m.people.get(x)?.name || x);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+}
+
+/**
+ * The invites (job j38): the list is the guests present (data/guests.js: arrived this week, placed or on the bench), taken
+ * once as the day starts; Space on a guest (or on one who came with them) asks the whole party, the last one closes the job.
+ */
+function invitesFeature() {
   return {
-    id: 'day7',
-    recalled: new Set(),
-    fireAt: null,
+    id: 'invites',
+    _g: null,
+    _list: null,
+    asked: new Set(),
 
-    init(g) {
-      const m = g.m;
-      g.checkins = { ...(g.prev?.checkins || {}) };
-      // the cliff path: done on day 5 (the lookout is open), else it is the morning's first job (36a)
-      if (m.done.has('q5cliff')) {
-        const j = g.jobs.get('j36a');
-        j.state = 'done';
-        for (const s of j.steps) s.done = true;
-        m.done.add('j36a');
-      }
-      this._placeGuests(g);
-      benchByStage(m);
-      rebuildMask(m);
-      for (const id of ['forgetmenot', 'pillow']) {
-        const o = m.objects.get(id);
-        if (!o) continue;
-        o.visible = true;
-        o.carry = true;
-        o.placed = null;
-        o.heldBy = null;
-        o.overOwner = false;
-      }
-      const pillow = m.objects.get('pillow');
-      if (pillow) {
-        pillow.x = Math.round(41.4 * T);
-        pillow.y = Math.round(9.7 * T);
-      }
-      this._sync(g);
+    /** The guests present as the day started (read by the notebook, the festa and the class checks). */
+    get list() {
+      this._ensure(this._g);
+      return this._list;
     },
 
-    /** Every guest at one of their own spots (plan M5): their pitch, the bar for Ricky, the cove for Emma (the day's cast). */
-    _placeGuests(g) {
-      const m = g.m;
-      const put = (p, x, y) => {
-        p.visible = true;
-        p.x = Math.round(x);
-        p.y = Math.round(y);
-        p.goal = null;
-        p.next = null;
-        p.pose = null;
-      };
-      // the tents up first, so no one is set down in a lane between a tent and the hedge (blind P2-full-27: a festa
-      // guest in the only gap down to the beach; the walks past them went through them)
-      keepStormTents(g);
-      m.tents = new Set(tentKey(g).split(',').filter(Boolean));
-      rebuildMask(m);
-      const taken = [];
-      const spot = (x, y) => {
-        const at = offLane(m.mask, { x, y }, FESTA_LANE_PX, taken);
-        taken.push(at);
-        return at;
-      };
-      for (const [guest, pitch] of Object.entries(g.checkins)) {
-        const p = m.people.get(guest);
-        const at0 = p && pitchSpot(g, pitch);
-        if (!at0) continue;
-        const at = spot(at0.x, at0.y);
-        put(p, at.x, at.y);
-        const f = WITH[guest] && m.people.get(WITH[guest]);
-        const [sx, sy] = SIDE_OF[guest] || SIDE;
-        if (f) {
-          const fa = spot(at.x + sx, at.y + sy);
-          put(f, fa.x, fa.y);
-        }
+    init(g) {
+      this._g = g;
+    },
+
+    _ensure(g) {
+      if (this._list || !g?.guests) return;
+      this._list = g.guests.present();
+      festaParty = [...new Set(this._list.map(lead))].map(id => partyName(g, id, this._list));
+    },
+
+    _job(g) {
+      return g.jobs.get('j38');
+    },
+
+    /** The invite step's note: who is still to ask. */
+    _note(g) {
+      const left = [...new Set(this.list.filter(id => !this.asked.has(id)).map(lead))].map(id => partyName(g, id, this.list));
+      return left.length ? `Still to ask: ${left.join(', ')}. Space on each.` : 'Everyone is invited.';
+    },
+
+    onSpace(g, t) {
+      this._ensure(g);
+      const id = guestOf(t);
+      const job = this._job(g);
+      if (!id || !this.list?.includes(id) || job?.state !== 'open') return false;
+      const s = g.m.stefy;
+      if (s.busy || s.pose) return false;
+      if (this.asked.has(id)) {
+        g.say('w7_invited', 'reply', 'S');
+        return true;
       }
-      // Charmie sits in front of her own tent, tent B (blind P2-full-27: "Charmie's tent" stood where she was not)
-      const dog = m.people.get('charmie');
-      const home = dog && g.checkins.liiv && tentHome(g, 'stormTentB');
-      const da = home && spot(home.x + CHARMIE_DX, home.y + CHARMIE_DY);
-      if (da) put(dog, da.x, da.y);
-      const ricky = m.people.get('ricky');
-      if (ricky) put(ricky, RICKY_AT[0] * T, RICKY_AT[1] * T);
-      // Tom sleeps in his basket (its art); no second Tom beside it
-      const tom = m.people.get('tom');
-      if (tom) tom.visible = false;
-      rebuildMask(m);
+      const who = lead(id);
+      for (const x of this.list) if (lead(x) === who) this.asked.add(x);
+      // one bubble an invite: their yes says she asked; hers only where no one can answer (Tom asleep in his basket)
+      const p = g.m.people.get(who);
+      if (p?.visible && g.lines.get('inv7_' + who)) g.say('inv7_' + who, 'reply', who);
+      else g.say(g.guests?.onBench(id) ? 'inv7_bench' : 'inv7_ask', 'reply', 'S');
+      g.ev('invite', who);
+      if (this.list.every(x => this.asked.has(x))) g.jobs.completeStep(job, job.steps[0]);
+      else g.save?.('step');
+      return true;
+    },
+
+    keybar(g, t) {
+      this._ensure(g);
+      const id = guestOf(t);
+      if (!id || !this.list?.includes(id) || this.asked.has(id) || this._job(g)?.state !== 'open' || g.m.stefy.carrying) return null;
+      return [{ key: 'Space', text: 'invite to the festa', short: 'invite' }];
+    },
+
+    update(g) {
+      this._ensure(g);
+      const job = this._job(g);
+      if (!this._list || job?.state !== 'open') return;
+      job.steps[0].note = this._note(g);
+      // a week no guest came to (no one to ask): nothing to invite
+      if (!this._list.length) g.jobs.completeStep(job, job.steps[0]);
     },
 
     save() {
-      return { recalled: [...this.recalled], fireAt: this.fireAt !== null };
+      return { list: this.list, asked: [...this.asked] };
     },
 
     load(g, d) {
       if (!d) return;
-      this.recalled = new Set(d.recalled || []);
-      if (d.fireAt) this.fireAt = g.t;
+      if (Array.isArray(d.list)) {
+        this._list = d.list;
+        festaParty = [...new Set(this._list.map(lead))].map(id => partyName(g, id, this._list));
+      }
+      this.asked = new Set(d.asked || []);
+    },
+  };
+}
+
+/**
+ * The festa (beat `festa`, once the three asks are done in any order): the lights go on, the invited walk to the table
+ * (seen), and her first Space on each is their recall of the week (outline-d7-ending.md). `started` from that frame.
+ */
+function festaFeature() {
+  return {
+    id: 'festa',
+    started: false,
+    recalled: new Set(),
+
+    _start(g) {
+      const m = g.m;
+      this.started = true;
+      m.built.add('festaOn');
+      m.built.add('signLit');
+      const inv = g.features.find(f => f.id === 'invites');
+      const table = m.objects.get('festaTable');
+      const taken = [];
+      for (const id of inv?.list || []) {
+        const p = m.people.get(id);
+        if (!p?.visible || id === 'tom' || !table) continue;
+        const seat = this._seat(m, table, taken);
+        if (!seat) continue;
+        taken.push(seat);
+        p.goal = { x: seat.x, y: seat.y };
+        p.next = null;
+      }
+      rebuildMask(m);
+      g.sfx?.('bell');
+      g.ev('festa', 'start');
+      g.save?.('festa');
+    },
+
+    _seat(m, table, taken) {
+      const cx = table.x + table.w / 2;
+      const cy = table.y + table.h / 2;
+      const spots = SEAT_ROWS.flatMap(dy => SEAT_COLS.map(dx => ({ x: table.x + dx, y: table.y + dy })))
+        .sort((p, q) => Math.hypot(p.x - cx, p.y - cy) - Math.hypot(q.x - cx, q.y - cy));
+      for (const sp of spots) {
+        const at = nearestWalkable(m.mask, sp.x, sp.y, 8);
+        if (at && !taken.some(q => Math.hypot(q.x - at.x, q.y - at.y) < SEAT_GAP)) return at;
+      }
+      return null;
+    },
+
+    /** Her first Space on a guest at the festa: their recall (by where she placed them, for those with variants). */
+    onSpace(g, t) {
+      const id = guestOf(t);
+      if (!this.started || !id || this.recalled.has(id)) return false;
+      const s = g.m.stefy;
+      if (s.busy || s.pose || s.carrying) return false;
+      const lid = this.recallOf(g, id);
+      if (!g.lines.get(lid)) return false;
+      this.recalled.add(id);
+      const p = g.m.people.get(id);
+      // a needed line still being read (the festa's exchange) is not cut by a recall: it waits its turn
+      const b = g.bub;
+      const reading = (b.current?.needed && b.t - b.current.start < b.current.min) || b.queue.some(q => q.needed);
+      if (reading) b.sayAfter(lid, 'reply', p?.visible ? id : 'S');
+      else g.say(lid, 'reply', p?.visible ? id : 'S');
+      g.ev('recall', id);
+      return true;
+    },
+
+    /** A guest's recall line: their variant for where they stayed (the rocks, the wifi pitch, the bench), else the main one. */
+    recallOf(g, id) {
+      const row = GUEST_RECALLS.find(r => r[0] === id);
+      const alt = row?.[2] || {};
+      const gs = g.guests;
+      const placed = gs?.placed?.[id];
+      if (alt.bench && gs?.onBench(id)) return `fr7_${id}_bench`;
+      if (alt.rocks && placed === GUESTS[id]?.spot) return `fr7_${id}_rocks`;
+      if (alt.fits && placed === GUESTS[id]?.spot) return `fr7_${id}_fits`;
+      return 'fr7_' + id;
+    },
+
+    update(g) {
+      if (!this.started && isFesta(g)) this._start(g);
+    },
+
+    save() {
+      return { recalled: [...this.recalled] };
+    },
+
+    load(g, d) {
+      this.recalled = new Set(d?.recalled || []);
+      this.started = isFesta(g);
+    },
+  };
+}
+
+function day7Feature() {
+  return {
+    id: 'day7',
+    vanGone: false,
+    vanY: null,
+
+    init(g) {
+      const m = g.m;
+      for (const id of SHOW) {
+        const o = m.objects.get(id);
+        if (o) o.visible = true;
+      }
+      // day 6's loose stage planks are this day's woodpile planks
+      const old = m.objects.get('stagePlanks');
+      if (old) old.visible = false;
       this._sync(g);
     },
 
-    _shown(g, id) {
-      const j = g.jobs.get(id);
-      return !!j && j.state !== 'hidden';
-    },
-
-    _stepDone(g, jobId, i) {
-      const j = g.jobs.get(jobId);
+    _stepDone(g, job, i) {
+      const j = g.jobs.get(job);
       return !!j && (j.state === 'done' || !!j.steps[i]?.done);
     },
 
-    /** The day's places shown by its state (not saved: they follow the jobs). */
+    _cook(g) {
+      return g.features.find(f => f.id === 'recipe7');
+    },
+
+    /** The day's things shown by its state (not saved: they follow the jobs and the recipe). */
     _sync(g) {
       const m = g.m;
-      g.festa = g.beats.fired.has('festa');
-      const lookout = m.done.has('q5cliff') || m.done.has('j36a');
-      if (m.done.has('j36a') && !m.done.has('q5cliff')) m.done.add('q5cliff');
       const want = {
-        bramble: !this._stepDone(g, 'j36a', 1), cliffRocks: !this._stepDone(g, 'j36a', 0), cliffSteps: lookout, lookoutBench: lookout,
-        // the stage's full frame has its own bunting; the loose one goes once his planks are down
-        bunting: !this._stepDone(g, 'j36', 0),
-        festaLights: this._shown(g, 'j36') && !m.done.has('j36'),
-        festaPot: this._stepDone(g, 'j37', 0) && !m.done.has('j37'),
-        cake: !m.done.has('j38'),
-        fireworks: this._shown(g, 'j40'),
+        plankA: !this._stepDone(g, 'j36', 0),
+        plankB: !this._stepDone(g, 'j36', 1),
+        festaLights: !this._stepDone(g, 'j36', 2),
+        newCrate: !this._stepDone(g, 'j37', 0),
+        van: !this.vanGone,
+        festaPot: this._stepDone(g, 'j37', 1) && !this._stepDone(g, 'j37', 2),
       };
-      for (const id of SHOW) want[id] = true;
-      let changed = keepStormTents(g);
+      let changed = false;
       for (const [id, v] of Object.entries(want)) {
         const o = m.objects.get(id);
         if (!o || o.visible === v || o.heldBy) continue;
         o.visible = v;
         changed = true;
       }
-      // Charmie under her pillow once it is hers (blind D8 19a: "under her pillow" with no pillow drawn): it lies over her
-      // legs (game._followOwners), her head out above it
-      const pillow = m.objects.get('pillow');
-      if (m.done.has('j40') && pillow && !pillow.heldBy) {
-        pillow.visible = true;
-        pillow.carry = false;
-        pillow.placed = 'charmie';
-        pillow.overOwner = true;
-      }
-      // the festa's lights: the lit sign, the stage's bulbs, the lanterns on the beach, the table's candle
+      if (changed) rebuildMask(m);
+      // the festa's lights: the stage's bulbs, the lit sign, the table's candle
       const L = [];
-      if (g.time === 'dusk' || g.time === 'night') {
-        const sign = m.objects.get('sign');
-        if (m.built.has('signLit') && sign) L.push([Math.round(sign.x + sign.w / 2), Math.round(sign.y + 4), 46, [255, 214, 140], 0.6]);
+      if (m.built.has('festaOn') && (g.time === 'dusk' || g.time === 'night')) {
         const st = m.objects.get('stage');
-        if (m.built.has('stageFull') && st) L.push([Math.round(st.x + st.w / 2), Math.round(st.y + 4), 44, [255, 200, 130], 0.55]);
-        const lan = m.objects.get('lanterns');
-        if (lan?.visible) L.push([Math.round(lan.x + 2), Math.round(lan.y + 10), 40, [255, 210, 140], 0.55]);
+        if (st) L.push([Math.round(st.x + st.w / 2), Math.round(st.y + 4), 44, [255, 200, 130], 0.55]);
+        const sign = m.objects.get('sign');
+        if (sign) L.push([Math.round(sign.x + sign.w / 2), Math.round(sign.y + 4), 46, [255, 214, 140], 0.6]);
         const tb = m.objects.get('festaTable');
         if (tb?.visible) L.push([Math.round(tb.x + tb.w / 2), Math.round(tb.y + 6), 28, [255, 190, 110], 0.45]);
       }
       if (JSON.stringify(L) !== JSON.stringify(g.extraLights || [])) g.extraLights = L;
-      if (changed) rebuildMask(m);
     },
 
-    /** The time since his fireworks went up (camp.js draws them), or null before. */
-    fireworksT(g) {
-      return this.fireAt === null ? null : g.t - this.fireAt;
+    /** The van drives off up the road once its crate is out of it, and is gone past the map's top edge. */
+    _drive(g, dt) {
+      const van = g.m.objects.get('van');
+      if (this.vanGone || !van) return;
+      const out = this._stepDone(g, 'j37', 0) || g.m.mikkel.held === 'newCrate' || g.m.mikkel.carrying === 'newCrate';
+      if (!out) return;
+      if (this.vanY === null) this.vanY = van.y;
+      van.y = Math.round((van.y - VAN_SPEED * dt) * 100) / 100;
+      if (this.vanY - van.y < VAN_GONE_PX) return;
+      this.vanGone = true;
+      van.visible = false;
+      van.y = this.vanY;
+      g.ev('show', 'van');
     },
 
-    _tableNear(g) {
-      const b = boxOf(g.m, { type: 'obj', id: 'festaTable' });
-      return !!b && distToBox(g.m.stefy.x, g.m.stefy.y, b) <= TABLE_REACH;
-    },
-
-    /** The cake's carry ends at the festa table: it goes up on it (job 38). True when it was the step. */
-    putDown(g, id, t) {
-      const m = g.m;
-      const job = g.jobs.get('j38');
-      const atTable = (t?.type === 'obj' && t.id === 'festaTable') || this._tableNear(g);
-      if (id !== 'cake' || job?.state !== 'open' || !atTable) {
-        // before its job opens the cake waits for the stage and dinner, wherever she stands (blind D8 17: "Not here" at the table)
-        g.say(id === 'cake' && job?.state === 'hidden' ? 'w7_cake_wait' : 'w7_down', 'reply', 'S');
-        return false;
-      }
-      const o = m.objects.get(id);
-      o.heldBy = null;
-      o.carry = false;
-      o.visible = false;
-      g.jobs.completeStep(job, job.steps[0]);
-      if (job.state === 'done' && job.done) g.say(job.done, 'reply', g.lineWho(job.done));
-      else g.say('w7_cake_down', 'reply', 'M');
-      g.sfx('place');
-      g.ev('step', job.id);
-      rebuildMask(m);
-      return true;
-    },
-
-    putText(g, id, t) {
-      const first = [['j36', 'the stage'], ['j37', 'dinner']].filter(([j]) => g.jobs.get(j)?.state !== 'done').map(([, w]) => w);
-      if (g.jobs.get('j38')?.state === 'hidden' && first.length) return `put it down (first: ${first.join(', ')})`;
-      const atTable = (t?.type === 'obj' && t.id === 'festaTable') || this._tableNear(g);
-      return atTable ? 'put the cake on the festa table' : 'put it down (it goes on the festa table)';
-    },
-
-    /** Her first Space on a guest at the festa is their recall of the week (one each), unless it is a job step. */
-    _recall(g, t) {
-      if (t?.type !== 'person' || this.recalled.has(t.id)) return false;
-      const id = 'fr7_' + t.id;
-      if (!g.lines.get(id) || g.jobs.evaluate('S', g.m.stefy.carrying, t).type !== 'none') return false;
-      this.recalled.add(t.id);
-      // a needed line still being read (the gull's exchange after the nap) is not cut by a recall: it waits its turn
-      const b = g.bub;
-      const reading = (b.current?.needed && b.t - b.current.start < b.current.min) || b.queue.some(q => q.needed);
-      if (reading) b.sayAfter(id, 'reply', t.id);
-      else g.say(id, 'reply', t.id);
-      g.ev('recall', t.id);
-      return true;
+    /** The recipe's last step: the cooking step is done, the pot stands on the stove for him (seen: logged). */
+    cooked(g) {
+      const j = g.jobs.get('j37');
+      if (j && !j.steps[1].done) g.jobs.completeStep(j, j.steps[1]);
+      g.ev('show', 'festaPot');
+      this._sync(g);
+      g.say('j37_pot', 'reply', 'M');
     },
 
     onSpace(g, t) {
-      const s = g.m.stefy;
-      if (s.busy || s.pose) return false;
-      const not = notYours(g, t, 'S');
-      if (not) {
-        g.say(not, 'reply', 'S');
+      // the stove before the new crate is in: no rice yet
+      const j = g.jobs.get('j37');
+      if (t?.type === 'obj' && t.id === 'stove' && j?.state === 'open' && !j.steps[0].done && !g.m.stefy.carrying) {
+        g.say('w7_crate_first', 'reply', 'S');
+        g.ev('refusal', 'j37');
         return true;
       }
-      return this._recall(g, t);
+      return false;
     },
 
     onE(g, t) {
-      const not = notYours(g, t, 'M');
-      if (not) {
-        g.say(not, 'reply', 'M');
+      // him at her stove: she said it this morning
+      const j = g.jobs.get('j37');
+      if (t?.type === 'obj' && t.id === 'stove' && j?.state === 'open' && j.steps[0].done && !j.steps[1].done && !g.m.mikkel.held) {
+        g.say('w7_stove_m', 'reply', 'M');
+        g.ev('refusal', 'j37');
         return true;
       }
       return false;
@@ -266,72 +335,90 @@ function day7Feature() {
 
     onStepDone(g, job, step) {
       if (job.id === 'j36' && step === job.steps[0]) g.say('j36_p', 'reply', 'M');
-      if (job.id === 'j37' && step === job.steps[0]) g.say('j37_pot', 'needed', 'M');
-      if (job.id === 'j40' && step === job.steps[0]) {
-        this.fireAt = g.t;
-        g.m.built.add('fireworksUp');
-        g.sfx('stamp');
-        g.say('j40_bang', 'needed', 'S');
-      }
+      if (job.id === 'j36' && step === job.steps[1]) g.say('j36_p2', 'reply', 'M');
+      if (job.id === 'j37' && step === job.steps[0]) g.say('j37_crate', 'reply', 'M');
       this._sync(g);
     },
 
-    onJobDone(g, job) {
-      if (job.id === 'j36a') {
-        g.m.done.add('q5cliff');
+    onJobDone(g) {
+      this._sync(g);
+    },
+
+    update(g, dt) {
+      this._drive(g, dt);
+      // Tom sleeps in his basket at reception (day 6), where she invites him
+      const basket = g.m.objects.get('tomBasket');
+      if (basket && !basket.visible && g.guests?.present().includes('tom')) {
+        basket.visible = true;
+        g.ev('show', 'tomBasket');
         rebuildMask(g.m);
       }
-      if (job.id === 'j39') g.say('j39_r', 'needed', 'S');
+      this._sync(g);
+      // the cooking step's note follows the recipe (the notebook and R say the step now current)
+      const j = g.jobs.get('j37');
+      const cook = this._cook(g);
+      const text = cook?.stepText(g);
+      if (j?.state === 'open' && text) j.steps[1].note = `The stove by the bar: ${text}.`;
+    },
+
+    save() {
+      return { vanGone: this.vanGone };
+    },
+
+    load(g, d) {
+      this.vanGone = !!d?.vanGone;
       this._sync(g);
     },
 
-
-    update(g) {
-      this._sync(g);
-      const c = g.keyHints.active.get('eCarry');
-      if (c) c.on = 'cake';
-    },
-
-    /** The coil of festa lights twinkles where it lies (blind d7-1a: a dark coil on the sand read as dirt). */
+    /** The recital on the porch: the jar at seven beside them, the flower she names held up over it; then her tulip in his hand. */
     renderWorld(ctx, g, tx, ty) {
-      // the R glints in the stash until the rematch gives it back (seeded on day 5)
-      drawStashR(ctx, g, tx, ty);
-      const o = g.m.objects.get('festaLights');
-      if (!o?.visible || o.heldBy) return;
-      const cx = tx(o.x + o.w / 2);
-      const cy = ty(o.y + o.h / 2);
-      const a = 0.35 + 0.25 * Math.sin(g.t * 4);
-      ctx.fillStyle = `rgba(255,226,150,${a.toFixed(2)})`;
-      ctx.fillRect(Math.round(cx - 8), Math.round(cy - 1), 16, 2);
-      ctx.fillRect(Math.round(cx - 1), Math.round(cy - 6), 2, 12);
-      for (let i = 0; i < 4; i++) {
-        const k = (g.t * 0.9 + i / 4) % 1;
-        ctx.fillStyle = `rgba(${['255,214,90', '236,118,166', '90,170,230', '255,240,200'][i]},${(1 - k).toFixed(2)})`;
-        ctx.fillRect(Math.round(cx - 6 + i * 4), Math.round(cy - 4 - k * 10), 2, 2);
+      const ph = g.dusk?.phase;
+      if (ph !== 'porch' && ph !== 'card' && ph !== 'end') return;
+      const porch = g.m.objects.get(g.porchId);
+      if (!porch) return;
+      const id = ph === 'porch' ? g.day.porch[g.dusk.porchIx] : null;
+      const jar = canvasOf('jar', () => makeJar(7));
+      const jx = Math.round(tx(porch.x - 12));
+      const jy = Math.round(ty(porch.y - 10));
+      if (jar) ctx.drawImage(jar, jx, jy);
+      const ix = RECITAL.indexOf(id);
+      if (ix >= 0) {
+        const f = canvasOf('flower' + ix, () => makeHeldFlower(ix));
+        const lift = Math.min(1, (g.dusk.t - (g.dusk.boxAt ?? 0)) / 0.4);
+        if (f) ctx.drawImage(f, jx + 4, Math.round(jy - 6 - lift * 8));
       }
-    },
-
-    keybar(g, t) {
-      // his held "this?" goes first: the bar says what E does with it (audit d7: "lay the last planks" while he held the lights)
-      if (g.m.stefy.carrying || g.m.mikkel.held || t?.type !== 'obj') return null;
-      for (const job of g.jobs.openJobs()) {
-        const st = g.jobs.nextStep(job);
-        if (!st || st.place !== t.id || st.kind !== 'use') continue;
-        const verb = t.id === 'stage' ? stageVerb(job, st) : VERB[t.id];
-        if (!verb) continue;
-        return st.who === 'S' ? [{ key: 'Space', text: verb }] : [{ key: 'E', text: 'Mikkel, ' + verb }];
+      const tulipUp = ph !== 'porch' || g.dusk.porchIx >= g.day.porch.indexOf(TULIP_FROM);
+      if (tulipUp) {
+        const tl = canvasOf('tulip', makeTulip);
+        const seat = g.dusk.seat(g, 'M');
+        if (tl) ctx.drawImage(tl, Math.round(tx(seat.x + 4)), Math.round(ty(seat.y - 26)));
       }
-      return null;
     },
   };
 }
 
-/** Day 7's features: the cake carried together, the seagull rematch, then the day's own mechanics. */
+// the recital's sprites as canvases, made once
+const SPRITES = new Map();
+function canvasOf(key, make) {
+  if (!SPRITES.has(key)) SPRITES.set(key, make());
+  return spriteCanvas(SPRITES.get(key));
+}
+
+/** Day 7's features: the day's things, the invites, the festa and its recalls, her risotto at the stove. */
 export function day7Features() {
   const day = day7Feature();
-  return [
-    carryFeature({ solo: 'w7_solo', far: 'w7_far', go: null, lifts: () => false,
-      onPutDown: (g, id, t) => day.putDown(g, id, t), putText: (g, id, t) => day.putText(g, id, t) }),
-    day,
-  ];
+  const cook = recipeFeature({
+    id: 'recipe7', recipe: RECIPES.risotto, stove: 'stove',
+    ready: (g) => {
+      const j = g.jobs.get('j37');
+      return j?.state === 'open' && j.steps[0].done && !j.steps[1].done;
+    },
+    onDone: (g) => day.cooked(g),
+  });
+  // the pan on the stove until the risotto is in its pot
+  const drawPan = cook.renderWorld.bind(cook);
+  cook.renderWorld = (ctx, g, tx, ty) => {
+    if (!cook.recipe.done) drawPan(ctx, g, tx, ty);
+  };
+  return [day, invitesFeature(), festaFeature(), cook];
 }

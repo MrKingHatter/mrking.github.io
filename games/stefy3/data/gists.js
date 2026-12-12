@@ -46,12 +46,9 @@ const GISTS = {
   j33: 'Something is knocking the bins over.',
   j34: 'Tom lost Duckie. Let\'s help him look.',
   j35: 'The festa needs a stage.',
-  j36a: 'The cliff path is blocked again.',
-  j36: 'The stage isn\'t finished yet.',
+  j36: 'The festa has no stage yet.',
   j37: 'Everyone is hungry. The festa needs dinner.',
-  j38: 'A cake is waiting somewhere.',
-  j39: 'That seagull again. Rematch?',
-  j40: 'Festa night. Something should go bang.',
+  j38: 'Nobody knows about the festa yet.',
 };
 
 /** The general line of a job, by its id (`g_<job id>`). */
