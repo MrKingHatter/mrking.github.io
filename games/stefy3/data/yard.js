@@ -54,9 +54,7 @@ export const YARD_ZONES = [
 export const YARD_DAY = {
   day: 0,
   minutes: 0,
-  combo: 0,
   guests: [],
-  hiddenFlower: null,
   flower: '-',
   signLetter: '-',
   nickname: '-',
@@ -64,7 +62,7 @@ export const YARD_DAY = {
     { id: 'y_guanciale', area: 'cook', need: 'Guanc', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'guanciale', place: 'stove', dur: 1 }], wrong: {}, builds: [], hint: 'y_h_cook' },
     { id: 'y_cook', area: 'cook', need: 'Cook', clue: 'pan', owner: 'S', steps: [{ who: 'S', kind: 'use', place: 'stove', dur: 0.5 }],
-      wrong: { M: 'cream' }, builds: [], hint: 'y_h_cook' },
+      wrong: { M: true }, builds: [], hint: 'y_h_cook' },
   ],
   beats: [{ id: 'start', on: { start: true }, spawn: ['mikkel', 'yguest'], say: ['y_hello'], open: ['y_guanciale', 'y_cook'] }],
   pan: [],
@@ -99,8 +97,8 @@ export const YARD_DAY = {
     line('y_ok', 'yguest', 'Va bene. Grazie.', { ...Y, tags: ['lang:it'] }),
     line('y_plated', 'S', 'Plated. No cream. Perfect.', { ...Y, tags: ['joke:carbonara'] }),
     line('y_card_wait', 'S', 'No guanciale yet. Mikkel?', Y),
-    line('d_cream', 'M', 'I added cream. For flavour.', { kind: 'disaster', tags: ['joke:carbonara'] }),
-    line('d_cream_u', 'S', 'We dont wanna a soup. Out.', { kind: 'disaster', needed: true, tags: ['joke:carbonara'] }),
+    line('d_cream', 'M', 'I added cream. For flavour.', { kind: 'refusal', tags: ['joke:carbonara'] }),
+    line('d_cream_u', 'S', 'We dont wanna a soup. Out.', { kind: 'refusal', needed: true, tags: ['joke:carbonara'] }),
     ...['stove', 'store', 'desk', 'yduckie', 'fbox', 'wood', 'stack', 'tallPine', 'gullPerch'].flatMap(obj => [
       line(`o_${obj}_s1`, 'S', { stove: 'My stove. My rules.', store: 'The store. Guanciale only.', desk: 'Check-in desk.',
         yduckie: 'Duckie! In the dark!', fbox: 'An empty box. Sad.', wood: 'Wood. Heavy. His.', stack: 'A neat stack.',
@@ -118,7 +116,6 @@ export const YARD_DAY = {
       { kind: 'object', obj, area: 'yard' }),
     ]),
   ],
-  social: null,
 };
 
 export const YARD = { map: YARD_MAP, objects: YARD_OBJECTS, people: YARD_PEOPLE, zones: YARD_ZONES, day: YARD_DAY, lines: [] };

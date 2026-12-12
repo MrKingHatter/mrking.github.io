@@ -13,13 +13,10 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 3 });
 export const DAY3 = {
   day: 3,
   minutes: 7,
-  combo: 1,
   mostOpen: 3,
   flower: 'basil',
   nickname: 'fidus',
   signLetter: 'I',
-  hiddenFlower: 'basil',
-  flowerPick: 'flower3_pick',
   guests: ['ricky'],
   // day 1's people where day 1 left them; the morning starts at the bar
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
@@ -33,18 +30,18 @@ export const DAY3 = {
     { id: 'j12', area: 'bar', need: 'Stool', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'stools', place: 'bar', dur: 1.4 },
         { who: 'S', kind: 'use', place: 'menuboard', dur: 1.5, hint: 'h3_j12m', recall: 'r3_j12m' }],
-      wrong: { M: 'creamMenu' }, builds: ['bar'], hint: 'h3_j12', hintHeld: 'h3_j12_held', recallHeld: 'r3_j12_held',
+      wrong: { M: true }, builds: ['bar'], hint: 'h3_j12', hintHeld: 'h3_j12_held', recallHeld: 'r3_j12_held',
       recall: 'r3_j12', talk: ['t3_j12'] },
     // carbonara for Ricky: the guanciale to the stove (him), the cooking card (her), the plates to the bar (him)
     { id: 'j13', area: 'bar', guest: 'ricky', need: 'Guanciale', clue: 'pan', owner: 'S',
       steps: [{ who: 'M', kind: 'pair', thing: 'guanciale', place: 'stove', dur: 1 },
         { who: 'S', kind: 'use', place: 'stove', dur: 0.5, hint: 'h3_j13c' },
         { who: 'M', kind: 'pair', thing: 'plates', place: 'bar', dur: 1, hint: 'h3_j13p' }],
-      wrong: { M: 'creamBar' }, builds: ['menu'], hint: 'h3_j13', hintHeld: 'h3_j13_held', recallHeld: 'r3_j13_held',
+      wrong: { M: true }, builds: ['menu'], hint: 'h3_j13', hintHeld: 'h3_j13_held', recallHeld: 'r3_j13_held',
       recall: 'r3_j13', recallLast: 'r3_j13_last', talk: ['t3_j13'] },
     // pizza: his oven (her at the oven burns it)
     { id: 'j14', area: 'bar', need: 'Pizza', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'use', place: 'pizzaOven', dur: 2 }], wrong: { S: 'pizzaBurnt' }, builds: ['oven'],
+      steps: [{ who: 'M', kind: 'use', place: 'pizzaOven', dur: 2 }], wrong: { S: true }, builds: ['oven'],
       hint: 'h3_j14', recall: 'r3_j14', talk: ['t3_j14'] },
     // the bridge: his axe on the fallen pine (six planks), her rope from the cove, six planks on the bridge, the I under it
     { id: 'j15', area: 'upper', need: 'Plank', clue: 'weight', owner: 'M',
@@ -52,26 +49,21 @@ export const DAY3 = {
         { who: 'S', kind: 'pair', thing: 'rope', place: 'bridge', dur: 1, hint: 'h3_j15r', recall: 'r3_j15r' },
         { who: 'S', kind: 'use', place: 'bridge', dur: 1.5, needs: { plank: 6 }, hint: 'h3_j15b' },
         { who: 'S', kind: 'use', place: 'letterI', dur: 1, now: true, say: ['j15_pick'], hint: 'h3_j15a', recall: 'r3_j15a' }],
-      wrong: { M: 'planksFloat' }, builds: ['bridge'], hint: 'h3_j15', hintHeld: 'h3_j15_held', recallHeld: 'r3_j15_held',
+      wrong: { M: true }, builds: ['bridge'], hint: 'h3_j15', hintHeld: 'h3_j15_held', recallHeld: 'r3_j15_held',
       recall: 'r3_j15', talk: ['t3_j15_1', 't3_j15_2'] },
     // wasps at the jam table: the fight (E blocks, Q stamps; core/day3.js)
     { id: 'j16', area: 'bar', need: 'Wasp', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'use', place: 'jam', dur: 0.5 }], wrong: { M: 'waspsBad' }, builds: [],
+      steps: [{ who: 'S', kind: 'use', place: 'jam', dur: 0.5 }], wrong: { M: true }, builds: [],
       hint: 'h3_j16', recall: 'r3_j16', talk: ['t3_j16'] },
   ],
 
-  // Ricky's social step: her crochet is "too dark, use wool"; the `!ban` is the best answer
-  social: { id: 'rickySocial', guest: 'ricky', after: 'j12', ask: 'so3_ask',
-    choices: [{ icon: '♥', word: 'sweet', reply: 'so3_sweet', thanks: 'so3_thanks' },
-      { icon: '!', word: '!ban', reply: 'so3_ban', thanks: 'so3_thanks_ban', best: true },
-      { icon: '?', word: 'plain', reply: 'so3_plain', thanks: 'so3_thanks' }] },
 
   beats: [
     { id: 'morning', on: { start: true }, say: ['b3_open', 'b3_open_m'], open: ['j12'] },
     { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_ricky_s'], exchange: true, open: ['j13'] },
     { id: 'pizza', on: { job: 'j13' }, say: ['b3_pizza'], open: ['j14'] },
-    { id: 'nap', on: { jobs: ['j12', 'j13'] }, say: ['b3_nap_m'], nap: 'dream3' },
-    { id: 'bridgeIn', on: { after: 'nap', napped: true }, time: 'noon', spawn: ['tom'], say: ['b3_tom', 'b3_tom_s'], exchange: true, open: ['j15'] },
+    { id: 'noon', on: { jobs: ['j12', 'j13'] } },
+    { id: 'bridgeIn', on: { after: 'noon', wait: 2 }, time: 'noon', spawn: ['tom'], say: ['b3_tom', 'b3_tom_s'], exchange: true, open: ['j15'] },
     { id: 'wasps', on: { jobs: ['j14', 'j15'] }, say: ['b3_wasps'], open: ['j16'] },
     { id: 'dusk', on: { jobs: ['j12', 'j13', 'j14', 'j15', 'j16'] }, dusk: true },
   ],
@@ -105,7 +97,6 @@ export const DAY3 = {
   guestbookFlowers: 'gb3_flowers',
   duskLine: 'b3_porch',
   porch: ['po3_m', 'po3_s'],
-  starLines: { guests: 'st3_guests', flower: 'st3_flower', together: 'st3_together' },
 
   ambient: [
     { id: 'amb3_radio', after: 'ricky' },
@@ -116,8 +107,6 @@ export const DAY3 = {
   ],
 
   lines: [
-    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
-    line('b3_nap_m', 'M', 'Full bellies, quiet camp. Stand still, boss: siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b3_open', 'S', 'Day three. The bar opens tonight.', STORY),
     line('b3_open_m', 'M', 'Stools first, boss: to the bar counter. Then your menu board.', STORY),
     line('b3_ricky', 'ricky', 'A bar? Finally. I have opinions.', STORY),
@@ -141,9 +130,6 @@ export const DAY3 = {
     line('p3_bridge', 'S', 'The bridge. Over the stream.', { kind: 'story', ...N }),
     line('gb3_caption', 'S', 'Day 3. Basil.', { kind: 'postcard', ...N }),
     line('gb3_flowers', 'S', 'Basil for Stefy', { kind: 'postcard', day: 3 }),
-    line('st3_guests', 'S', 'Ricky ate everything. That\'s a star.', REACT),
-    line('st3_flower', 'S', 'Basil. Hidden for me. A star.', REACT),
-    line('st3_together', 'S', 'Both of us at once. A star. Don\'t brag.', REACT),
     line('b3_porch', 'M', 'Bar open, bridge built. Porch, boss?', STORY),
     line('po3_m', 'M', 'Godnat, fidus.', { kind: 'porch', ...N, tags: ['us', 'joke:fidus'] }),
     line('po3_s', 'S', 'Fidus? Like the cat food? Rude.', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:fidus'] }),
@@ -200,7 +186,6 @@ export const DAY3 = {
     line('w3_wasp_mine', 'S', 'No. My jam. My stamp.', WORK),
     line('w3_card_wait', 'S', 'No guanciale yet. Mikkel?', WORK),
     line('w3_plated', 'S', 'Plated. No cream. Perfect.', { kind: 'work', day: 3, tags: ['joke:carbonara'] }),
-    // Ricky's social step
     line('so3_ask', 'ricky', 'Your crochet? Too dark. Use wool.', { ...GUEST, area: 'bar' }),
     line('so3_sweet', 'S', 'Thank you! I will think about wool.', { ...GUEST, tags: ['sweet'] }),
     line('so3_ban', 'S', 'Opinion noted. !ban.', { ...GUEST, tags: ['mean', 'joke:ban'] }),

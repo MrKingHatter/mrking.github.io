@@ -1,13 +1,7 @@
-/** scenes.js - art group "scenes": disasters, the nap dream, the sit glow, the bell and special shapes ('scene:<name>') */
-// Pieces live under gfx/art/scenes/. Disaster pieces: { frames, fps, on, anchor } drawn by camp.js at the actor ('S',
-// 'M') or the moved thing / guest (on = its id) while the disaster is open. Full-screen pieces (dream1, shapes) have
-// still frames and a draw(ctx, t) for the moving version.
-import { registerDisasters } from './scenes/disasters.js';
-import { registerDisasters2 } from './scenes/disasters2.js';
-import { registerDreams } from './scenes/dreams.js';
+/** scenes.js - art group "scenes": the sit glow, the bell and special shapes ('scene:<name>') */
+// Pieces live under gfx/art/scenes/. Full-screen pieces (shapes) have still frames and a draw(ctx, t) for the moving version.
 import { registerSpecials } from './scenes/specials.js';
 import { drawGlow } from './scenes/glow.js';
-import { PAGE, RIDERS, RIDER_Y, composite, riderAt } from './scenes/dream1.js';
 import { sheet, pieces, SHEET_LAYOUT, PIECE_X, moon } from './scenes/shapes.js';
 import { drawSprite } from './scenes/paint.js';
 import { getArt, spriteCanvas } from '../art.js';
@@ -44,20 +38,7 @@ function drawShapes(ctx) {
 
 /** Registers the scene pieces (called once by the registry). */
 export function register(registerArt) {
-  registerDisasters(registerArt);
-  registerDisasters2(registerArt);
   registerArt('scene:glow', { draw: drawGlow });
-  registerArt('scene:dream1', {
-    frames: [composite(0), composite(1)],
-    anchor: [0, 0],
-    draw(ctx, t) {
-      put(ctx, PAGE, 0, 0);
-      const r = riderAt(t);
-      put(ctx, RIDERS[r.k], r.x, RIDER_Y);
-    },
-  });
-  registerArt('scene:dream1Rider', { frames: RIDERS, fps: 6 });
-  registerDreams(registerArt, put);
   registerSpecials(registerArt, put);
   // The night moon (plan 2.3): the sample's disc, screen-anchored with its centre at (300, 30), just under the HUD's
   // Stars chip (at the sample's (300, 13) the chip hid it). `at` is the

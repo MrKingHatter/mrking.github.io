@@ -76,16 +76,13 @@ export function keybarModel(g, target) {
   // her step under way says so, never the same action again (blind D8: the second Space at the shed did nothing); its
   // read line goes on with Space
   if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
-  // a pose of a mess: Q tidies it. While he lifts her (on purpose) Space does nothing, so the bar offers none (sitting 19 W18)
-  else if (s.pose) {
-    if (s.pose !== 'lifted') items.push({ key: 'Q', text: 'tidy up the mess' });
-  } else if (target) {
+  // while he lifts her (on purpose) Space does nothing, so the bar offers none (sitting 19 W18)
+  else if (s.pose) items.length += 0;
+  else if (target) {
     const o = target.type === 'obj' ? m.objects.get(target.id) : null;
     if (o && o.tag === 'thing' && o.carry !== false && o.his) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
     else if (o && o.tag === 'thing' && o.carry !== false) {
-      const mess = o.heavy && g.jobs.toolMess(o.id);
-      items.push(mess && mess !== 'blocked' ? { key: 'Space', text: `use ${name} yourself`, short: 'do it yourself' }
-        : o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
+      items.push(o.heavy ? { key: 'Space', text: `lift ${name} (too heavy for you)`, short: 'lift (too heavy)' } : { key: 'Space', text: `pick up ${name}`, short: 'pick up' });
     } else if (s.carrying) {
       const out = g.jobs.evaluate('S', s.carrying, target);
       const t = short(refName(m, { type: 'obj', id: s.carrying }));
@@ -100,12 +97,11 @@ export function keybarModel(g, target) {
       // the sea takes nothing: it is set down at her feet, and the bar says so (blind L1-b3-1c: "put rope" on the sea)
       else if (out.type === 'none' && target.type === 'zone' && m.zones.get(target.id)?.kind === 'sea') items.push({ key: 'Space', text: `put ${t} down` });
       // to a guest it is a gift, not a put (blind D9-full-02: "put Emma's chair on Emma")
-      else if (target.type === 'person') items.push({ key: 'Space', text: `give ${t} to ${name}${out.type === 'disaster' ? ' yourself' : ''}`, short: 'give' });
-      // her wrong try says so, like "do the shower yourself" with empty hands; a tool says what it does ("fix")
+      else if (target.type === 'person') items.push({ key: 'Space', text: `give ${t} to ${name}`, short: 'give' });
+      // a tool says what it does ("fix")
       else {
         const tv = m.objects.get(s.carrying)?.verb;
-        const self = out.type === 'disaster' ? ' yourself' : '';
-        items.push(tv ? { key: 'Space', text: `${tv} ${name} with ${t}${self}`, short: `${tv} it` } : { key: 'Space', text: `put ${t} on ${name}${self}`, short: `put ${t}` });
+        items.push(tv ? { key: 'Space', text: `${tv} ${name} with ${t}`, short: `${tv} it` } : { key: 'Space', text: `put ${t} on ${name}`, short: `put ${t}` });
       }
     } else if (target.type === 'person') items.push({ key: 'Space', text: `talk to ${name}`, short: 'talk' });
     else if (target.type === 'mikkel' && g.hints.canTalk(g)) items.push({ key: 'Space', text: 'talk to Mikkel', short: 'talk' });
@@ -122,7 +118,6 @@ export function keybarModel(g, target) {
       const now = g.jobs.evaluate('S', null, target).step?.now;
       items.push(now ? { key: 'Space', text: `pick up ${name}`, short: 'pick up' } : { key: 'Space', text: `use ${name}`, short: 'use' });
     }
-    else if (g.jobs.evaluate('S', null, target).type === 'disaster') items.push({ key: 'Space', text: `do ${name} yourself`, short: 'do it yourself' });
     else items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
   } else if (s.carrying) items.push({ key: 'Space', text: 'put down' });
   // E
@@ -133,7 +128,7 @@ export function keybarModel(g, target) {
         if (o && o.tag === 'thing' && o.carry !== false) items.push({ key: 'E', text: `Mikkel, move ${name}...`, short: 'Mikkel, move this...' });
         else {
           const out = g.jobs.evaluate('M', null, target);
-          if (out.type === 'step' || out.type === 'disaster') items.push({ key: 'E', text: `send Mikkel to ${refName(m, target)}`, short: 'send Mikkel' });
+          if (out.type === 'step') items.push({ key: 'E', text: `send Mikkel to ${refName(m, target)}`, short: 'send Mikkel' });
           else items.push({ key: 'E', text: target.type === 'mikkel' ? 'ask Mikkel' : `ask Mikkel about ${name}`, short: 'ask Mikkel' });
         }
       }
@@ -147,7 +142,7 @@ export function keybarModel(g, target) {
       else if (target && target.type !== 'mikkel') {
         const out = g.jobs.evaluate('M', k.held, target).type;
         const goes = placeFor(g, k.held);
-        if (out === 'step' || out === 'disaster') {
+        if (out === 'step') {
           // a tool says what he does with it (playtest 2: "put sledgehammer on boulder" read as "place item here")
           const verb = m.objects.get(k.held)?.verb;
           items.push(target.type === 'person' ? { key: 'E', text: `Mikkel, give ${held} to ${name}`, short: `Mikkel, give ${held}` }
@@ -161,10 +156,7 @@ export function keybarModel(g, target) {
     }
   }
   // Q
-  if (g.jobs.disasters.some(d => !d.short)) {
-    const tool = g.jobs.heldTool?.('S');
-    if (!items.some(i => i.key === 'Q')) items.push(tool ? { key: 'Q', text: `put ${short(refName(m, { type: 'obj', id: tool }))} down`, short: 'put it down' } : { key: 'Q', text: 'tidy up the mess' });
-  } else if (k.held) {
+  if (k.held) {
     items.push({ key: 'Q', text: `forget ${short(refName(m, { type: 'obj', id: k.held }))}`, short: 'forget it' });
   } else if (k.present && k.order) {
     // plain words in the bar (blind d2-1 and D9-full-02 read "(!impissed)" as a typo); her stamp line still says it

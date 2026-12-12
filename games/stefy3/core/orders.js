@@ -139,15 +139,18 @@ export function pressE(g, target) {
       return true;
     }
     const out = g.jobs.evaluate('M', null, target);
-    if (out.type === 'step' || out.type === 'disaster') {
+    if (out.type === 'refuse') {
+      faceStefy(g);
+      g.say(out.line, 'reply', g.lineWho(out.line));
+      g.refusedAt = g.t;
+      g.ev('refuse', out.job.id);
+      return true;
+    }
+    if (out.type === 'step') {
       g.there();
       startOrder(g, { kind: 'use', place: target, label: refName(m, target) });
       errandWord(g, null, target);
       g.ev('youDo', target.id);
-      return true;
-    }
-    if (out.type === 'blocked') {
-      g.say('w_blocked', 'reply', 'M');
       return true;
     }
     g.say(takeLine(g, target), 'reply', 'M');
@@ -196,8 +199,11 @@ export function pressE(g, target) {
     g.ev('refusal', thing + '>' + place.id);
     return true;
   }
-  if (out.type === 'blocked') {
-    g.say('w_blocked', 'reply', 'M');
+  if (out.type === 'refuse') {
+    faceStefy(g);
+    g.say(out.line, 'reply', g.lineWho(out.line));
+    g.refusedAt = g.t;
+    g.ev('refuse', out.job.id);
     return true;
   }
   k.held = null;
@@ -208,14 +214,10 @@ export function pressE(g, target) {
   return true;
 }
 
-/** Q: in a fight her stamp; else undo the nearest disaster; else cancel the "this?"; else !impissed. */
+/** Q: in a fight her stamp; else cancel the "this?"; else !impissed. */
 export function pressQ(g) {
   const k = g.m.mikkel;
   for (const f of g.features) if (f.onQ?.(g)) return true;
-  if (g.jobs.undoNearest()) {
-    g.ev('undo');
-    return true;
-  }
   if (k.held) {
     k.held = null;
     g.say('w_cancel', 'reply', 'M');
@@ -253,7 +255,7 @@ export function updateMikkel(g, dt) {
 function parkClear(g, dt) {
   const m = g.m;
   const k = m.mikkel;
-  if (!k.present || k.pose === 'sit' || k.pose === 'nap' || g.dusk?.active) return;
+  if (!k.present || k.pose === 'sit' || g.dusk?.active) return;
   const wide = !k.order?.together;
   const on = (a) => Math.hypot(a.x - k.x, a.y - k.y) < 10 || onActor(a, k.x, k.y) || (wide && inBody(a, k.x, k.y));
   const near = [m.stefy, ...m.people.values()].filter(a => a.visible !== false && on(a));
@@ -284,7 +286,7 @@ function stepMikkel(g, dt) {
       startOrder(g, p);
       return;
     }
-    if (k.pose === 'soggy' || k.pose === 'busy' || k.pose === 'nap' || k.pose === 'sit') return;
+    if (k.pose === 'soggy' || k.pose === 'busy' || k.pose === 'sit') return;
     followStefy(g, dt);
     return;
   }
@@ -359,12 +361,11 @@ function finishOrder(g, o) {
     if (out.job.state === 'done' && out.job.done) g.say(out.job.done, 'needed', g.lineWho(out.job.done));
     return;
   }
-  if (out.type === 'disaster') {
-    g.jobs.trigger(out.disaster);
-    return;
-  }
   if (o.thing && k.carrying) dropAt(g, o.thing, k.x, k.y);
-  if (out.type === 'blocked') g.say('w_blocked', 'work', 'M');
+  if (out.type === 'refuse') {
+    faceStefy(g);
+    g.say(out.line, 'work', g.lineWho(out.line));
+  }
   // a place he was sent to whose step is done meanwhile (the planks laid twice) is no refusal: nothing is said
   else if (o.kind !== 'use') {
     faceStefy(g);

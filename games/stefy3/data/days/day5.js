@@ -13,16 +13,13 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 5 });
 export const DAY5 = {
   day: 5,
   minutes: 7,
-  combo: 1,
   mostOpen: 3,
   flower: 'cyclamen',
   nickname: 'pusling',
   // three of the four letters the storm took on day 4 go back up with job 27 (core/day5.js); the E stays gone until day 6
   signLetter: 'MPG',
-  hiddenFlower: 'cyclamen',
   noneHint: 'h5_none',
   noneRecall: 'r5_none',
-  flowerPick: 'flower5_pick',
   guests: ['frenchGuest'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'morning',
@@ -53,7 +50,7 @@ export const DAY5 = {
       steps: [{ who: 'S', kind: 'carry', thing: 'beam', place: 'pier', hint: 'h5_j24c', recall: 'r5_j24c' },
         { who: 'S', kind: 'use', place: 'pier', dur: 1.5, hint: 'h5_j24l', recall: 'r5_j24l' },
         { who: 'M', kind: 'use', place: 'pier', dur: 1.5, hint: 'h5_j24n', recall: 'r5_j24n' }],
-      wrong: { M: 'pierWobbly' }, notYours: { S: 'w5_nails' }, builds: ['pier'], done: 'j24_done', hint: 'h5_j24', recall: 'r5_j24', talk: ['t5_j24'] },
+      wrong: { M: true }, notYours: { S: 'w5_nails' }, builds: ['pier'], done: 'j24_done', hint: 'h5_j24', recall: 'r5_j24', talk: ['t5_j24'] },
     // two tents at once (Liiv's and Charmie's, sturdier): each is his pitching (E) then her pegs and a flower (Space)
     { id: 'j25a', area: 'lower', need: 'Tent', clue: 'hand', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stormTentA', dur: 1.5, hint: 'h5_j25am' }, { who: 'S', kind: 'use', place: 'stormTentA', dur: 2.5, hint: 'h5_j25as' }],
@@ -63,7 +60,7 @@ export const DAY5 = {
       wrong: {}, notYours: { S: 'w5_tent_first', M: 'w5_tent_hers' }, builds: ['hammock'], done: 'j25b_done', hint: 'h5_j25b', recall: 'r5_j25', talk: ['t5_j25'] },
     // the French guest (Ju with her): hers; him at the desk is "Oui oui baguette", and they walk off
     { id: 'j26', area: 'reception', guest: 'frenchGuest', need: 'Talk', clue: 'talk', owner: 'S',
-      steps: [{ who: 'S', kind: 'checkin', place: 'frenchGuest', dur: 2 }], wrong: { M: 'ouiBaguette' }, builds: [],
+      steps: [{ who: 'S', kind: 'checkin', place: 'frenchGuest', dur: 2 }], wrong: { M: true }, builds: [],
       hint: 'h5_j26', recall: 'r5_j26', talk: ['t5_j26'] },
     // the sign's letters: the M in the pine and the P on the roof are his (high), the G by the bench hers; then he hangs them
     { id: 'j27', area: 'gate', need: 'sign', clue: 'weight', owner: 'T', anyOrder: true,
@@ -78,7 +75,7 @@ export const DAY5 = {
       wrong: {}, builds: ['lanterns'], done: 'j28_done', hint: 'h5_j28', recall: 'r5_j28', talk: ['t5_j28'] },
     // the seagull boss on its nest: her stamps and his block (the fight); him alone (or her giving up) is the feathers
     { id: 'j29', area: 'beach', need: 'seagull', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'use', place: 'gullNest', dur: 0.5 }], wrong: { M: 'gullBoss' }, builds: ['stash'],
+      steps: [{ who: 'S', kind: 'use', place: 'gullNest', dur: 0.5 }], wrong: { M: true }, builds: ['stash'],
       hint: 'h5_j29', recall: 'r5_j29', talk: ['t5_j29'] },
     // optional: the cliff steps (her shears on the bramble, his arms on the rocks, either first): the lookout opens
     { id: 'q5cliff', area: 'upper', need: 'rock', clue: 'weight', owner: 'T', anyOrder: true, optional: true,
@@ -86,11 +83,6 @@ export const DAY5 = {
       wrong: {}, notYours: { S: 'w5_rocks', M: 'w5_bramble' }, builds: ['lookout'], done: 'q5_done', hint: 'h5_q5', recall: 'r5_q5', talk: ['t5_q5'] },
   ],
 
-  // Ju's social step (her tree: game night, then the festa's music): "Only if I win." is the best answer
-  social: { id: 'juSocial', guest: 'ju', after: 'j26', ask: 'so5_ask',
-    choices: [{ icon: '♥', word: 'sweet', reply: 'so5_sweet', thanks: 'so5_thanks' },
-      { icon: '!', word: 'I win', reply: 'so5_win', thanks: 'so5_thanks_win', best: true },
-      { icon: '?', word: 'plain', reply: 'so5_plain', thanks: 'so5_thanks' }] },
 
   beats: [
     { id: 'morning', on: { start: true }, say: ['b5_open', 'b5_open_m'], exchange: true, open: ['j23'] },
@@ -98,8 +90,8 @@ export const DAY5 = {
     { id: 'pier', on: { job: 'j23' }, say: ['b5_pier', 'b5_pier_m'], exchange: true, open: ['j24'], keyHint: 'eCarry' },
     { id: 'guests', on: { job: 'j24' }, spawn: ['frenchGuest', 'ju'], say: ['b5_guests', 'b5_guests_s', 'b5_tents'],
       exchange: ['b5_guests', 'b5_guests_s'], open: ['j26', 'j25a', 'j25b'] },
-    { id: 'nap', on: { jobs: ['j25a', 'j25b', 'j26'], settled: ['frenchGuest', 'ju'] }, say: ['b5_nap_m'], nap: 'dream5' },
-    { id: 'afternoon', on: { after: 'nap', napped: true, quiet: true }, time: 'noon', say: ['b5_after', 'b5_after_m'], exchange: true, open: ['j27', 'j28'] },
+    { id: 'noon', on: { jobs: ['j25a', 'j25b', 'j26'], settled: ['frenchGuest', 'ju'] } },
+    { id: 'afternoon', on: { after: 'noon', wait: 2, quiet: true }, time: 'noon', say: ['b5_after', 'b5_after_m'], exchange: true, open: ['j27', 'j28'] },
     { id: 'cliff', on: { after: 'afternoon', read: true }, say: ['b5_cliff'], open: ['q5cliff'] },
     { id: 'gull', on: { job: 'j28' }, sfx: 'quack', say: ['b5_gull', 'b5_gull_m'], exchange: true, open: ['j29'] },
     { id: 'dusk', on: { jobs: ['j23', 'j24', 'j25a', 'j25b', 'j26', 'j27', 'j28', 'j29'] }, dusk: true },
@@ -134,7 +126,6 @@ export const DAY5 = {
   guestbookFlowers: 'gb5_flowers',
   duskLine: 'b5_porch',
   porch: ['po5_m', 'po5_s'],
-  starLines: { guests: 'st5_guests', flower: 'st5_flower', together: 'st5_together' },
 
   ambient: [
     { id: 'amb5_ju', since: 'j26', reply: 'amb5_ju_s' },
@@ -144,8 +135,6 @@ export const DAY5 = {
   ],
 
   lines: [
-    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
-    line('b5_nap_m', 'M', 'Stand still, boss: siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b5_open', 'S', 'Storm mess everywhere. Branches, leaves!', STORY),
     line('b5_open_m', 'M', 'Branches: mine. Leaves: yours.', STORY),
     line('b5_pier', 'S', 'Driftwood on the beach. A pier!', STORY),
@@ -202,9 +191,6 @@ export const DAY5 = {
     line('p5_stash', 'S', 'Half the seagull\'s loot. Back.', { kind: 'story', ...N }),
     line('gb5_caption', 'S', 'Day 5. We built it better. A pier.', { kind: 'postcard', ...N }),
     line('gb5_flowers', 'S', 'A cyclamen for Stefy', { kind: 'postcard', day: 5 }),
-    line('st5_guests', 'S', 'The French guest and Ju: happy. A star.', REACT),
-    line('st5_flower', 'S', 'A cyclamen in the pines. A star.', REACT),
-    line('st5_together', 'S', 'Both of us at once. A star.', REACT),
     line('b5_porch', 'M', 'Porch bench, by reception? Quiet now.', STORY),
     line('po5_m', 'M', 'Godnat, pusling.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po5_s', 'S', 'We did good today. Don\'t tell anyone I said that.', { kind: 'porch', ...N, tags: ['us'] }),
@@ -215,7 +201,7 @@ export const DAY5 = {
     line('ci_p10', 'S', 'Pitch 10, by the sea.', JOB),
     line('ci_p11', 'S', 'Pitch 11, by the sign.', JOB),
     // H and R with nothing open
-    line('h5_none', 'M', 'Nothing open, boss. Stand still: a nap, then the next job.', WORK),
+    line('h5_none', 'M', 'Nothing open, boss. The next job comes soon.', WORK),
     line('r5_none', 'S', 'Nothing open right now. Later: the beach.', WORK),
     // Hints: Mikkel names the place and the next open step
     line('h5_j23', 'M', '...the storm mess? Branches: E me. Leaves: you sweep.', WORK),
@@ -270,7 +256,6 @@ export const DAY5 = {
     // carrying words
     line('w_carry_beam', 'M', 'Heavy. Wet. Smells like the sea.', WORK),
     line('w_carry_lanternCrates', 'M', 'Clink. Clink. Careful, boss. Glass.', WORK),
-    // Ju's social step
     line('so5_ask', 'ju', 'Game night tonight? I bring the Switch. You in?', { ...GUEST, area: 'lower' }),
     line('so5_sweet', 'S', 'Yes! I crochet us controller cosies.', { ...GUEST, tags: ['sweet'] }),
     line('so5_win', 'S', 'Only if I win.', { ...GUEST, tags: ['mean'] }),

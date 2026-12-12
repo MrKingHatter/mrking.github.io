@@ -39,8 +39,6 @@ export const OBJECTS = [
   { id: 'umbrella', name: 'the bar umbrella', tag: 'place', area: 'bar', at: [44.2, 21.5], size: [14, 24], foot: 6 },
   // The cove
   { id: 'boat', name: 'the rowing boat', tag: 'place', area: 'cove', at: [42.8, 27.6], size: [30, 12], foot: 8 },
-  // The day's hidden flower (stars)
-  { id: 'flower', name: 'a little flower', tag: 'thing', area: 'showers', at: [55.2, 10.3], size: [8, 8], icon: 'Flower', hidden: true, bloom: '#5aaae6' },
   ...LATER,
 ];
 

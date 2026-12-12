@@ -12,18 +12,15 @@ const GUEST = { kind: 'guest', day: 2 };
 
 /** A check-in: hers (Space opens the picture map); him on it is a Danish word mix-up and they walk off (Q fetches them). */
 const checkin = (id, guest, wrongM, more) => ({ id, area: 'reception', guest, need: 'Talk', clue: 'talk', owner: 'S',
-  steps: [{ who: 'S', kind: 'checkin', place: guest, dur: 2 }], wrong: { M: wrongM }, builds: ['pitches'], ...more });
+  steps: [{ who: 'S', kind: 'checkin', place: guest, dur: 2 }], wrong: { M: !!wrongM }, builds: ['pitches'], ...more });
 
 export const DAY2 = {
   day: 2,
   minutes: 7,
-  combo: 1,
   mostOpen: 3,
   flower: 'hibiscus',
   nickname: 'bølle',
   signLetter: 'A',
-  hiddenFlower: 'hibiscus',
-  flowerPick: 'flower2_pick',
   guests: ['joel', 'andri', 'fisherman', 'germanKid', 'dutchWoman'],
   // day 1's people where day 1 left them, and Mikkel already at work (the morning starts by the bell)
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
@@ -60,12 +57,12 @@ export const DAY2 = {
     { id: 'j8', area: 'lower', need: 'Rock', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'sledgehammer', place: 'boulder', dur: 2 },
         { who: 'S', kind: 'use', place: 'letterA', dur: 1, now: true, say: ['j8_pick'], hint: 'h2_j8a', recall: 'r2_j8a' }],
-      wrong: { S: 'hammerSpin' }, builds: ['beach'], hint: 'h2_j8', hintHeld: 'h2_j8_held', recallHeld: 'r2_j8_held',
+      wrong: { S: true }, builds: ['beach'], hint: 'h2_j8', hintHeld: 'h2_j8_held', recallHeld: 'r2_j8_held',
       recall: 'r2_j8', talk: ['t2_j8_1', 't2_j8_2'] },
     // shade for the Dutch couple: the parasol to them, wherever their pitch is; to the fisherman, he keeps it
     { id: 'j9', area: 'lower', guest: 'dutchWoman', need: 'Parasol', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'parasol', place: 'dutchWoman', dur: 1.4 }],
-      wrong: { pairs: [{ thing: 'parasol', place: 'fisherman', disaster: 'parasolFisher' }] }, builds: [],
+      wrong: { pairs: [{ thing: 'parasol', place: 'fisherman' }] }, builds: [],
       hint: 'h2_j9', hintHeld: 'h2_j9_held', recallHeld: 'r2_j9_held', recall: 'r2_j9', talk: ['t2_j9'],
       elsewhere: { M: 'w2_parasol_m' } },
     // Joel's penguin is in the seagull's nest on the rocks: hers to fetch (him at the nest scares the gull: core/day2.js)
@@ -75,15 +72,10 @@ export const DAY2 = {
       elsewhere: { S: 'w2_penguin_s' } },
     // the first flower box: five flowers from the oleander hedge (her Space, into the bag), then the box
     { id: 'j11', area: 'reception', need: 'Flowers', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'use', place: 'flowerBox', dur: 1.2, needs: { flower: 5 } }], wrong: { M: 'hedgePicked' },
+      steps: [{ who: 'S', kind: 'use', place: 'flowerBox', dur: 1.2, needs: { flower: 5 } }], wrong: { M: true },
       builds: ['flowerBox'], hint: 'h2_j11', done: 'j11_done', recall: 'r2_j11', recallLast: 'r2_j11_last', talk: ['t2_j11'] },
   ],
 
-  // Andri's social step (her tree, step 1): she offers to translate; Stefy's thanks in Spanish is the best result
-  social: { id: 'andriSocial', guest: 'andri', after: 'j7b', ask: 'so2_ask',
-    choices: [{ icon: '♥', word: 'sweet', reply: 'so2_sweet', thanks: 'so2_thanks' },
-      { icon: '!', word: 'mean', reply: 'so2_mean', thanks: 'so2_thanks' },
-      { icon: 'ñ', word: 'español', reply: 'so2_es', thanks: 'so2_thanks_es', best: true }] },
 
   beats: [
     // the good-morning race, then the day's word: five bookings, five languages (the word board is new)
@@ -96,9 +88,9 @@ export const DAY2 = {
     { id: 'andriIn', on: { after: 'boulder', wait: 6 }, spawn: ['andri'], say: ['b2_andri', 'b2_both'], open: ['j7b'], keyHint: 'both' },
     { id: 'fisher', on: { job: 'j7b' }, spawn: ['fisherman'], say: ['b2_fisher'], open: ['j7c'] },
     { id: 'cairn', on: { job: 'j8' }, say: ['b2_cairn'] },
-    { id: 'nap', on: { jobs: ['j7c', 'j8'], unless: 'twist' }, say: ['b2_nap_m'], nap: 'dream2' },
+    { id: 'noon', on: { jobs: ['j7c', 'j8'], unless: 'twist' } },
     // the twist: two more guests at once, and the seagull took Joel's penguin
-    { id: 'twist', on: { after: 'nap', napped: true }, time: 'noon', spawn: ['germanKid', 'dutchWoman', 'dutchMan'],
+    { id: 'twist', on: { after: 'noon', wait: 2 }, time: 'noon', spawn: ['germanKid', 'dutchWoman', 'dutchMan'],
       say: ['b2_two', 'b2_penguin', 'b2_penguin_s'], exchange: ['b2_penguin', 'b2_penguin_s'], open: ['j7d', 'j7e', 'j10'] },
     // put under the pines (the shade pitch), "too much sun" contradicts the screen (blind D9-full-04): the needles then
     { id: 'shade', on: { job: 'j7e' }, say: ['b2_shade', 'b2_shade_s'], exchange: true, open: ['j9'],
@@ -142,7 +134,6 @@ export const DAY2 = {
   guestbookFlowers: 'gb2_flowers',
   duskLine: 'b2_porch',
   porch: ['po2_m', 'po2_s'],
-  starLines: { guests: 'st2_guests', flower: 'st2_flower', together: 'st2_together' },
 
   ambient: [
     { id: 'amb2_hum', after: 'boulder' },
@@ -155,8 +146,6 @@ export const DAY2 = {
   ],
 
   lines: [
-    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
-    line('b2_nap_m', 'M', 'Quiet again. Italian rule, boss: siesta. Stand still.', { ...STORY, needed: false, tags: ['sure'] }),
     // the morning race and the day's word
     // 'firstt': her own spelling, on purpose
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { kind: 'story', day: 2, tags: ['joke:first'] }),
@@ -213,9 +202,6 @@ export const DAY2 = {
     line('p2_box', 'S', 'My first flower box.', { kind: 'story', ...N }),
     line('gb2_caption', 'S', 'Day 2. Hibiscus.', { kind: 'postcard', ...N }),
     line('gb2_flowers', 'S', 'A hibiscus for Stefy', { kind: 'postcard', day: 2 }),
-    line('st2_guests', 'S', 'Five happy guests. That\'s a star.', REACT),
-    line('st2_flower', 'S', 'A hibiscus. Hidden for me. A star.', REACT),
-    line('st2_together', 'S', 'Both of us at once. A star. Don\'t brag.', REACT),
     line('b2_porch', 'M', 'Five guests, zero buns. Porch, boss?', STORY),
     line('po2_m', 'M', 'Godnat, bølle.', { kind: 'porch', ...N, tags: ['us', 'joke:bolle'] }),
     // her caps, on purpose
@@ -268,7 +254,6 @@ export const DAY2 = {
     // the sign while the A is in her bag (core/day2.js)
     line('w2_sign_a', 'S', 'Back up, A. Stay there this time.', WORK),
     line('w_carry_parasol', 'M', 'Shade delivery! Mind your heads.', WORK),
-    // Andri's social step (optional)
     line('so2_ask', 'andri', 'I can translate for you. Want help?', { ...GUEST, area: 'lower' }),
     line('so2_sweet', 'S', 'Yes please. You can be my word board.', { ...GUEST, tags: ['sweet'] }),
     line('so2_mean', 'S', 'I have pictures. But you are cuter.', { ...GUEST, tags: ['mean'] }),

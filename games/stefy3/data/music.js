@@ -166,7 +166,7 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true }, echo: { echo: 2, lift: 12 }, bass: { bass: 'bounce' }, harm: { harm: 'arp' }, hat: { hat: 'off' }, kick: { kick: 'two' } },
   }),
-  // The ending, under the credits: the hook slow and warm, the dusk's voices with the dream's echo.
+  // The ending, under the credits: the hook slow and warm, the dusk's voices with a soft echo.
   ending: variant({
     bpm: 80, level: 0.68,
     voices: {
@@ -184,16 +184,7 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true, lift: -12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
   }),
-  // The nap dream: a music box an octave up with its own echo, over a soft floor.
-  dream: variant({
-    bpm: 84, order: ['A'], level: 0.93,
-    voices: {
-      lead: V('sine', 0.18, 0.5, 0.003, 0.2, 0.2, 0.3), echo: V('sine', 0.07, 0.5, 0.003, 0.2, 0.2, 0.3),
-      bass: V('triangle', 0.2, 7.6, 0.05, 0.6, 0.5, 0.4), harm: V('sine', 0.06, 1.6, 0.02, 0.2, 0.5, 0.2),
-    },
-    parts: { lead: { melody: true, lift: 12 }, echo: { echo: 3, lift: 12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
-  }),
 };
 
-/** The music variant for a time of day (the grade's time names); the dream is played by the nap scene. */
+/** The music variant for a time of day (the grade's time names). */
 export const MUSIC_BY_TIME = { morning: 'morning', noon: 'day', dusk: 'dusk', night: 'night', storm: 'storm' };

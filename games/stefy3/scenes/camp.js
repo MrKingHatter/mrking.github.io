@@ -4,13 +4,12 @@ import { CampGame, EDGE_SHOW_S } from '../core/game.js';
 import { LightLayer } from '../core/light.js';
 import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
-import { facingOf, blitInto, pixelOf } from '../gfx/sprites.js';
-import { PALETTE } from '../gfx/palette.js';
+import { facingOf, blitInto } from '../gfx/sprites.js';
 import { drawText, textWidth, LINE_HEIGHT } from '../core/font.js';
 import { boxOf, refName, areaAt, areaName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
-import { clearSave, weekOf, flowersOf } from '../core/save.js';
+import { clearSave, weekOf } from '../core/save.js';
 import { hasDay } from '../data/days/index.js';
 import { readTime } from '../data/pacing.js';
 import { BOX_X, BOX_Y, BOX_W, BOX_H, BOX_PAD, KEYBAR_Y, PORTRAIT_W, PORTRAIT_SCALE, FACE_PX, speakerName, nameInk, boxRows, faceRect } from '../core/linebox.js';
@@ -20,7 +19,7 @@ import { darkNow } from '../core/day6.js';
 
 const T = 16;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
-const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Album', 'Line log', 'Mute', 'New game'];
+const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Line log', 'Mute', 'New game'];
 // the items that lose something: each asks once (Space: yes; any other key: no) before it runs
 const PAUSE_CONFIRM = {
   'New game': {
@@ -33,7 +32,7 @@ const PAUSE_CONFIRM = {
   },
 };
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
-  'Q/Z: undo, forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
+  'Q/Z: forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
 // how long an area's name shows as she walks into it
 const AREA_SHOW_S = 2.5;
@@ -44,8 +43,6 @@ const HINT_NEAR_PX = 130;
 // before one starts (Round 16 pass 2: one began a frame before Mikkel's arrival lines and stayed over them)
 const HUD_TIP_S = 7;
 const HUD_TIP_QUIET_S = 1;
-// the stars chip (top-right): each star by name with its icon, filled once earned
-const STAR_ICONS = [['guests', 'heart'], ['flower', 'flower'], ['together', 'together']];
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
 // the festa's fireworks: [world tile x, y over the cove's water] and [screen x, y in the sky seen from the lookout]
@@ -97,12 +94,6 @@ export class CampScene extends Scene {
   enter(params = {}) {
     const o = this._o;
     const audio = this.world.globals.audio;
-    if (params.resume && this.game) {
-      // back from the nap dream: the same game at the same place, the day's music crossfades back in
-      this._napping = false;
-      this._sound = new CampSound({ audio, sfx: o.sfx, map: this._data.map, zones: this._data.zones });
-      return;
-    }
     this.volume = this.world.globals.volume;
     this._leaving = false;
     // the day's data: one day's camp (the yard), or the day the params ask for (boot.js campData)
@@ -135,7 +126,7 @@ export class CampScene extends Scene {
   exit() {
     this._sound?.stop();
     this._sound = null;
-    if (!this._napping) this.game = null;
+    this.game = null;
   }
 
   _axes() {
@@ -154,17 +145,13 @@ export class CampScene extends Scene {
       up: p('up'), down: p('down'), left: p('left'), right: p('right') });
     g.update(dt, g.modal ? { dx: 0, dy: 0 } : this._axes());
     this._sound?.update(g);
-    if (g.nap.phase === 'dream' && !this._napping) {
-      this._napping = true;
-      this.manager.transitionTo('nap', { game: g, back: this.name });
-    }
     if (g.finished && !this._leaving) {
       this._leaving = true;
       // R on the end card: the same day again from its morning, with the week as it was when the day began
       if (g.replay) this.manager.transitionTo('camp', { day: g.day.day, prev: g.prev, seed: g.seed });
       // a day with a next one built goes on to its morning, carrying what the week built; the last one ends on the title
       else if (hasDay(g.day.day + 1)) this.manager.transitionTo('camp', { day: g.day.day + 1, prev: weekOf(g), seed: g.seed });
-      else if (g.day.ending) this.manager.transitionTo('credits', { album: g.jobs.album.slice(), flowers: flowersOf(g), done: g.day.day });
+      else if (g.day.ending) this.manager.transitionTo('credits', { jar: g.rent?.jarCount?.(g) ?? 0, done: g.day.day });
       else this.manager.transitionTo('title', { done: g.day.day });
     }
   }
@@ -437,16 +424,6 @@ export class CampScene extends Scene {
     const drawables = [];
     for (const o of m.objects.values()) {
       if (!o.visible || o.heldBy) continue;
-      if (o.hidden && !this._o.showHidden) {
-        drawables.push({ y: o.y + o.h, draw: () => {
-          // each hidden flower in its own colour (playtest 2: every one was the same pink dot, the blue tulip too)
-          ctx.fillStyle = shade(o.bloom || '#f0a0c0', time, L, o.x, o.y);
-          ctx.fillRect(tx(o.x + 2), ty(o.y + 3), 3, 3);
-          ctx.fillStyle = shade('#4a8a3a', time, L, o.x, o.y);
-          ctx.fillRect(tx(o.x + 3), ty(o.y + 6), 1, 2);
-        } });
-        continue;
-      }
       const art = objectFrame(o, g);
       if (art && art.bake) continue;
       if (art) {
@@ -510,8 +487,6 @@ export class CampScene extends Scene {
     // the order the actors and the outline were drawn in (read by the dev gate)
     this.drawn = drawables.filter(d => d.id || d.outline).map(d => d.id || 'outline');
     for (const d of drawables) d.draw();
-    // an open disaster's scene piece (its prop or effect) at the actor or the thing it moved
-    for (const d of g.jobs.disasters) this._disasterArt(ctx, g, d, tx, ty);
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
@@ -738,24 +713,6 @@ export class CampScene extends Scene {
     }
     this.bagUp = { key: this._bagNow, x: tx(at.x - Math.floor(w / 2)), y: ty(bottom - h), w, h };
   }
-  /**
-   * The stars chip's flower in the colour of the flower hidden today (playtest 2: it stayed pink while the day's flower was
-   * a blue tulip or a white daisy): its petals recoloured, the centre and stem kept; the plain icon without one.
-   */
-  _flowerIcon(g, base) {
-    const hex = g.m.objects.get(g.day?.hiddenFlower)?.bloom;
-    if (!hex) return base;
-    this._flowerIcons ||= new Map();
-    if (!this._flowerIcons.has(hex)) {
-      const n = parseInt(hex.slice(1), 16);
-      const dark = (((n >> 16) & 255) * 0.7) << 16 | (((n >> 8) & 255) * 0.7) << 8 | ((n & 255) * 0.7);
-      const swap = new Map([[pixelOf(PALETTE.OL_PINK), pixelOf(n)], [pixelOf(PALETTE.OL_DARK), pixelOf(dark)]]);
-      const px = base.px.map(p => swap.get(p) ?? p);
-      this._flowerIcons.set(hex, { ...base, px, data: new Uint8ClampedArray(px.buffer) });
-    }
-    return this._flowerIcons.get(hex);
-  }
-
   /** The tool her step names (`tool`: day 5's broom and shears) in her hand while she works it (audit d5: she swept with empty hands). */
   _tool(ctx, g, s, tx, ty) {
     const tool = s.busy?.kind === 'use' && s.busy.step?.tool;
@@ -768,22 +725,6 @@ export class CampScene extends Scene {
     const sway = Math.round(Math.sin(g.t * 9) * 2);
     const at = this._feet(g, s, false);
     this._sprite(ctx, sp, at.x + side * 7 + (tool === 'broom' ? sway : 0) - ax, at.y - (tool === 'broom' ? 1 : 8 + Math.abs(sway)) - ay, tx, ty);
-  }
-
-  /** A disaster's 'scene:<id>' piece, looped from its start, at its def's actor ('S', 'M') or moved thing / guest id. */
-  _disasterArt(ctx, g, d, tx, ty) {
-    const art = getArt('scene:' + d.id);
-    if (!art?.frames?.length) return;
-    const m = g.m;
-    const actor = art.on === 'S' ? m.stefy : art.on === 'M' ? (m.mikkel.present ? m.mikkel : null) : m.people.get(art.on);
-    const o = actor ? null : m.objects.get(art.on);
-    if (actor ? actor.visible === false : !o || !o.visible || o.heldBy) return;
-    const s = art.frames[Math.floor(Math.max(0, g.t - d.t) * (art.fps || 6)) % art.frames.length];
-    const [ax, ay] = anchorOf(art, s);
-    const feet = actor && this._feet(g, actor, this._prev.get(art.on === 'S' ? 'stefy' : art.on === 'M' ? 'mikkel' : art.on)?.along);
-    const x = actor ? feet.x - ax : Math.round(o.x + o.w / 2) - ax;
-    const y = actor ? feet.y - ay : Math.round(o.y + o.h) - 1 - ay;
-    this._sprite(ctx, s, x, y, tx, ty);
   }
 
   /**
@@ -986,29 +927,8 @@ export class CampScene extends Scene {
     this._facesRight = faces.length ? x + 2 : 0;
     // first-time caption: what the board is
     this._hudTip(ctx, g, 'board', faces.length > 0, 3, 'To do');
-    // stars, and the bag when it holds something (top-right): the three stars by name, each filled once earned
-    const earned = g.starsEarned();
-    const icons = STAR_ICONS.map(([k, ic]) => ({ on: !!earned[k], art: iconArt(ic), ic }));
-    let rx;
-    if (icons.every(i => i.art)) {
-      const sw = 4 + icons.reduce((a, i) => a + i.art.w + 3, 0);
-      rx = 317 - sw;
-      uiBox(ctx, 'bag', rx, 3, sw, 12, COLORS.ui, COLORS.uiDark);
-      let ix = rx + 3;
-      for (const i of icons) {
-        // a star still to earn is drawn faint
-        ctx.globalAlpha = i.on ? 1 : 0.45;
-        if (i.ic === 'flower') ctx.drawImage(spriteCanvas(this._flowerIcon(g, i.art)), ix, 3 + Math.floor((12 - i.art.h) / 2));
-        else drawIcon(ctx, i.ic, ix, 3 + Math.floor((12 - i.art.h) / 2));
-        ctx.globalAlpha = 1;
-        ix += i.art.w + 3;
-      }
-    } else {
-      const starText = `Stars ${g.jobs.starCount()}/3`;
-      rx = 317 - (textWidth(starText) + 6 + (iconArt('star') ? iconArt('star').w + 2 : 0));
-      chip(ctx, rx, 3, starText, COLORS.ui, 'star', 'bag');
-    }
-    this.starsUi = { x: rx, earned };
+    // the bag when it holds something (top-right)
+    let rx = this._notebookLeft ?? 317;
     const held = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
     if (held) {
       const bagText = iconArt('bag') ? held : 'bag: ' + held;
@@ -1023,7 +943,6 @@ export class CampScene extends Scene {
       rx -= textWidth('in hand: ' + name) + 6 + (iconArt(ic) ? iconArt(ic).w + 2 : 0) + 2;
       chip(ctx, rx, 3, 'in hand: ' + name, COLORS.ui, ic, 'bag');
     }
-    this._hudTip(ctx, g, 'stars', this._hudTipDone(g, 'board'), -1, 'Stars: happy guests, a hidden flower, you two busy at once');
     // key bar (bottom): full texts; when that is wider than the view, the short forms (no target name), then two rows
     const items = keybarModel(g, g.targeting.target);
     const MAX_W = 316;
@@ -1057,44 +976,6 @@ export class CampScene extends Scene {
         px = drawText(ctx, ': ' + i.text, px, y + 1, lit ? inkOf('hint').text : ink.text) + 1;
       });
     });
-    // the camera flash and the polaroid
-    const fl = g.flashState;
-    if (fl && g.t - fl.t < 2.5) {
-      const flash = getArt('ui:flash');
-      if (flash?.draw) flash.draw(ctx, 0, 0, 320, 180, g.t - fl.t);
-      else if (g.t - fl.t < 0.12) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, 320, 180);
-      }
-      // the album is a blooper reel: no count of a total (Mikkel, 8 Dec)
-      const text = `${fl.caption} · for the album`;
-      const w = textWidth(text) + 10;
-      // the banner keeps off the bubble and the actors (heads, bodies and feet): it stays on its row while that is free,
-      // else takes the first free one, else the row that covers least
-      const { x: cx, y: cy } = this._camPx(g);
-      const m = g.m;
-      const bodies = [['stefy', m.stefy], m.mikkel.present ? ['mikkel', m.mikkel] : null, ...[...m.people.values()].map(a => [a.id, a])]
-        .filter(e => e && e[1].visible !== false)
-        .map(([id, a]) => {
-          const r = this._actorRect(g, id, a);
-          return { x: r.x - cx, y: r.y - cy, w: r.w, h: r.h };
-        });
-      const bb = this.bubbleBox;
-      // (rows above the key bar's row: the line box's slot and the key bar stay clear)
-      const rows = [44, 28, 60, 76, 92, 108, 124, 20];
-      const covered = (y, x0 = 160 - w / 2) => [...bodies, ...(bb ? [bb] : [])].reduce((n, a) => n + Math.max(0, Math.min(x0 + w, a.x + a.w) - Math.max(x0, a.x)) * Math.max(0, Math.min(y + 14, a.y + a.h) - Math.max(y, a.y)), 0);
-      // every row in the middle first, then nearer either screen edge (a crowd round the mess: blind P2-full d7 festa)
-      const xs = [160 - w / 2, 4, 316 - w, Math.max(4, 80 - w / 2), Math.min(316 - w, 240 - w / 2)];
-      const spots = xs.flatMap(x => rows.map(y => ({ x, y })));
-      const prev = this._flashAt?.fl === fl ? this._flashAt : null;
-      const at = (prev && covered(prev.y, prev.x) === 0 ? prev : null) || spots.find(p => covered(p.y, p.x) === 0)
-        || spots.reduce((b, p) => (covered(p.y, p.x) < covered(b.y, b.x) ? p : b));
-      const by = at.y;
-      const bx = at.x;
-      this._flashAt = { fl, y: by, x: bx };
-      uiBox(ctx, 'polaroid', bx, by, w, 14, '#ffffff', COLORS.uiDark);
-      drawText(ctx, text, bx + 5, by + 2, COLORS.text);
-    }
   }
 
   /**
@@ -1136,35 +1017,6 @@ export class CampScene extends Scene {
     return inkOf(kind);
   }
 
-  /** The day's three stars as [guests, flower, together]. */
-  _starsNow(g) {
-    const s = g.starsEarned();
-    return [s.guests, s.flower, s.together];
-  }
-
-  /** The stars in words: what was found, then what was not; each list wrapped to the space beside the key bar. */
-  _starRows(g, stars) {
-    const names = ['every guest happy', 'the hidden flower', 'you two busy at once'];
-    const found = names.filter((_, i) => stars[i]);
-    const missed = names.filter((_, i) => !stars[i]);
-    if (!missed.length) return ['All three stars today!'];
-    const rows = [];
-    const list = (head, items) => {
-      let row = head;
-      items.forEach((it, i) => {
-        const add = (i ? ', ' : '') + it;
-        if (i && textWidth(row + add) > 224) {
-          rows.push(row + ',');
-          row = '  ' + it;
-        } else row += add;
-      });
-      rows.push(row);
-    };
-    if (found.length) list('Found: ', found);
-    list('Not found: ', missed);
-    return rows;
-  }
-
   _modal(ctx, g) {
     const d = g.dusk;
     if (d.phase === 'book') {
@@ -1172,7 +1024,7 @@ export class CampScene extends Scene {
       const book = getArt('ui:guestbook');
       const e = {
         day: g.day.day, caption: g.lines.get(g.day.guestbook).text,
-        stars: this._starsNow(g),
+        stars: null,
         flower: g.day.flower && g.day.flower !== '-' ? g.day.flower : null,
         flowerTitle: g.day.guestbookFlowers ? g.lines.get(g.day.guestbookFlowers)?.text || null : null,
         sign: g.day.signLetter && g.day.signLetter !== '-' ? g.day.signLetter : null,
@@ -1184,18 +1036,9 @@ export class CampScene extends Scene {
         const ink = this._panel(ctx, 60, 24, 200, 120);
         drawText(ctx, 'Day ' + e.day, 68, 30, ink.text);
         drawText(ctx, e.caption, 68, 46, ink.text);
-        drawText(ctx, e.stars.map(s => (s ? '*' : '.')).join(' '), 68, 62, ink.text);
         if (e.flower) drawText(ctx, (e.flowerTitle ? e.flowerTitle + ': ' : '') + e.flower, 68, 78, ink.text);
         if (e.sign) drawText(ctx, 'the ' + e.sign + ' is back', 68, 94, ink.text);
       }
-      // what each star was for, found or not (Mikkel, 10 Dec: the stars were known only from our chats)
-      const rows = this._starRows(g, e.stars);
-      const sw = Math.max(...rows.map(r => textWidth(r))) + 8;
-      // (rows 9 px apart: with three rows the panel still starts below the book's bottom edge, y 146)
-      const sh = rows.length * 9 + 4;
-      // bottom-left, under the book and clear of the key bar's "Space: close" on the right
-      const ink = this._panel(ctx, 4, 178 - sh, sw, sh);
-      rows.forEach((r, i) => drawText(ctx, r, 8, 180 - sh + i * 9, ink.text));
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
     }
@@ -1205,10 +1048,6 @@ export class CampScene extends Scene {
       ctx.fillRect(0, 0, 320, 180);
       ctx.globalAlpha = k;
       label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 60, '#ffffff');
-      // the stars missed, and a way to go back for them (Mikkel, 10 Dec: "Replay day or continue")
-      const rows = this._starRows(g, this._starsNow(g));
-      const missed = rows.slice(Math.max(0, rows.findIndex(r => r.startsWith('Not found'))));
-      if (rows.some(r => r.startsWith('Not found'))) missed.forEach((r, i) => label(ctx, r.trim(), 160, 72 + i * 10 - (missed.length - 1) * 5, '#ffffff'));
       if (hasDay(g.day.day + 1)) label(ctx, 'Space: on to day ' + (g.day.day + 1), 160, 96, '#ffe9a8');
       else if (g.day.ending) {
         // the last day: the week is over, the credits come next (scenes/credits.js)
@@ -1251,22 +1090,6 @@ export class CampScene extends Scene {
       // what the card is: his Danish name for her tonight, kept (blind d5-1d: "pusling" came unexplained)
       label(ctx, 'his Danish word for you', 160, 88, ink.text);
       label(ctx, 'Space', 160, 102, ink.key);
-    } else if (md.kind === 'social') {
-      // her question stays up with the choices (its bubble lasts only a moment); the panel sits above the actors, who
-      // stand around the middle of the view, so Stefy and Emma stay visible
-      const ask = g.lines.get(md.social.ask);
-      const pk = this._panel(ctx, 70, 28, 180, 44);
-      if (ask) drawText(ctx, `${g.m.people.get(md.social.guest)?.name || 'Guest'}: ${ask.text}`, 76, 34, pk.text);
-      const ink = inkOf('choice');
-      const n = md.social.choices.length;
-      const cw = n > 2 ? 54 : 60;
-      const gap = n > 2 ? 6 : 20;
-      const x0 = 160 - (n * cw + (n - 1) * gap) / 2;
-      md.social.choices.forEach((c, i) => {
-        const x = x0 + i * (cw + gap);
-        uiBox(ctx, 'choice', x, 50, cw, 16, i === md.ix ? '#ffe9a8' : COLORS.ui, COLORS.uiDark);
-        drawText(ctx, `${c.icon} ${c.word}`, x + 5, 53, ink.text);
-      });
     } else if (md.kind === 'pause') {
       this._pause(ctx, g, md);
     } else md.render?.(ctx, g);
@@ -1277,7 +1100,7 @@ export class CampScene extends Scene {
     ctx.fillRect(0, 0, 320, 180);
     const ink = this._panel(ctx, 20, 14, 280, 152, getArt('ui:pause') ? 'pause' : 'panel');
     drawText(ctx, 'Paused', 28, 18, ink.key);
-    // in an open panel (Album, Line log) the note on a key that does nothing there sits on the title row
+    // in an open panel (Line log) the note on a key that does nothing there sits on the title row
     if (md.sub && md.note) drawText(ctx, md.note, 80, 18, ink.text);
     PAUSE_ITEMS.forEach((it, i) => {
       let text = it;
@@ -1297,36 +1120,12 @@ export class CampScene extends Scene {
     });
     // with nothing opened the right panel shows the keys
     const sub = md.sub || 'Controls';
-    const album = sub === 'Album' ? getArt('ui:album') : null;
-    if (album?.draw) {
-      this._albumPage(ctx, g, album);
-      return;
-    }
     const subInk = this._panel(ctx, 130, 32, 164, 130);
     let rows = [];
     if (sub === 'Controls') rows = !md.sub && PAUSE_ITEMS[md.ix] === 'Volume' ? ['Volume', '', 'Left / right: change it', 'M: mute'] : CONTROLS;
-    if (sub === 'Album') rows = g.jobs.album.length ? g.jobs.album.map((a, i) => `${i + 1}. ${a.caption}`) : ['No photos yet.'];
     if (sub === 'Line log') rows = g.bub.log.slice(-11).map(l => `${l.who === 'M' ? 'M' : l.who === 'S' ? 'S' : l.who.slice(0, 1).toUpperCase()}: ${l.text}`);
     if (md.confirm) rows = PAUSE_CONFIRM[md.confirm].ask;
     else if (md.note) rows = [md.note, '', ...rows];
     rows.slice(0, 11).forEach((t, i) => drawText(ctx, clip34(t), 134, 36 + i * 11, md.confirm && i === 0 ? subInk.key : subInk.text));
-  }
-
-  /** The album page: each photo's caption on a polaroid strip held by photo corners, in dark ink (paper). */
-  _albumPage(ctx, g, album) {
-    // the page reaches a little further left than the panel, so its ring margin stays clear of the captions at x 134
-    album.draw(ctx, 124, 30, 170, 134);
-    if (!g.jobs.album.length) {
-      drawText(ctx, 'No photos yet.', 134, 36, COLORS.text);
-      return;
-    }
-    g.jobs.album.slice(0, 11).forEach((a, i) => {
-      const t = clip34(`${i + 1}. ${a.caption}`);
-      const y = 36 + i * 11;
-      const w = Math.min(160, textWidth(t) + 4);
-      uiBox(ctx, 'polaroid', 132, y, w, 10, '#ffffff', COLORS.uiDark);
-      album.corners?.(ctx, 132, y, w, 10);
-      drawText(ctx, t, 134, y, COLORS.text);
-    });
   }
 }

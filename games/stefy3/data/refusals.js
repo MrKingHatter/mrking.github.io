@@ -27,7 +27,6 @@ export const WORK_LINES = [
   line('w_heavy_his', 'M', 'Too heavy for you. I move it, not you.', W),
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),
-  line('w_blocked', 'M', 'Let\'s clean up this mess first, boss.', W),
   // the day's fallbacks (hints.js, daytime.js): nothing open yet, and the porch once the day's jobs are done
   line('h_porch', 'M', '...the porch, boss?', { kind: 'work' }),
   line('h_none', 'M', 'Nothing yet, boss. Something will break soon.', { kind: 'work' }),

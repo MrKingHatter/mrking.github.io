@@ -1,10 +1,9 @@
-/** boot.js - builds the world: input map, the frame and present systems, audio and volume, the scenes (title, the days, the nap dream, the credits, yard) */
+/** boot.js - builds the world: input map, the frame and present systems, audio and volume, the scenes (title, the days, the credits, yard) */
 import { World, SceneManager, InputSystem, AudioSystem } from '../engine.js';
 import { FrameSystem, PresentSystem, VIEW_W, VIEW_H } from './view.js';
 import { Volume } from './volume.js';
 import { TitleScene } from '../scenes/title.js';
 import { CampScene } from '../scenes/camp.js';
-import { NapScene } from '../scenes/nap.js';
 import { CreditsScene } from '../scenes/credits.js';
 import * as MAP from '../data/map.js';
 import { OBJECTS, PEOPLE } from '../data/objects.js';
@@ -142,7 +141,6 @@ export function bootCamp(o) {
   scenes.register(new TitleScene(o.storage));
   scenes.register(new CampScene({ name: 'camp', data: (p) => campData(dayOf(p)), storage: o.storage, makeCanvas, sfx: SFX, onGame }));
   scenes.register(new CampScene({ name: 'yard', data: YARD, storage: null, makeCanvas, sfx: SFX, onGame, features: yardFeatures }));
-  scenes.register(new NapScene());
   scenes.register(new CreditsScene());
   scenes.switchTo(o.startScene || 'title', o.startParams || {});
   return { world, scenes, offscreen };

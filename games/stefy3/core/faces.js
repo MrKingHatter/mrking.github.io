@@ -19,11 +19,11 @@ export function facesModel(g) {
     if (!b) continue;
     const x = b.x + b.w / 2;
     const y = b.y + b.h / 2;
-    const clue = g.day.day <= 2 || g.jobs.clueBack.has(j.id);
+    const clue = true;
     // who does it: the job's owner, else its clue (tall or heavy: his)
     const owner = j.owner || (j.clue === 'up' || j.clue === 'weight' ? 'M' : 'S');
     out.push({ job: j.id, owner, face: j.guest || null, need: j.need, clue: clue ? j.clue : null, wx: x, wy: y,
-      blocked: g.jobs.isBlocked(j), steps: j.steps.map(s => s.done) });
+      steps: j.steps.map(s => s.done) });
     if (out.length >= MAX_FACES) break;
   }
   return out;

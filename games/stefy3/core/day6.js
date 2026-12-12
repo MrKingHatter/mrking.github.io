@@ -204,10 +204,10 @@ function day6Feature() {
       // the towel handed to him: his mess, as the data says (the towel on her face; audit d6: "give towel" was offered,
       // then refused and dropped)
       const j32 = g.jobs.get('j32');
-      if (t?.type === 'mikkel' && s.carrying === 'towel' && j32?.state === 'open' && !g.jobs.isBlocked(j32)) {
+      if (t?.type === 'mikkel' && s.carrying === 'towel' && j32?.state === 'open') {
         dropAt(g, 'towel', s.x, s.y + 4);
-        g.jobs.trigger('towelFace');
-        g.ev('wrong', 'towelFace');
+        g.say('w_his', 'reply', 'S');
+        g.ev('refuse', 'j32');
         return true;
       }
       const not = this._notYours(g, t, 'S');
@@ -301,8 +301,6 @@ function day6Feature() {
     },
 
     keybar(g, t) {
-      // the nap is coming by itself: say so (blind d6-1c: a 15 s wait with no cue); a statement, so carrying does not hide it
-      if (g.nap.phase === 'settle' && !g.m.stefy.busy) return [{ key: 'Wait', text: 'stand still: a short nap comes' }];
       if (g.m.stefy.carrying) return null;
       if (t?.type !== 'obj') {
         // dark and her next place is near but outside his light (it cannot be picked): say how to bring the light

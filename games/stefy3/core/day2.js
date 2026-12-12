@@ -4,7 +4,6 @@ import { gatherFeature } from './gather.js';
 import { nearestWalkable, findPath, offLane } from './nav.js';
 import { standPoint, rebuildMask } from './model.js';
 import { walkMikkel } from './walk.js';
-import { placeThing } from './orders.js';
 
 const T = 16;
 // a follower (Ollie, the Dutch husband) keeps this far behind and beside the guest they came with
@@ -72,9 +71,7 @@ export function openCheckin(g, guest, ci, job, picked, around = false) {
       const s = m.stefy;
       s.busy = { kind: 'talk', job: job.id, until: g.t + (step.dur || 1), key: 'step:' + job.id + ':' + g.t.toFixed(2), step, still: true,
         after: () => toPitch(g, guest, around) };
-      const undo = g.jobs.flushUndo(job.id);
-      if (undo) s.busy.until += g.bub.current?.min || 0;
-      g.say(pitch.say, undo ? 'needed' : 'reply', 'S', null, s.busy.key);
+      g.say(pitch.say, 'reply', 'S', null, s.busy.key);
       g.say(best ? ci.best : ci.ok, 'needed', guest, null, s.busy.key);
       g.sfx('place');
       g.ev('checkin', guest + '>' + pitch.id + (best ? ' best' : ''));
@@ -182,7 +179,7 @@ function day2Feature() {
     },
 
     save(g) {
-      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) }, joelAsked: this.joelAsked, bloomsShown: this.bloomsShown, best: !!g.jobs.socialBest };
+      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) }, joelAsked: this.joelAsked, bloomsShown: this.bloomsShown };
     },
 
     load(g, d) {
@@ -191,7 +188,6 @@ function day2Feature() {
       g.bag = { ...(g.bag || {}), ...(d.bag || {}) };
       this.joelAsked = !!d.joelAsked;
       this.bloomsShown = !!d.bloomsShown;
-      g.jobs.socialBest = !!d.best;
       const m = g.m;
       const SP = g.data.map.SPOTS;
       // the guests where they wait or stay: at their pitch once checked in, else at the desk; Joel at reception while
@@ -265,7 +261,7 @@ function day2Feature() {
       if (t.type === 'person' && g.day.checkins[t.id] && this._waiting(g, t.id)) {
         const ci = g.day.checkins[t.id];
         const job = g.jobs.get(ci.job);
-        if (g.jobs.isBlocked(job) || m.stefy.busy || m.stefy.pose) return false;
+        if (m.stefy.busy || m.stefy.pose) return false;
         this._open(g, t.id, ci, job);
         return true;
       }
@@ -341,8 +337,7 @@ function day2Feature() {
       const m = g.m;
       const k = m.mikkel;
       // him at the gull's nest: the gull drops Pingu in the sea (her job: birds are hers)
-      if (t?.type === 'obj' && t.id === 'penguin' && !k.held && g.jobs.get('j10')?.state === 'open' && !m.objects.get('penguin').heldBy &&
-        !g.jobs.isBlocked(g.jobs.get('j10'))) {
+      if (t?.type === 'obj' && t.id === 'penguin' && !k.held && g.jobs.get('j10')?.state === 'open' && !m.objects.get('penguin').heldBy) {
         g.there();
         k.orderSeq++;
         k.order = { kind: 'scare', phase: 'toNest', t: 0, seq: k.orderSeq, place: t };
@@ -361,36 +356,11 @@ function day2Feature() {
       if (!goal || walkMikkel(g, goal, dt) !== 'moving') {
         k.order = null;
         g.say('w2_scare', 'work', 'M');
-        g.jobs.trigger('penguinSea');
+        g.say(g.refusal(), 'work', 'M');
       }
       return true;
     },
 
-    onDisaster(g, d) {
-      // the parasol given to the fisherman: it stands by him (he keeps it) until Q
-      if (d.id === 'parasolFisher') {
-        const o = g.m.objects.get('parasol');
-        const k = g.m.mikkel;
-        d.inverse.push({ kind: 'thing', id: 'parasol', x: Math.round(k.x - o.w / 2), y: Math.round(k.y - o.h), heldBy: null, visible: true });
-        placeThing(g, 'parasol', { type: 'person', id: 'fisherman' });
-      }
-    },
-
-    onUndo(g, d) {
-      if (d.id === 'parasolFisher') g.m.objects.get('parasol').placed = null;
-      if (d.id === 'penguinSea') g.m.objects.get('penguin').placed = null;
-      // a guest fetched back (Q): who came with them is back beside them too
-      for (const p of g.m.people.values()) {
-        const l = p.follows && g.m.people.get(p.follows);
-        if (!l || !d.inverse.some(i => i.kind === 'guest' && i.id === l.id)) continue;
-        const at = nearestWalkable(g.m.mask, l.x + FOLLOW_DX, l.y + FOLLOW_DY, 24);
-        if (!at) continue;
-        p.x = at.x;
-        p.y = at.y;
-        p.goal = null;
-        p.path = null;
-      }
-    },
 
     onStepDone(g, job, step) {
       if (job.id === 'j8' && step === job.steps[0]) this._sync(g);

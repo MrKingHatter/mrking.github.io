@@ -13,11 +13,10 @@ import { nearestWalkable } from './nav.js';
 import { tentKey } from './pitches.js';
 import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
-import { Beats, Dusk, Nap, timeFade } from './daytime.js';
+import { Beats, Dusk, timeFade } from './daytime.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
-import { DISASTER_LINES, DISASTERS } from '../data/disasters.js';
 import { BUDGET } from '../data/pacing.js';
 import { CAM_BIAS, CAM_SOUTH, KEYBAR_Y, speakerName } from './linebox.js';
 
@@ -41,10 +40,7 @@ const EDGE_PUSH_S = 0.4;
 export const EDGE_SHOW_S = 1.5;
 // night, the walk to the porch bench: it takes the outline this far past her reach
 const PORCH_GIVE_PX = 12;
-// the flower's star line is dropped when it has waited this long behind other lines (sitting 18 W17)
-const STAR_WAIT_S = 6;
-// rooted by his heavy tool, a walk key says why at most this often
-const ROOTED_SAY_S = 5;
+
 
 export class CampGame {
   /**
@@ -63,7 +59,7 @@ export class CampGame {
     this.m = createModel(o.data);
     // a footprint made solid under a body (a tent, the stage) steps it out to open ground
     this.m.afterMask = (before) => stepOutOfSolid(this.m, before);
-    this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, GIST_LINES, REFUSALS, DISASTER_LINES);
+    this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, GIST_LINES, REFUSALS);
     this.bub = new Bubbles(this.lines.byId);
     // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
     // with a thing (w_carry_<thing>) after he set it down
@@ -106,22 +102,13 @@ export class CampGame {
         }
       });
     }
-    // a mess's reaction and why it went wrong end with its undo (jobs.js cancels them); its undo line lives until its
-    // job is done, and the mess's own `moment`
-    const messOf = new Map();
-    const undoOf = new Map();
-    for (const [id, d] of Object.entries(DISASTERS)) {
-      for (const l of [d.react, ...(d.why || []), ...(d.joke === 'chair' ? ['d_chair'] : [])]) messOf.set(l, id);
-      if (d.undo) undoOf.set(d.undo, id);
-    }
     this._doneAt = {};
-    // a done line (or a mess's) is not stale by the clock: it waits its turn, through a nap or a modal
-    this.bub.keeps = (l) => doneLine.has(l.id) || messOf.has(l.id);
-    this.bub.frozen = () => (this.nap.phase !== null && this.nap.phase !== 'settle') || !!this.modal;
-    // the line box is hidden under a modal, the nap, the guest book and the end card; the line up waits for it
+    // a done line is not stale by the clock: it waits its turn, through a modal
+    this.bub.keeps = (l) => doneLine.has(l.id);
+    this.bub.frozen = () => !!this.modal;
+    // the line box is hidden under a modal, the guest book and the end card; the line up waits for it
     this.bub.hold = () => this.bub.frozen() || this.dusk.phase === 'book' || this.dusk.phase === 'end';
     this.bub.nameOf = (who) => speakerName(who, this.m.people);
-    this.bub.blocked = () => this.modal?.kind === 'social';
     // a guest's request dropped unshown (its job already under way) is replaced by the day's short line for it
     // (`instead`), unless that one's own moment is over too or the request was shown after all
     this.bub.instead = (l) => {
@@ -133,17 +120,8 @@ export class CampGame {
     this.bub.spent = (l) => (jobOfLine.has(l.id) && this.m.done.has(jobOfLine.get(l.id))) ||
       (stepsOfLine.has(l.id) && stepsOfLine.get(l.id).every(([id, i]) => !!this.jobs.get(id)?.steps[i]?.done));
     this.bub.over = (l, item) => {
-      const m = this.m;
       if (this.bub.spent(l)) return true;
       if (this.momentOver(this.day.moments?.[l.id])) return true;
-      if (messOf.has(l.id)) {
-        const d = DISASTERS[messOf.get(l.id)];
-        return this.momentOver(d.moment);
-      }
-      if (undoOf.has(l.id)) {
-        const d = DISASTERS[undoOf.get(l.id)];
-        return m.done.has(d.job) || this.momentOver(d.moment);
-      }
       if (doneLine.has(l.id)) {
         const at = this._doneAt[doneLine.get(l.id)];
         if (at === undefined) return false;
@@ -158,14 +136,12 @@ export class CampGame {
     this.keyHints = new KeyHints();
     this.beats = new Beats(this.day);
     this.dusk = new Dusk(this.day);
-    this.nap = new Nap();
     this.features = o.features || [];
     this.touched = new Set();
     this.time = this.day.startTime || 'noon';
     this.timeFrom = null;
     this.timeAt = null;
     this.modal = null;
-    this.flashState = null;
     this.glow = null;
     this.thereAt = null;
     this.refusedAt = null;
@@ -196,8 +172,8 @@ export class CampGame {
     for (const f of this.features) f.init?.(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
-    // a hidden flower of another day only looks (blind P2-full-16/20: day 3's basil was picked and ordered on day 5)
-    for (const x of this.m.objects.values()) if (x.hidden && x.id !== this.day.hiddenFlower) x.carry = false;
+    // a flower of the old hidden-flower hunt only looks (the hunt is cut)
+    for (const x of this.m.objects.values()) if (x.hidden) x.carry = false;
     this._syncTents();
     this._camTo(s.x, s.y, true);
   }
@@ -253,8 +229,7 @@ export class CampGame {
     // guest chatter and other ambient lines wait for no one: dropped while either of them works on a job
     const k = this.m.mikkel;
     const ambient = kind === 'chatter' || kind === 'overheard' || kind === 'walktalk';
-    const lineKind = typeof id === 'string' ? this.lines.get(id)?.kind : id?.kind;
-    if (ambient && (k.order || this.m.stefy.busy) && lineKind !== 'disaster') return false;
+    if (ambient && (k.order || this.m.stefy.busy)) return false;
     return this.bub.say(id, kind, speaker, at, conv);
   }
 
@@ -359,12 +334,6 @@ export class CampGame {
     this._sfx(name);
   }
 
-  flash(caption, n) {
-    this.flashState = { caption, n, t: this.t };
-    this.sfx('flash');
-    this.keyHints.show('q');
-  }
-
   onScreen(p) {
     const c = this.cam;
     return p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h;
@@ -423,26 +392,12 @@ export class CampGame {
     for (const f of this.features) f.onJobDone?.(this, job);
   }
 
-  onUndo(d) {
-    if (d.id === 'wrapped') this.keyHints.show('e');
-    for (const f of this.features) f.onUndo?.(this, d);
-  }
-
-  onDisaster(d) {
-    for (const f of this.features) f.onDisaster?.(this, d);
-  }
-
   onStepDone(job, step) {
     for (const f of this.features) f.onStepDone?.(this, job, step);
   }
 
-  /** The two of them worked at once (a combo): the day's "both at once" key hint counts it as a use. */
-  onCombo() {
-    this.keyHints.use('both');
-  }
-
   /**
-   * The days before this one (save.js weekOf): what they did and built, where their things stand, the album; the day's
+   * The days before this one (save.js weekOf): what they did and built, where their things stand; the day's
    * `cast` back where they stay, Mikkel already at work beside her, and the keys they taught stay taught.
    */
   _applyPrev(p) {
@@ -460,7 +415,6 @@ export class CampGame {
     }
     // a place shown from a job done on a day before stands from the morning (the shade pine at pitch 9, from j8)
     for (const o of m.objects.values()) if (o.tag === 'place' && o.from && m.done.has(o.from)) o.visible = true;
-    this.jobs.album = [...(p.album || [])];
     const SP = this.data.map.SPOTS;
     for (const [who, spot] of Object.entries(this.day.cast || {})) {
       const q = m.people.get(who);
@@ -539,11 +493,10 @@ export class CampGame {
   finishDay(replay = false) {
     this.finished = true;
     this.replay = replay;
-    this.jobs.pendingUndo = [];
     this.ev('finished');
   }
 
-  /** Non-job Space on a place: the toys, the sit spot, the porch, Emma's social step, the guests' chatter. */
+  /** Non-job Space on a place: the toys, the sit spot, the porch, the guests' chatter. */
   special(target) {
     const m = this.m;
     if (areaAt(m, m.stefy.x, m.stefy.y) === 'reception' && target.type === 'obj') this.touched.add(target.id);
@@ -599,17 +552,6 @@ export class CampGame {
     }
     if (target.type === 'mikkel' && !m.stefy.carrying && this.hints.talk(this)) return true;
     if (target.type === 'person') {
-      const social = this.day.social;
-      // the guest book has judged the day: from the dusk on her talk is a chat, no more a star (playtest 2: Emma's heart came
-      // after the book)
-      if (social && target.id === social.guest && m.done.has(social.after) && !this.jobs.socialDone && !this.dusk.phase) {
-        this.modal = { kind: 'social', ix: 0, social };
-        // the panel shows the question itself; it only goes to the line log
-        const ask = this.lines.get(social.ask);
-        if (ask) this.bub.log.push({ id: ask.id, who: ask.who, text: ask.text });
-        this.ev('social-open');
-        return true;
-      }
       const chat = this.pool(target.id, target.id);
       if (chat) {
         this.say(chat, 'reply', target.id);
@@ -684,21 +626,6 @@ export class CampGame {
 
   _modalInput(inp) {
     const md = this.modal;
-    if (md.kind === 'social') {
-      const n = md.social.choices.length;
-      if (inp.left || inp.up) md.ix = (md.ix + n - 1) % n;
-      if (inp.right || inp.down) md.ix = (md.ix + 1) % n;
-      if (inp.space) {
-        const c = md.social.choices[md.ix];
-        this.modal = null;
-        this.jobs.socialDone = true;
-        if (c.best) this.jobs.socialBest = true;
-        this.say(c.reply, 'reply', 'S', null, 'social');
-        this.say(c.thanks || 'so_thanks', 'needed', md.social.guest, null, 'social');
-        this.ev('social', c.word);
-      } else if (inp.esc) this.openPause();
-      return;
-    }
     if (md.kind === 'box' || md.kind === 'card') {
       if (inp.esc) this.openPause();
       else if (inp.space) this.dusk.key(this, 'space');
@@ -728,16 +655,9 @@ export class CampGame {
       if ((axes.dx || axes.dy) && s.sit) {
         standUp(this.m);
       }
-      // the last moment a walk key was held (the nap waits for her to stand still, even pushed against a wall)
+      // the last moment a walk key was held
       if (axes.dx || axes.dy) this.walkKeyAt = this.t;
-      // his heavy tool in her hands (the sledgehammer's spin) roots her to the spot until Q puts it down; a walk key says
-      // so in a line, with the key (playtest 3: she walked about swinging it)
-      const rooted = this.jobs.heldTool('S');
-      if (rooted && (axes.dx || axes.dy) && this.t - (this._rootedSaidAt ?? -Infinity) > ROOTED_SAY_S) {
-        this._rootedSaidAt = this.t;
-        this.say('w_heavy_hold', 'needed', 'S');
-      }
-      moved = rooted ? 0 : walkStefy(this.m, axes.dx, axes.dy, dt);
+      moved = walkStefy(this.m, axes.dx, axes.dy, dt);
       if (moved > 0 && !this._wasMoving) this.keyHints.use('move');
       this._wasMoving = moved > 0;
       // pressing into a barrier that is still up: a short hint, once
@@ -768,9 +688,6 @@ export class CampGame {
     if (!this.modal && !this.dusk.active) makeRoom(this, dt, axes.dx, axes.dy, moved);
     this._followOwners();
     this._syncTents();
-    this.jobs.update(dt);
-    this._starLine();
-    this._starSay();
     this.beats.update(this);
     // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
     if (this.keyHints.active.has('r')) {
@@ -780,7 +697,6 @@ export class CampGame {
     this._keyHintsUnderWay();
     // a hint waits while a story or needed line is up or waiting (Round 16), and shows once the bubbles are quiet
     this.keyHints.tick(dt, !this.bub.talking);
-    this.nap.update(this, dt);
     this.dusk.update(this, dt);
     const lf = this.features.find(f => f.limit);
     this.targeting.update(this.m, dt, lf ? (ref, b) => lf.limit(this, ref, b) : null, this._wantedPlaces());
@@ -788,49 +704,11 @@ export class CampGame {
     if (this.targeting.target?.id === 'letterC') this.keyHints.show('space');
     const paused = s.sit || !!this.modal || this.dusk.active || !!s.busy;
     this.hints.update(this, dt, paused);
-    this._ambient(dt, paused || !!this.m.mikkel.order || this.nap.phase !== null);
+    this._ambient(dt, paused || !!this.m.mikkel.order);
     if (this.jobs.progressT === this.t) this.hints.reset();
     this.walktalk.update(this, dt, moved);
     this.bub.update(dt, moved);
     this._camera(dt);
-  }
-
-  /** The first star earned in the day: she says what it was for, once (the day's `starLines`; Round 16). */
-  _starLine() {
-    const lines = this.day.starLines;
-    if (!lines) return;
-    const now = this.starsEarned();
-    // a day loaded with stars already earned (a save) does not say it again
-    if (!this._starsSeen) {
-      this._starsSeen = now;
-      this._starSaid = Object.values(now).some(Boolean);
-      return;
-    }
-    const first = Object.keys(now).find(k => now[k] && !this._starsSeen[k]);
-    this._starsSeen = now;
-    if (!first || this._starSaid) return;
-    this._starSaid = true;
-    // the flower's star waiting behind other lines is dropped once she has moved on from the pick (sitting 18 W17)
-    if (first === 'flower') this._starDue = { id: lines[first], t: this.t };
-    else this.say(lines[first], 'work', 'S');
-  }
-
-  _starSay() {
-    const due = this._starDue;
-    if (!due) return;
-    if (this.t - due.t > STAR_WAIT_S) this._starDue = null;
-    else if (!this.bub.current) {
-      this._starDue = null;
-      this.say(due.id, 'work', 'S');
-    }
-  }
-
-  /** The day's three stars by name: happy guests, the hidden flower, the two of them working at once. */
-  starsEarned() {
-    // fixed once the guest book has shown them: the porch and the end card say the book's verdict
-    if (this.dusk?.stars) return this.dusk.stars;
-    const st = this.jobs.stars;
-    return { guests: this.jobs.guestsHappy(), flower: !!st.flower, together: st.combo >= this.day.combo };
   }
 
   /**
@@ -968,8 +846,6 @@ export class CampGame {
         this.beats.firedAt[b] = 0;
         continue;
       }
-      // a nap the save did not see through replays
-      if (beat.nap && !d.napped) continue;
       this.beats.fired.add(b);
       this.beats.firedAt[b] = 0;
       for (const w of beat.spawn || []) this.spawn(w);
@@ -1011,22 +887,6 @@ export class CampGame {
       if (!t.carry) o.carry = false;
       o.placed = t.placed;
     }
-    this.nap.done = !!d.napped;
-    this.jobs.album = d.album || [];
-    this.jobs.stars = { happy: false, flower: !!d.stars?.flower, combo: d.stars?.combo || 0 };
-    this.jobs.socialDone = !!d.social;
-    this.jobs.tries = d.tries || {};
-    this.lines.pos = d.pools || {};
-    // an open disaster is undone on load: its things go back
-    for (const dd of d.disasters || []) {
-      for (const inv of dd.inverse) {
-        if (inv.kind !== 'thing') continue;
-        const o = m.objects.get(inv.id);
-        o.x = inv.x;
-        o.y = inv.y;
-        o.visible = inv.visible;
-      }
-    }
     for (const p of m.people.values()) {
       if (!p.visible) continue;
       // the days after day 1 put their cast where the day says (a reload put Emma back by the pine on day 2 on)
@@ -1057,7 +917,7 @@ export class CampGame {
     const parts = [this.day.day, [...this.beats.fired].join(','), this.jobs.list.map(j => j.state + j.steps.map(s => +s.done).join('')).join('|'),
       [...m.objects.values()].filter(o => o.tag === 'thing').map(o => `${o.id}@${Math.round(o.x)},${Math.round(o.y)},${+o.visible}`).join(';'),
       `S${Math.round(m.stefy.x)},${Math.round(m.stefy.y)}`, `M${Math.round(m.mikkel.x)},${Math.round(m.mikkel.y)}`,
-      this.jobs.album.map(a => a.id).join(','), this.jobs.stars.combo, +this.jobs.stars.flower, this.rng.state];
+      this.rng.state];
     let h = 2166136261;
     for (const ch of parts.join('#')) {
       h ^= ch.charCodeAt(0);

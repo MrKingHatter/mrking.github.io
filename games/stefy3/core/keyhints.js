@@ -21,7 +21,7 @@ export const KEY_HINTS = {
   r: { text: 'R: what was the job?', on: 'S', uses: 1, ttl: 25 },
   talk: { text: 'Space: talk to Mikkel', on: 'M', uses: 1 },
   // day 2's new things, gone after two uses (plan 8.2c): a check-in on the picture map (the chip moves on to the next
-  // waiting guest, core/day2.js), and the two of them at work at once (a use = a combo)
+  // waiting guest, core/day2.js), and the two of them at work at once
   checkin: { text: 'Space: check in', on: 'joel', uses: 2 },
   // a check-in off the guest's picture: they can be moved (blind D9-full-03/04: the move was never shown)
   movePitch: { text: 'Wrong pitch? Space on them: move', on: 'S', uses: 1, ttl: 25 },

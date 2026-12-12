@@ -13,7 +13,6 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 4 });
 export const DAY4 = {
   day: 4,
   minutes: 8,
-  combo: 1,
   // the storm day may have four problems open at once (plan 2.3, faces row)
   mostOpen: 4,
   flower: 'daisy',
@@ -22,10 +21,8 @@ export const DAY4 = {
   // The fallen letters are tomorrow's job (their lines say so, the dusk pan says so); the day closes without them.
   // Known open item: the sign loses M, P, G and E here (not N): day 5's job 27 gathers M, P, G; the E waits in day 6's shed.
   signLetter: '-',
-  hiddenFlower: 'daisy',
   noneHint: 'h4_none',
   noneRecall: 'r4_none',
-  flowerPick: 'flower4_pick',
   guests: ['liiv'],
   // Emma keeps behind her tent in the storm: the strip in front of it is Mikkel's way to the lighthouse rock
   cast: { emma: 'emmaBack', cyclist: 'cyclistPitch' },
@@ -47,44 +44,39 @@ export const DAY4 = {
     // the nest: she carries it, he lifts her to the pine (E with the nest at the pine); him alone wobbles the eggs
     { id: 'j17', area: 'upper', need: 'Nest', clue: 'weight', owner: 'T',
       steps: [{ who: 'S', kind: 'pair', thing: 'birdNest', place: 'pine', lift: true }],
-      wrong: { M: 'eggsWobble' }, builds: [], done: 'j17_done', hint: 'h4_j17', recall: 'r4_j17', recallHeld: 'r4_j17_held', talk: ['t4_j17'] },
+      wrong: { M: true }, builds: [], done: 'j17_done', hint: 'h4_j17', recall: 'r4_j17', recallHeld: 'r4_j17_held', talk: ['t4_j17'] },
     // Liiv (with brambuska and Charmie) checks in: hers; him at the desk is barked into a bush
     { id: 'j18', area: 'reception', guest: 'liiv', need: 'Talk', clue: 'talk', owner: 'S',
-      steps: [{ who: 'S', kind: 'checkin', place: 'liiv', dur: 2 }], wrong: { M: 'inBush' }, builds: ['pitches4'],
+      steps: [{ who: 'S', kind: 'checkin', place: 'liiv', dur: 2 }], wrong: { M: true }, builds: ['pitches4'],
       hint: 'h4_j18', recall: 'r4_j18', talk: ['t4_j18'] },
     // the tents in the wind: per tent he holds (E), she pegs (Space); her holding one lifts her off (core/day4.js)
     { id: 'j19', area: 'lower', need: 'Tent', clue: 'hand', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stormTentA', hold: true, hint: 'h4_j19a' },
         { who: 'M', kind: 'use', place: 'stormTentB', hold: true, hint: 'h4_j19b' }],
-      wrong: { S: 'blownAway' }, builds: [], done: 'j19_done', hint: 'h4_j19', recall: 'r4_j19', talk: ['t4_j19'] },
+      wrong: { S: true }, builds: [], done: 'j19_done', hint: 'h4_j19', recall: 'r4_j19', talk: ['t4_j19'] },
     // Charmie and the thunder: her pillow; him with it hides under it himself
     { id: 'j20', area: 'lower', guest: 'liiv', need: 'pillow', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'pair', thing: 'pillow', place: 'charmie' }], wrong: { M: 'underPillow' }, builds: [], done: 'j20_done',
+      steps: [{ who: 'S', kind: 'pair', thing: 'pillow', place: 'charmie' }], wrong: { M: true }, builds: [], done: 'j20_done',
       hint: 'h4_j20', hintHeld: 'h4_j20_held', recall: 'r4_j20', recallHeld: 'r4_j20_held', talk: ['t4_j20'] },
     // the power is out: his lamp on the rock by the cove (he is the lighthouse); her there is too short to be seen
     { id: 'j21', area: 'cove', need: 'Lamp', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'pair', thing: 'stormLamp', place: 'lighthouseRock', dur: 1.5 }], wrong: { S: 'tooShort' }, builds: ['lighthouse'],
+      steps: [{ who: 'M', kind: 'pair', thing: 'stormLamp', place: 'lighthouseRock', dur: 1.5 }], wrong: { S: true }, builds: ['lighthouse'],
       hint: 'h4_j21', hintHeld: 'h4_j21_held', recall: 'r4_j21', recallHeld: 'r4_j21_held', talk: ['t4_j21'] },
     // her flytrap and the rose into reception (either first: core/day4.js); him at it brings the cactus
     { id: 'j22', area: 'reception', need: 'flytrap', clue: 'hand', owner: 'S', anyOrder: true,
       steps: [{ who: 'S', kind: 'pair', thing: 'flytrap', place: 'shelf', hint: 'h4_j22f' },
         { who: 'S', kind: 'pair', thing: 'rose', place: 'shelf', hint: 'h4_j22r', recall: 'r4_j22r' }],
-      wrong: { M: 'cactus' }, builds: ['roseVase'], done: 'j22_done', hint: 'h4_j22', hintHeld: 'h4_j22_held', recall: 'r4_j22', recallHeld: 'r4_j22_held',
+      wrong: { M: true }, builds: ['roseVase'], done: 'j22_done', hint: 'h4_j22', hintHeld: 'h4_j22_held', recall: 'r4_j22', recallHeld: 'r4_j22_held',
       talk: ['t4_j22'] },
   ],
 
-  // Liiv's social step (brambuska and Liiv's tree): TwitchCon next year; "No money no party" is the best answer
-  social: { id: 'liivSocial', guest: 'liiv', after: 'j18', ask: 'so4_ask',
-    choices: [{ icon: '♥', word: 'sweet', reply: 'so4_sweet', thanks: 'so4_thanks' },
-      { icon: '!', word: 'no money', reply: 'so4_money', thanks: 'so4_thanks_money', best: true },
-      { icon: '?', word: 'plain', reply: 'so4_plain', thanks: 'so4_thanks' }] },
 
   beats: [
     { id: 'morning', on: { start: true }, say: ['b4_open', 'b4_open_m'], exchange: true, open: ['j17'] },
     { id: 'guests', on: { job: 'j17' }, spawn: ['liiv', 'brambuska', 'charmie'], say: ['b4_guests', 'b4_guests_s'], exchange: true, open: ['j18'] },
-    { id: 'nap', on: { job: 'j18', settled: ['liiv', 'brambuska', 'charmie'] }, say: ['b4_nap_m'], nap: 'dream4' },
+    { id: 'noon', on: { job: 'j18', settled: ['liiv', 'brambuska', 'charmie'] } },
     // the twist: the storm (core/day4.js starts the wind and the rain on this beat)
-    { id: 'storm', on: { after: 'nap', napped: true, quiet: true }, time: 'storm', say: ['b4_storm', 'b4_storm_m'], exchange: true, open: ['j19'] },
+    { id: 'storm', on: { after: 'noon', wait: 2, quiet: true }, time: 'storm', say: ['b4_storm', 'b4_storm_m'], exchange: true, open: ['j19'] },
     { id: 'thunder', on: { job: 'j19' }, sfx: 'splash', say: ['b4_thunder', 'b4_dark'], open: ['j20', 'j21'] },
     { id: 'plants', on: { after: 'thunder', read: true }, say: ['b4_plants'], open: ['j22'] },
     // the lost R seeded (Mikkel 8 Dec): his lamp lit by the cove, the seagull flies off over it with something red (core/day4.js draws it)
@@ -120,7 +112,6 @@ export const DAY4 = {
   guestbookFlowers: 'gb4_flowers',
   duskLine: 'b4_porch',
   porch: ['po4_m', 'po4_s'],
-  starLines: { guests: 'st4_guests', flower: 'st4_flower', together: 'st4_together' },
 
   ambient: [
     // rain lines wait for the storm (audit d4: "Just rain" in the sunny morning)
@@ -131,8 +122,6 @@ export const DAY4 = {
   ],
 
   lines: [
-    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
-    line('b4_nap_m', 'M', 'Liiv is settled. Stand still, boss: a short siesta.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b4_open', 'S', 'Wind in the night. A nest fell out of the pine!', STORY),
     line('b4_open_m', 'M', 'Too high for you, boss. You carry it, I lift you.', STORY),
     line('b4_guests', 'liiv', 'Hi! Liiv, brambuska, and Charmie. A pitch, please?', STORY),
@@ -166,9 +155,6 @@ export const DAY4 = {
     line('p4_drift', 'S', 'Driftwood on the beach. Tomorrow, maybe.', { kind: 'story', ...N }),
     line('gb4_caption', 'S', 'Day 4. The storm. A rose.', { kind: 'postcard', ...N }),
     line('gb4_flowers', 'S', 'A daisy for Stefy', { kind: 'postcard', day: 4 }),
-    line('st4_guests', 'S', 'Liiv, brambuska, Charmie: all dry. A star.', REACT),
-    line('st4_flower', 'S', 'A daisy in the rain. A star.', REACT),
-    line('st4_together', 'S', 'Both of us at once, in a storm. A star.', REACT),
     line('b4_porch', 'M', 'No power. I lit a candle on the porch, boss.', STORY),
     line('po4_m', 'M', 'Godnat, solstråle.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po4_s', 'S', 'Is raining, silly.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
@@ -219,7 +205,6 @@ export const DAY4 = {
     line('w_carry_pillow', 'M', 'A pillow. Soft. I want one too.', WORK),
     line('w_carry_birdNest', 'M', 'Eggs. Careful. Careful. Careful.', WORK),
     line('w_carry_flytrap', 'M', 'It is looking at me. Hungry.', WORK),
-    // Liiv's social step
     line('so4_ask', 'liiv', 'TwitchCon next year? Come with us?', { ...GUEST, area: 'lower' }),
     line('so4_sweet', 'S', 'Yes! I crochet us all a badge.', { ...GUEST, tags: ['sweet'] }),
     line('so4_money', 'S', 'No money no party.', { ...GUEST, tags: ['mean'] }),

@@ -13,7 +13,6 @@ const DAY_ROWS = {
     ['oleander', { area: 'oleander', since: 'j2' }, 'S', 'Oleander. Pink. Pretty. Poison. Like me.', 'M', 'Pretty, yes. Poison, a little. Okay.'],
     ['upper', { area: 'upper', since: 'j1' }, 'S', 'Pines, pine needles, pine nuts. Free snacks.'],
     ['gate', { area: 'gate', since: 'j2' }, 'S', 'Hello road. Nobody yet. Be patient.', 'M', 'Patient, boss. I\'m very patient. Ask the road.'],
-    ['nap', { after: 'nap' }, 'S', 'Siesta over. I dreamt of dinosaurs. They were polite.'],
     ['shower', { since: 'j6' }, 'cyclist', 'La doccia funziona! Il capo è un genio.', 'S', 'Genio? Grazie. But the staff fixed it. Shh.'],
   ],
   2: [

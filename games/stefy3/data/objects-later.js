@@ -82,7 +82,7 @@ export const LATER = [
   place('shadePine', 'the pines', 'lower', [22.7, 25.0], [22, 30], { from: 'j8' }),
   ...[32.4, 33.1, 33.8, 34.5, 35.2].map((x, i) => thing('bloom' + (i + 1), 'an oleander flower', 'oleander', [x, 18.05], [6, 6],
     { icon: 'Flower', gather: 'flower', pool: 'bloom', ...D2 })),
-  thing('hibiscus', 'a hibiscus', 'beach', [2.2, 33.6], [8, 8], { icon: 'Flower', hidden: true, bloom: '#ce6242', ...D2 }),
+  thing('hibiscus', 'a hibiscus', 'beach', [2.2, 33.6], [8, 8], { icon: 'Flower', carry: false, bloom: '#ce6242', ...D2 }),
   // day 3's new things and places (core/day3.js shows them by the day's state)
   thing('stools', 'the bar stools', 'bar', [37.4, 22.5], [24, 12], { icon: 'Stool', his: true, ...D3 }),
   thing('plates', 'the plates', 'bar', [36.6, 19.6], [8, 6], { icon: 'Plate', ...D3 }),
@@ -91,7 +91,7 @@ export const LATER = [
   ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', pool: 'plank', ...D3 })),
   place('letterI', 'something shiny', 'upper', [18.9, 17], [8, 10], { foot: 0, icon: 'I', ...D3 }),
   place('jam', 'the jam table', 'bar', [40.6, 24.2], [14, 10], { foot: 0, icon: 'Wasp', ...D3 }),
-  thing('basil', 'a basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', hidden: true, bloom: '#6a963e', ...D3 }),
+  thing('basil', 'a basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', carry: false, bloom: '#6a963e', ...D3 }),
   // day 4's things and places (core/day4.js shows them by the day's state)
   thing('birdNest', 'the bird\'s nest', 'upper', [18.4, 13.5], [10, 8], { icon: 'nest', ...D4 }),
   thing('pillow', 'the pillow', 'reception', [41.4, 9.7], [10, 6], { icon: 'pillow', ...D4 }),
@@ -112,14 +112,14 @@ export const LATER = [
   place('driftwood', 'the driftwood', 'beach', [8.6, 33.2], [30, 10], { foot: 0, ...D4 }),
   ...[[15.0, 12.2], [30.4, 14.6], [38.6, 23.2], [47.6, 14.4]].map(([x, y], i) => place('mess' + (i + 1), i % 2 ? 'storm leaves' : 'a storm branch', 'upper', [x, y], [16, 8],
     { foot: 0, ...D4 })),
-  thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', hidden: true, bloom: '#faf8f0', ...D4 }),
+  thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', carry: false, bloom: '#faf8f0', ...D4 }),
   // day 5's things and places (core/day5.js shows them by the day's state)
   thing('beam', 'the driftwood beam', 'beach', [11.6, 32.6], [28, 8], { icon: 'driftwood', big: true, ...D5 }),
   thing('lanternCrates', 'the lantern crates', 'beach', [3.6, 31.4], [30, 18], { icon: 'crate', big: true, ...D5 }),
   place('bramble', 'the bramble', 'upper', [14.1, 6.0], [26, 16], { foot: 0, icon: 'Flower', ...D5 }),
   place('cliffRocks', 'the rocks on the path', 'upper', [12.6, 7.3], [26, 14], { foot: 0, icon: 'Rock', ...D5 }),
   place('cliffSteps', 'the cliff steps', 'cliff', [10.4, 2.2], [30, 44], { foot: 0, ...D5 }),
-  thing('cyclamen', 'a little cyclamen', 'wood', [3.6, 16.6], [6, 6], { icon: 'Flower', hidden: true, bloom: '#ec76a6', ...D5 }),  // 9 Stream, bridge and the pine wood
+  thing('cyclamen', 'a little cyclamen', 'wood', [3.6, 16.6], [6, 6], { icon: 'Flower', carry: false, bloom: '#ec76a6', ...D5 }),  // 9 Stream, bridge and the pine wood
   place('stream', 'the stream', 'stream', [7, 10], [20, 60]),
   place('bridge', 'the bridge', 'stream', [6, 14], [48, 32], { icon: 'Bridge', ...D3 }),
   place('mushrooms', 'the mushrooms', 'wood', [2.4, 18], [10, 8]),
@@ -127,7 +127,7 @@ export const LATER = [
   place('nest', 'the bird\'s nest', 'wood', [3.2, 9], [10, 8]),
   // 10 Cliff
   place('lookoutBench', 'the lookout bench', 'cliff', [3.4, 1.4], [48, 26], { foot: 6, sit: true, sitKey: 'lookout', ...D5 }),
-  thing('moonflower', 'a moonflower', 'wood', [3.0, 14.2], [6, 6], { icon: 'Flower', hidden: true, bloom: '#eeeed8', ...D6 }),
+  thing('moonflower', 'a moonflower', 'wood', [3.0, 14.2], [6, 6], { icon: 'Flower', carry: false, bloom: '#eeeed8', ...D6 }),
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
   // day 6's things and places (core/day6.js shows them by the day's state)
   place('torchStand', 'the torch', 'reception', [35.0, 6.6], [8, 12], { icon: 'torch', ...D6 }),
@@ -146,5 +146,5 @@ export const LATER = [
   thing('cake', 'the cake', 'bar', [37.4, 24.2], [16, 14], { icon: 'cake', big: true, ...D7 }),
   // on the sand below the lighthouse rock, a tile up from the waterline (audit d7: it stood on the water)
   place('fireworks', 'the fireworks', 'cove', [37.3, 28.1], [12, 10], { icon: 'firework', ...D7 }),
-  thing('forgetmenot', 'a forget-me-not', 'cliff', [8.4, 2.4], [6, 6], { icon: 'Flower', hidden: true, bloom: '#8cc4e6', ...D7 }),
+  thing('forgetmenot', 'a forget-me-not', 'cliff', [8.4, 2.4], [6, 6], { icon: 'Flower', carry: false, bloom: '#8cc4e6', ...D7 }),
 ];

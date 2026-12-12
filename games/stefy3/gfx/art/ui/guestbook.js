@@ -1,6 +1,6 @@
 /** guestbook.js - the dusk guest book: an open book (cover, two pages, gutter, ribbon) and the day's entry written in it */
-// The left page is the entry as a guest writes it: the date heading, the caption in ink on faint rules, the stars
-// (earned gold, not earned an outline) each with a tiny drawn icon for what it is for. The right page holds the day's
+// The left page is the entry as a guest writes it: the date heading, the caption in ink on faint rules.
+// The right page holds the day's
 // pressed flower under its heading ("Flowers for Stefy", underlined by hand) and a small sketch of the sign with its
 // letter back.
 // Nothing is drawn across the gutter; the ribbon hangs from the top edge over the spine.
@@ -68,33 +68,6 @@ export function book(ctx, x, y, w, h) {
   px(ctx, mid + 1, y + 1 + rl, P.OL_DARK, 1, 1);
 }
 
-const STAR = [
-  '....O....',
-  '...OFO...',
-  'OOOFFFOOO',
-  'OFFFFFFFO',
-  '.OFFFFFO.',
-  '..OFFFO..',
-  '.OFFOFFO.',
-  '.OFO.OFO.',
-  '.OO...OO.',
-];
-
-/** What each star is for, as a tiny drawn icon: the guests (a heart), the hidden flower, the two together. */
-const MEANINGS = [
-  ['.U.U.', 'UUUUU', 'UUUUQ', '.UUQ.', '..Q..'],
-  ['.U.U.', 'UUFUU', '.UQU.', '..2..', '.22..'],
-  ['.k...k.', 'kkk.kkk', '.kkkkk.', '.k...k.', 'k.k.k.k'],
-];
-const MEANING_KEYS = { U: P.OL_PINK, Q: P.OL_DARK, F: P.GOLD, '2': P.G3, k: INK };
-
-function star(ctx, x, y, earned) {
-  if (earned) {
-    grid(ctx, STAR, x, y, { O: P.GOLD_D, F: P.GOLD });
-    px(ctx, x + 4, y + 2, P.BULB);
-  } else grid(ctx, STAR, x, y, { O: P.P2 });
-}
-
 /** A long narrow leaf from (x, y) in direction (dx, dy), len pixels, with its midrib. */
 function leaf(ctx, x, y, dx, dy, len) {
   const l = Math.hypot(dx, dy);
@@ -132,8 +105,8 @@ function tape(ctx, x, y, w, lean) {
   px(ctx, x, y, P.ST1, 1, 4);
 }
 
-/** Pressed flowers by the day's flower id, drawn flat around (cx, cy) in about 40 x 48. */
-const PRESSED = {
+/** Pressed flowers by the day's flower id, drawn flat around (cx, cy) in about 40 x 48 (the jar and the held rent use them too). */
+export const PRESSED = {
   oleander(ctx, cx, cy) {
     px(ctx, cx, cy - 6, P.G3, 1, 26);
     px(ctx, cx + 1, cy + 4, P.G3, 1, 16);
@@ -274,7 +247,7 @@ function signSketch(ctx, x, y, letter) {
 }
 
 /**
- * The day's entry on a book drawn at (x, y, w, h). e: { day, caption, stars: [guests, flower, together] (booleans),
+ * The day's entry on a book drawn at (x, y, w, h). e: { day, caption,
  * flower: the pressed flower's id or null, flowerTitle: the flower page's heading or null, sign: the sign's letter or null }.
  */
 export function entry(ctx, x, y, w, h, e) {
@@ -289,13 +262,6 @@ export function entry(ctx, x, y, w, h, e) {
   const first = L.y + 22;
   for (let i = 0; i < MAX_CAPTION_LINES + 1; i++) px(ctx, L.x + 4, first + i * RULE_GAP + LINE_HEIGHT - 1, RULE, L.w - 8, 1);
   lines.forEach((line, i) => drawText(ctx, line, lx, first + i * RULE_GAP, ink));
-  // the stars, each with its tiny meaning beside it
-  const sy = L.y + L.h - 18;
-  e.stars.forEach((on, i) => {
-    const sx = lx + i * Math.floor(tw / 3);
-    star(ctx, sx, sy, on);
-    grid(ctx, MEANINGS[i], sx + 11, sy + 4, on ? MEANING_KEYS : { ...MEANING_KEYS, U: P.P2, Q: P.P2, F: P.P2, '2': P.P2, k: P.P2 });
-  });
   // the right page: the heading over the pressed flower taped below it, the sign sketch at the foot; blank paper when
   // there is none
   const rc = R.x + Math.floor(R.w / 2);

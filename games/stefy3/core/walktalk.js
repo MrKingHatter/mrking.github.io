@@ -51,12 +51,12 @@ export class WalkTalk {
     this.run = d.run || 0;
   }
 
-  /** A quiet moment for a line: nothing up, no hint, modal, nap, dusk, order or work, and no beat just fired. */
+  /** A quiet moment for a line: nothing up, no hint, modal, dusk, order or work, and no beat just fired. */
   _quiet(g) {
     const m = g.m;
     const s = m.stefy;
     const k = m.mikkel;
-    if (g.finished || g.modal || g.nap.phase !== null || g.dusk.phase || g.dusk.active) return false;
+    if (g.finished || g.modal || g.dusk.phase || g.dusk.active) return false;
     if (g.bub.busy || g.keyHints.active.size > 0) return false;
     if (g.bub.records.filter(r => r.start > g.t - 60).length > BUDGET.newBubblesPer60s - 3) return false;
     if (s.sit || s.busy || s.pose || k.order || k.pending) return false;

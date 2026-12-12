@@ -80,14 +80,13 @@ function day5Feature() {
     },
 
     save(g) {
-      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) }, best: !!g.jobs.socialBest };
+      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) } };
     },
 
     load(g, d) {
       if (!d) return;
       g.checkins = { ...(d.checkins || {}) };
       g.bag = { ...(g.bag || {}), ...(d.bag || {}) };
-      g.jobs.socialBest = !!d.best;
       this._sync(g);
     },
 
@@ -180,7 +179,6 @@ function day5Feature() {
         g.say('w5_down', 'reply', 'S');
         return false;
       }
-      if (g.jobs.isBlocked(job)) return false;
       const o = m.objects.get(id);
       const pier = m.objects.get('pier');
       o.heldBy = null;
@@ -207,18 +205,11 @@ function day5Feature() {
     onSpace(g, t) {
       const m = g.m;
       const s = m.stefy;
-      // Ju's social panel asked for while a needed line is up or waiting opens right after it
-      const so = g.day.social;
-      if (t?.type === 'person' && t.id === so.guest && m.done.has(so.after) && !g.jobs.socialDone && g.bub.talking) {
-        this.socialWait = t;
-        g.ev('social-wait');
-        return true;
-      }
       // a waiting guest: the picture map (the check-in is hers)
       if (t?.type === 'person' && g.day.checkins[t.id] && isWaiting(g, t.id)) {
         const ci = g.day.checkins[t.id];
         const job = g.jobs.get(ci.job);
-        if (g.jobs.isBlocked(job) || s.busy || s.pose) return false;
+        if (s.busy || s.pose) return false;
         openCheckin(g, t.id, ci, job, () => this._sync(g), true);
         return true;
       }
@@ -226,10 +217,6 @@ function day5Feature() {
       const any = this._anyStep(g, this._mFor(g, t));
       if (any) {
         const { job, step } = any;
-        if (g.jobs.isBlocked(job)) {
-          g.say('w_blocked', 'reply', 'M');
-          return true;
-        }
         if (step.who !== 'S' || any.early) {
           g.say(any.early ? 'w5_sign_wait' : step.place === 'sign' ? 'w5_sign_high' : job.notYours.S, 'reply', 'S');
           return true;
@@ -260,10 +247,6 @@ function day5Feature() {
       const any = this._anyStep(g, t);
       if (any) {
         const { job, step } = any;
-        if (g.jobs.isBlocked(job)) {
-          g.say('w_blocked', 'reply', 'M');
-          return true;
-        }
         if (any.early) {
           g.say('w5_sign_wait', 'reply', 'S');
           return true;
@@ -336,21 +319,9 @@ function day5Feature() {
       drawStashR(ctx, g, tx, ty);
     },
 
-    onUndo(g, d) {
-      // the boss fight he ended badly can be fought again once the feathers are undone
-      if (d.id !== 'gullBoss') return;
-      const f = g.features.find(x => x.id === 'fight');
-      if (!f) return;
-      Object.assign(f, { state: 'idle', t: 0, stamps: 0, blocked: false, knocks: 0, offered: false, declined: false, spot: null, diveBlocked: false });
-    },
 
     update(g) {
       walkWithGuests(g);
-      if (this.socialWait && !g.bub.talking && !g.modal && !g.dusk.phase) {
-        const t = this.socialWait;
-        this.socialWait = null;
-        g.special(t);
-      }
       this._sync(g);
       // the check-in key hint stands over the French guest while she waits at the desk; the carry's over the thing to carry
       const h = g.keyHints.active.get('checkin');

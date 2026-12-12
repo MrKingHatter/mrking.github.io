@@ -18,8 +18,6 @@ const RAIN_N = 70;
 const RAIN_DUSK_N = 34;
 const LIGHTNING_S = 9;
 const FLASH_S = 0.034;
-// his things in a mess (the nest held up alone, the pillow, the cactus instead of the flytrap) go down by him on the undo
-const CARRIED_MESS = { eggsWobble: ['birdNest'], underPillow: ['pillow'], cactus: ['flytrap', 'rose'] };
 // what day 3 left out that day 4 does not show
 const HIDE_D3 = ['guanciale', 'rope', 'letterI', 'fallenPine'];
 const LETTERS = ['fallenM', 'fallenP', 'fallenG'];
@@ -79,14 +77,13 @@ function day4Feature() {
     },
 
     save(g) {
-      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) }, best: !!g.jobs.socialBest };
+      return { checkins: { ...g.checkins }, bag: { ...(g.bag || {}) } };
     },
 
     load(g, d) {
       if (!d) return;
       g.checkins = { ...(d.checkins || {}) };
       g.bag = { ...(g.bag || {}), ...(d.bag || {}) };
-      g.jobs.socialBest = !!d.best;
       this._sync(g);
     },
 
@@ -182,18 +179,11 @@ function day4Feature() {
 
     onSpace(g, t) {
       const m = g.m;
-      // Liiv's social panel asked for while a needed line is up or waiting (the storm's exchange) opens right after it
-      const so = g.day.social;
-      if (t?.type === 'person' && t.id === so.guest && m.done.has(so.after) && !g.jobs.socialDone && g.bub.talking) {
-        this.socialWait = t;
-        g.ev('social-wait');
-        return true;
-      }
       // a waiting guest: the picture map (the check-in is hers)
       if (t?.type === 'person' && g.day.checkins[t.id] && isWaiting(g, t.id)) {
         const ci = g.day.checkins[t.id];
         const job = g.jobs.get(ci.job);
-        if (g.jobs.isBlocked(job) || m.stefy.busy || m.stefy.pose) return false;
+        if (m.stefy.busy || m.stefy.pose) return false;
         openCheckin(g, t.id, ci, job, () => this._sync(g), true);
         return true;
       }
@@ -204,11 +194,6 @@ function day4Feature() {
         return true;
       }
       if (tent && this._tentOpen(g, tent) && !m.stefy.carrying) {
-        const j = g.jobs.get('j19');
-        if (g.jobs.isBlocked(j)) {
-          g.say('w_blocked', 'reply', 'M');
-          return true;
-        }
         if (this.holding === tent) {
           this._peg(g, tent);
           return true;
@@ -221,8 +206,8 @@ function day4Feature() {
           return true;
         }
         this.warnedAt = undefined;
-        g.jobs.trigger('blownAway');
-        g.ev('wrong', 'blownAway');
+        g.say('w4_holdwarn', 'reply', 'S');
+        g.ev('refuse', 'j19');
         return true;
       }
       if (tent && !this._storm(g)) {
@@ -235,10 +220,6 @@ function day4Feature() {
       const shelfB = boxOf(m, { type: 'obj', id: 'shelf' });
       const nearShelf = shelfB && distToBox(m.stefy.x, m.stefy.y, shelfB) <= SHELF_REACH && t?.type !== 'person' && t?.type !== 'mikkel';
       if (j22?.state === 'open' && (c === 'flytrap' || c === 'rose') && (t?.type === 'obj' && t.id === 'shelf' || nearShelf)) {
-        if (g.jobs.isBlocked(j22)) {
-          g.say('w_blocked', 'reply', 'M');
-          return true;
-        }
         const step = j22.steps.find(s => s.thing === c && !s.done);
         if (!step) return false;
         const shelf = m.objects.get('shelf');
@@ -276,10 +257,6 @@ function day4Feature() {
       const k = m.mikkel;
       const tent = this._tentRef(t);
       if (!tent || !this._tentOpen(g, tent)) return false;
-      if (g.jobs.isBlocked(g.jobs.get('j19'))) {
-        g.say('w_blocked', 'reply', 'M');
-        return true;
-      }
       if (this.holding === tent || (k.order?.kind === 'hold' && k.order.tent === tent)) return true;
       clearHeld(g);
       if (k.carrying) dropAt(g, k.carrying, k.x, k.y);
@@ -345,18 +322,6 @@ function day4Feature() {
       return true;
     },
 
-    onDisaster(g, d) {
-      // the nest, the pillow or the flytrap he carried into the mess is set down where it goes back from
-      const id = (CARRIED_MESS[d.id] || []).find(x => g.m.objects.get(x)?.heldBy === 'M');
-      if (id) d.carried = id;
-    },
-
-    onUndo(g, d) {
-      const id = d.carried;
-      const o = id && g.m.objects.get(id);
-      const k = g.m.mikkel;
-      if (o?.heldBy === 'M') dropAt(g, id, k.x + 10, k.y + 4);
-    },
 
     onJobDone(g, job) {
       if (job.id === 'j18') {
@@ -428,11 +393,6 @@ function day4Feature() {
       // lightning: two frames at a safe brightness, at most one in LIGHTNING_S, only while the storm blows (before dusk)
       this.flash = this._storm(g) && !g.dusk.phase && !g.modal && (g.t % LIGHTNING_S) < FLASH_S;
       walkWithGuests(g);
-      if (this.socialWait && !g.bub.talking && !g.modal && !g.dusk.phase) {
-        const t = this.socialWait;
-        this.socialWait = null;
-        g.special(t);
-      }
       this._sync(g);
       // the check-in key hint stands over Liiv while she waits at the desk
       const h = g.keyHints.active.get('checkin');

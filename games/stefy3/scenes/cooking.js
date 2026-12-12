@@ -76,9 +76,6 @@ export function cookingFeature(opts = {}) {
     plated: false,
     // the card explains itself the first time it is open; after that only its goal line stays
     taught: false,
-    onUndo(g, d) {
-      if (d.id === o.scrambledId) this.inPan.delete('eggs');
-    },
     /**
      * All five in the pan is the dish, whatever came last: an ingredient or the heat (playtest 2: five in with the heat
      * back on, then heat off, did nothing and the day stuck). Eggs are only in the pan when they went in off the heat.
@@ -97,10 +94,6 @@ export function cookingFeature(opts = {}) {
       if (!t || t.id !== o.stove || this.plated || o.ready?.(g) === false) return false;
       // what she carries to the stove goes on it as a put (playtest 2: only Mikkel could put the guanciale on the stove)
       if (g.m.stefy.carrying && g.jobs.evaluate('S', g.m.stefy.carrying, t).type !== 'none') return false;
-      if (g.jobs.isBlocked(g.jobs.get(o.job))) {
-        g.say('w_blocked', 'reply', 'M');
-        return true;
-      }
       const self = this;
       g.ev('card-open');
       g.modal = {
@@ -130,8 +123,8 @@ export function cookingFeature(opts = {}) {
           self.inPan.add(slot.id);
           g.sfx('place');
           if (slot.id === 'eggs' && !self.panOff) {
-            g.modal = null;
-            g.jobs.trigger(o.scrambledId);
+            self.inPan.delete('eggs');
+            g.say(o.waitLine, 'reply', 'S');
             return;
           }
           self._plate(g, this);

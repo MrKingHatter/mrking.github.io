@@ -53,7 +53,6 @@ const MARKS = [
 export const DAY7 = {
   day: 7,
   minutes: 10,
-  combo: 1,
   mostOpen: 3,
   // the guest book's last page: the week's seven pressed flowers together (gfx/art/ui/guestbook.js `seven`)
   flower: 'seven',
@@ -61,10 +60,8 @@ export const DAY7 = {
   nickname: 'Mus',
   // the last letter, the R, comes back out of the seagull's stash (job 39); the dusk pan lights the whole sign
   signLetter: '-',
-  hiddenFlower: 'forgetmenot',
   noneHint: 'h7_none',
   noneRecall: 'r7_none',
-  flowerPick: 'flower7_pick',
   guests: [],
   // Emma behind her tent: the sand in front of it is the way to his fireworks (d7 gate: the two of them squeezed past her)
   cast: { emma: 'emmaFesta', cyclist: 'cyclistPitch' },
@@ -95,28 +92,28 @@ export const DAY7 = {
     { id: 'j37', area: 'bar', need: 'pot', clue: 'hand', owner: 'T',
       steps: [{ who: 'S', kind: 'use', place: 'stove', dur: 3, say: ['j37_cook'], hint: 'h7_j37c', recall: 'r7_j37c' },
         { who: 'M', kind: 'pair', thing: 'festaPot', place: 'festaTable', dur: 1, hint: 'h7_j37t', recall: 'r7_j37t' }],
-      wrong: { M: 'festaCream' }, builds: ['festaDinner'], done: 'j37_done', hint: 'h7_j37', recall: 'r7_j37', talk: ['t7_j37'] },
+      wrong: { M: true }, builds: ['festaDinner'], done: 'j37_done', hint: 'h7_j37', recall: 'r7_j37', talk: ['t7_j37'] },
     // the cake: too big for one, carried together (day 5's carry), wobbling, to the festa table
     { id: 'j38', area: 'bar', need: 'cake', clue: 'weight', owner: 'T',
       steps: [{ who: 'S', kind: 'carry', thing: 'cake', place: 'festaTable', hint: 'h7_j38c', recall: 'r7_j38c' }],
       wrong: {}, builds: ['cakeUp'], done: 'j38_done', hint: 'h7_j38', recall: 'r7_j38', talk: ['t7_j38'] },
     // the seagull rematch: her stamps and his block (the fight); its whole stash goes back, with the sign's R
     { id: 'j39', area: 'beach', need: 'seagull', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'use', place: 'gullNest', dur: 0.5 }], wrong: { M: 'gullBoss7' }, builds: ['stashBack', 'signR'], done: 'j39_done',
+      steps: [{ who: 'S', kind: 'use', place: 'gullNest', dur: 0.5 }], wrong: { M: true }, builds: ['stashBack', 'signR'], done: 'j39_done',
       hint: 'h7_j39', recall: 'r7_j39', talk: ['t7_j39'] },
     // Charmie and the fireworks: he lights them (E), the bangs scare her, the pillow is hers to bring (him: under it, again)
     { id: 'j40', area: 'cove', need: 'pillow', clue: 'hand', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'fireworks', dur: 1.5, hint: 'h7_j40f', recall: 'r7_j40f' },
         { who: 'S', kind: 'pair', thing: 'pillow', place: 'charmie', hint: 'h7_j40p', recall: 'r7_j40p' }],
-      wrong: { M: 'pillowAgain' }, notYours: { S: 'w7_fire_s' }, builds: ['fireworksUp'], done: 'j40_done',
+      wrong: { M: true }, notYours: { S: 'w7_fire_s' }, builds: ['fireworksUp'], done: 'j40_done',
       hint: 'h7_j40', hintHeld: 'h7_j40_held', recall: 'r7_j40', recallHeld: 'r7_j40_held', talk: ['t7_j40'] },
   ],
 
   beats: [
     { id: 'morning', on: { start: true }, say: ['b7_open', 'b7_open_m'], exchange: true, open: ['j36a', 'j36', 'j37'] },
     { id: 'cake', on: { jobs: ['j36', 'j37'], quiet: true }, say: ['b7_cake', 'b7_cake_m'], exchange: true, open: ['j38'], keyHint: 'eCarry' },
-    { id: 'nap', on: { jobs: ['j36a', 'j36', 'j37', 'j38'] }, say: ['b7_nap_m'], nap: 'dream7' },
-    { id: 'gull', on: { after: 'nap', napped: true, quiet: true }, sfx: 'quack', say: ['b7_gull', 'b7_gull_2'], exchange: true, open: ['j39'] },
+    { id: 'noon', on: { jobs: ['j36a', 'j36', 'j37', 'j38'] } },
+    { id: 'gull', on: { after: 'noon', wait: 2, quiet: true }, sfx: 'quack', say: ['b7_gull', 'b7_gull_2'], exchange: true, open: ['j39'] },
     // the festa: the evening comes, everyone is at their spot, the music; then his fireworks
     { id: 'festa', on: { job: 'j39' }, time: 'dusk', festa: true, say: ['b7_festa', 'b7_festa_m'], exchange: true, open: ['j40'] },
     { id: 'dusk', on: { jobs: ['j36a', 'j36', 'j37', 'j38', 'j39', 'j40'] }, dusk: true },
@@ -150,7 +147,6 @@ export const DAY7 = {
   duskLine: 'b7_porch',
   // the ending on the lookout bench: the tulip for him, the camp's first season, the seventh godnat, her goodbye as its reply
   porch: ['po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_m', 'po7_6'],
-  starLines: { guests: 'st7_guests', flower: 'st7_flower', together: 'st7_together' },
 
   ambient: [
     { id: 'amb7_music', since: 'j36' },
@@ -165,7 +161,6 @@ export const DAY7 = {
     line('b7_open_m', 'M', 'Planks and lights: me. Flowers and cooking: you.', STORY),
     line('b7_cake', 'S', 'Stage and dinner done. Now the cake! It\'s huge.', STORY),
     line('b7_cake_m', 'M', 'Too big for one. We carry it together: E.', STORY),
-    line('b7_nap_m', 'M', 'Stand still, boss. One last nap before the party.', STORY),
     line('b7_gull', 'S', 'The seagull. On its nest. With everything.', STORY),
     line('b7_gull_2', 'S', 'Rematch. I stamp, Mikkel blocks. Then: banned.', STORY),
     line('b7_festa', 'S', 'Festa! The music, the lights, everyone.', STORY),
@@ -213,9 +208,6 @@ export const DAY7 = {
     line('p7_lookout', 'S', 'And the lookout bench. Waiting for us.', { kind: 'story', ...N }),
     line('gb7_caption', 'S', 'Day 7. The festa. Everyone came back.', { kind: 'postcard', ...N }),
     line('gb7_flowers', 'S', 'Seven flowers for Stefy', { kind: 'postcard', day: 7 }),
-    line('st7_guests', 'S', 'Every guest at the festa. A star.', REACT),
-    line('st7_flower', 'S', 'A forget-me-not. Very subtle. A star.', REACT),
-    line('st7_together', 'S', 'Lights and dinner at once. A star.', REACT),
     line('b7_porch', 'M', 'The lookout bench, boss? Up the cliff steps.', STORY),
     line('po7_1', 'M', 'The sign is lit. Every letter. Your camp.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po7_2', 'S', 'Here. The blue tulip from the bar. A flower for you.', { kind: 'porch', ...N, tags: ['us', 'joke:tulip'] }),
@@ -225,8 +217,8 @@ export const DAY7 = {
     line('po7_m', 'M', 'Godnat, Mus.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po7_6', 'S', 'You\'re still fired. See u next summer.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
     // H and R with nothing open
-    line('h7_none', 'M', 'Nothing open, boss. Stand still: a nap, then the bird.', WORK),
-    line('r7_none', 'S', 'Nothing open. A nap, then the seagull. Then festa.', WORK),
+    line('h7_none', 'M', 'Nothing open, boss. The bird next.', WORK),
+    line('r7_none', 'S', 'Nothing open. The seagull, then festa.', WORK),
     // Hints: Mikkel names the place and the next open step
     line('h7_j36a', 'M', '...the cliff path, above the pitches? Rocks: me.', WORK),
     line('h7_j36ar', 'M', '...the rocks on the cliff path? E: I lift them.', WORK),

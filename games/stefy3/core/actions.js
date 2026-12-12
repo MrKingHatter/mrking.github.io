@@ -1,4 +1,4 @@
-/** actions.js - Stefy's Space: pick up, put on, talk, use, sit, ring, and her wrong tries on his jobs and things (gate 2 §1) */
+/** actions.js - Stefy's Space: pick up, put on, talk, use, sit, ring, and the refusals for his jobs and things (gate 2 §1) */
 import { refName, rebuildMask, boxOf, distToBox } from './model.js';
 import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
@@ -66,26 +66,7 @@ export function pressSpace(g, target) {
         return true;
       }
       if (o.heavy) {
-        // his tool for an open job: her try with it is that job's mess, where the tool lies
-        const mess = g.jobs.toolMess(o.id);
-        if (mess === 'blocked') g.say('w_blocked', 'reply', 'M');
-        else if (mess) {
-          g.jobs.trigger(mess);
-          g.ev('wrong', mess);
-        } else g.say('w_heavy', 'reply', 'S');
-        return true;
-      }
-      if (o.hidden && target.id === g.day.hiddenFlower) {
-        o.visible = false;
-        g.jobs.stars.flower = true;
-        // the first hidden flower of the week: her blue tulip, said for sure in place of the pick line (the same length: the
-        // day's reading pace holds); it goes in the bar vase (core/game.js)
-        const first = !m.built.has('tulipFound') && !!g.lines.get('flower_tulip');
-        m.built.add('tulipFound');
-        const tulip = g.day.day === 1 ? 'flower_tulip' : 'flower_tulip_n';
-        g.say(first ? tulip : g.day.flowerPick || 'flower_pick', 'reply', 'S');
-        g.ev('flower');
-        g.sfx('pickup');
+        g.say('w_heavy', 'reply', 'S');
         return true;
       }
       if (s.carrying) dropAt(g, s.carrying, s.x, s.y + 6);
@@ -120,11 +101,7 @@ export function pressSpace(g, target) {
     if (step.kind === 'talk' || step.kind === 'use') {
       s.busy = { kind: step.kind, job: out.job.id, until: g.t + (step.dur || 1), key: 'step:' + out.job.id + ':' + g.t.toFixed(2),
         step, still: true };
-      // an undo reply still waiting for this job goes first; her step's lines then queue behind it
-      const undo = g.jobs.flushUndo(out.job.id);
-      // the talk waits out that reply too, so its own exchange is said whole ("Grazie mille!" not cut by the done line)
-      if (undo) s.busy.until += g.bub.current?.min || 0;
-      for (const id of step.say || []) g.say(id, id === step.say[0] && !undo ? 'reply' : 'needed', g.lineWho(id), null, s.busy.key);
+      for (const id of step.say || []) g.say(id, id === step.say[0] ? 'reply' : 'needed', g.lineWho(id), null, s.busy.key);
       g.ev('step', out.job.id);
       return true;
     }
@@ -135,13 +112,9 @@ export function pressSpace(g, target) {
     g.ev('step', out.job.id);
     return true;
   }
-  if (out.type === 'disaster') {
-    g.jobs.trigger(out.disaster);
-    g.ev('wrong', out.disaster);
-    return true;
-  }
-  if (out.type === 'blocked') {
-    g.say('w_blocked', 'reply', 'M');
+  if (out.type === 'refuse') {
+    g.say(out.line, 'reply', g.lineWho(out.line));
+    g.ev('refuse', out.job.id);
     return true;
   }
   if (g.special?.(target)) return true;
@@ -173,7 +146,7 @@ export function pressSpace(g, target) {
     g.ev('look', id);
     return true;
   }
-  // a hidden flower of another day: a look of its own when it has no pool line (never a silent press)
+  // a flower that only grows there: a look of its own when it has no pool line (never a silent press)
   if (target.type === 'obj' && m.objects.get(target.id)?.hidden) {
     g.say(makeLine(`w_look_${target.id}`, 'S', `${cap(refName(m, target))}. It stays where it grows.`, { kind: 'refusal' }), 'reply', 'S');
     g.ev('look', id);

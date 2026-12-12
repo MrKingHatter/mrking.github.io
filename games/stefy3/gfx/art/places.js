@@ -157,7 +157,7 @@ const BLOOM = (() => {
 function registerDay3(registerArt) {
   // blank until she writes it (j12's second step: playtest 2 saw nothing change), her NO CREAM, or his CREAM in his mess
   registerArt('obj:menuboard', { frames: [makeMenuBoard('blank'), makeMenuBoard('her'), makeMenuBoard('his')], bake: true,
-    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'creamMenu') ? 2 : g.jobs.get('j12')?.steps[1]?.done || g.m.built.has('bar') ? 1 : 0) });
+    frame: (g) => (g.jobs.get('j12')?.steps[1]?.done || g.m.built.has('bar') ? 1 : 0) });
   registerArt('obj:stove', { frames: [makeStove()] });
   registerArt('obj:pizzaOven', { frames: [makeOven(false), makeOven(true)], bake: true, frame: (g) => (g.m.done.has('j14') ? 1 : 0) });
   registerArt('obj:guanciale', { frames: [makeGuanciale()] });
@@ -192,7 +192,7 @@ function registerDay4(registerArt) {
 function registerDay5(registerArt) {
   // posts; his wobbly mess; built; her planks laid and not yet nailed (audit d5: the planks changed nothing on screen)
   registerArt('obj:pier', { frames: [makePierPosts(), makePier(true), makePier(false), makePier(false, true)], bake: true,
-    frame: (g) => (g.jobs.disasters.some((d) => d.id === 'pierWobbly') ? 1 : g.m.built.has('pier') ? 2 : g.jobs.get('j24')?.steps[1]?.done ? 3 : 0) });
+    frame: (g) => (g.m.built.has('pier') ? 2 : g.jobs.get('j24')?.steps[1]?.done ? 3 : 0) });
   registerArt('obj:beam', { frames: [makeBeam()] });
   // the tool in her hands while she works a step that names one (data: a step's `tool`; scenes/camp.js)
   registerArt('obj:toolBroom', { frames: [makeBroom()] });

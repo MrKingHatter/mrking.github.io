@@ -4,7 +4,7 @@
  * are said there too, but only while their speaker is in view. A line lives while its moment does (the game's `over`
  * / `obsolete`): it closes the moment that ends, and a waiting one whose moment passed is dropped, never shown late. Lines
  * said together (an opener and its reply) share a `conv`: they show in order, and when one is dropped or cut the rest go
- * with it. Under a modal, a nap or the day's end card the box is hidden and the line's clock stands still.
+ * with it. Under a modal or the day's end card the box is hidden and the line's clock stands still.
  */
 import { readTime, typeTime, PRIORITY, BUDGET, TYPE_CPS } from '../data/pacing.js';
 import { BOX_ROWS, boxRows, heardNear } from './linebox.js';
@@ -43,8 +43,8 @@ export class Bubbles {
     // (line) => its moment is over for good (its job got done)
     this.inView = null;
     this.over = null;
-    // set by the game: (line) => a done line, never stale by the clock; () => a nap or modal is up; () => the box is
-    // hidden (a modal, a nap, the guest book or the end card): the line up waits unread, nothing new comes up
+    // set by the game: (line) => a done line, never stale by the clock; () => a modal is up; () => the box is
+    // hidden (a modal, the guest book or the end card): the line up waits unread, nothing new comes up
     this.keeps = null;
     this.frozen = null;
     this.hold = null;
@@ -110,7 +110,7 @@ export class Bubbles {
     if (kind === 'reply') {
       // her press while needed lines still wait (or cutting one short): she acts faster than she reads
       const cur = this.current;
-      // a needed or done line just shown is read first: her reply comes once it has had HOLD_S (not in a nap or modal)
+      // a needed or done line just shown is read first: her reply comes once it has had HOLD_S (not in a modal)
       if (cur && cur.kind === 'needed' && !cur.reshow && this.t - cur.start < holdOf(cur) && !this.frozen?.()) {
         this.held = item;
         return true;
@@ -335,7 +335,7 @@ export class Bubbles {
     if (this.current) this.current.full = true;
   }
 
-  /** The box is hidden (a modal, a nap, the end card) over the line up, unless it is her own answer to a key pressed there. */
+  /** The box is hidden (a modal, the end card) over the line up, unless it is her own answer to a key pressed there. */
   get hidden() {
     const cur = this.current;
     return !!cur && this._holdFrom !== null && !(cur.kind === 'reply' && cur.shownAt >= this._holdFrom);
@@ -362,7 +362,7 @@ export class Bubbles {
       if (cur.conv) this.cancel(cur.conv);
     } else if (cur && this.hidden) cur.start += dt;
     else if (cur) {
-      // (hidden under a modal, a nap or the end card, its reading time waits: it is read once the box is back)
+      // (hidden under a modal or the end card, its reading time waits: it is read once the box is back)
       cur.moved += movedPx;
       const age = this.t - cur.start;
       let done = age >= cur.min;

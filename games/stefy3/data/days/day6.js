@@ -11,16 +11,13 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 6 });
 export const DAY6 = {
   day: 6,
   minutes: 7,
-  combo: 1,
   mostOpen: 3,
   flower: 'moonflower',
   nickname: 'filur',
   // the shed's key also brings back the sign's E (job 31); the dusk pan shows it
   signLetter: 'E',
-  hiddenFlower: 'moonflower',
   noneHint: 'h6_none',
   noneRecall: 'r6_none',
-  flowerPick: 'flower6_pick',
   guests: ['tom'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'dusk',
@@ -42,7 +39,7 @@ export const DAY6 = {
       wrong: {}, notYours: { M: 'w6_key_m' }, builds: ['shed', 'signE'], done: 'j31_done', hint: 'h6_j31', recall: 'r6_j31', talk: ['t6_j31'] },
     // the towel to the mannequin's face (hers); him with it is the towel on her face
     { id: 'j32', area: 'showers', need: 'towel', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'pair', thing: 'towel', place: 'mannequin' }], wrong: { M: 'towelFace' }, builds: ['towelMannequin'], done: 'j32_done',
+      steps: [{ who: 'S', kind: 'pair', thing: 'towel', place: 'mannequin' }], wrong: { M: true }, builds: ['towelMannequin'], done: 'j32_done',
       hint: 'h6_j32', hintHeld: 'h6_j32_held', recall: 'r6_j32', recallHeld: 'r6_j32_held', talk: ['t6_j32'] },
     // the boar at the bins: her stamps, his block (the fight); the bins end up boar-proof
     { id: 'j33', area: 'bar', need: 'bin', clue: 'weight', owner: 'S',
@@ -54,7 +51,7 @@ export const DAY6 = {
         { who: 'S', kind: 'use', place: 'fluff2', dur: 0.8, say: ['j34_f2'], hint: 'h6_j34b', recall: 'r6_j34' },
         { who: 'S', kind: 'use', place: 'fluff3', dur: 0.8, say: ['j34_f3'], hint: 'h6_j34c', recall: 'r6_j34' },
         { who: 'S', kind: 'use', place: 'tomBasket', dur: 1.5, hint: 'h6_j34t', recall: 'r6_j34t' }],
-      wrong: { M: 'tomHiss' }, notYours: { M: 'w6_fluff_m' }, builds: ['tomBasket'], done: 'j34_done', hint: 'h6_j34', recall: 'r6_j34', talk: ['t6_j34'] },
+      wrong: { M: true }, notYours: { M: 'w6_fluff_m' }, builds: ['tomBasket'], done: 'j34_done', hint: 'h6_j34', recall: 'r6_j34', talk: ['t6_j34'] },
     // half the festa stage: his planks (E), then her bunting (Space)
     { id: 'j35', area: 'oleander', need: 'bunting', clue: 'weight', owner: 'T',
       steps: [{ who: 'M', kind: 'use', place: 'stagePlanks', dur: 2, hint: 'h6_j35p', recall: 'r6_j35p' },
@@ -67,8 +64,8 @@ export const DAY6 = {
     // the day's new rule, said and shown on the key bar before she can work in the dark
     { id: 'torch', on: { job: 'j30' }, say: ['b6_torch', 'b6_torch_m'], exchange: true, open: ['j31', 'j32'], keyHint: 'torch' },
     { id: 'boar', on: { job: 'j31' }, say: ['b6_boar', 'b6_boar_m'], exchange: true, open: ['j33'] },
-    { id: 'nap', on: { jobs: ['j31', 'j32', 'j33'] }, say: ['b6_nap_m'], nap: 'dream6' },
-    { id: 'afternoon', on: { after: 'nap', napped: true, quiet: true }, say: ['b6_after', 'b6_after_m', 'b6_stage'], exchange: ['b6_after', 'b6_after_m'], open: ['j34', 'j35'] },
+    { id: 'noon', on: { jobs: ['j31', 'j32', 'j33'] } },
+    { id: 'afternoon', on: { after: 'noon', wait: 2, quiet: true }, say: ['b6_after', 'b6_after_m', 'b6_stage'], exchange: ['b6_after', 'b6_after_m'], open: ['j34', 'j35'] },
     { id: 'dusk', on: { jobs: ['j30', 'j31', 'j32', 'j33', 'j34', 'j35'] }, dusk: true },
   ],
 
@@ -100,7 +97,6 @@ export const DAY6 = {
   guestbookFlowers: 'gb6_flowers',
   duskLine: 'b6_porch',
   porch: ['po6_m', 'po6_s'],
-  starLines: { guests: 'st6_guests', flower: 'st6_flower', together: 'st6_together' },
 
   ambient: [
     { id: 'amb6_emma', area: 'cove' },
@@ -117,7 +113,6 @@ export const DAY6 = {
     line('b6_boar_m', 'M', 'You stamp, I lift the bins. E.', STORY),
     line('b6_after', 'S', 'Duckie is gone! Fluff on the ground.', STORY),
     line('b6_after_m', 'M', 'I light, you follow the fluff.', STORY),
-    line('b6_nap_m', 'M', 'Quiet now, boss. Stand still: a short nap, then Duckie.', STORY),
     line('b6_stage', 'M', 'And half a stage. Planks: me. Bunting: you.', STORY),
     // the jobs' done lines
     line('j30_done', 'M', 'Torch on. Say where, boss. I come.', REACT),
@@ -162,15 +157,12 @@ export const DAY6 = {
     line('p6_stage', 'S', 'Half a festa stage. Bunting on top.', { kind: 'story', ...N }),
     line('gb6_caption', 'S', 'Day 6. We built it in the dark. A stage.', { kind: 'postcard', ...N }),
     line('gb6_flowers', 'S', 'Moonflower for Stefy', { kind: 'postcard', day: 6 }),
-    line('st6_guests', 'S', 'Tom has his basket. A star.', REACT),
-    line('st6_flower', 'S', 'A moonflower, open at night. A star.', REACT),
-    line('st6_together', 'S', 'Light and hands, together. A star.', REACT),
     line('b6_porch', 'M', 'Porch bench, by reception? Quiet now.', STORY),
     line('po6_m', 'M', 'Godnat, filur.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po6_s', 'S', 'Shh. Tom is sleeping.', { kind: 'porch', ...N, tags: ['us'] }),
     // H and R with nothing open
-    line('h6_none', 'M', 'Nothing open, boss. Stand still: a nap, then Duckie.', WORK),
-    line('r6_none', 'S', 'Nothing open. Stand still: a nap, then Duckie and the stage.', WORK),
+    line('h6_none', 'M', 'Nothing open, boss. Duckie next.', WORK),
+    line('r6_none', 'S', 'Nothing open. Duckie and the stage next.', WORK),
     // Hints: Mikkel names the place and the next open step
     line('h6_j30', 'M', '...the torch on its stand by reception? E on it: I take it.', WORK),
     line('h6_j31', 'M', '...the first-aid shed? Its key is on the beach rocks.', WORK),

@@ -11,21 +11,19 @@ const REACT = { kind: 'job', day: 1 };
 export const DAY1 = {
   day: 1,
   minutes: 8,
-  combo: 1,
   mostOpen: 2,
   flower: 'tulip',
   nickname: 'smukke',
   signLetter: 'C',
-  hiddenFlower: 'flower',
   guests: ['emma', 'cyclist'],
 
   jobs: [
     { id: 'j1', area: 'gate', need: 'C', clue: 'hand', owner: 'S', steps: [{ who: 'S', kind: 'pair', thing: 'letterC', place: 'sign' }],
       wrong: {}, builds: ['signC'], hint: 'h_j1', hintHeld: 'h_j1_held', recallHeld: 'r_j1_held', done: 'j1_done', recall: 'r_j1' },
     { id: 'j2', area: 'reception', need: 'Lights', clue: 'up', owner: 'M', steps: [{ who: 'M', kind: 'use', place: 'lights', dur: 1.6 }],
-      wrong: { S: 'wrapped' }, builds: ['lightsUp'], hint: 'h_j2', done: 'j2_done', recall: 'r_j2', talk: ['t_j2_1', 't_j2_2', 't_j2_3'] },
+      wrong: { S: true }, builds: ['lightsUp'], hint: 'h_j2', done: 'j2_done', recall: 'r_j2', talk: ['t_j2_1', 't_j2_2', 't_j2_3'] },
     { id: 'j3', area: 'upper', guest: 'emma', need: 'Pine', clue: 'up', owner: 'M',
-      steps: [{ who: 'M', kind: 'pair', thing: 'ladder', place: 'pine', dur: 1.6 }], wrong: { S: 'stuckPine' }, builds: [],
+      steps: [{ who: 'M', kind: 'pair', thing: 'ladder', place: 'pine', dur: 1.6 }], wrong: { S: true }, builds: [],
       hint: 'h_j3', hintHeld: 'h_j3_held', recallHeld: 'r_j3_held', done: 'j3_done', recall: 'r_j3', talk: ['t_j3_1', 't_j3_2', 't_j3_3'] },
     // Emma's chair: required (Mikkel, 3 Dec), no change of mind; his to bring, though she may carry it over herself. It goes
     // to Emma wherever she is (by the pine, or at the cove once her tent is up), before or after the tent (4 Dec);
@@ -35,20 +33,17 @@ export const DAY1 = {
       hint: 'h_chair', hintHeld: 'h_chair_held', recallHeld: 'r_chair_held', recall: 'r_chair', elsewhere: { M: 'w_chair_m', S: 'w_chair_s' } },
     { id: 'j4', area: 'cove', guest: 'emma', need: 'Tent', clue: 'weight', owner: 'M',
       steps: [{ who: 'M', kind: 'pair', thing: 'tent', place: 'covePitch', dur: 1.6 }],
-      wrong: { pairs: [{ thing: 'tent', place: 'sea', disaster: 'tentSea' }] }, builds: ['emmaTent'], hint: 'h_j4', hintHeld: 'h_j4_held', recallHeld: 'r_j4_held', done: 'j4_done', recall: 'r_j4', talk: ['t_j4_1', 't_j4_2', 't_j4_3'] },
+      wrong: { pairs: [{ thing: 'tent', place: 'sea' }] }, builds: ['emmaTent'], hint: 'h_j4', hintHeld: 'h_j4_held', recallHeld: 'r_j4_held', done: 'j4_done', recall: 'r_j4', talk: ['t_j4_1', 't_j4_2', 't_j4_3'] },
     { id: 'j5', area: 'reception', guest: 'cyclist', need: 'Talk', clue: 'talk', owner: 'S',
-      steps: [{ who: 'S', kind: 'talk', place: 'cyclist', dur: 3, say: ['j5_s', 'j5_c'] }], wrong: { M: 'ciaoBolle' },
+      steps: [{ who: 'S', kind: 'talk', place: 'cyclist', dur: 3, say: ['j5_s', 'j5_c'] }], wrong: { M: true },
       builds: ['cyclistPitch'], hint: 'h_j5', done: 'j5_done', recall: 'r_j5', recallLast: 'r_j5_last',
       talk: ['t_j5_1', 't_j5_2', 't_j5_3'] },
     { id: 'j6', area: 'showers', need: 'Shower', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'pair', thing: 'wrench', place: 'shower', dur: 1.6 }], wrong: { S: 'soaked' },
+      steps: [{ who: 'M', kind: 'pair', thing: 'wrench', place: 'shower', dur: 1.6 }], wrong: { S: true },
       builds: ['showerFixed'], hint: 'h_j6', hintHeld: 'h_j6_held', recallHeld: 'r_j6_held', done: 'j6_done', recall: 'r_j6', recallLast: 'r_j6_last',
       talk: ['t_j6_1', 't_j6_2', 't_j6_3'] },
   ],
 
-  // Emma's optional social step (her tree, step 1): at most 3 choices, skippable; any answer counts for the star.
-  social: { id: 'emmaSocial', guest: 'emma', after: 'j4', ask: 'so_ask',
-    choices: [{ icon: '♥', word: 'sweet', reply: 'so_sweet' }, { icon: '!', word: 'mean', reply: 'so_mean' }] },
 
   // Beats: `on` is when it fires; `say` lines in order (a job's done line is said by the job); `open` jobs; `spawn` people;
   // `keyHint` in-world key hints (with `hintIfHeld`: only while he holds that thing); `show` things.
@@ -73,10 +68,9 @@ export const DAY1 = {
     // she asks for her chair and her tent by the sea at once: two jobs, done in either order (4 Dec). `emmaSea` (the tent
     // beat before 4 Dec) no longer exists; a save that fired it never fires this one
     { id: 'chair', exchange: true, on: { job: 'j3', unless: 'emmaSea' }, show: ['chair'], say: ['b_chair', 'b_seaYes'], open: ['jChair', 'j4'], keyHint: 'r' },
-    // the noon nap (plan 2.2, step 4): after the morning jobs, before the afternoon's two new problems
-    { id: 'nap', on: { jobs: ['jChair', 'j4'], unless: 'free' }, say: ['b_nap_m'], nap: 'dream1' },
+    { id: 'noon', on: { jobs: ['jChair', 'j4'], unless: 'free' } },
     // his word on the guest (Round 16): the guest rule is said before it can be broken
-    { id: 'free', on: { after: 'nap', napped: true }, spawn: ['cyclist'], say: ['b_cyclist', 'b_cyclist_m', 'b_leak'], exchange: ['b_cyclist', 'b_cyclist_m'], open: ['j5', 'j6'],
+    { id: 'free', on: { after: 'noon', wait: 2 }, spawn: ['cyclist'], say: ['b_cyclist', 'b_cyclist_m', 'b_leak'], exchange: ['b_cyclist', 'b_cyclist_m'], open: ['j5', 'j6'],
       glow: 'bench' },
     { id: 'dusk', on: { jobs: ['j5', 'j6'] }, dusk: true },
     // one of the two afternoon jobs done: she says the other is the last (listed after the dusk, so never once it ran),
@@ -126,8 +120,6 @@ export const DAY1 = {
   guestbookFlowers: 'gb_flowers',
   duskLine: 'b_porch',
   porch: ['po_m', 'po_s'],
-  // the first star earned says what it was for (Round 16): one line, by the star that filled first
-  starLines: { guests: 'st_guests', flower: 'st_flower', together: 'st_together' },
 
   // Small moments of a quiet camp (game.js `_ambient`): each once, on the moment it fits (the beat `after` fires, the job
   // `since` gets done, she walks into `area`), said at the first quiet bubble soon after, else let go until it fits again;
@@ -144,8 +136,6 @@ export const DAY1 = {
   ],
 
   lines: [
-    // the nap's lead-in: the dream never cuts in unannounced (blind D9-full-02 took it for the day's end)
-    line('b_nap_m', 'M', 'Camp is quiet, boss. Siesta. Stand still, five minutes.', { ...STORY, needed: false, tags: ['sure'] }),
     line('b_arrive', 'S', 'Campeggio Gara. My camp. My rules.', STORY),
     line('b_whereC', 'S', 'Wait. Where is my C?', STORY),
     line('j1_pick', 'S', 'Got you, C.', JOB),
@@ -187,9 +177,6 @@ export const DAY1 = {
     line('p_shower', 'S', 'The shower. No more leak.', { kind: 'story', ...N }),
     line('gb_caption', 'S', 'Day 1. A blue tulip.', { kind: 'postcard', ...N }),
     line('gb_flowers', 'S', 'A blue tulip for Stefy', { kind: 'postcard', day: 1 }),
-    line('st_guests', 'S', 'Happy guests. That\'s a star.', REACT),
-    line('st_flower', 'S', 'My hidden flower. That\'s a star.', REACT),
-    line('st_together', 'S', 'We did that together. A star. Don\'t get used to it.', REACT),
     line('b_porch', 'M', 'We survived day one, boss. Come sit?', STORY),
     line('po_m', 'M', 'Godnat, smukke.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po_s', 'S', 'Don\'t \'smukke\' me. I\'m your boss. ...Godnat.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
@@ -238,7 +225,6 @@ export const DAY1 = {
     line('t_j6_1', 'M', 'Wrench by reception, then the shower. Plumber Mikkel.', { kind: 'work', day: 1 }),
     line('t_j6_2', 'M', 'Wrench, then the shower. Easy. Probably.', { kind: 'work', day: 1 }),
     line('t_j6_3', 'M', 'The shower needs a wrench and a tall man. Lucky you.', { kind: 'work', day: 1 }),
-    // Emma's social step (optional).
     line('so_ask', 'emma', 'Is this the quietest pitch?', { kind: 'guest', day: 1, area: 'cove' }),
     line('so_sweet', 'S', 'The quietest one. Just you and the waves.', { kind: 'guest', day: 1, tags: ['sweet'] }),
     line('so_mean', 'S', 'Quiet until you snore.', { kind: 'guest', day: 1, tags: ['mean'] }),

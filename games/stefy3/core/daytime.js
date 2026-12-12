@@ -1,21 +1,9 @@
-/** daytime.js - the day's beats (gate 2 §3), the noon nap and the dusk: lights on, the pan, the guest book, the porch */
+/** daytime.js - the day's beats (gate 2 §3) and the dusk: lights on, the pan, the guest book, the porch */
 import { readTime } from '../data/pacing.js';
 import { boxOf, areaAt } from './model.js';
 import { isGradeTime } from '../gfx/grade.js';
 
 const T = 16;
-// the noon nap: 30 s from dozing off to waking (plan 2.2), the first DOZE_S on the map before the dream fades in
-const NAP_S = 30;
-// she stands still this long before the nap's doze begins
-const STILL_S = 1.5;
-const DOZE_S = 1.5;
-// Mikkel's drawn size for the nap spot (half his frame's width, his height)
-const NAP_HALF_W = 8;
-const NAP_H = 30;
-// lying down takes this much open ground either side of the feet, and this height above them clear of things
-const LIE_HALF_W = 10;
-const LIE_H = 12;
-export const NAP_KEYS = [{ key: 'Space/Esc', text: 'wake up' }];
 // a change of the time of day (noon to dusk, dusk to night) is a cross-dissolve of this long, eased in and out; the
 // music turns over at its middle (sound.js)
 export const TIME_FADE_S = 4;
@@ -58,7 +46,7 @@ export class Beats {
     this.movedAt = null;
   }
 
-  /** A beat she brought on (a job, a held thing, a place, the nap) fired after t (bubble clock): a line from t is stale. */
+  /** A beat she brought on (a job, a held thing, a place) fired after t (bubble clock): a line from t is stale. */
   passedSince(t) {
     return this.movedAt !== null && this.movedAt > t;
   }
@@ -66,8 +54,7 @@ export class Beats {
   _ready(g, b) {
     const on = b.on;
     if (on.unless && this.fired.has(on.unless)) return false;
-    if (on.napped && !g.nap?.done) return false;
-    // `settled`: those guests have stopped walking (day 4: the nap waits until Liiv and her company stand at their pitch)
+    // `settled`: those guests have stopped walking (day 4: the storm waits until Liiv and her company stand at their pitch)
     if (on.settled && on.settled.some(id => { const p = g.m.people.get(id); return p?.visible && (p.goal || p.next); })) return false;
     // `quiet`: no panel open and no needed line up or waiting (day 4: the storm's exchange never cuts into a talk)
     if (on.quiet && (g.modal || g.bub.talking)) return false;
@@ -116,7 +103,7 @@ export class Beats {
     this.firedAt[b.id] = g.t;
     const on = b.on;
     // the dusk is no new job: what was said just before it still shows
-    if (!b.dusk && (on.job || on.jobs || on.held || on.free || on.area || on.napped)) this.movedAt = g.bub.t;
+    if (!b.dusk && (on.job || on.jobs || on.held || on.free || on.area)) this.movedAt = g.bub.t;
     if (b.time) stepTime(g, b.time);
     if (b.sfx) g.sfx(b.sfx);
     for (const who of b.spawn || []) g.spawn(who);
@@ -133,164 +120,7 @@ export class Beats {
     if (b.keyHint && (!b.hintIfHeld || g.m.mikkel.held === b.hintIfHeld)) g.keyHints.show(b.keyHint);
     if (b.glow) g.glow = { id: b.glow, until: g.t + 6 };
     if (b.dusk) g.dusk.start(g);
-    if (b.nap) g.nap.start(g, b.nap);
     g.ev('beat', b.id);
-  }
-}
-
-/** Mikkel's drawn box at feet (x, y) is clear of every thing, place and guest standing in front of him. */
-function inSight(g, x, y) {
-  const r = { x: x - NAP_HALF_W, y: y - NAP_H, w: NAP_HALF_W * 2, h: NAP_H };
-  const hides = (b) => b && b.y + b.h > y && b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h;
-  for (const o of g.m.objects.values()) if (o.visible && !o.heldBy && hides(boxOf(g.m, { type: 'obj', id: o.id }))) return false;
-  for (const p of g.m.people.values()) if (p.visible && hides(boxOf(g.m, { type: 'person', id: p.id }))) return false;
-  return true;
-}
-
-/** Where he walks before the nap: null where he stands is fine (in sight, near her), else beside her in sight. */
-function napSpot(g) {
-  const k = g.m.mikkel;
-  const s = g.m.stefy;
-  if (!k.present) return null;
-  if (inSight(g, k.x, k.y) && lieClear(g, k.x, k.y) && Math.hypot(k.x - s.x, k.y - s.y) <= 40) return null;
-  for (const [dx, dy] of [[20, 0], [-20, 0], [20, 10], [-20, 10], [0, 16], [28, 4], [-28, 4]]) {
-    const x = s.x + dx;
-    const y = s.y + dy;
-    if (g.m.mask.fits(x, y) && inSight(g, x, y) && lieClear(g, x, y)) return { x, y };
-  }
-  return null;
-}
-
-/**
- * Lying down at feet (x, y) takes open ground LIE_HALF_W either side and no thing under the body (blind D9-full-04: she
- * slept in the hedge strip at the gap, he lay on the cairn).
- */
-function lieClear(g, x, y) {
-  const m = g.m;
-  if (!m.mask.fits(x, y, LIE_HALF_W) || !m.mask.fits(x, y - LIE_H / 2)) return false;
-  const r = { x: x - LIE_HALF_W, y: y - LIE_H, w: LIE_HALF_W * 2, h: LIE_H };
-  for (const o of m.objects.values()) {
-    if (!o.visible || o.heldBy) continue;
-    const b = boxOf(m, { type: 'obj', id: o.id });
-    if (b && b.x < r.x + r.w && r.x < b.x + b.w && b.y < r.y + r.h && r.y < b.y + b.h) return false;
-  }
-  return true;
-}
-
-/** Where she lies down: where she stands when it is clear, else the nearest clear spot a step away (or where she stands). */
-function lieSpot(g) {
-  const s = g.m.stefy;
-  if (lieClear(g, s.x, s.y)) return null;
-  for (const r of [4, 8, 12, 16, 20, 24]) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const x = s.x + Math.cos(a) * r;
-      const y = s.y + Math.sin(a) * r;
-      if (lieClear(g, x, y)) return { x, y };
-    }
-  }
-  return null;
-}
-
-/**
- * The noon nap (plan 2.2 day flow, step 4): once the camp is quiet she and Mikkel doze off where they stand (he first
- * steps beside her if something stands in front of him), the dream
- * plays (scenes/nap.js shows it) and both wake after NAP_S seconds, or at once on Space / Esc.
- * phase: null | 'settle' (waiting for a quiet camp) | 'doze' | 'dream'; `done` once they woke.
- */
-export class Nap {
-  constructor() {
-    this.phase = null;
-    this.dream = null;
-    this.t = 0;
-    this.done = false;
-  }
-
-  start(g, dream) {
-    this.phase = 'settle';
-    this.dream = dream;
-    this.t = 0;
-    this._placed = false;
-  }
-
-  _quiet(g) {
-    const s = g.m.stefy;
-    const k = g.m.mikkel;
-    const waiting = g.bub.queue.some(q => q.keep);
-    if (!waiting) this._waitFrom = null;
-    else this._waitFrom ??= g.t;
-    return (!g.bub.current && (!waiting || g.t - this._waitFrom > 8)) && !g.modal && !g.dusk.phase && !g.jobs.disasters.length && !s.pose && !s.busy
-      && !k.order && !k.pending && !k.script && !k.pose;
-  }
-
-  _doze(g) {
-    this.phase = 'doze';
-    this.t = 0;
-    const s = g.m.stefy;
-    const k = g.m.mikkel;
-    s.pose = 'nap';
-    if (k.present) {
-      k.pose = 'nap';
-      k.path = null;
-    }
-    const nap = this;
-    g.modal = {
-      kind: 'nap',
-      input(inp) {
-        if (inp.space || inp.esc) nap.wake(g, true);
-      },
-      keybar() {
-        return NAP_KEYS;
-      },
-    };
-    g.ev('nap', this.dream);
-  }
-
-  wake(g, skipped = false) {
-    if (this.phase !== 'doze' && this.phase !== 'dream') return;
-    this.phase = null;
-    this.done = true;
-    const s = g.m.stefy;
-    const k = g.m.mikkel;
-    if (s.pose === 'nap') s.pose = null;
-    if (k.pose === 'nap') k.pose = null;
-    if (g.modal?.kind === 'nap') g.modal = null;
-    g.hints.reset();
-    g.ev('nap-done', skipped ? 'skipped' : 'slept');
-  }
-
-  update(g, dt) {
-    if (!this.phase) return;
-    this.t += dt;
-    if (this.phase === 'settle') {
-      // she dozes off only once she stands still, no walk key held (the lead-in says so): never mid-walk (blind
-      // D9-full-04: pushing into the hedge she suddenly slept)
-      const still = g.t - (g.walkKeyAt ?? -Infinity) >= STILL_S;
-      if (!still || !this._quiet(g)) return;
-      // he lies down beside her where nothing stands in front of him (behind the pitched tent only his hair showed)
-      if (!this._placed) {
-        // she first steps onto open ground clear of things, so she never sleeps in a hedge or on a prop
-        const lie = g.m.stefy.sit ? null : lieSpot(g);
-        if (lie) {
-          g.m.stefy.x = lie.x;
-          g.m.stefy.y = lie.y;
-        }
-      }
-      const spot = this._placed ? null : napSpot(g);
-      this._placed = true;
-      if (spot) {
-        g.m.mikkel.script = spot;
-        return;
-      }
-      this._doze(g);
-      return;
-    }
-    if (this.phase === 'doze' && this.t >= DOZE_S) {
-      this.phase = 'dream';
-      g.ev('dream', this.dream);
-      return;
-    }
-    if (this.phase === 'dream' && this.t >= NAP_S) this.wake(g);
   }
 }
 
@@ -302,8 +132,6 @@ export class Dusk {
     this.stop = 0;
     this.cam = null;
     this.replayAsked = false;
-    // the day's stars as the guest book showed them (null before it)
-    this.stars = null;
   }
 
   start(g) {
@@ -416,7 +244,6 @@ export class Dusk {
   }
 
   _endPan(g) {
-    this.stars = g.starsEarned();
     this.phase = 'book';
     this.cam = null;
     this.pending = null;
