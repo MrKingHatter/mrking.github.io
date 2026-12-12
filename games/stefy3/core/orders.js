@@ -144,7 +144,7 @@ export function pressE(g, target) {
       faceStefy(g);
       g.say(out.line, 'reply', g.lineWho(out.line));
       g.refusedAt = g.t;
-      g.ev('refuse', out.job.id);
+      g.ev('refusal', out.job.id);
       return true;
     }
     if (out.type === 'step') {
@@ -204,7 +204,7 @@ export function pressE(g, target) {
     faceStefy(g);
     g.say(out.line, 'reply', g.lineWho(out.line));
     g.refusedAt = g.t;
-    g.ev('refuse', out.job.id);
+    g.ev('refusal', out.job.id);
     return true;
   }
   k.held = null;
@@ -367,6 +367,7 @@ function finishOrder(g, o) {
   if (out.type === 'refuse') {
     faceStefy(g);
     g.say(out.line, 'work', g.lineWho(out.line));
+    g.ev('refusal', out.job.id);
   }
   // a place he was sent to whose step is done meanwhile (the planks laid twice) is no refusal: nothing is said
   else if (o.kind !== 'use') {

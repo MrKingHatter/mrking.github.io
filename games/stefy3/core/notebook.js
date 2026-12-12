@@ -96,6 +96,9 @@ export class Notebook {
     const b = typeof base === 'string' ? this.g.lines.get(base) : base;
     const ask = b ? b.text : askText(this.g, job);
     const note = noteOf(step);
-    return line('r_note_' + job.id, 'S', note ? `${ask} ${note}` : ask, { kind: 'work' });
+    const l = line('r_note_' + job.id, 'S', note ? `${ask} ${note}` : ask, { kind: 'work' });
+    // known by id like any line (the line log, the records)
+    this.g.lines.byId.set(l.id, l);
+    return l;
   }
 }

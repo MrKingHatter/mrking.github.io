@@ -1,6 +1,5 @@
 /** day7.js - day 7's own mechanics: the festa (everyone at their spot), the cliff path if day 5 left it, the stage, the dinner, the cake carried together, the seagull rematch and the R, Charmie and the fireworks */
 import { carryFeature } from './carry.js';
-import { fightFeature } from './fights.js';
 import { notYours, drawStashR } from './day5.js';
 import { pitchSpot } from './checkin.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
@@ -333,19 +332,6 @@ export function day7Features() {
   return [
     carryFeature({ solo: 'w7_solo', far: 'w7_far', go: null, lifts: () => false,
       onPutDown: (g, id, t) => day.putDown(g, id, t), putText: (g, id, t) => day.putText(g, id, t) }),
-    fightFeature({
-      perch: 'gullNest', name: 'Seagull, rematch', startLine: 'w7_gull_start', wonLine: 'w7_gull_won', badId: 'gullBoss7',
-      block: 'w7_gull_block', stamp: 'w7_gull_stamp', hit: 'w7_gull_hit', letme: 'w7_gull_letme', mine: 'w7_gull_mine',
-      // her rematch: he never offers to take it mid-fight (blind d7-1b: his "E: yes" read as the block and ended it);
-      // E on the nest before the fight is still his way in (gullBoss7)
-      offer: false,
-      ready: (g) => g.jobs.get('j39')?.state === 'open',
-      rests: (g) => g.jobs.get('j39')?.state === 'open',
-      onWin: (g) => {
-        const job = g.jobs.get('j39');
-        if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);
-      },
-    }),
     day,
   ];
 }

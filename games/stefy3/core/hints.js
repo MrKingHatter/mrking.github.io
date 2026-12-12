@@ -76,7 +76,8 @@ export class Hints {
       const th = g.jobs.nextStep(j)?.thing;
       return !!th && [g.m.mikkel.held, g.m.mikkel.carrying, g.m.stefy.carrying].includes(th);
     };
-    const ready = g.jobs.openJobs().filter(j => !g.openerPending?.(j.id) || inHands(j));
+    // a job with its ask in the notebook is recalled at once: R says that ask itself, with its step
+    const ready = g.jobs.openJobs().filter(j => !g.openerPending?.(j.id) || inHands(j) || !!j.ask);
     const later = !ready.length;
     let open = later ? g.jobs.openJobs() : ready;
     if (!open.length) {

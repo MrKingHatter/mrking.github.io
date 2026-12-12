@@ -7,7 +7,7 @@ const T = 16;
 // the held flower in the world: an object the carry code draws held up over her head
 export const RENT_THING = 'rentFlower';
 const JAR = 'jar';
-// he is at the spot within this many px; a walk stopped short this long counts as there
+// he is at the spot within this many px (or where his walk to it ended)
 const SPOT_PX = 10;
 const STUCK_S = 3;
 
@@ -57,11 +57,16 @@ export class Rent {
     return standPoint(this.g.m, { type: 'obj', id: sp }) || { x: this.g.m.stefy.x, y: this.g.m.stefy.y };
   }
 
-  /** He is at the spot (within a few px of its point, or as near as his walk got: a spot he cannot reach never strands the day). */
+  /**
+   * He is at the spot: he got there (within SPOT_PX, or his walk to it ended there, or stopped short for STUCK_S: a spot he
+   * cannot reach never strands the day), and stays there while the rent is due (latched: her walking up to him nudges him
+   * a step, it is still the spot).
+   */
   atSpot() {
+    if (this._there) return true;
     const k = this.g.m.mikkel;
     const p = this.spotPoint();
-    return Math.hypot(k.x - p.x, k.y - p.y) <= SPOT_PX || this._stoppedAt === this.phase;
+    return Math.hypot(k.x - p.x, k.y - p.y) <= SPOT_PX;
   }
 
   /** While the rent is due he walks to the spot and stays there; no order moves him (orders.js asks this first). */
@@ -69,22 +74,24 @@ export class Rent {
     if (this.phase !== 'due') return false;
     const k = this.g.m.mikkel;
     if (!k.present) return false;
-    if (!this.atSpot()) {
+    if (!this._there) {
       const r = walkMikkel(this.g, this.spotPoint(), dt);
       this._stillT = r === 'moving' ? 0 : (this._stillT || 0) + dt;
-      if (this._stillT > STUCK_S) this._stoppedAt = this.phase;
-    } else {
-      k.path = null;
-      const s = this.g.m.stefy;
-      const dx = s.x - k.x;
-      const dy = s.y - k.y;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        k.fx = Math.sign(dx);
-        k.fy = 0;
-      } else {
-        k.fx = 0;
-        k.fy = Math.sign(dy) || 1;
+      if (r === 'arrived' || this._stillT > STUCK_S || this.atSpot()) {
+        this._there = true;
+        k.path = null;
       }
+      return true;
+    }
+    const s = this.g.m.stefy;
+    const dx = s.x - k.x;
+    const dy = s.y - k.y;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      k.fx = Math.sign(dx);
+      k.fy = 0;
+    } else {
+      k.fx = 0;
+      k.fy = Math.sign(dy) || 1;
     }
     return true;
   }
@@ -176,6 +183,7 @@ export class Rent {
     const k = m.mikkel;
     if (this.phase === 'due' && k.present) {
       const p = this.spotPoint();
+      this._there = true;
       k.script = null;
       k.path = null;
       k.order = null;

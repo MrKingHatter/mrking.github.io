@@ -115,7 +115,7 @@ export function pressSpace(g, target) {
   }
   if (out.type === 'refuse') {
     g.say(out.line, 'reply', g.lineWho(out.line));
-    g.ev('refuse', out.job.id);
+    g.ev('refusal', out.job.id);
     return true;
   }
   if (g.special?.(target)) return true;

@@ -1,6 +1,5 @@
 /** day3.js - day 3's own mechanics: the bar's cooking card, the planks and the bridge, the I, the wasps at the jam, day 2's places carried over */
 import { gatherFeature } from './gather.js';
-import { fightFeature } from './fights.js';
 import { cookingFeature } from '../scenes/cooking.js';
 import { rebuildMask } from './model.js';
 
@@ -183,15 +182,6 @@ export function day3Features() {
   return [
     gatherFeature({ yard: false, pick: plankLine, pickFirst: true }),
     cookingFeature({ job: 'j13', fetched: j13Fetched, ready: j13Open, waitLine: 'w3_card_wait', platedLine: 'w3_plated', scrambledId: 'scrambledBar', startAtNext: true }),
-    fightFeature({
-      perch: 'jam', name: 'Wasps', color: '#e8c030', startLine: 'w3_wasp_start', wonLine: 'w3_wasp_won', badId: 'waspsBad',
-      block: 'w3_wasp_block', stamp: 'w3_wasp_stamp', hit: 'w3_wasp_hit', letme: 'w3_wasp_letme', mine: 'w3_wasp_mine',
-      ready: (g) => g.jobs.get('j16')?.state === 'open',
-      onWin: (g) => {
-        const job = g.jobs.get('j16');
-        if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);
-      },
-    }),
     day3Feature(),
   ];
 }

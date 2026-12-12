@@ -204,7 +204,7 @@ function day4Feature() {
         }
         this.warnedAt = undefined;
         g.say('w4_holdwarn', 'reply', 'S');
-        g.ev('refuse', 'j19');
+        g.ev('refusal', 'j19');
         return true;
       }
       if (tent && !this._storm(g)) {

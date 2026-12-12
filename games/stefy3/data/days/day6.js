@@ -23,6 +23,8 @@ export const DAY6 = {
   guests: ['tom'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'dusk',
+  // the night shift's own track (data/music.js)
+  music: { dusk: 'nightShift', night: 'nightShift' },
   nightShift: true,
   // the sand gap in the south hedge (tiles x, y, w, h): Mikkel never stands in or by it, he blocked it on the way to the key
   keepClear: [[15, 27, 6, 5]],

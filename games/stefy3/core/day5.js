@@ -1,6 +1,5 @@
 /** day5.js - day 5's own mechanics: the storm's mess, the carry together (the beam, the crates), the pier, two tents at once, the letters, the seagull boss, the cliff path */
 import { carryFeature } from './carry.js';
-import { fightFeature } from './fights.js';
 import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './checkin.js';
 import { tentHome } from './day4.js';
 import { standPoint, rebuildMask, boxOf, distToBox } from './model.js';
@@ -365,21 +364,6 @@ export function day5Features() {
   return [
     carryFeature({ solo: 'w5_solo', far: 'w5_far', go: null, lifts: () => false,
       onPutDown: (g, id, t) => day.putDown(g, id, t), putText: (g, id, t) => day.putText(g, id, t) }),
-    fightFeature({
-      perch: 'gullNest', name: 'Seagull boss', startLine: 'w5_gull_start', wonLine: 'w5_gull_won', badId: 'gullBoss',
-      block: 'w5_gull_block', stamp: 'w5_gull_stamp', hit: 'w5_gull_hit', letme: 'w5_gull_letme', mine: 'w5_gull_mine',
-      // her fight: he never offers to take it mid-fight (blind L1-13: his "E: yes" read as the block and ended it; day 7's
-      // fix); E on the nest before the fight is still his way in (gullBoss)
-      offer: false,
-      ready: (g) => g.jobs.get('j29')?.state === 'open',
-      rests: (g) => g.jobs.get('j29')?.state === 'open',
-      onWin: (g) => {
-        const job = g.jobs.get('j29');
-        if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);
-        // the R glints in the half of the stash it kept (the seed of day 7's payoff)
-        g.say('w5_gull_r', 'needed', 'S');
-      },
-    }),
     day,
   ];
 }

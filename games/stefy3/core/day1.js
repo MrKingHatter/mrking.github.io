@@ -13,10 +13,12 @@ function emmaBagsFeature() {
       this.setDown = true;
       for (const id of ['tent', 'chair']) {
         const o = g.m.objects.get(id);
-        if (o && !o.heldBy && !o.placed) o.visible = true;
+        if (o && !o.heldBy && !o.placed) {
+          o.visible = true;
+          g.ev('show', id);
+        }
       }
       rebuildMask(g.m);
-      g.ev('emma-bags');
     },
     save() {
       return { setDown: this.setDown };

@@ -1,7 +1,6 @@
 /** day6.js - day 6's own mechanics: the dark and his torch, the first-aid shed's key and the letter E, the boar at the bins, Tom's basket and the fluff trail, the half stage */
 import { torchFeature } from './torch.js';
 import { keepStormTents } from './day4.js';
-import { fightFeature } from './fights.js';
 import { notYours } from './day5.js';
 import { rebuildMask, besideActor, distToBox, refName, REACH } from './model.js';
 import { pressE, dropAt } from './orders.js';
@@ -207,7 +206,7 @@ function day6Feature() {
       if (t?.type === 'mikkel' && s.carrying === 'towel' && j32?.state === 'open') {
         dropAt(g, 'towel', s.x, s.y + 4);
         g.say('w_his', 'reply', 'S');
-        g.ev('refuse', 'j32');
+        g.ev('refusal', 'j32');
         return true;
       }
       const not = this._notYours(g, t, 'S');
@@ -353,15 +352,6 @@ export function day6Features() {
       lights: (g) => {
         const o = glowing(g);
         return o && o.visible ? [{ x: o.x + o.w / 2, y: o.y + o.h / 2, r: 22 }] : [];
-      },
-    }),
-    fightFeature({
-      perch: 'bin', name: 'Boar', color: '#6b4a2a', startLine: 'w6_boar_start', wonLine: 'w6_boar_won', badId: 'boarBoss',
-      block: 'w6_boar_block', stamp: 'w6_boar_stamp', hit: 'w6_boar_hit', letme: 'w6_boar_letme', mine: 'w6_boar_mine', shape: 'boar', dodge: 'step off the dark mark',
-      ready: (g) => g.jobs.get('j33')?.state === 'open',
-      onWin: (g) => {
-        const job = g.jobs.get('j33');
-        if (job.state === 'open') g.jobs.completeStep(job, job.steps[0]);
       },
     }),
     day6Feature(),

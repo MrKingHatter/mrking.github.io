@@ -25,7 +25,7 @@ export const DAY5 = {
   guests: ['frenchGuest'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'morning',
-  music: { morning: 'morning', noon: 'day' },
+  music: { morning: 'seaside', noon: 'seaside' },
   taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'r', 'talk', 'checkin', 'both'],
 
   // The check-in picture map: the day's two new pitches

@@ -778,6 +778,8 @@ export class CampGame {
   _wantedPlaces() {
     // night: the porch bench is the one place left (blind d3-3: the finished jam table kept the outline)
     if (this.dusk.phase === 'toPorch') return new Map([[this.porchId, true]]);
+    // the rent in her hand: the jar is its place, over whatever stands by it (day 2's flower box under the counter)
+    if (this.rent?.phase === 'held') return new Map([['jar', true]]);
     const hand = [this.m.mikkel.held, this.m.mikkel.carrying, this.m.stefy.carrying].filter(Boolean);
     const ids = new Map();
     for (const j of this.jobs.openJobs()) {

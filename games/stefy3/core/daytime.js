@@ -112,6 +112,7 @@ export class Beats {
     for (const id of b.show || []) {
       const o = g.m.objects.get(id);
       if (o) o.visible = true;
+      g.ev('show', id);
     }
     // an exchange (opener and reply about one thing) goes as one conversation; other lines each end on their own moment.
     // `exchange` as a list of ids: only those lines are the conversation
