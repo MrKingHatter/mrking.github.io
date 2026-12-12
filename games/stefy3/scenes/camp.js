@@ -5,7 +5,8 @@ import { LightLayer } from '../core/light.js';
 import { paintStatic, drawBox, uiBox, iconArt, drawIcon, label, shade, outline, chip, inkOf, INK_LIGHT, COLORS } from '../gfx/greybox.js';
 import { getArt, actorFrame, objectFrame, setCanvasFactory, anchorOf, spriteCanvas } from '../gfx/art.js';
 import { facingOf, blitInto } from '../gfx/sprites.js';
-import { drawText, textWidth, LINE_HEIGHT } from '../core/font.js';
+import { drawText, textWidth, wrap, LINE_HEIGHT } from '../core/font.js';
+import { notebookModel } from '../core/notebook.js';
 import { boxOf, refName, areaAt, areaName } from '../core/model.js';
 import { facesModel } from '../core/faces.js';
 import { keybarModel } from '../core/keybar.js';
@@ -32,7 +33,7 @@ const PAUSE_CONFIRM = {
   },
 };
 const CONTROLS = ['WASD / arrows: walk', 'Space/Enter: you (pick, talk)', 'E/X: Mikkel (move, put, do)',
-  'Q/Z: forget, stop him', 'H: hint   R: what was the job?', 'M: mute   Esc: pause'];
+  'Q/Z: forget, stop him', 'H: hint   R: what was the job?', 'N: notebook', 'M: mute   Esc: pause'];
 const LIGHT_BULB = [255, 214, 140];
 // how long an area's name shows as she walks into it
 const AREA_SHOW_S = 2.5;
@@ -141,7 +142,7 @@ export class CampScene extends Scene {
     if (!g) return;
     const inp = this.world.globals.input;
     const p = (a) => inp.actionPressed(a);
-    g.input({ space: p('space'), e: p('e'), q: p('q'), h: p('h'), r: p('r'), m: p('m'), esc: p('esc'),
+    g.input({ space: p('space'), e: p('e'), q: p('q'), h: p('h'), r: p('r'), m: p('m'), n: p('n'), esc: p('esc'),
       up: p('up'), down: p('down'), left: p('left'), right: p('right') });
     g.update(dt, g.modal ? { dx: 0, dy: 0 } : this._axes());
     this._sound?.update(g);
@@ -910,23 +911,11 @@ export class CampScene extends Scene {
   }
 
   _hud(ctx, g) {
-    // the job board (top-left): the need icons of the open jobs as a plain list; who does each and where it lies are hers
-    // to work out (Mikkel, 10 Dec: the faces and the arrows to off-screen jobs were handholding)
-    const faces = facesModel(g);
-    this.facesUi = faces;
-    let x = 3;
-    this.boardUi = faces.length ? [{ who: 'all', x, jobs: faces.map(j => j.job) }] : [];
-    for (const f of faces) {
-      const fill = f.blocked ? '#f0c0c0' : COLORS.ui;
-      // day 2 on: a guest waiting to check in shows as their face, not a speech box (blind d2-2)
-      const guestFace = g.day.day >= 2 && f.face && f.need === 'Talk' ? getArt('icon:face-' + f.face)?.frames?.[0] : null;
-      const w = guestFace ? chip(ctx, x, 5, '', fill) : chip(ctx, x, 5, iconArt(f.need) ? '' : f.need, fill, f.need);
-      if (guestFace) ctx.drawImage(spriteCanvas(guestFace), x + 1, 6);
-      x += w + 1;
-    }
-    this._facesRight = faces.length ? x + 2 : 0;
-    // first-time caption: what the board is
-    this._hudTip(ctx, g, 'board', faces.length > 0, 3, 'To do');
+    // the job model is kept for the screen-only bots; the board itself is gone (the notebook replaces it, playtest 3)
+    this.facesUi = facesModel(g);
+    this.boardUi = [];
+    // the notebook's icon (top-right, always on): it flips when a line is added to the page; N opens it
+    this._notebookIcon(ctx, g);
     // the bag when it holds something (top-right)
     let rx = this._notebookLeft ?? 317;
     const held = g.bag ? Object.entries(g.bag).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(' · ') : '';
@@ -976,6 +965,63 @@ export class CampScene extends Scene {
         px = drawText(ctx, ': ' + i.text, px, y + 1, lit ? inkOf('hint').text : ink.text) + 1;
       });
     });
+  }
+
+  /** The notebook icon at the top right: a little book, its page lifting while a new line has just been written. */
+  _notebookIcon(ctx, g) {
+    const w = 14;
+    const h = 12;
+    const x = 317 - w;
+    const y = 3;
+    const flip = g.notebook?.flipping();
+    uiBox(ctx, 'bag', x, y, w, h, COLORS.ui, COLORS.uiDark);
+    // the cover and its page lines
+    ctx.fillStyle = '#c45c30';
+    ctx.fillRect(x + 3, y + 2, 8, 8);
+    ctx.fillStyle = '#f2e6ce';
+    ctx.fillRect(x + 4, y + 3, 6, 6);
+    ctx.fillStyle = '#847664';
+    for (let r = 0; r < 3; r++) ctx.fillRect(x + 5, y + 4 + r * 2, 4, 1);
+    if (flip) {
+      // the corner of the page turning over, up and down while it flips
+      const up = Math.floor((g.t - g.notebook.flipAt) * 8) % 2;
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillRect(x + 8, y + 2 - up, 3, 3);
+    }
+    this.notebookUi = { x, y, w, h, flipping: !!flip };
+    this._notebookLeft = x - 2;
+  }
+
+  /** The notebook's page (N): the title, each ask with its current step or crossed off, the rent, the guests and hearts. */
+  _notebookPage(ctx, g) {
+    const nb = notebookModel(g);
+    const ink = this._panel(ctx, 16, 8, 288, 150);
+    drawText(ctx, nb.title, 24, 12, ink.key);
+    let y = 26;
+    const row = (text, x, color, strike = false) => {
+      for (const r of wrap(text, 304 - x - 8)) {
+        if (y > 146) return;
+        drawText(ctx, r, x, y, color);
+        if (strike) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y + 5, textWidth(r), 1);
+        }
+        y += 10;
+      }
+    };
+    for (const a of nb.asks) {
+      row(a.ask, 24, ink.text, a.done);
+      if (a.step) row(a.step, 32, ink.key);
+    }
+    if (nb.rent) {
+      y += 2;
+      row(nb.rent, 24, ink.text);
+    }
+    if (nb.guests.length) {
+      y += 2;
+      for (const p of nb.guests) row(`${p.heart ? '♥' : '·'} ${p.name}${p.wish ? ': ' + p.wish : ''}${p.bench ? ' (on the bench)' : ''}`, 24, ink.text);
+    }
+    this.notebookPage = nb;
   }
 
   /**
@@ -1090,6 +1136,8 @@ export class CampScene extends Scene {
       // what the card is: his Danish name for her tonight, kept (blind d5-1d: "pusling" came unexplained)
       label(ctx, 'his Danish word for you', 160, 88, ink.text);
       label(ctx, 'Space', 160, 102, ink.key);
+    } else if (md.kind === 'notebook') {
+      this._notebookPage(ctx, g);
     } else if (md.kind === 'pause') {
       this._pause(ctx, g, md);
     } else md.render?.(ctx, g);

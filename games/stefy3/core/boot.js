@@ -105,6 +105,7 @@ export function mapKeys(input) {
   input.mapAction('h', 'KeyH');
   input.mapAction('r', 'KeyR');
   input.mapAction('m', 'KeyM');
+  input.mapAction('n', 'KeyN');
   input.mapAction('esc', 'Escape');
 }
 

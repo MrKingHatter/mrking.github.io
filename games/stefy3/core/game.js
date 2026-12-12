@@ -15,6 +15,7 @@ import { Hints } from './hints.js';
 import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, timeFade } from './daytime.js';
 import { Rent } from './rent.js';
+import { Notebook } from './notebook.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
@@ -173,12 +174,19 @@ export class CampGame {
     for (const f of this.features) f.init?.(this);
     // the day's rent (core/rent.js): the gate before the dusk
     this.rent = this.day.rent ? new Rent(this, this.day.rent) : null;
+    this.notebook = new Notebook(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
     // a flower of the old hidden-flower hunt only looks (the hunt is cut)
     for (const x of this.m.objects.values()) if (x.hidden) x.carry = false;
     this._syncTents();
     this._camTo(s.x, s.y, true);
+  }
+
+  /** N works: from the day's `notebookAfter` beat on (day 1: Mikkel's "Write it down, boss"), and every day after the first. */
+  notebookTaught() {
+    const after = this.day.notebookAfter;
+    return !after || this.beats.fired.has(after) || !!this.prev;
   }
 
   /** Today's rent went into the jar (a day without rent data has none to pay). */
@@ -606,6 +614,10 @@ export class CampGame {
       this.openPause();
       return;
     }
+    if (inp.n && this.notebookTaught()) {
+      this.notebook.open();
+      return;
+    }
     if (inp.r) this.hints.recall(this);
     if (inp.h) {
       this.hints.fire(this, 'key');
@@ -697,6 +709,7 @@ export class CampGame {
     this._followOwners();
     this._syncTents();
     this.beats.update(this);
+    this.notebook.update();
     // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
     if (this.keyHints.active.has('r')) {
       this._rJobs ||= this.jobs.openJobs().filter(j => j.recall).map(j => j.id);

@@ -7,6 +7,7 @@
 import { boxOf, areaAt, areaName, dirWord, firstLeg } from './model.js';
 import { refOfPlace } from './jobs.js';
 import { gistOf } from '../data/gists.js';
+import { line } from '../data/line.js';
 
 // time to figure it out first (Mikkel, 3 Dec: 45 s was too short), then the key bar's H pulses
 export const NUDGE_AFTER_S = 90;
@@ -75,10 +76,15 @@ export class Hints {
       const th = g.jobs.nextStep(j)?.thing;
       return !!th && [g.m.mikkel.held, g.m.mikkel.carrying, g.m.stefy.carrying].includes(th);
     };
-    const ready = g.jobs.openJobs().filter(j => j.recall && (!g.openerPending?.(j.id) || inHands(j)));
+    const ready = g.jobs.openJobs().filter(j => !g.openerPending?.(j.id) || inHands(j));
     const later = !ready.length;
-    let open = later ? g.jobs.openJobs().filter(j => j.recall) : ready;
+    let open = later ? g.jobs.openJobs() : ready;
     if (!open.length) {
+      // the rent due or in her hand: its step, as the notebook names it
+      if (g.rent && (g.rent.phase === 'due' || g.rent.phase === 'held')) {
+        g.keyHints.use('r');
+        return g.say(line('r_rent', 'S', g.rent.note(), { kind: 'work' }), 'reply', 'S');
+      }
       if (g.dusk?.phase === 'toPorch' && g.lines.get('r_porch')) {
         g.keyHints.use('r');
         return g.say(this.porchWay(g, 'r_porch'), 'reply', 'S');
@@ -103,7 +109,9 @@ export class Hints {
     g.ev('recall', j.id);
     const held = inHand && (heldLine(j, st, 'recallHeld') || heldLine(j, st, 'hintHeld'));
     const id = held || (last ? j.recallLast : st?.recall || j.recall);
-    return later ? g.bub.sayAfter(id, 'reply', 'S') : g.say(id, 'reply', 'S');
+    // the ask in her words and the step as the notebook names it (core/notebook.js)
+    const said = g.notebook ? g.notebook.recallLine(j, st, id) : id;
+    return later ? g.bub.sayAfter(said, 'reply', 'S') : g.say(said, 'reply', 'S');
   }
 
   /** Space or E pressed, or job progress: the timer starts again. */

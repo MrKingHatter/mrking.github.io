@@ -168,5 +168,7 @@ export function keybarModel(g, target) {
   // H, after a long while without progress: pulses once per job; the words only the first time (teach a mechanic once)
   const nudge = g.hints?.nudge;
   if (nudge) items.push({ key: 'H', text: nudge.teach ? 'stuck? a hint' : 'hint', short: 'hint', pulse: true });
+  // N, once Mikkel has said to write it down (the day's `notebookAfter` beat): her notebook
+  if (g.notebookTaught?.()) items.push({ key: 'N', text: 'notebook' });
   return items;
 }
