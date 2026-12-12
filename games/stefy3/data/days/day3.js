@@ -1,6 +1,7 @@
-/** day3.js - day 3 (Carbonara night, about 7 min): the bar opens, Ricky and his opinions, a pizza, the bridge over the stream, the wasps */
+/** day3.js - day 3 (Pay day, outline-d3.md): the bar opens (stools, menu board), Ricky, her carbonara from her note, two plates, the wasp; the rent (her basil); the Dutch couple and Ricky's pitch optional */
 import { line } from '../line.js';
 import { OVERHEARD_AMBIENT } from '../overheard.js';
+import { RECIPES } from '../recipes.js';
 
 const N = { needed: true, day: 3 };
 const STORY = { kind: 'story', needed: true, day: 3 };
@@ -10,89 +11,93 @@ const WORK = { kind: 'work', day: 3 };
 const GUEST = { kind: 'guest', day: 3 };
 const OBJ = (obj) => ({ kind: 'object', obj, day: 3 });
 
+// the day's job ids (its overheard pairs are filtered by them)
+const JOBS3 = new Set(['j12', 'j13', 'j16', 'j7d', 'j7e']);
+
 export const DAY3 = {
   day: 3,
-  // the rent (core/rent.js): a stub until this day's package; Mikkel waits at `spot`, the flower goes in the jar
-  rent: { flower: 'basil', name: 'basil flower', spot: 'umbrella', spotName: 'the bar umbrella', ask: 'rent3_ask', give: ['rent3_give1', 'rent3_give2'] },
+  title: 'Day 3. Pay day',
+  // the rent (core/rent.js): a sprig from her basil pot by the stove (there since day 1)
+  rent: { flower: 'basil', name: 'basil flower', spot: 'basil', spotName: 'her basil pot by the stove', ask: 'rent3_ask',
+    give: ['rent3_give1', 'rent3_give2'], jar: 'rent3_jar' },
+  // her handwritten carbonara (core/recipe.js): the two portions are the plates' (core/day3.js)
+  recipe: RECIPES.carbonara,
   minutes: 7,
-  mostOpen: 3,
+  mostOpen: 2,
   flower: 'basil',
   nickname: 'fidus',
-  signLetter: 'I',
-  guests: ['ricky'],
-  // day 1's people where day 1 left them; the morning starts at the bar
+  guests: ['ricky', 'dutchWoman'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'morning',
   music: { morning: 'cook', noon: 'cook' },
-  // teach only what is new today: the keys days 1 and 2 taught stay taught
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin', 'both'],
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin'],
+
+  // the optional check-ins: Ricky by the bar path, the Dutch couple's camper in the sun (data/guests.js hearts)
+  pitches: [
+    { id: 'pitch6', n: 6, pic: 'flower', word: 'bar path', say: 'ci3_p6' },
+    { id: 'pitch3', n: 3, pic: 'sun', word: 'sun', say: 'ci3_p3' },
+    { id: 'pitch4', n: 4, pic: 'pine', word: 'shade', say: 'ci3_p4' },
+    { id: 'pitch5', n: 5, pic: 'wave', word: 'sea', say: 'ci3_p5' },
+  ],
+  checkins: {
+    ricky: { job: 'j7d', wish: 'flower', ask: 'ci_ricky', best: 'ci_ricky_best', ok: 'ci_ricky_ok', tent: 0, lang: 'English' },
+    dutchWoman: { job: 'j7e', wish: 'sun', ask: 'ci_dutch', best: 'ci_dutch_best', ok: 'ci_dutch_ok', tent: -1, with: 'dutchMan', lang: 'Dutch' },
+  },
 
   jobs: [
-    // the bar: his stools, then her menu board (him at the board writes "cream")
-    { id: 'j12', area: 'bar', need: 'Stool', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'pair', thing: 'stools', place: 'bar', dur: 1.4 },
-        { who: 'S', kind: 'use', place: 'menuboard', dur: 1.5, hint: 'h3_j12m', recall: 'r3_j12m' }],
-      wrong: { M: true }, builds: ['bar'], hint: 'h3_j12', hintHeld: 'h3_j12_held', recallHeld: 'r3_j12_held',
+    // open the bar: his stools from the stack to the counter, then her menu board ("CARBONARA. NO CREAM.")
+    { id: 'j12', area: 'bar', need: 'Stool', clue: 'weight', owner: 'M', ask: 'b3_bar',
+      steps: [{ who: 'M', kind: 'pair', thing: 'stools', place: 'bar', dur: 1.4, note: 'The stools: stacked by the bar. E on them, then E on the bar counter.' },
+        { who: 'S', kind: 'use', place: 'menuboard', dur: 1.5, hint: 'h3_j12m', recall: 'r3_j12m', note: 'The menu board: by the bar. Space on it: write the menu.' }],
+      wrong: { M: true }, builds: ['bar', 'menu'], hint: 'h3_j12', hintHeld: 'h3_j12_held', recallHeld: 'r3_j12_held', done: 'j12_done',
       recall: 'r3_j12', talk: ['t3_j12'] },
-    // carbonara for Ricky: the guanciale to the stove (him), the cooking card (her), the plates to the bar (him)
-    { id: 'j13', area: 'bar', guest: 'ricky', need: 'Guanciale', clue: 'pan', owner: 'S',
-      steps: [{ who: 'M', kind: 'pair', thing: 'guanciale', place: 'stove', dur: 1 },
-        { who: 'S', kind: 'use', place: 'stove', dur: 0.5, hint: 'h3_j13c' },
-        { who: 'M', kind: 'pair', thing: 'plates', place: 'bar', dur: 1, hint: 'h3_j13p' }],
-      wrong: { M: true }, builds: ['menu'], hint: 'h3_j13', hintHeld: 'h3_j13_held', recallHeld: 'r3_j13_held',
-      recall: 'r3_j13', recallLast: 'r3_j13_last', talk: ['t3_j13'] },
-    // pizza: his oven (her at the oven burns it)
-    { id: 'j14', area: 'bar', need: 'Pizza', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'use', place: 'pizzaOven', dur: 2 }], wrong: { S: true }, builds: ['oven'],
-      hint: 'h3_j14', recall: 'r3_j14', talk: ['t3_j14'] },
-    // the bridge: his axe on the fallen pine (six planks), her rope from the cove, six planks on the bridge, the I under it
-    { id: 'j15', area: 'upper', need: 'Plank', clue: 'weight', owner: 'M',
-      steps: [{ who: 'M', kind: 'use', place: 'fallenPine', dur: 2 },
-        { who: 'S', kind: 'pair', thing: 'rope', place: 'bridge', dur: 1, hint: 'h3_j15r', recall: 'r3_j15r' },
-        { who: 'S', kind: 'use', place: 'bridge', dur: 1.5, needs: { plank: 6 }, hint: 'h3_j15b' },
-        { who: 'S', kind: 'use', place: 'letterI', dur: 1, now: true, say: ['j15_pick'], hint: 'h3_j15a', recall: 'r3_j15a' }],
-      wrong: { M: true }, builds: ['bridge'], hint: 'h3_j15', hintHeld: 'h3_j15_held', recallHeld: 'r3_j15_held',
-      recall: 'r3_j15', talk: ['t3_j15_1', 't3_j15_2'] },
-    // wasps at the jam table: the fight (E blocks, Q stamps; core/day3.js)
-    { id: 'j16', area: 'bar', need: 'Wasp', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'use', place: 'jam', dur: 0.5 }], wrong: { M: true }, builds: [],
-      hint: 'h3_j16', recall: 'r3_j16', talk: ['t3_j16'] },
+    // carbonara: his crate to the stove, her recipe one step at a time (core/recipe.js), then a plate each for Ricky and Mikkel
+    { id: 'j13', area: 'bar', guest: 'ricky', need: 'Pan', clue: 'pan', owner: 'S', ask: 'b3_cook',
+      steps: [{ who: 'M', kind: 'pair', thing: 'crate', place: 'stove', dur: 1, note: 'The pantry crate: in the store behind the bar. E on it, then E on the stove.' },
+        { who: 'S', kind: 'use', place: 'stove', note: 'The stove: her note by it. Space on the stove, one step at a time.' },
+        { who: 'S', kind: 'use', place: 'plates', note: 'The plates: on the shelf by the bar. Space on them, Space on the stove, then Space on Ricky.' },
+        { who: 'S', kind: 'use', place: 'plates', note: 'The second plate: from the shelf. Space on the plates, Space on the stove, then Space on Mikkel.' }],
+      wrong: {}, builds: [], hint: 'h3_j13', recall: 'r3_j13', talk: ['t3_j13'] },
+    // the wasp: it lands on the terrace floor; Space beside it and it reels off dizzy (core/wasp.js)
+    { id: 'j16', area: 'bar', guest: 'ricky', need: 'Wasp', clue: 'hand', owner: 'S', ask: 'b3_wasp',
+      steps: [{ who: 'S', kind: 'use', place: 'wasp', note: 'The wasp: landed on the terrace floor by the bar. Space beside it.' }],
+      wrong: {}, builds: [], hint: 'h3_j16', recall: 'r3_j16', talk: ['t3_j16'] },
+    // optional: Ricky's pitch after dinner, the Dutch couple in the afternoon
+    { id: 'j7d', area: 'bar', guest: 'ricky', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'ci_ricky',
+      steps: [{ who: 'S', kind: 'checkin', place: 'ricky', dur: 2, note: 'Ricky: at the bar. Space on him, then pick his pitch.' }],
+      wrong: { M: true }, builds: [], recall: 'r3_j7d' },
+    { id: 'j7e', area: 'reception', guest: 'dutchWoman', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'b3_dutch',
+      steps: [{ who: 'S', kind: 'checkin', place: 'dutchWoman', dur: 2, note: 'The Dutch couple: at reception. Space on the Dutch woman, then pick their pitch.' }],
+      wrong: { M: true }, builds: [], recall: 'r3_j7e' },
   ],
 
-
   beats: [
-    { id: 'morning', on: { start: true }, say: ['b3_open', 'b3_open_m'], open: ['j12'] },
-    { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_ricky_s'], exchange: true, open: ['j13'] },
-    { id: 'pizza', on: { job: 'j13' }, say: ['b3_pizza'], open: ['j14'] },
-    { id: 'noon', on: { jobs: ['j12', 'j13'] } },
-    { id: 'bridgeIn', on: { after: 'noon', wait: 2 }, time: 'noon', spawn: ['tom'], say: ['b3_tom', 'b3_tom_s'], exchange: true, open: ['j15'] },
-    { id: 'wasps', on: { jobs: ['j14', 'j15'] }, say: ['b3_wasps'], open: ['j16'] },
-    { id: 'dusk', on: { jobs: ['j12', 'j13', 'j14', 'j15', 'j16'] }, dusk: true },
+    { id: 'morning', on: { start: true }, say: ['b3_pay', 'b3_bar'], exchange: true, open: ['j12'] },
+    // the bar is open: Ricky walks in through the gate, hungry, with opinions, and takes a stool
+    { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_cream', 'b3_cook'], exchange: true, open: ['j13'] },
+    // (the wasp: core/day3.js opens j16 as the second plate lands)
+    // the afternoon: the Dutch couple in their camper (optional check-in)
+    { id: 'dutch', on: { after: 'ricky', wait: 40 }, time: 'noon', spawn: ['dutchWoman', 'dutchMan'], say: ['b3_dutch'], open: ['j7e'] },
+    // after dinner Ricky wants a pitch near the kitchen (optional)
+    { id: 'rickyPitch', on: { job: 'j16' }, say: ['b3_ricky_pitch'], open: ['j7d'] },
+    { id: 'dusk', on: { jobs: ['j12', 'j13', 'j16'] }, dusk: true },
   ],
 
   instead: {},
-  // her line on picking up a thing: where it goes (blind d3-3: the rope in hand, nothing said where)
-  pickLines: { rope: 'w3_rope_pick' },
 
   moments: {
-    b3_open: { underWay: 'j12' },
-    b3_open_m: { underWay: 'j12' },
-    b3_pizza: { done: 'j13' },
-    b3_tom: { underWay: 'j15' },
-    b3_tom_s: { underWay: 'j15' },
-    b3_wasps: { done: 'j16' },
+    b3_pay: { underWay: 'j12' },
+    b3_bar: { underWay: 'j12' },
+    b3_cook: { underWay: 'j13' },
+    b3_dutch: { underWay: 'j7e' },
+    b3_ricky_pitch: { underWay: 'j7d' },
     h3_j12: { held: 'stools' },
-    h3_j13: { held: 'guanciale' },
-    h3_j15: { held: 'rope' },
   },
 
-  // The dusk pan: one stop per map addition; the sign's stop puts the I up (`build`)
+  // The dusk pan: the bar with its stools and the menu
   pan: [
-    { add: 'signI', obj: 'sign', say: 'p3_sign', build: 'signI', spend: 'letter I', now: 'w3_sign_i' },
     { add: 'bar', obj: 'stools', say: 'p3_bar' },
     { add: 'menu', obj: 'menuboard', say: 'p3_menu' },
-    { add: 'oven', obj: 'pizzaOven', say: 'p3_oven' },
-    { add: 'bridge', obj: 'bridge', say: 'p3_bridge' },
   ],
   duskStart: 'b3_dusk',
   guestbook: 'gb3_caption',
@@ -101,133 +106,96 @@ export const DAY3 = {
   porch: ['po3_m', 'po3_s'],
 
   ambient: [
-    { id: 'amb3_radio', after: 'ricky' },
     { id: 'amb3_cyc', since: 'j13' },
     { id: 'amb3_emma', area: 'cove' },
-    { id: 'amb3_tom', since: 'j15', reply: 'amb3_tom_s' },
-    ...OVERHEARD_AMBIENT[3],
+    // the overheard pairs of this day's jobs only (a pair tied to a cut job, or naming a cut thing, is left out)
+    ...OVERHEARD_AMBIENT[3].filter(a => [a.since, a.until].every(j => !j || JOBS3.has(j)) && !['ov3_upper', 'ov3_beach'].includes(a.id)),
   ],
 
   lines: [
-    line('rent3_ask', 'M', 'Rent, boss. Your basil.', STORY),
-    line('rent3_give1', 'M', 'Your carbonara rules. No cream.', STORY),
-    line('rent3_give2', 'S', 'MY basil. MY rules.', STORY),
-    line('b3_open', 'S', 'Day three. The bar opens tonight.', STORY),
-    line('b3_open_m', 'M', 'Stools first, boss: to the bar counter. Then your menu board.', STORY),
-    line('b3_ricky', 'ricky', 'A bar? Finally. I have opinions.', STORY),
-    line('b3_ricky_s', 'S', 'Carbonara for the nice man. Mikkel, guanciale.', STORY),
-    line('b3_pizza', 'S', 'Pizza next. The oven is yours, Mikkel.', STORY),
-    line('b3_tom', 'tom', 'Hey! Your bridge is gone. The stream is wet.', STORY),
-    line('b3_tom_s', 'S', 'Planks, rope, Mikkel. The pine wood waits.', STORY),
-    line('b3_wasps', 'S', 'Wasps. On my jam. Not allowed.', STORY),
-    // the other jobs' done lines
-    line('j15_pick', 'S', 'An I! Into my bag. The sign wants it back.', JOB),
-    line('j12_done', 'S', 'The bar is open. Beer for nobody yet.', REACT),
-    line('j13_done', 'ricky', 'Hm. Not bad. Not bad at all.', REACT),
-    line('j14_done', 'S', 'Pizza. Round. Golden. Mine.', REACT),
-    line('j15_done', 'M', 'A bridge! I did the chopping.', REACT),
-    line('j16_done', 'S', 'Jam saved. Wasps zero.', REACT),
+    // the rent: a sprig of her own basil
+    line('rent3_ask', 'M', 'Rent. Your basil.', STORY),
+    line('rent3_give1', 'S', 'You pay me with MY basil?', STORY),
+    line('rent3_give2', 'S', '...Accepted. No cream, or I chase you.', { ...STORY, tags: ['joke:carbonara'] }),
+    line('rent3_jar', 'S', 'Three. This one smells good.', STORY),
+    line('b3_pay', 'M', 'Day three, boss. I work for carbonara, remember?', STORY),
+    line('b3_bar', 'S', 'Bar first. Then you eat.', STORY),
+    line('b3_ricky', 'ricky', 'A bar? Finally. Carbonara? With cream?', STORY),
+    line('b3_cream', 'S', 'Say cream again.', { ...STORY, tags: ['joke:carbonara'] }),
+    line('b3_cook', 'S', 'Mikkel, the crate. My note says how.', STORY),
+    line('b3_wasp', 'S', 'A wasp. On Ricky\'s dinner. No.', STORY),
+    line('b3_dutch', 'dutchWoman', 'Zon! Veel zon! Een plek?', { ...STORY, needed: false, tags: ['lang:nl'] }),
+    line('b3_ricky_pitch', 'ricky', 'Now a pitch. Near the kitchen. I smell it from there.', { ...STORY, needed: false }),
+    // the jobs' moments
+    line('j12_done', 'S', 'CARBONARA. NO CREAM. Fits. Just.', { ...REACT, tags: ['joke:carbonara'] }),
+    line('w3_crate', 'M', 'Crate at the stove. Chef, it\'s yours.', WORK),
+    line('w3_plate', 'S', 'A plate. Now the pan.', WORK),
+    line('w3_portion', 'S', 'Portioned. Now a hungry man.', WORK),
+    line('w3_served_ricky', 'ricky', 'Hm. It smells right. I will judge.', WORK),
+    line('w3_served_mikkel', 'M', 'My salary. Finally.', WORK),
+    line('w3_plate_first', 'S', 'A plate first. From the shelf.', WORK),
+    line('w3_plate_full', 'S', 'Full plate. To Ricky first, then Mikkel.', WORK),
+    line('w3_landed', 'S', 'Landed: Space on it.', JOB),
+    line('j16_done', 'ricky', 'I would do it better.', REACT),
+    line('j16_ban', 'S', '!ban', { ...REACT, tags: ['joke:ban'] }),
+    line('w3_eat_ricky', 'ricky', '...No cream. Correct.', { ...REACT, tags: ['joke:carbonara'] }),
+    line('w3_eat_mikkel', 'M', 'Best pay ever.', REACT),
     line('b3_dusk', 'S', 'Lights on. Day three, done.', STORY),
-    line('p3_sign', 'S', 'And the I goes up. Nearly a whole sign.', { kind: 'story', ...N }),
     line('p3_bar', 'S', 'My bar. Stools and all.', { kind: 'story', ...N }),
     line('p3_menu', 'S', 'The menu. No cream. Ever.', { kind: 'story', ...N }),
-    line('p3_oven', 'S', 'My pizza oven. Warm.', { kind: 'story', ...N }),
-    line('p3_bridge', 'S', 'The bridge. Over the stream.', { kind: 'story', ...N }),
     line('gb3_caption', 'S', 'Day 3. Basil.', { kind: 'postcard', ...N }),
     line('gb3_flowers', 'S', 'Basil for Stefy', { kind: 'postcard', day: 3 }),
-    line('b3_porch', 'M', 'Bar open, bridge built. Porch, boss?', STORY),
+    line('b3_porch', 'M', 'Paid in carbonara. Porch, boss?', STORY),
     line('po3_m', 'M', 'Godnat, fidus.', { kind: 'porch', ...N, tags: ['us', 'joke:fidus'] }),
     line('po3_s', 'S', 'Fidus? Like the cat food? Rude.', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:fidus'] }),
-    // Hints: Mikkel names the place (optional help)
-    line('h3_j12', 'M', '...the stools, in front of the bar, boss?', WORK),
+    // the check-ins
+    line('ci_ricky', 'ricky', 'By the bar path. I smell the kitchen from there.', { ...GUEST, needed: true }),
+    line('ci_dutch', 'dutchWoman', 'Zon, alstublieft! Voor de camper.', { ...GUEST, needed: true, tags: ['lang:nl'] }),
+    line('ci3_p6', 'S', 'Pitch 6. By the bar path.', REACT),
+    line('ci3_p3', 'S', 'Pitch 3. The camper pitch. Sun all day.', REACT),
+    line('ci3_p4', 'S', 'Pitch 4. Under the pines.', REACT),
+    line('ci3_p5', 'S', 'Pitch 5. You hear the sea.', REACT),
+    line('ci_ricky_best', 'ricky', 'Kitchen smell. Perfect. I mean, fine.', JOB),
+    line('ci_ricky_ok', 'ricky', 'Far from the food. Tragic. Thanks.', JOB),
+    line('ci_dutch_best', 'dutchWoman', 'Zon! Dank je wel!', { ...JOB, tags: ['lang:nl'] }),
+    line('ci_dutch_ok', 'dutchWoman', 'Geen zon? ...Prima. Dank je.', { ...JOB, tags: ['lang:nl'] }),
+    // Hints: Mikkel names the problem first (optional help)
+    line('h3_j12', 'M', '...the stools, stacked by the bar, boss?', WORK),
     line('h3_j12_held', 'M', '...these stools, to the bar?', WORK),
-    line('h3_j13', 'M', '...the guanciale, by the stove?', WORK),
-    line('h3_j13_held', 'M', '...that guanciale, to the stove?', WORK),
     line('h3_j12m', 'M', '...the menu board, standing by the bar?', WORK),
-    line('h3_j13c', 'M', '...the stove, boss? Space opens the recipe card.', WORK),
-    line('h3_j13p', 'M', '...the plate in front of the stove, to the bar?', WORK),
-    line('h3_j14', 'M', 'The pizza oven, boss: by the bar. I will light it.', WORK),
-    line('h3_j15', 'M', '...the fallen pine, by the upper pitches?', WORK),
-    line('h3_j15r', 'M', '...a rope? In the cove below the bar, by the rowing boat.', WORK),
-    line('h3_j15b', 'M', '...the bridge, boss? Six planks, then Space.', WORK),
-    line('h3_j15_held', 'M', '...that rope, to the bridge?', WORK),
-    line('h3_j15a', 'M', 'Something shiny by the fallen pine, boss.', WORK),
-    line('h3_j16', 'M', '...the jam table, at the bar?', WORK),
+    line('h3_j13', 'M', '...the pantry crate, in the store behind the bar?', WORK),
+    line('h3_j16', 'M', '...that wasp. It sits still when it lands, boss.', WORK),
     // R: what was the job again
     line('r3_j12', 'S', 'The bar opens. Stools to the bar counter, then my menu board.', WORK),
     line('r3_j12m', 'S', 'My menu board, right of the bar. It needs its words.', WORK),
-    line('r3_j15r', 'S', 'A rope, in the cove south of the bar, by the rowing boat.', WORK),
     line('r3_j12_held', 'S', 'The stools go to the bar. His job.', WORK),
-    line('r3_j13', 'S', 'Carbonara for Ricky. Guanciale, pan, plates.', WORK),
-    line('r3_j13_last', 'S', 'The plates, then Ricky eats.', WORK),
-    line('r3_j13_held', 'S', 'It goes to the stove. Then the pan.', WORK),
-    line('r3_j14', 'S', 'Pizza. The oven. His job, not mine.', WORK),
-    line('r3_j15', 'S', 'The bridge: planks, rope, then me.', WORK),
-    line('r3_j15_held', 'S', 'The rope goes to the bridge.', WORK),
-    line('r3_j15a', 'S', 'Something shiny by the fallen pine.', WORK),
-    line('r3_j16', 'S', 'Wasps at the jam table, by the stove. Stamp them.', WORK),
+    line('r3_j13', 'S', 'Carbonara. Crate to the stove, my note, two plates.', WORK),
+    line('r3_j16', 'S', 'The wasp. When it lands, I stomp beside it.', WORK),
+    line('r3_j7d', 'S', 'Ricky wants a pitch by the bar path.', WORK),
+    line('r3_j7e', 'S', 'The Dutch couple want sun for the camper.', WORK),
     // Space on Mikkel
     line('t3_j12', 'M', 'Stools are heavy. Stools are mine. Menu board: yours.', WORK),
-    line('t3_j13', 'M', 'Guanciale, plates, I carry. The pan is yours, boss.', WORK),
-    line('t3_j14', 'M', 'An oven. And fire. I was made for this.', WORK),
-    line('t3_j15_1', 'M', 'The fallen pine by the upper pitches. I chop. You rope.', WORK),
-    line('t3_j15_2', 'M', 'Six planks. Rope from the cove. Then you build.', WORK),
-    line('t3_j16', 'M', 'Wasps hate me. Stamp them, boss. I block.', WORK),
-    // refusals and small answers
-    line('w3_sign_i', 'S', 'Back up, I. Nearly a whole sign.', WORK),
-    line('w3_planks', 'S', 'Six planks first. One more.', WORK),
-    line('w3_plank', 'S', 'One more for the bridge.', WORK),
+    line('t3_j13', 'M', 'I carry the crate. The pan is yours. I only eat.', WORK),
+    line('t3_j16', 'M', 'Wasps hate me. Stomp it, boss.', WORK),
     line('w_carry_stools', 'M', 'Stools. Four legs each. I counted.', WORK),
-    line('w_carry_guanciale', 'M', 'Guanciale! I did not taste it. Much.', WORK),
-    line('w_carry_plates', 'M', 'Plates. Slow. Careful. Very careful.', WORK),
-    line('w_carry_rope', 'S', 'Rope. Heavy. Strong. Like me.', WORK),
-    line('w3_rope_pick', 'S', 'Rope! For the bridge, at the stream west of the upper pitches.', WORK),
-    line('w3_wasp_start', 'S', 'Wasps! Off my jam. Now.', WORK),
-    line('w3_wasp_won', 'S', 'Out. All of you. !ban.', { kind: 'work', day: 3, tags: ['joke:ban'] }),
-    line('w3_wasp_block', 'M', 'Blocked! The tray works.', WORK),
-    line('w3_wasp_stamp', 'S', 'Squish. Sorry. Not sorry.', WORK),
-    line('w3_wasp_hit', 'S', 'Ow. Rude wasp.', WORK),
-    line('w3_wasp_letme', 'M', 'Let me, boss?', WORK),
-    line('w3_wasp_mine', 'S', 'No. My jam. My stamp.', WORK),
-    line('w3_card_wait', 'S', 'No guanciale yet. Mikkel?', WORK),
-    line('w3_plated', 'S', 'Plated. No cream. Perfect.', { kind: 'work', day: 3, tags: ['joke:carbonara'] }),
-    line('so3_ask', 'ricky', 'Your crochet? Too dark. Use wool.', { ...GUEST, area: 'bar' }),
-    line('so3_sweet', 'S', 'Thank you! I will think about wool.', { ...GUEST, tags: ['sweet'] }),
-    line('so3_ban', 'S', 'Opinion noted. !ban.', { ...GUEST, tags: ['mean', 'joke:ban'] }),
-    line('so3_plain', 'S', 'It is dark on purpose. Goth penguins.', GUEST),
-    line('so3_thanks', 'ricky', 'Fine. But you are wrong.', GUEST),
-    line('so3_thanks_ban', 'ricky', 'Banned? I am behind the rope. Fair.', GUEST),
+    line('w_carry_crate', 'M', 'Guanciale, pecorino, eggs. I did not taste. Much.', WORK),
     // the guests: Space on them
     line('ricky_chat_wait', 'ricky', 'A bar without a menu. Tragic.', { ...GUEST, obj: 'ricky', until: 'j13' }),
     line('ricky_chat', 'ricky', 'Carbonara at night. I approve. Barely.', { ...GUEST, obj: 'ricky', since: 'j13' }),
-    line('tom_chat', 'tom', 'The pine wood is nice. Mind the wasps.', { ...GUEST, obj: 'tom' }),
-    line('emma_chat_d3', 'emma', 'Day three. Louder. Smells like pizza.', { ...GUEST, obj: 'emma' }),
+    line('dutchWoman_chat', 'dutchWoman', 'Mooi! Very nice camping.', { ...GUEST, obj: 'dutchWoman', tags: ['lang:nl'] }),
+    line('dutchMan_chat', 'dutchMan', 'Koffie? No? More for me.', { ...GUEST, obj: 'dutchMan', tags: ['lang:nl'] }),
+    line('emma_chat_d3', 'emma', 'Day three. Louder. Smells like guanciale.', { ...GUEST, obj: 'emma' }),
     line('cyclist_chat_d3', 'cyclist', 'Mamma mia, la carbonara! Profumo!', { ...GUEST, obj: 'cyclist', tags: ['lang:it'] }),
-    // the day's new things (Space and E)
-    line('o_stools_s', 'S', 'Four stools. Tall ones. Not for me.', OBJ('stools')),
+    // the day's things (Space and E)
+    line('o_stools_s', 'S', 'Two stools. Tall ones. Not for me.', OBJ('stools')),
     line('o_stools_m', 'M', 'Perfect height. For me, I mean.', OBJ('stools')),
+    line('o_crate_s', 'S', 'My pantry crate. Everything for carbonara.', OBJ('crate')),
+    line('o_crate_m', 'M', 'Heavy. Smells like payday.', OBJ('crate')),
     line('o_plates_s', 'S', 'Clean plates. Do not drop them.', OBJ('plates')),
     line('o_plates_m', 'M', 'Plates. Round. I can do round.', OBJ('plates')),
-    line('o_rope_s', 'S', 'A rope. By the boat. Strong.', OBJ('rope')),
-    line('o_rope_m', 'M', 'Rope. I know a knot. One.', OBJ('rope')),
-    line('o_fallenPine_s', 'S', 'A fallen pine. Planks, if you chop.', { ...OBJ('fallenPine'), until: 'j15.0' }),
-    line('o_fallenPine_s2', 'S', 'Chopped. Planks came out of it.', { ...OBJ('fallenPine'), since: 'j15.0' }),
-    line('o_fallenPine_m', 'M', 'A tree on the ground. My favourite.', OBJ('fallenPine')),
-    line('o_plank_s', 'S', 'A plank. Five more.', OBJ('plank')),
-    line('o_plank_m', 'M', 'Plank. Yours to carry, boss.', OBJ('plank')),
-    line('o_letterI_s', 'S', 'Something shiny. By the fallen pine.', OBJ('letterI')),
-    line('o_letterI_m', 'M', 'A letter! Yours, boss.', OBJ('letterI')),
-    line('o_jam_s', 'S', 'Jam. With wasps. Of course.', OBJ('jam')),
-    line('o_jam_m', 'M', 'Wasps. I am going to stand back.', OBJ('jam')),
-    line('o_basil_s', 'S', 'Basil. Hiding by the stove.', OBJ('basil')),
-    line('o_basil_m', 'M', 'Smells like pizza. Hungry now.', OBJ('basil')),
-    // the hidden flower
-    line('flower3_pick', 'S', 'Basil. Hiding in my kitchen. Mine.', { kind: 'sitspot', day: 3 }),
-    // the camp's small moments
-    line('amb3_radio', 'M', 'The radio only plays one song. Seven times.', { kind: 'ambient', day: 3 }),
+    line('o_basil_s', 'S', 'My basil. It flowered. Look at it.', OBJ('basil')),
+    line('o_basil_m', 'M', 'Smells like your kitchen. Hungry now.', OBJ('basil')),
     line('amb3_cyc', 'cyclist', 'Carbonara! Senza panna? Bravo!', { kind: 'ambient', day: 3, tags: ['lang:it'] }),
     line('amb3_emma', 'emma', 'Mmh. A bar. More people. More noise.', { kind: 'ambient', day: 3 }),
-    line('amb3_tom', 'tom', 'Nice bridge. I only asked for a plank.', { kind: 'ambient', day: 3 }),
-    line('amb3_tom_s', 'S', 'You asked for a miracle. Be nice.', { kind: 'ambient', day: 3 }),
   ],
 };

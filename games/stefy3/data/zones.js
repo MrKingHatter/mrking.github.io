@@ -23,6 +23,8 @@ export const ZONES_D2 = [
   { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [-8, 30] },
   { id: 'pitch7', name: 'pitch 7', rect: [24.6, 26.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'beachSea', name: 'the sea', rect: [1, 36, 29, 3], kind: 'sea', area: 'beach' },
+  // the fisherman's spot on the flat rocks at the sea (day 2, his heart): no tent, his rod (core/day2.js)
+  { id: 'fisherRocks', name: 'the rocks at the sea', rect: [25.6, 33.8, 2.4, 1.4], kind: 'spot', area: 'beach', guest: [10, 14] },
 ];
 
 // Day 4's two new pitches on the lower lawn (job 18: Liiv's, and one more for Charmie); only day 4 on loads them (boot.js)
