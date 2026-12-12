@@ -96,9 +96,10 @@ function invitesFeature() {
       }
       const who = lead(id);
       for (const x of this.list) if (lead(x) === who) this.asked.add(x);
-      g.say(g.guests?.onBench(id) ? 'inv7_bench' : 'inv7_ask', 'reply', 'S');
+      // one bubble an invite: their yes says she asked; hers only where no one can answer (Tom asleep in his basket)
       const p = g.m.people.get(who);
-      if (p?.visible && g.lines.get('inv7_' + who)) g.bub.sayAfter('inv7_' + who, 'reply', who);
+      if (p?.visible && g.lines.get('inv7_' + who)) g.say('inv7_' + who, 'reply', who);
+      else g.say(g.guests?.onBench(id) ? 'inv7_bench' : 'inv7_ask', 'reply', 'S');
       g.ev('invite', who);
       if (this.list.every(x => this.asked.has(x))) g.jobs.completeStep(job, job.steps[0]);
       else g.save?.('step');
@@ -191,7 +192,11 @@ function festaFeature() {
       if (!g.lines.get(lid)) return false;
       this.recalled.add(id);
       const p = g.m.people.get(id);
-      g.say(lid, 'reply', p?.visible ? id : 'S');
+      // a needed line still being read (the festa's exchange) is not cut by a recall: it waits its turn
+      const b = g.bub;
+      const reading = (b.current?.needed && b.t - b.current.start < b.current.min) || b.queue.some(q => q.needed);
+      if (reading) b.sayAfter(lid, 'reply', p?.visible ? id : 'S');
+      else g.say(lid, 'reply', p?.visible ? id : 'S');
       g.ev('recall', id);
       return true;
     },
