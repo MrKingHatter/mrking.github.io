@@ -130,7 +130,7 @@ export const DAY4_ADDS = {
 };
 
 // Day 5 on (boot.js mapFor): the French guest and Ju walk in; the pine wood's clearing over the bridge (the hammock);
-// the pier's planks out over the water and the cliff path to the lookout, each walkable once its job is done (BARRIERS)
+// the pier's planks out over the water, walkable once its job is done (BARRIERS); the cliff path is no job any more
 export const DAY5_ADDS = {
   WALK: [
     { rect: [1, 12, 5, 6], kind: 'grass' },
@@ -141,8 +141,6 @@ export const DAY5_ADDS = {
   ],
   BARRIERS: [
     { id: 'pierPlanks', rect: [22, 36, 2, 2], until: 'j24', name: 'the pier', unseen: true },
-    { id: 'cliffPath', rect: [9, 4, 7, 3], until: 'q5cliff', name: 'the bramble' },
-    { id: 'cliffPathFoot', rect: [9, 7, 5, 2], until: 'q5cliff', name: 'the rocks' },
   ],
   SPOTS: {
     frenchGuestFrom: [30.4, 2.6], juFrom: [29.2, 2.4],

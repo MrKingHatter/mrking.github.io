@@ -1,5 +1,8 @@
-/** day6.js - the day 6 pieces drawn in the places style: the torch stand, the key on the rocks, the towel, the fluff trail */
+/** day6.js - the day 6 pieces drawn in the places style: the torch stand, the fluff trail, the bins, Tom's basket, the moonflower, Duckie loose */
 import { P, spr } from './kit.js';
+import { makeBin, makeBasket, makePlanks } from './layers.js';
+import { makeFlowerTuft } from './day5.js';
+import { DUCK } from '../cast/guests.js';
 
 /** The torch on its stand at reception: a pole with a bracket and the unlit torch head, ready to be taken. */
 export function makeTorchStand() {
@@ -13,29 +16,7 @@ export function makeTorchStand() {
   return s;
 }
 
-/** The first-aid shed's key, stashed on the rocks by the seagull: a small key gleaming on a flat stone. */
-export function makeKeyStash() {
-  const s = spr(10, 8);
-  s.rect(0, 5, 10, 3, P.ST2);
-  s.rect(1, 4, 8, 1, P.ST2);
-  s.rect(0, 5, 10, 1, P.G2);
-  s.rect(2, 3, 4, 1, P.GOLD);
-  s.rect(5, 2, 2, 3, P.GOLD);
-  s.set(6, 1, P.BULB);
-  s.outline();
-  return s;
-}
-
-/** The striped towel for the mannequin's face, folded. */
-export function makeTowel() {
-  const s = spr(8, 8);
-  for (let y = 1; y < 7; y++) s.rect(1, y, 6, 1, y % 2 ? P.CHAR_N_LC : P.CHAR_D);
-  s.rect(1, 6, 6, 1, P.CHAR_D);
-  s.outline();
-  return s;
-}
-
-/** A tuft of Duckie's fluff on the ground (the trail leads to Tom's basket). */
+/** A tuft of Duckie's fluff on the ground (the trail Tom left from the desk to the bins corner). */
 export function makeFluff(n) {
   const s = spr(8, 6);
   const dots = [[[1, 3], [3, 2], [4, 3], [6, 3], [2, 4], [5, 4]], [[2, 2], [3, 3], [5, 2], [4, 4], [1, 4], [6, 4]], [[1, 2], [4, 2], [3, 4], [6, 3], [5, 4], [2, 3]]][n % 3];
@@ -43,4 +24,19 @@ export function makeFluff(n) {
   s.set(dots[1][0], dots[1][1], P.P2);
   s.outline();
   return s;
+}
+
+/** The day 6 layer's art (core/day6.js shows each by the day's state). */
+export function registerDay6(registerArt) {
+  registerArt('obj:bin', { frames: [makeBin(false)], bake: true });
+  registerArt('obj:tomBasket', { frames: [makeBasket(false)] });
+  // the desk's places (where the basket goes, where Duckie sits): nothing of their own to draw
+  registerArt('obj:basketSpot', { frames: [spr(24, 14)], outline: null });
+  registerArt('obj:duckieSpot', { frames: [spr(10, 10)], outline: null });
+  registerArt('obj:duckieLoose', { frames: [DUCK] });
+  registerArt('obj:stagePlanks', { frames: [makePlanks()] });
+  // a bud all week; open tonight once she followed the fluff to it
+  registerArt('obj:moonflower', { frames: [makeFlowerTuft('bud'), makeFlowerTuft('open')], frame: (g) => (g.day.day >= 6 && g.m.done.has('j34') ? 1 : 0) });
+  registerArt('obj:torchStand', { frames: [makeTorchStand()], bake: true });
+  for (let i = 1; i <= 3; i++) registerArt('obj:fluff' + i, { frames: [makeFluff(i)] });
 }

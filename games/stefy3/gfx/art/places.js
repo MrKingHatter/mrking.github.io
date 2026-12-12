@@ -17,15 +17,15 @@ import {
 } from './places/areas.js';
 import {
   makePitchPost, makeWordBoard, makePenguins, makeFlowerBox, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
-  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeHammock, makeCrates, makeStash,
-  makeFirstAid, makeMannequin, makeBin, makeBasket, makeStage, makeBunting,
+  makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeCrates, makeStash,
+  makeFirstAid, makeBin, makeBasket, makeStage, makeBunting,
 } from './places/layers.js';
 import { pitchTent } from '../../core/pitches.js';
 import { makeJar, makeHeldFlower, makeFmnPot, RENT_FLOWERS } from './places/rent.js';
 import { makePillow, makeStormLamp, makeRock, makeShelf, makeRose } from './places/day4.js';
 import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
-import { makeBeam, makePierPosts, makeBroom, makeShears } from './places/day5.js';
-import { makeTorchStand, makeKeyStash, makeTowel, makeFluff } from './places/day6.js';
+import { registerDay5 } from './places/day5.js';
+import { registerDay6 } from './places/day6.js';
 import { makeFestaLights, makeFestaTable, makeFestaPot, makeCake, makeFireworksBox, makeForgetMeNot } from './places/day7.js';
 
 const T = 16;
@@ -189,47 +189,6 @@ function registerDay4(registerArt) {
   for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [i % 2 ? mess[i - 1] : makeLeafHeap(i)], bake: true });
 }
 
-/** The day 5 layer's art (core/day5.js shows each by the day's state): the pier by its job, the carried things, the cliff path. */
-function registerDay5(registerArt) {
-  // posts; his wobbly mess; built; her planks laid and not yet nailed (audit d5: the planks changed nothing on screen)
-  registerArt('obj:pier', { frames: [makePierPosts(), makePier(true), makePier(false), makePier(false, true)], bake: true,
-    frame: (g) => (g.m.built.has('pier') ? 2 : g.jobs.get('j24')?.steps[1]?.done ? 3 : 0) });
-  registerArt('obj:beam', { frames: [makeBeam()] });
-  // the tool in her hands while she works a step that names one (data: a step's `tool`; scenes/camp.js)
-  registerArt('obj:toolBroom', { frames: [makeBroom()] });
-  registerArt('obj:toolShears', { frames: [makeShears()] });
-  registerArt('obj:lanternCrates', { frames: [makeCrates()] });
-  registerArt('obj:lanterns', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true,
-    frame: (g) => (LIT_TIMES.has(g.time) ? 1 : 0) });
-  registerArt('obj:bramble', { frames: [makeBramble()] });
-  // the bramble and the rocks stand in the cliff path's barrier: drawn over its bushes, not baked under them (blind D8 18a)
-  registerArt('obj:cliffRocks', { frames: [makeRocks()] });
-  registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });
-  registerArt('obj:lookoutBench', { frames: [makeLookout()], bake: true });
-  registerArt('obj:cyclamen', { frames: [BLOOM] });
-  // the end of the pier is a sit spot on the pier's own planks: nothing of its own to draw
-  registerArt('obj:pierEnd', { frames: [spr(32, 8)], outline: null });
-}
-
-/** The day 6 layer's art (core/day6.js shows each by the day's state): the shed, the mannequin, the bin, Tom's basket, the stage. */
-function registerDay6(registerArt) {
-  // the sign's E gleams in the open shed between the lock and her taking it (audit d6: "something shiny" was never drawn)
-  registerArt('obj:firstaid', { frames: [makeFirstAid(false), makeFirstAid(true), makeFirstAid(true, true)], bake: true, frame: (g) => {
-    const st = g.jobs.get('j31')?.steps;
-    if (st?.[1]?.done && !st[2].done) return 2;
-    return g.m.built.has('shed') || st?.[1]?.done ? 1 : 0;
-  } });
-  registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true, frame: (g) => (g.m.built.has('towelMannequin') ? 1 : 0) });
-  registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true, frame: (g) => (g.m.built.has('binProof') ? 1 : 0) });
-  registerArt('obj:tomBasket', { frames: [makeBasket(false), makeBasket(true)], bake: true, frame: (g) => (g.m.built.has('tomBasket') ? 1 : 0) });
-  registerArt('obj:stagePlanks', { frames: [makePlanks()] });
-  registerArt('obj:moonflower', { frames: [BLOOM] });
-  registerArt('obj:torchStand', { frames: [makeTorchStand()], bake: true });
-  registerArt('obj:keyStash', { frames: [makeKeyStash()] });
-  registerArt('obj:towel', { frames: [makeTowel()] });
-  for (let i = 1; i <= 3; i++) registerArt('obj:fluff' + i, { frames: [makeFluff(i)] });
-}
-
 /** The day 7 layer's art (core/day7.js shows each by the day's state): the festa lights, table, pot, cake, fireworks, forget-me-not. */
 function registerDay7(registerArt) {
   registerArt('obj:festaLights', { frames: [makeFestaLights()] });
@@ -324,13 +283,11 @@ export function register(registerArt) {
   registerArt('obj:driftwood', { frames: [makeDriftwood()] });
   registerArt('obj:stormMess', { frames: makeStormMess() });
   registerArt('obj:lanternPost', { frames: [makeLanternPost(false), makeLanternPost(true)], bake: true });
-  registerArt('obj:hammock', { frames: [makeHammock()], bake: true });
   registerArt('obj:crates', { frames: [makeCrates()] });
   // day 7: the stash given back is an empty mat (blind d7-1d: "the stash is empty" over a full one)
   registerArt('obj:stash', { frames: [makeStash(false), makeStash(true), makeStash(false, true)], bake: true,
     frame: (g) => (g.m.built.has('stashBack') ? 2 : 0) });
   registerArt('obj:firstAid', { frames: [makeFirstAid(false), makeFirstAid(true)], bake: true });
-  registerArt('obj:mannequin', { frames: [makeMannequin(false), makeMannequin(true)], bake: true });
   registerArt('obj:bin', { frames: [makeBin(false), makeBin(true)], bake: true });
   registerArt('obj:basket', { frames: [makeBasket(false), makeBasket(true)], bake: true });
   registerArt('obj:stage', { frames: [makeStage(0), makeStage(1), makeStage(1, true), makeStage(2, true)], bake: true,

@@ -30,7 +30,11 @@ export const LATER = [
   place('gameboy', 'the Game Boy', 'reception', [41.2, 8.8], [8, 6]),
   place('keyrack', 'the key rack', 'reception', [46.2, 3], [12, 10]),
   place('cacti', 'the cacti', 'reception', [46.4, 7.4], [10, 12], { foot: 4 }),
-  place('tomBasket', 'Tom\'s basket', 'reception', [40.4, 7.2], [24, 14], { foot: 4, ...D6 }),
+  // Tom's empty basket (day 6 carries it from left of the desk to the desk's right end, where Tom sleeps in it from then on)
+  thing('tomBasket', 'Tom\'s basket', 'reception', [36.2, 6.8], [24, 14], { icon: 'basket', ...D6 }),
+  // where the basket goes, at the desk's right end off the way to the porch, and where Duckie sits on the desk (Mikkel puts it back there)
+  place('basketSpot', 'the desk', 'reception', [44.6, 6.3], [24, 14], { foot: 0, ...D6 }),
+  place('duckieSpot', 'the desk', 'reception', [39.5, 4.8], [10, 10], { foot: 0, ...D6 }),
   place('step', 'the reception step', 'reception', [38.2, 9.4], [24, 8], { foot: 4, sit: true }),
   // 3 Upper pitches and the oleander path
   place('washingLine', 'the washing line', 'upper', [18.6, 10.6], [60, 14]),
@@ -40,11 +44,6 @@ export const LATER = [
   place('lamp', 'the oleander lamp', 'oleander', [33.2, 18.6], [8, 22], { foot: 4 }),
   // 4 Showers
   thing('sledgehammer', 'the sledgehammer', 'showers', [51, 15.4], [12, 10], { icon: 'Hammer', heavy: true, verb: 'smash', ...D2 }),
-  // inside the shower yard's fence, in its south-east corner beside the shower (audit d6: it stood outside the rail)
-  place('mannequin', 'the mannequin', 'showers', [55.2, 13.9], [12, 22], { foot: 6, ...D6 }),
-  // solid to the shed's walls and roof, not its doorstep: a row of ground stays open in front of the door, above the
-  // shower (audit d6: the front was boxed in, Space went to the shower or the mannequin)
-  place('firstaid', 'the first-aid shed', 'showers', [54.0, 10.4], [20, 18], { foot: 10, solid: [-7, -20, 34, 32], ...D6 }),
   // 5 Bar
   // the menu board and the oven beside the bar, on the bar's ground (playtest 2: both stood in the hedge east of it)
   place('menuboard', 'the menu board', 'bar', [43.85, 18.1], [34, 28], { foot: 4, ...D3 }),
@@ -65,7 +64,8 @@ export const LATER = [
   // the pier (day 5, job 24): its old posts stand in the water from the morning; the walk onto it opens with the job
   place('pier', 'the pier', 'beach', [21.9, 34.6], [36, 70], { icon: 'driftwood', standAbove: true, ...D5 }),
   place('pierEnd', 'the end of the pier', 'beach', [22.1, 37.4], [32, 8], { sit: true, ...D5 }),
-  place('lanterns', 'the lanterns', 'beach', [20.6, 32.9], [10, 30], { foot: 4, ...D5 }),
+  // the low posts by the pier (day 5): three lanterns hang on them, one per carry, and he lights them (the art counts them)
+  place('lanterns', 'the lantern posts', 'beach', [17.0, 32.4], [40, 18], { foot: 4, ...D5 }),
   place('stash', 'the seagull\'s stash', 'beach', [25.4, 31.9], [30, 14], { gull: true, sfx: 'quack', ...D5 }),
   place('seagull', 'the seagull', 'beach', [32.4, 28.4], [10, 8], { gull: true, sfx: 'quack' }),
   // day 2's new things and places (core/day2.js shows them by the day's state; their spots move with the check-ins)
@@ -115,27 +115,32 @@ export const LATER = [
   thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', carry: false, bloom: '#faf8f0', ...D4 }),
   // day 5's things and places (core/day5.js shows them by the day's state)
   thing('beam', 'the driftwood beam', 'beach', [11.6, 32.6], [28, 8], { icon: 'driftwood', big: true, ...D5 }),
-  thing('lanternCrates', 'the lantern crates', 'beach', [3.6, 31.4], [30, 18], { icon: 'crate', big: true, ...D5 }),
+  // the storm's branch on the main path (day 4 drops it; day 5 drags it to the woodpile, where it stays for day 7's stage)
+  thing('fallenBranch', 'the storm\'s branch', 'upper', [28.3, 13.0], [28, 10], { icon: 'branch', his: true, heavy: true, mergeInto: 'woodpile', ...D5 }),
+  thing('cyclamen', 'a little cyclamen', 'upper', [29.2, 13.5], [6, 6], { icon: 'Flower', carry: false, bloom: '#ec76a6', ...D5 }),
+  place('woodpile', 'the woodpile', 'showers', [45.0, 14.4], [26, 12], { foot: 4, ...D5 }),
+  ...[42.8, 43.25, 43.7].map((x, i) => thing('lantern' + (i + 1), 'a lantern', 'reception', [x, 5.0], [6, 8],
+    { icon: 'lantern', mergeInto: 'lanterns', ...D5 })),
   place('bramble', 'the bramble', 'upper', [14.1, 6.0], [26, 16], { foot: 0, icon: 'Flower', ...D5 }),
   place('cliffRocks', 'the rocks on the path', 'upper', [12.6, 7.3], [26, 14], { foot: 0, icon: 'Rock', ...D5 }),
   place('cliffSteps', 'the cliff steps', 'cliff', [10.4, 2.2], [30, 44], { foot: 0, ...D5 }),
-  thing('cyclamen', 'a little cyclamen', 'wood', [3.6, 16.6], [6, 6], { icon: 'Flower', carry: false, bloom: '#ec76a6', ...D5 }),  // 9 Stream, bridge and the pine wood
+  // 9 Stream, bridge and the pine wood
   place('stream', 'the stream', 'stream', [7, 10], [20, 60]),
   place('bridge', 'the bridge', 'stream', [6, 14], [48, 32], { icon: 'Bridge', ...D3 }),
   place('mushrooms', 'the mushrooms', 'wood', [2.4, 18], [10, 8]),
-  place('hammock', 'the hammock', 'wood', [1.4, 12.6], [46, 22], { foot: 6, sit: true, ...D5 }),
   place('nest', 'the bird\'s nest', 'wood', [3.2, 9], [10, 8]),
   // 10 Cliff
   place('lookoutBench', 'the lookout bench', 'cliff', [3.4, 1.4], [48, 26], { foot: 6, sit: true, sitKey: 'lookout', ...D5 }),
-  thing('moonflower', 'a moonflower', 'wood', [3.0, 14.2], [6, 6], { icon: 'Flower', carry: false, bloom: '#eeeed8', ...D6 }),
+  // her moonflower over the bins corner behind the bar: a bud all week, open on day 6's night (its rent)
+  thing('moonflower', 'a moonflower', 'bar', [45.4, 24.2], [6, 6], { icon: 'Flower', carry: false, bloom: '#eeeed8', ...D6 }),
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
   // day 6's things and places (core/day6.js shows them by the day's state)
   place('torchStand', 'the torch', 'reception', [35.0, 6.6], [8, 12], { icon: 'torch', ...D6 }),
-  place('keyStash', 'something shiny on the rocks', 'beach', [28.0, 33.4], [10, 8], { icon: 'key', ...D6 }),
-  place('letterE', 'something shiny', 'showers', [54.6, 12.9], [8, 8],   { icon: 'key', ...D6 }),
-  thing('towel', 'the towel', 'showers', [47.4, 12.6], [8, 8], { ...D6 }),
   place('bin', 'the bins', 'bar', [44.4, 24.6], [14, 14], { ...D6 }),
-  ...[[30.0, 12.6], [32.6, 9.4], [36.4, 9.0]].map(([x, y], i) => place('fluff' + (i + 1), 'Duckie\'s fluff', 'reception', [x, y], [8, 6], { icon: 'fluff', ...D6 })),
+  // Duckie, where Tom sleeps on it at the bins corner (core/day6.js puts it under him), until Mikkel takes it back to the desk
+  thing('duckieLoose', 'Duckie', 'bar', [44.9, 25.4], [10, 10], { icon: 'Duckie', mergeInto: 'duckieSpot', ...D6 }),
+  // where Tom ran: out of the door, down the main path, along the oleander path to the bins corner
+  ...[[30.0, 12.6], [34.4, 19.4], [42.6, 24.6]].map(([x, y], i) => place('fluff' + (i + 1), 'Duckie\'s fluff', 'oleander', [x, y], [8, 6], { icon: 'fluff', ...D6 })),
   place('stagePlanks', 'the festa stage planks', 'oleander', [25.2, 19.6], [24, 10], { ...D6 }),
   place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { solid: [0, 0, 72, 28], ...D6 }),
   place('bunting', 'the bunting', 'oleander', [24.8, 18.0], [60, 10], { ...D6 }),
