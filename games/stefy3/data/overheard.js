@@ -20,7 +20,6 @@ const DAY_ROWS = {
     ['pine', { area: 'upper', since: 'j7a' }, 'joel', 'Ollie, don\'t eat the pine cone. Ollie!', 'ollie', 'It was a snack. Joel is a snitch.'],
     ['andri', { area: 'bar', since: 'j7b' }, 'andri', 'Mi brújula dice: comida. Siempre comida.', 'S', 'Comida? Later. First, sun. Gracias.'],
     ['fisher', { area: 'lower', since: 'j8' }, 'fisherman', 'Pesci timidi, spiaggia tranquilla. Come me.', 'S', 'Shy fish, shy man. Sit, relax, nobody bites.'],
-    ['german', { area: 'showers', since: 'j7d' }, 'germanKid', 'Dusche! Mein Haar ist jetzt ein Igel.', 'S', 'Hedgehog hair. I know it. Curls. Same.'],
     ['dutch', { area: 'reception', since: 'j7e' }, 'dutchWoman', 'Mijn man zoekt koffie. Hij vindt altijd koffie.', 'dutchMan', 'Koffie is een mensenrecht. Dank je.'],
     ['parasol', { since: 'j9' }, 'S', 'Shade for the Dutch. Mikkel, stay out of the shade.', 'M', 'My own shade is big enough. I\'m a parasol.'],
     ['vase', { since: 'j11' }, 'S', 'Flowers in the vase. Reception smells pretty. Don\'t sneeze.', 'M', 'Achoo. Sorry. The pollen has a grudge.'],

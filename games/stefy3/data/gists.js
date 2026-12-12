@@ -15,7 +15,6 @@ const GISTS = {
   j7a: GUEST,
   j7b: GUEST,
   j7c: GUEST,
-  j7d: GUEST,
   j7e: GUEST,
   j8: 'Something big is in the way.',
   j9: 'The Dutch couple looked a bit sunburnt.',

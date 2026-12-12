@@ -141,6 +141,8 @@ export class Dusk {
     this.t = 0;
     // what is up before the tour (a letter she put back on the sign herself) gets no stop of its own
     this.upBefore = new Set(g.m.built);
+    // a guest she never placed waits on the reception bench from tonight (core/checkin.js Guests)
+    g.guests?.benchUnplaced();
     g.setTime('dusk');
     g.say(this.day.duskStart || 'b_dusk', 'needed', 'S');
     g.save('dusk');

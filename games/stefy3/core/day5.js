@@ -1,7 +1,7 @@
 /** day5.js - day 5's own mechanics: the storm's mess, the carry together (the beam, the crates), the pier, two tents at once, the letters, the seagull boss, the cliff path */
 import { carryFeature } from './carry.js';
 import { fightFeature } from './fights.js';
-import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './day2.js';
+import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './checkin.js';
 import { tentHome } from './day4.js';
 import { standPoint, rebuildMask, boxOf, distToBox } from './model.js';
 import { dropAt, clearHeld } from './orders.js';

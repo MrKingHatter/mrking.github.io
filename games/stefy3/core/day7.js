@@ -2,7 +2,7 @@
 import { carryFeature } from './carry.js';
 import { fightFeature } from './fights.js';
 import { notYours, drawStashR } from './day5.js';
-import { pitchSpot } from './day2.js';
+import { pitchSpot } from './checkin.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
 import { offLane } from './nav.js';
 import { benchByStage } from './day6.js';

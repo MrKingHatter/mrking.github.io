@@ -1,166 +1,13 @@
 /** day2.js - day 2's own mechanics: the check-ins on the picture map, the guests walking to their pitches, the gull's nest, the boulder and the A, the bag */
-import { openPitchMap } from './checkin.js';
+import { openPitchMap, isWaiting, checkinKeys, pitchSpot, openCheckin, toPitch, walkWithGuests } from './checkin.js';
 import { gatherFeature } from './gather.js';
-import { nearestWalkable, findPath, offLane } from './nav.js';
 import { standPoint, rebuildMask } from './model.js';
 import { walkMikkel } from './walk.js';
 
 const T = 16;
-// a follower (Ollie, the Dutch husband) keeps this far behind and beside the guest they came with
-const FOLLOW_DX = -20;
-const FOLLOW_DY = 2;
-const FOLLOW_SLACK = 18;
-// walking, they keep this far behind the guest (outside the 16 x 20 body ellipse every way)
-const FOLLOW_TRAIL = 26;
 const BAG_A = 'letter A';
 // after she takes the A, the sledgehammer beside it is no target for this long (and while her line on it is up)
 const A_QUIET_S = 3;
-// a guest walking to a goal this near their desk spot is walking in to check in (clearOf moves a taken goal up to 32 px)
-const DESK_NEAR_PX = 40;
-
-/**
- * A guest whose check-in is open and who stands waiting, or is still walking in to the desk (blind d2-1: Andri held up
- * on her way in while Stefy stood talking to her only said her wish again); not one sent off or on the way to a pitch.
- */
-export function isWaiting(g, guest) {
-  const ci = g.day.checkins?.[guest];
-  const p = g.m.people.get(guest);
-  if (!ci || g.jobs.get(ci.job)?.state !== 'open' || !p?.visible || g.checkins[guest]) return false;
-  if (!p.goal) return true;
-  const desk = g.data.map.SPOTS[guest];
-  return !!desk && !p.next && Math.hypot(p.goal.x - desk[0] * T, p.goal.y - desk[1] * T) < DESK_NEAR_PX;
-}
-
-/** The key bar on a guest waiting to check in: Space for her, E to send him. */
-export function checkinKeys(g, t) {
-  if (t?.type !== 'person' || !g.day.checkins?.[t.id] || !isWaiting(g, t.id) || g.m.stefy.carrying) return null;
-  const name = g.m.people.get(t.id).name.replace(/^the /, '');
-  const items = [{ key: 'Space', text: `check in ${name}`, short: 'check in' }];
-  // his check-in is always a mix-up (every check-in's `wrong: M`): the bar says it is a risk (blind D9-full-04)
-  if (g.m.mikkel.present && !g.m.mikkel.held) items.push({ key: 'E', text: `let Mikkel check in ${name} (risky)`, short: 'Mikkel (risky)' });
-  return items;
-}
-
-/** Where a checked-in guest stands at their pitch: the zone's `guest` spot, else just right of it, on open ground. */
-export function pitchSpot(g, zoneId) {
-  const z = g.m.zones.get(zoneId);
-  if (!z) return null;
-  const [gx, gy] = z.guest || [z.w + 8, z.h - 2];
-  // never in a lane (blind P2-full-27: a festa guest stood in the only gap down to the beach)
-  return offLane(g.m.mask, nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h });
-}
-
-/**
- * The picture map for one guest (the day's `checkins` and `pitches`); her pick is her check-in talk (a step, so his work
- * at the same time counts), then the guest walks to the pitch (`around`: see toPitch). `picked` runs after the pick (the day's sync).
- */
-export function openCheckin(g, guest, ci, job, picked, around = false) {
-  const m = g.m;
-  const p = m.people.get(guest);
-  const ask = g.lines.get(ci.ask);
-  if (ask) g.bub.log.push({ id: ask.id, who: ask.who, text: ask.text });
-  const taken = new Set(Object.values(g.checkins));
-  g.ev('checkin-open', guest);
-  openPitchMap(g, {
-    guest, name: p.name.replace(/^the /, 'The '), ask: ask?.text || '', wish: ci.wish,
-    pitches: g.day.pitches.map(x => ({ ...x, taken: taken.has(x.id) })),
-    onPick: (pitch, best) => {
-      g.checkins[guest] = pitch.id;
-      g.keyHints.use('checkin');
-      const step = job.steps[0];
-      const s = m.stefy;
-      s.busy = { kind: 'talk', job: job.id, until: g.t + (step.dur || 1), key: 'step:' + job.id + ':' + g.t.toFixed(2), step, still: true,
-        after: () => toPitch(g, guest, around) };
-      g.say(pitch.say, 'reply', 'S', null, s.busy.key);
-      g.say(best ? ci.best : ci.ok, 'needed', guest, null, s.busy.key);
-      g.sfx('place');
-      g.ev('checkin', guest + '>' + pitch.id + (best ? ' best' : ''));
-      if (!best && g.day.day === 2) g.keyHints.show('movePitch');
-      picked?.();
-    },
-  });
-}
-
-/**
- * A checked-in guest (and who came with them) walks to their pitch. `around` (day 4): when the pitch lies past her, the
- * first step goes round her on the guest's own side, not straight away from her and then back through her.
- */
-export function toPitch(g, guest, around = false) {
-  const p = g.m.people.get(guest);
-  const at = p && pitchSpot(g, g.checkins[guest]);
-  if (!at) return;
-  // standing at her side after the talk: a step away from her first, so the way to the pitch never cuts through her
-  const s = g.m.stefy;
-  const d = Math.hypot(p.x - s.x, p.y - s.y);
-  if (around && d < 40) {
-    // the step round her whose way on (her walk to it, then its planned path to the pitch) keeps furthest from her body
-    const segDist = (a, b) => {
-      const lx = b.x - a.x;
-      const ly = b.y - a.y;
-      const t = Math.max(0, Math.min(1, ((s.x - a.x) * lx + (s.y - a.y) * ly) / ((lx * lx + ly * ly) || 1)));
-      return Math.hypot(a.x + lx * t - s.x, (a.y + ly * t - s.y) * 16 / 20);
-    };
-    let best = null;
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2;
-      const off = nearestWalkable(g.m.mask, s.x + Math.cos(ang) * 36, s.y + Math.sin(ang) * 30, 12);
-      if (!off) continue;
-      const way = [p, off, ...(findPath(g.m.mask, off, at) || [at])];
-      let clear = Infinity;
-      for (let k = 1; k < way.length; k++) clear = Math.min(clear, segDist(way[k - 1], way[k]));
-      if (!best || clear > best.clear) best = { off, clear };
-    }
-    if (best) {
-      p.goal = { x: best.off.x, y: best.off.y };
-      p.next = { x: at.x, y: at.y };
-      return;
-    }
-  }
-  if (d < 40) {
-    const k = 40 / (d || 1);
-    const off = nearestWalkable(g.m.mask, s.x + (p.x - s.x) * k + (d ? 0 : 20), s.y + (p.y - s.y) * k + 6, 16);
-    if (off) {
-      p.goal = { x: off.x, y: off.y };
-      p.next = { x: at.x, y: at.y };
-      return;
-    }
-  }
-  p.goal = { x: at.x, y: at.y };
-}
-
-/** Who came with a guest (`follows`) walks with them: one behind the other walking, on their own side standing. */
-export function walkWithGuests(g) {
-  const m = g.m;
-  for (const p of m.people.values()) {
-    if (p.next && !p.goal) {
-      p.goal = p.next;
-      p.next = null;
-    }
-    if (!p.follows) continue;
-    const l = m.people.get(p.follows);
-    if (!l?.visible) continue;
-    p.visible = true;
-    // walking: one behind the other (the ways in are a body wide); standing: on their own side of the guest (or
-    // the side the data gives), so they never walk through them to get there
-    if (l.goal) {
-      const fl = Math.hypot(l.fx, l.fy) || 1;
-      const bx = l.x - (l.fx / fl) * FOLLOW_TRAIL;
-      const by = l.y - (l.fy / fl) * FOLLOW_TRAIL;
-      if (Math.hypot(bx - p.x, by - p.y) > 4) {
-        const at = m.mask.fits(bx, by) ? { x: bx, y: by } : nearestWalkable(m.mask, bx, by, 16);
-        if (at) p.goal = { x: at.x, y: at.y };
-      }
-      continue;
-    }
-    const side = p.side || (p.x >= l.x ? 1 : -1);
-    const tx = (l.goal?.x ?? l.x) + side * Math.abs(FOLLOW_DX);
-    const ty = (l.goal?.y ?? l.y) + FOLLOW_DY;
-    if (!p.goal && Math.hypot(tx - p.x, ty - p.y) > FOLLOW_SLACK) {
-      const at = nearestWalkable(m.mask, tx, ty, 24);
-      if (at) p.goal = { x: at.x, y: at.y };
-    }
-  }
-}
 
 function day2Feature() {
   return {
@@ -202,8 +49,8 @@ function day2Feature() {
         p.goal = null;
         const f = ci.with && m.people.get(ci.with);
         if (f?.visible) {
-          f.x = at.x + FOLLOW_DX;
-          f.y = at.y + FOLLOW_DY;
+          f.x = at.x - 20;
+          f.y = at.y + 2;
           f.goal = null;
         }
       }
@@ -304,6 +151,7 @@ function day2Feature() {
         pitches: g.day.pitches.map(x => ({ ...x, taken: taken.has(x.id) })),
         onPick: (pitch, best) => {
           g.checkins[guest] = pitch.id;
+          g.guests?.place(guest, pitch.id);
           g.keyHints.use('movePitch');
           g.say(pitch.say, 'reply', 'S');
           g.say(best ? ci.best : ci.ok, 'needed', guest);

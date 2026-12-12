@@ -16,6 +16,7 @@ import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, timeFade } from './daytime.js';
 import { Rent } from './rent.js';
 import { Notebook } from './notebook.js';
+import { Guests } from './checkin.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
 import { GIST_LINES } from '../data/gists.js';
@@ -175,6 +176,8 @@ export class CampGame {
     // the day's rent (core/rent.js): the gate before the dusk
     this.rent = this.day.rent ? new Rent(this, this.day.rent) : null;
     this.notebook = new Notebook(this);
+    // the week's guests: who arrived, where she placed them, their hearts, the bench (core/checkin.js)
+    this.guests = new Guests(this);
     if (o.save) this._restore(o.save);
     else this.beats.update(this);
     // a flower of the old hidden-flower hunt only looks (the hunt is cut)
@@ -400,6 +403,8 @@ export class CampGame {
     for (const h of this.keyHints.list(true)) if (spots.has(h.on)) this.keyHints.drop(h.id);
     if (job.id === 'j4') this.walkPersonTo(this.m.people.get('emma'), 'covePitch');
     if (job.id === 'j5') this.walkPersonTo(this.m.people.get('cyclist'), 'cyclistPitch');
+    // a job that puts a guest on a spot (`places`: Emma's tent at the cove) places them: their heart if it is their spot
+    if (job.places) this.guests.place(job.places, job.steps[job.steps.length - 1].place);
     if (job.id === 'j2') this.keyHints.use('e');
     if (job.id === 'j3') {
       this.keyHints.use('eThis');
@@ -709,6 +714,7 @@ export class CampGame {
     this._followOwners();
     this._syncTents();
     this.beats.update(this);
+    this.guests.update();
     this.notebook.update();
     // R teaches once while it matters: gone once the jobs open when it showed are done (or none is open), or after its time
     if (this.keyHints.active.has('r')) {
@@ -929,6 +935,7 @@ export class CampGame {
     }
     rebuildMask(m);
     for (const f of this.features) f.load?.(this, d.feat?.[f.id]);
+    this.guests.load(d.guests);
     this.rent?.load(d.rent);
     this.ev('loaded', d.point);
   }

@@ -1,6 +1,6 @@
 /** day4.js - day 4's own mechanics: the lift to the nest, Liiv's check-in, the storm (wind, rain, lightning, the power out), the tents, the plants */
 import { carryFeature } from './carry.js';
-import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './day2.js';
+import { openCheckin, isWaiting, checkinKeys, walkWithGuests } from './checkin.js';
 import { standPoint, rebuildMask, boxOf, distToBox } from './model.js';
 import { placeThing, dropAt, clearHeld } from './orders.js';
 import { walkMikkel } from './walk.js';

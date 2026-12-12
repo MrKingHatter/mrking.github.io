@@ -238,42 +238,6 @@ const FISHERMAN = chat('fisherman', { day: 2, tags: ['lang:it'] },
     'I bring you the biggest fish. Maybe.',
   ]]);
 
-const GERMANKID = chat('germanKid', { day: 2, tags: ['lang:de'] },
-  [{ until: 'j7d' }, [
-    'Wasser! Wasser! Die Sandburg braucht Wasser!',
-    'Wo ist das Meer? Ich will baden!',
-    'Boss, wo ist der Strand? Brrrm! I am a plane.',
-  ]],
-  [{}, [
-    'Guck mal! A plane! Brrrm!',
-    'Ich bin Pilot! Captain of the sandcastle!',
-    'Mama says: no running. I fly. Is different.',
-    'Papa snores. Like a motor. Brrrm!',
-    'Do you have a real plane? For the tall one?',
-    'Super! Das ist super! Wow!',
-    'Tower to Boss: need an ice cream. Over.',
-    'My wings are red. Red is faster. Always.',
-    'Boss, danke! Das ist toll!',
-    'I made a runway. Please do not step on it.',
-    'Flugzeug! Flugzeug! There. A seagull. No plane.',
-    'Mikkel is the tallest. He is my control tower.',
-  ]],
-  [{ since: 'j7d' }, [
-    'Die Sandburg hat einen Turm! A tall one.',
-    'I fill the moat. I land the plane. Perfect.',
-    'Ich werde Kapitän! Pilot and captain!',
-    'Boss, can the plane sleep in my tent? Please?',
-    'Bubbles! I want a bubble machine. A big one.',
-    'The tower says: landing at the pier. Brrrm!',
-    'Mikkel, are you rich? You have a plane face.',
-    'Wasser is cold. Sand is hot. Auch toll.',
-    'The seagull took my cracker. Pirate!',
-    'Ten sandcastles today. Eleven if the sea helps.',
-    'Papa says: schlafen. I say: five more minutes.',
-    'Tschüss, plane! See you tomorrow. Brrrm!',
-    'I draw a plane on the sand. Boss, look!',
-    'Danke, Chefin! Best camp. Best plane.',
-  ]]);
 
 const DUTCHWOMAN = chat('dutchWoman', { day: 2, tags: ['lang:nl'] },
   [{ until: 'j7e' }, [
@@ -603,6 +567,6 @@ const JU = chat('ju', { day: 5 },
   ]]);
 
 export const CHATTER_LINES = [
-  ...EMMA, ...CYCLIST, ...JOEL, ...OLLIE, ...ANDRI, ...FISHERMAN, ...GERMANKID, ...DUTCHWOMAN, ...DUTCHMAN,
+  ...EMMA, ...CYCLIST, ...JOEL, ...OLLIE, ...ANDRI, ...FISHERMAN, ...DUTCHWOMAN, ...DUTCHMAN,
   ...RICKY, ...TOM, ...LIIV, ...BRAMBUSKA, ...CHARMIE, ...FRENCHGUEST, ...JU,
 ];

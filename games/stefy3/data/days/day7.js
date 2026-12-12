@@ -18,7 +18,6 @@ const GUEST_RECALLS = [
   ['ollie', 'Little buns, she called us. Rude. We love it.'],
   ['andri', 'Gracias, jefa. My best translation job.'],
   ['fisherman', 'The beach is open, thanks to the boulder.'],
-  ['germanKid', 'Bubbles! No machine this time. Promise.'],
   ['dutchWoman', 'Mooi festa. The camper even has a garland.'],
   ['dutchMan', 'I counted the stars on the bar menu. Five.'],
   ['ricky', 'I stay behind the rope. I know. No cream.'],

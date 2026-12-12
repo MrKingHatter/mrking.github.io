@@ -489,6 +489,17 @@ export class CampScene extends Scene {
     this.drawn = drawables.filter(d => d.id || d.outline).map(d => d.id || 'outline');
     for (const d of drawables) d.draw();
     for (const f of g.features) f.renderWorld?.(ctx, g, tx, ty);
+    // a heart over a guest just placed where they fit, rising for a moment (the notebook keeps it)
+    this.heartsUi = [];
+    for (const id of g.guests?.hearts || []) {
+      const p = m.people.get(id);
+      if (!p?.visible || !g.guests.popping(id)) continue;
+      const age = g.t - g.guests.heartAt[id];
+      const hx = tx(p.x) - 3;
+      const hy = ty(p.y - p.h - 8 - Math.floor(age * 6));
+      drawText(ctx, '♥', hx, hy, '#ec76a6', '#1e121a');
+      this.heartsUi.push({ id, x: hx, y: hy });
+    }
     // the sit spot glows softly once; the porch glows at dusk
     if (g.glow && g.t < g.glow.until) this._glow(ctx, m.objects.get(g.glow.id), tx, ty, g.t);
     if (g.dusk.phase === 'toPorch') this._glow(ctx, m.objects.get(g.porchId), tx, ty, g.t);
