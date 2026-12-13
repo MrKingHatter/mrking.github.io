@@ -89,7 +89,7 @@ export const LATER = [
   ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', pool: 'plank', ...D3 })),
   place('jam', 'the jam table', 'bar', [40.6, 24.2], [14, 10], { foot: 0, icon: 'Wasp', ...D3 }),
   thing('basil', 'her basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', carry: false, bloom: '#6a963e', ...D3 }),
-  // the pantry crate in the store behind the bar (his to carry to the stove) and the one plate she carries from the shelf
+  // the pantry crate left of the stove (his to carry to the stove) and the one plate she carries from the stack
   thing('crate', 'the pantry crate', 'bar', [36.9, 21.0], [12, 10], { icon: 'crate', his: true, ...D3 }),
   thing('plate', 'a plate', 'bar', [36.6, 19.6], [10, 5], { icon: 'Plate', carry: false, ...D3 }),
   // day 4's things and places (core/day4.js shows them by the day's state)
@@ -115,7 +115,7 @@ export const LATER = [
   thing('daisy', 'a little daisy', 'cove', [38.2, 29.1], [8, 8], { icon: 'Flower', carry: false, bloom: '#faf8f0', ...D4 }),
   // day 5's things and places (core/day5.js shows them by the day's state)
   thing('beam', 'the driftwood beam', 'beach', [11.6, 32.6], [28, 8], { icon: 'driftwood', big: true, ...D5 }),
-  // the storm's branch on the path under the washing-line pine (day 4's stormBranch falls there; day 5 drags it to the woodpile,
+  // the storm's branch on the path under the tall pine (day 4's stormBranch falls there; day 5 drags it to the woodpile,
   // where it stays for day 7's stage)
   thing('fallenBranch', 'the storm\'s branch', 'upper', [18.4, 15.0], [34, 10], { icon: 'branch', his: true, heavy: true, mergeInto: 'woodpile', ...D5 }),
   thing('cyclamen', 'a little cyclamen', 'upper', [19.6, 15.3], [6, 6], { icon: 'Flower', carry: false, bloom: '#ec76a6', ...D5 }),
@@ -131,7 +131,7 @@ export const LATER = [
   place('mushrooms', 'the mushrooms', 'wood', [2.4, 18], [10, 8]),
   // 10 Cliff
   place('lookoutBench', 'the lookout bench', 'cliff', [3.4, 1.4], [48, 26], { foot: 6, sit: true, sitKey: 'lookout', ...D5 }),
-  // her moonflower over the bins corner behind the bar: a bud all week, open on day 6's night (its rent)
+  // her moonflower over the bins corner south of the bar: a bud all week, open on day 6's night (its rent)
   thing('moonflower', 'a moonflower', 'bar', [45.4, 24.2], [6, 6], { icon: 'Flower', carry: false, bloom: '#eeeed8', ...D6 }),
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
   // day 6's things and places (core/day6.js shows them by the day's state)
@@ -149,10 +149,10 @@ export const LATER = [
   place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, solid: [0, -8, 32, 22], icon: 'plate', ...D7 }),
   thing('festaPot', 'the risotto pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
   // the stage's planks beside day 5's woodpile by the shed (its storm wood), two loads; the delivery van at the gate with
-  // the new crate for the risotto, carried to the store by the bar (day 3's crate there is empty)
-  thing('plankA', 'the planks', 'showers', [46.8, 14.5], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
-  thing('plankB', 'the planks', 'showers', [46.8, 15.1], [16, 8], { icon: 'driftwood', his: true, ...D7 }),
+  // the new crate for the risotto, carried to the pantry by the bar (day 3's crate there is empty)
+  thing('plankA', 'the planks', 'showers', [46.8, 14.5], [16, 8], { icon: 'planks', his: true, ...D7 }),
+  thing('plankB', 'the planks', 'showers', [46.8, 15.1], [16, 8], { icon: 'planks', his: true, ...D7 }),
   place('van', 'the delivery van', 'gate', [30.8, 1.4], [36, 20], { foot: 4, ...D7 }),
   thing('newCrate', 'the new crate', 'gate', [33.4, 3.4], [12, 10], { icon: 'crate', his: true, ...D7 }),
-  place('pantry', 'the store by the bar', 'bar', [36.7, 17.8], [12, 10], { foot: 0, ...D7 }),
+  place('pantry', 'the pantry by the bar', 'bar', [36.7, 17.8], [12, 10], { foot: 0, ...D7 }),
 ];

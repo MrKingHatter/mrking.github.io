@@ -102,6 +102,11 @@ function day3Feature(cook) {
       return j.steps.find((s, i) => i >= 2 && !s.done) || null;
     },
 
+    /** A full plate in her hands: whose it is now (P3-full-06: "To Ricky first" after Ricky ate). */
+    _fullLine() {
+      return this.served === 0 ? 'w3_plate_full' : 'w3_plate_full_m';
+    },
+
     _diner(g) {
       return this.served === 0 ? { type: 'person', id: 'ricky' } : { type: 'mikkel', id: 'M' };
     },
@@ -132,14 +137,14 @@ function day3Feature(cook) {
       }
       // the stove with no plate in her hands: a plate first (the recipe feature portions only onto one)
       if (t?.type === 'obj' && t.id === 'stove' && (s.carrying !== PLATE || this.plateFull)) {
-        g.say(this.plateFull ? 'w3_plate_full' : 'w3_plate_first', 'reply', 'S');
+        g.say(this.plateFull ? this._fullLine() : 'w3_plate_first', 'reply', 'S');
         return true;
       }
       // a full plate on its diner: Ricky first, then Mikkel
       if (s.carrying === PLATE && this.plateFull && (t?.type === 'person' || t?.type === 'mikkel')) {
         const want = this._diner(g);
         if (t.type !== want.type || (t.type === 'person' && t.id !== want.id)) {
-          g.say('w3_plate_full', 'reply', 'S');
+          g.say(this._fullLine(), 'reply', 'S');
           return true;
         }
         const p = m.objects.get(PLATE);

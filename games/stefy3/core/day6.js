@@ -160,9 +160,7 @@ function day6Feature() {
         this._sync(g);
       } else if (this.tom === 'led' && !tom.goal) {
         this._at(tom, { x: tom.x, y: tom.y }, 'nap');
-        this.tom = 'basket';
-        g.guests?.place('tom', 'tomBasket');
-        g.save?.('tom');
+        this._home(g);
       }
     },
 
@@ -203,8 +201,19 @@ function day6Feature() {
       this._sync(g);
     },
 
-    onJobDone(g) {
+    onJobDone(g, job) {
+      // the basket job done while Tom is still on his way: he is curled in it now, so the rent's "Tom is sleeping" and the
+      // dusk pan's basket are true (P3-full-13: both said with the basket empty)
+      if (job?.id === 'jBasket' && this.tom === 'led') this._home(g);
       this._sync(g);
+    },
+
+    _home(g) {
+      const tom = g.m.people.get('tom');
+      if (tom) this._at(tom, this._basketSeat(g), 'nap');
+      this.tom = 'basket';
+      g.guests?.place('tom', 'tomBasket');
+      g.save?.('tom');
     },
 
     /** In the dark: her next place is near but outside his light (it cannot be picked); null otherwise. */

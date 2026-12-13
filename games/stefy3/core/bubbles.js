@@ -19,6 +19,9 @@ const WALKED_S = 0.5;
 // of cutting it short
 const HOLD_S = 1.5;
 const holdOf = (item) => Math.max(HOLD_S, typeTime(item.line.text) + 0.3);
+// a story or needed line of someone out of view waits for them to come into view, at most this long (class 1: off-screen
+// speakers wait; P3-full-05/09/10: the Dutch woman, Liiv and Ju spoke from a screen away)
+export const VIEW_WAIT_S = 45;
 
 export class Bubbles {
   /** @param {Map<string, object>} lines - every line by id */
@@ -42,6 +45,9 @@ export class Bubbles {
     // set by the game: (item, start) => a world bubble's speaker is in view (start: well inside, room over the head);
     // (line) => its moment is over for good (its job got done)
     this.inView = null;
+    // set by the game: (item) => the speaker of a story or needed line can be seen (or there is no one to wait for)
+    this.seen = null;
+    this.viewWaited = 0;
     this.over = null;
     // set by the game: (line) => a done line, never stale by the clock; () => a modal is up; () => the box is
     // hidden (a modal, the guest book or the end card): the line up waits unread, nothing new comes up
@@ -105,6 +111,13 @@ export class Bubbles {
     return this.current?.line.id === id || this.queue.some(q => q.line.id === id) || this.records.some(r => r.id === id && !r.interrupted);
   }
 
+  /** A story or needed line whose speaker is out of view, and has not yet waited VIEW_WAIT_S for them: it waits. */
+  _waitsView(item) {
+    if (!item || !this.seen || item.kind === 'reply' || item.at || item.speaker === 'S' || heardNear(item)) return false;
+    if (!item.needed && item.line.kind !== 'story') return false;
+    return (item.viewWait || 0) < VIEW_WAIT_S && !this.seen(item);
+  }
+
   _say(item) {
     const { line, kind } = item;
     if (kind === 'reply') {
@@ -132,7 +145,7 @@ export class Bubbles {
       // an exchange is one unit: a line whose conversation still has an earlier line waiting (his "Ciao bølle!" for
       // him to come into view) waits behind it, so the reactions never come before the line they react to
       const behind = !!item.conv && this.queue.some(q => q.conv === item.conv);
-      if (!this.current && !this.blocked?.() && !behind) this._show(item);
+      if (!this.current && !this.blocked?.() && !behind && !this._waitsView(item)) this._show(item);
       else this.queue.push({ ...item, queuedAt: this.t });
       return true;
     }
@@ -146,6 +159,12 @@ export class Bubbles {
     }
     // a world bubble from someone out of view is let go, never held for them (the box says every other line wherever they are)
     if (heardNear(item) && this.inView && !this.inView(item, true)) return false;
+    // a story line of someone out of view waits for them (the update loop lets it go ahead once they are seen)
+    if (this._waitsView(item)) {
+      if (this.queue.some(q => q.line.id === line.id)) return true;
+      this.queue.push({ ...item, queuedAt: this.t, staleAt: Infinity });
+      return true;
+    }
     if (this.blocked?.() && !this.current) {
       // a modal about the actors is open: nothing else speaks over it
       if (ambient || this.queue.some(q => q.line.id === line.id)) return false;
@@ -352,6 +371,13 @@ export class Bubbles {
     const hold = !!this.hold?.();
     if (!hold) this._holdFrom = null;
     else if (this._holdFrom === null) this._holdFrom = this.t;
+    if (!hold) {
+      for (const q of this.queue) {
+        if (!this._waitsView(q)) continue;
+        if (!q.viewWait) this.viewWaited++;
+        q.viewWait = (q.viewWait || 0) + dt;
+      }
+    }
     const cur = this.current;
     // its moment ended while it is up (its job got done, the thing it named is in hand, the mess it was about is undone):
     // it closes now, reading time or not, and the rest of its conversation goes with it
@@ -408,6 +434,18 @@ export class Bubbles {
         this.queue = this.queue.filter(q => !out.includes(q));
         for (const q of out) this.cancel(q.conv);
         continue;
+      }
+      // a line waiting for its speaker to come into view: the first line not waiting (nor behind a waiting line of its
+      // conversation) goes ahead; with none, the box waits
+      if (this._waitsView(this.queue[0])) {
+        const waiting = new Set();
+        const i = this.queue.findIndex(q => {
+          const w = this._waitsView(q) || (!!q.conv && waiting.has(q.conv));
+          if (w && q.conv) waiting.add(q.conv);
+          return !w;
+        });
+        if (i > 0) this._show(this.queue.splice(i, 1)[0]);
+        break;
       }
       // a backlog (she acts faster than she reads): needed lines go first; a flavour line they pass is marked
       // a backlog: a needed line waits that she pressed past (rushedAt after it was queued)
@@ -466,6 +504,7 @@ export class Bubbles {
       staleDropped: this.staleDropped,
       lost: this.lost + this.queue.filter(q => q.needed && q.lostCheck).length,
       offscreenDropped: this.offscreenDropped,
+      viewWaited: this.viewWaited,
       walkedAway: this.walkedAway,
       maxOnScreen: this.maxOnScreen,
     };

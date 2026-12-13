@@ -13,7 +13,12 @@ const GISTS = {
   j7a: GUEST,
   j7b: GUEST,
   j7c: GUEST,
+  j7d: GUEST,
   j7e: GUEST,
+  jFr: GUEST,
+  jJu: GUEST,
+  jBranch: 'The storm left something big lying about.',
+  jBasket: 'Tom needs a bed of his own.',
   j8: 'Something big is in the way.',
   j10: 'Joel lost someone small. Let\'s help him look.',
   j12: 'The bar opens tonight. People will want to sit.',
@@ -29,7 +34,7 @@ const GISTS = {
   j34: 'Tom lost Duckie. Let\'s help him look.',
   j36: 'The festa needs some light.',
   j37: 'Everyone is hungry. The festa needs dinner.',
-  j38: 'Nobody knows about the festa yet.',
+  j38: 'Not everyone knows about the festa yet.',
 };
 
 /** The general line of a job, by its id (`g_<job id>`). */

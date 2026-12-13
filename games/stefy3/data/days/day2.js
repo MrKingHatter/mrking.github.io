@@ -21,7 +21,7 @@ export const DAY2 = {
   day: 2,
   title: 'Day 2. The beach',
   // the rent (core/rent.js): after Pingu is home Mikkel waits by the hibiscus beside the gull's nest; it goes in the jar
-  rent: { flower: 'hibiscus', name: 'red hibiscus', spot: 'hibiscus', spotName: 'the red hibiscus on the beach rocks', ask: 'rent2_ask',
+  rent: { flower: 'hibiscus', name: 'red hibiscus', spot: 'hibiscus', spotName: 'the red hibiscus on the beach, by the rocks', ask: 'rent2_ask',
     give: ['rent2_give1', 'rent2_give2'], jar: 'rent2_jar' },
   minutes: 7,
   mostOpen: 3,
@@ -54,19 +54,19 @@ export const DAY2 = {
     // the boulder: his hammer from the shed (her Space on it: his job), three swings; the bits stack into a cairn (core/day2.js)
     { id: 'j8', area: 'lower', need: 'Rock', clue: 'weight', owner: 'M', ask: 'b2_beach',
       steps: [{ who: 'M', kind: 'pair', thing: 'sledgehammer', place: 'boulder', dur: 2.4,
-        note: 'The sledgehammer: by the shed. E on it, then E on the boulder by the beach path.' }],
+        note: 'The sledgehammer: by the showers. E on it, then E on the boulder by the beach path.' }],
       wrong: { S: true }, builds: ['beach'], done: 'j8_done', hint: 'h2_j8', hintHeld: 'h2_j8_held', recallHeld: 'r2_j8_held',
       recall: 'r2_j8', talk: ['t2_j8_1', 't2_j8_2'] },
     checkin('j7a', 'joel', 'Joel and Ollie: at reception with their bags. Space on Joel, then pick their pitch.',
       { ask: 'b2_checkin', hint: 'h2_j7a', recall: 'r2_j7a', talk: ['t2_j7a'] }),
     // Pingu: the gull's nest and Pingu in it are one thing (core/day2.js); hers to fetch, back to Joel
     { id: 'j10', area: 'beach', guest: 'joel', need: 'Penguin', clue: 'hand', owner: 'S', ask: 'b2_penguin',
-      steps: [{ who: 'S', kind: 'pair', thing: 'penguin', place: 'joel', note: 'Pingu: in the gull\'s nest on the beach rocks. Space on it, then Space on Joel.' }],
+      steps: [{ who: 'S', kind: 'pair', thing: 'penguin', place: 'joel', note: 'Pingu: in the gull\'s nest on the beach sand. Space on it, then Space on Joel.' }],
       wrong: {}, builds: ['penguins'], hint: 'h2_j10', hintHeld: 'h2_j10_held', recallHeld: 'r2_j10_held', done: 'j10_done',
       recall: 'r2_j10', talk: ['t2_j10'], elsewhere: { S: 'w2_penguin_s' } },
     // optional: Andri and the fisherman (any spot; their own lights their heart)
-    checkin('j7b', 'andri', 'Andri: at reception. Space on him, then pick his pitch.', { optional: true, ask: 'b2_andri', recall: 'r2_j7b', talk: ['t2_j7b'] }),
-    checkin('j7c', 'fisherman', 'The fisherman: at reception. Space on him, then pick his spot.', { optional: true, ask: 'b2_fisher', recall: 'r2_j7c', talk: ['t2_j7c'] }),
+    checkin('j7b', 'andri', 'Andri: at reception. Space on him, then pick his pitch.', { optional: true, ask: 'b2_andri', hint: 'h2_j7b', recall: 'r2_j7b', talk: ['t2_j7b'] }),
+    checkin('j7c', 'fisherman', 'The fisherman: at reception. Space on him, then pick his spot.', { optional: true, ask: 'b2_fisher', hint: 'h2_j7c', recall: 'r2_j7c', talk: ['t2_j7c'] }),
   ],
 
   beats: [
@@ -135,7 +135,7 @@ export const DAY2 = {
     line('b2_andri', 'andri', '¡Hola! ¿Hay wifi?', { ...STORY, needed: false, tags: ['lang:es'] }),
     line('b2_fisher', 'fisherman', 'Buongiorno! Un posto per pescare?', { ...STORY, needed: false, tags: ['lang:it'] }),
     line('b2_penguin', 'joel', 'Stefy! The seagull took Pingu!', STORY),
-    line('b2_penguin_s', 'S', 'Up on the beach rocks. Its nest. I go.', STORY),
+    line('b2_penguin_s', 'S', 'Down on the beach. Its nest. I go.', STORY),
     // the check-in picture map: what each guest asks, her pitch, their answer
     line('ci_joel', 'joel', 'By the beach path, please. Ollie wants sand.', { ...GUEST, needed: true }),
     line('ci_andri', 'andri', 'Donde llega el wifi, por favor.', { ...GUEST, needed: true, tags: ['lang:es'] }),
@@ -165,9 +165,14 @@ export const DAY2 = {
     line('po2_s', 'S', 'IM A BØLLE. Correct. ...Godnat.', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:bolle'] }),
     // Hints: Mikkel names the problem first (optional help)
     line('h2_j7a', 'M', '...Joel and Ollie, still at reception?', WORK),
-    line('h2_j8', 'M', '...the sledgehammer, by the shed?', WORK),
+    line('h2_j7b', 'M', '...Andri, still at reception?', WORK),
+    line('h2_j7c', 'M', '...the fisherman, still at reception?', WORK),
+    // H while the gull has not come yet (core/day2.js `waitHint`): the problem first, then where
+    line('g2_wait', 'M', 'Joel and Ollie are new here. Let\'s see how they settle in.', WORK),
+    line('h2_wait', 'M', '...Joel and Ollie, at their pitch?', WORK),
+    line('h2_j8', 'M', '...the sledgehammer, by the showers?', WORK),
     line('h2_j8_held', 'M', '...this hammer, to the boulder by the beach path?', WORK),
-    line('h2_j10', 'M', '...Pingu, in the gull\'s nest on the beach rocks?', WORK),
+    line('h2_j10', 'M', '...Pingu, in the gull\'s nest on the beach sand?', WORK),
     line('h2_j10_held', 'M', '...that penguin, back to Joel?', WORK),
     // R: what was the job again (her own words)
     line('r2_j7a', 'S', 'Joel and Ollie need a pitch.', WORK),
@@ -175,7 +180,7 @@ export const DAY2 = {
     line('r2_j7c', 'S', 'The fisherman wants a spot to fish.', WORK),
     line('r2_j8', 'S', 'The boulder blocks the beach. Mikkel\'s job.', WORK),
     line('r2_j8_held', 'S', 'The hammer goes to the boulder. His job.', WORK),
-    line('r2_j10', 'S', 'Pingu is in the gull\'s nest. On the beach rocks.', WORK),
+    line('r2_j10', 'S', 'Pingu is in the gull\'s nest. On the beach sand.', WORK),
     line('r2_j10_held', 'S', 'Pingu goes back to Joel.', WORK),
     // Space on Mikkel: a word on the job nearest to her
     line('t2_j7a', 'M', 'Guests are yours, boss. My English: fine. My Danish: dangerous.', WORK),

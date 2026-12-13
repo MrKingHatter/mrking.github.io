@@ -82,6 +82,13 @@ export class CampGame {
       if (!a) return item.speaker !== 'M';
       return a.visible !== false && this._inView(a, start ? 24 : 4, start ? 34 : 0);
     };
+    // a story or needed line waits for its speaker to be seen (core/bubbles.js VIEW_WAIT_S); no one to wait for when they
+    // are not in the camp (not shown yet, or Mikkel not hired)
+    this.bub.seen = (item) => {
+      const a = item.speaker === 'M' ? this.m.mikkel : this.m.people.get(item.speaker);
+      if (!this.cam || this.dusk?.phase || !a || a.visible === false || (item.speaker === 'M' && !a.present)) return true;
+      return this._inView(a, 4, 0);
+    };
     // a job's hint, talk and recall lines are over once that job is done
     const jobOfLine = new Map();
     const doneLine = new Map();

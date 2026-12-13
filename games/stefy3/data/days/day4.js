@@ -17,7 +17,7 @@ export const DAY4 = {
   day: 4,
   title: 'Day 4. The storm',
   // the rent (core/rent.js): on the candle-lit porch he cuts one bloom from the rose she saved
-  rent: { flower: 'rose', name: 'rose', spot: 'porch', spotName: 'the porch, by the candle', ask: 'rent4_ask',
+  rent: { flower: 'rose', name: 'rose', spot: 'porch', spotName: 'the porch bench, by the candle', ask: 'rent4_ask',
     give: ['rent4_give1', 'rent4_give2', 'rent4_give3'] },
   minutes: 7,
   mostOpen: 2,
@@ -50,15 +50,15 @@ export const DAY4 = {
       steps: [{ who: 'M', kind: 'pair', thing: 'tentBag', place: 'liiv', dur: 1, note: 'Liiv\'s tent bag: at reception. E on it, then E on Liiv at her pitch.' },
         { who: 'S', kind: 'use', place: 'stormTentA', hold: true, note: 'Liiv\'s tent: on her pitch. E on it: Mikkel holds. Then Space on it, four pegs.' }],
       wrong: {}, builds: ['pitches4'], done: 'j19_done', hint: 'h4_j19', recall: 'r4_j19', talk: ['t4_j19'] },
-    // her plants inside: the flytrap and the rose from the reception door to the shelf, either first
+    // her plants inside: the flytrap and the rose from by the porch bench to the shelf, either first
     { id: 'j22', area: 'reception', need: 'flytrap', clue: 'hand', owner: 'S', anyOrder: true, ask: 'b4_plants',
-      steps: [{ who: 'S', kind: 'pair', thing: 'flytrap', place: 'shelf', note: 'Her flytrap: by the reception door. Space on it, then Space on the reception shelf.' },
-        { who: 'S', kind: 'pair', thing: 'rose', place: 'shelf', note: 'Her rose: by the reception door. Space on it, then Space on the reception shelf.' }],
+      steps: [{ who: 'S', kind: 'pair', thing: 'flytrap', place: 'shelf', note: 'Her flytrap: by the porch bench. Space on it, then Space on the reception shelf.' },
+        { who: 'S', kind: 'pair', thing: 'rose', place: 'shelf', note: 'Her rose: by the porch bench. Space on it, then Space on the reception shelf.' }],
       wrong: { M: true }, builds: ['plantsIn'], done: 'j22_done', hint: 'h4_j22', hintHeld: 'h4_j22_held', recall: 'r4_j22', recallHeld: 'r4_j22_held',
       talk: ['t4_j22'] },
     // optional: Charmie shakes at the thunder; her pillow from reception
     { id: 'j20', area: 'lower', guest: 'liiv', need: 'pillow', clue: 'hand', owner: 'S', optional: true, ask: 'b4_soft',
-      steps: [{ who: 'S', kind: 'pair', thing: 'pillow', place: 'charmie', note: 'The pillow: in reception. Space on it, then Space on Charmie at Liiv\'s tent.' }],
+      steps: [{ who: 'S', kind: 'pair', thing: 'pillow', place: 'charmie', note: 'The pillow: in front of reception. Space on it, then Space on Charmie at Liiv\'s tent.' }],
       wrong: { M: true }, builds: [], done: 'j20_done', hint: 'h4_j20', hintHeld: 'h4_j20_held', recall: 'r4_j20', recallHeld: 'r4_j20_held' },
   ],
 
@@ -156,9 +156,9 @@ export const DAY4 = {
     // Hints: Mikkel names the problem first (optional help)
     line('h4_j18', 'M', '...Liiv and brambuska, at reception?', WORK),
     line('h4_j19', 'M', '...their tent, before the sky turns? I hold, you peg.', WORK),
-    line('h4_j20', 'M', '...a pillow? In reception, boss.', WORK),
+    line('h4_j20', 'M', '...a pillow? In front of reception, boss.', WORK),
     line('h4_j20_held', 'M', '...that pillow, to Charmie at Liiv\'s tent?', WORK),
-    line('h4_j22', 'M', '...your flytrap, by the reception door?', WORK),
+    line('h4_j22', 'M', '...your flytrap, by the porch bench?', WORK),
     line('h4_j22_held', 'M', '...that one, to the shelf inside?', WORK),
     // R: what was the job again
     line('r4_j18', 'S', 'Liiv and brambuska need a pitch. And Charmie. Sheltered.', WORK),

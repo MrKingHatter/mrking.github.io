@@ -13,6 +13,8 @@ const STUCK_S = 3;
 // pinned: his walk reports 'moving' but he gains less than this in STUCK_S (P3-full-18: a seated festa guest on his route
 // and parkClear pushed him back each frame, so the last rent could never be paid)
 const PIN_PX = 4;
+// a job opened this recently and still open holds the rent ask back: its beat plays, she may take it on first
+const RENT_WAIT_S = 20;
 
 /**
  * The day's rent (`day.rent`: { flower, name, spot, spotName, ask, give: [], jar, builds }). Phases: 'later' until the day's
@@ -33,11 +35,25 @@ export class Rent {
     return (this.g.prev?.jar || 0) + (this.paid ? 1 : 0);
   }
 
-  /** The dusk may come: the rent is paid. The first ask makes it due (his walk to the spot, his line). */
+  /**
+   * The dusk may come: the rent is paid. The first ask makes it due (his walk to the spot, his line), once the beat before it
+   * has played: no story line up or waiting, and no job opened within RENT_WAIT_S still open (P3-full-07: the rent ask cut
+   * Ricky's verdict and his pitch request, and paying ended the day with his pitch job just opened).
+   */
   letDusk() {
     if (this.paid) return true;
-    if (this.phase === 'later') this._due();
+    if (this.phase === 'later' && !this._waits()) this._due();
     return false;
+  }
+
+  _waits() {
+    const g = this.g;
+    if (g.bub?.talking) return true;
+    const log = g.jobs?.log || [];
+    return g.jobs?.openJobs().some(j => {
+      const at = log.findLast(e => e.ev === 'open' && e.job === j.id)?.t;
+      return at !== undefined && g.t - at < RENT_WAIT_S;
+    });
   }
 
   _due() {
@@ -119,7 +135,9 @@ export class Rent {
   /** E while he waits for the rent: he stays at the spot and says so. */
   onE() {
     if (this.phase !== 'due') return false;
-    this.g.say(this.def.wait || 'rent_wait', 'reply', 'M');
+    const seen = this.g.bub.seen?.({ speaker: 'M' }) ?? true;
+    if (seen || this.def.wait) this.g.say(this.def.wait || 'rent_wait', 'reply', 'M');
+    else this.g.say('rent_wait_s', 'reply', 'S');
     return true;
   }
 

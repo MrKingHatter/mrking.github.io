@@ -4,7 +4,7 @@ import { poolsLate as pools } from './lines-pools.js';
 export const UPPER_LINES = [
   ...pools('pine', 'upper',
     [['Pine. Tall. Strong. Not as strong as me.', 'Pinecones fall on Mikkel. I watch. I enjoy.', 'Smells like holiday. Even on a work day.'],
-      ['The pine again. Guests like its shade.', 'The washing line hangs from it. Pretty.', 'The wind shakes the pine. The pine shakes me.',
+      ['The pine again. Guests like its shade.', 'Needles everywhere. Pretty, though.', 'The wind shakes the pine. The pine shakes me.',
         'Still there after the storm. Tough pine.', 'The pine is all branches and sunshine.', 'Under the pine: the whole festa. Soon.'],
       ['The pine hums in the wind. I like it.', 'Goodnight, big pine.']],
     [['Pine. Too high, even for me. Almost.', 'Pinecone! Don\'t look up. I looked up.', 'Nice pine. Taller than me. Barely. Fine.'],

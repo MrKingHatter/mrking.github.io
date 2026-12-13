@@ -23,13 +23,15 @@ export const WORK_LINES = [
   line('w_his', 'S', 'That\'s Mikkel\'s job.', W),
   line('w_his_none', 'S', 'I can\'t lift that. I need tall staff.', W),
   line('w_his_here', 'M', 'Here. I hold it, you point, boss.', W),
-  line('w_his_walk', 'M', 'I carry it. Walk me to its place, boss. E on that.', W),
+  line('w_his_walk', 'M', 'That one is mine to carry. E on where it goes, boss.', W),
   line('w_heavy_his', 'M', 'Too heavy for you. I move it, not you.', W),
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),
   // the day's fallbacks (hints.js, daytime.js): nothing open yet, and the porch once the day's jobs are done
   // the rent (core/rent.js): him waiting at the flower, her hands full, the flower on its way to the jar
   line('rent_wait', 'M', 'I wait here, boss. Rent first.', W),
+  // her own word for it when he waits out of view (class 1: off-screen speakers do not talk; P3-full-18)
+  line('rent_wait_s', 'S', 'He waits at his spot for the rent. Rent first.', W),
   line('rent_hands', 'S', 'Hands full. Rent after.', W),
   line('rent_hold', 'S', 'This one goes in my jar.', W),
   line('h_porch', 'M', '...the porch, boss?', { kind: 'work' }),

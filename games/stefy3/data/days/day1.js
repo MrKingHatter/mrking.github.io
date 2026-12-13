@@ -46,7 +46,7 @@ export const DAY1 = {
     // Emma's chair: hers to carry over (held up), to Emma wherever she is (by the pine, or at the cove once the tent is up);
     // `elsewhere`: what each says when the chair is put somewhere else
     { id: 'jChair', area: 'upper', guest: 'emma', need: 'Chair', clue: 'hand', owner: 'S',
-      steps: [{ who: 'S', kind: 'pair', thing: 'chair', place: 'emma', dur: 1.2, note: 'Emma\'s chair: by the pine. Space on it, then Space on Emma.' }],
+      steps: [{ who: 'S', kind: 'pair', thing: 'chair', place: 'emma', dur: 1.2, note: 'Emma\'s chair: by the tap. Space on it, then Space on Emma.' }],
       wrong: {}, builds: [], hint: 'h_chair', hintHeld: 'h_chair_held', recallHeld: 'r_chair_held', recall: 'r_chair', elsewhere: { M: 'w_chair_m', S: 'w_chair_s' } },
     // her tent by the sea: placing it on the cove pitch places Emma there (her heart); the sea itself is a refusal
     { id: 'j4', area: 'cove', guest: 'emma', need: 'Tent', clue: 'weight', owner: 'M', ask: 'b_chair', places: 'emma',
