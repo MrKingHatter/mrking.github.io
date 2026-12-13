@@ -1,5 +1,5 @@
 /** model.js - the camp's live state built from data: objects, zones, people, the two leads and the walk mask */
-import { WalkMask, CELL, nearestWalkable, findPath, clearLine } from './nav.js';
+import { WalkMask, CELL, nearestWalkable, findPath, clearLine, inLane } from './nav.js';
 
 export const REACH = 20;
 export const ZONE_EDGE = 12;
@@ -233,6 +233,86 @@ export function onActor(a, x, y) {
   const dx = (x - a.x) / 12;
   const dy = (y - a.y) / 18;
   return dx * dx + dy * dy < 1;
+}
+
+// a settled body (a park spot: his rent wait, a guest's pitch spot, a festa seat, where he waits by her) keeps off what
+// can be pressed (P3-full H4, M11, H5): its feet off a thing's footprint, PARK_STAND_PX off the point she stands on to
+// use it, its 12 x 20 body over no more than PARK_COVER of a small thing; and off the lanes (a hedge gap, a bridge)
+const PARK_W = 12;
+const PARK_H = 20;
+const PARK_STAND_PX = 12;
+const PARK_COVER = 0.4;
+const PARK_SMALL = 24 * 24;
+const PARK_RINGS = [4, 8, 12, 16, 20, 24, 28, 32, 40, 48];
+const standCache = new WeakMap();
+
+/** The point she stands on to use object `o` (cached per walk mask). */
+function standOfObj(m, o) {
+  let c = standCache.get(m);
+  if (!c || c.v !== m.maskVersion) standCache.set(m, c = { v: m.maskVersion, map: new Map() });
+  const key = `${o.id}@${Math.round(o.x)},${Math.round(o.y)}`;
+  if (!c.map.has(key)) c.map.set(key, standPoint(m, { type: 'obj', id: o.id }, false));
+  return c.map.get(key);
+}
+
+/**
+ * Why a body settled with its feet at (x, y) would be in the way, or null when it is not: 'mask', 'lane', or the id of the
+ * thing it stands on or before. `lanes` false: a lane is allowed (the last resort).
+ */
+export function parkBlock(m, x, y, lanes = true) {
+  if (!m.mask.fits(x, y)) return 'mask';
+  if (lanes && inLane(m.mask, x, y)) return 'lane';
+  // a pitch's tent site (pitched or not: a tent going up there later would push the body off, P3-full d5)
+  for (const z of m.zones.values()) {
+    const t = z.kind === 'pitch' && z.tent;
+    if (t && x > z.x + t[0] - 8 && x < z.x + t[0] + t[2] + 8 && y > z.y + t[1] - 4 && y < z.y + t[1] + t[3] + 8) return z.id;
+  }
+  const bx = x - PARK_W / 2;
+  const by = y - PARK_H;
+  for (const o of m.objects.values()) {
+    if (!o.visible || o.heldBy) continue;
+    if (x > o.x - 2 && x < o.x + o.w + 2 && y > o.y - 2 && y < o.y + o.h + 4) return o.id;
+    const sp = standOfObj(m, o);
+    if (sp && Math.hypot(sp.x - x, sp.y - y) < PARK_STAND_PX) return o.id;
+    // a footprint drawn on the ground (the staked stage, a pitched tent): no body stands drawn over it
+    if (o.solid) {
+      const [sx, sy, sw, sh] = o.solid;
+      const w = Math.min(bx + PARK_W, o.x + sx + sw) - Math.max(bx, o.x + sx);
+      const h = Math.min(by + PARK_H, o.y + sy + sh) - Math.max(by, o.y + sy);
+      if (w > 0 && h > 4) return o.id;
+    }
+    if (o.w * o.h > PARK_SMALL) continue;
+    const w = Math.min(bx + PARK_W, o.x + o.w) - Math.max(bx, o.x);
+    const h = Math.min(by + PARK_H, o.y + o.h) - Math.max(by, o.y);
+    if (w > 0 && h > 0 && (w * h) / (o.w * o.h) > PARK_COVER) return o.id;
+  }
+  return null;
+}
+
+/** A body may settle at (x, y): nothing it would stand on, before or in (see parkBlock). */
+export const parkFree = (m, x, y, lanes = true) => !parkBlock(m, x, y, lanes);
+
+/**
+ * The nearest park-free spot to `at` (within 48 px, `ok(x, y)` too), else one off the things but in a lane, else `at`.
+ */
+export function parkSpot(m, at, ok = null) {
+  if (!at) return at;
+  for (const lanes of [true, false]) {
+    if (parkFree(m, at.x, at.y, lanes) && (!ok || ok(at.x, at.y))) return at;
+    for (const r of PARK_RINGS) {
+      const ring = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const x = Math.round(at.x + Math.cos(a) * r);
+        const y = Math.round(at.y + Math.sin(a) * r * 0.75);
+        if (parkFree(m, x, y, lanes) && (!ok || ok(x, y))) ring.push({ x, y, d: Math.hypot(x - at.x, y - at.y) });
+      }
+      ring.sort((p, q) => p.d - q.d);
+      const best = ring.find(p => findPath(m.mask, at, p));
+      if (best) return { x: best.x, y: best.y };
+    }
+  }
+  return at;
 }
 
 /** A stand point someone else already stands on (Stefy at the shower) moves to the nearest free spot beside it. */

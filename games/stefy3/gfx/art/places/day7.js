@@ -25,14 +25,16 @@ export function makeFestaStage(planks, lights = null) {
     s.rect(2 + i * 8, 24, 8, 4, i % 2 ? P.W0 : P.W1);
     s.rect(2 + i * 8, 27, 8, 1, P.W2);
   }
-  // the legs under the deck laid; short stakes and a dashed string round the part still to lay
-  for (const x of [3, 33, 66]) {
-    if (x < 2 + n * 8) s.rect(x, 28, 2, 10, P.W2);
-    else s.rect(x, 24, 1, 5, P.W1);
-  }
-  for (let x = 2 + n * 8; x < 69; x += 2) {
-    s.set(x, 24, P.GUY_LINE);
-    s.set(x, 28, P.GUY_LINE);
+  // the legs under the deck laid; round the part still to lay a building plot (P3-full H5: a dashed string at deck
+  // height read as a rope fence that guests stood in): corner stakes with orange tips round its whole footprint
+  const x0 = 2 + n * 8;
+  for (const x of [3, 33, 66]) if (x < x0) s.rect(x, 28, 2, 10, P.W2);
+  const site = x0 < 69;
+  if (site) {
+    for (const [x, y] of [[x0 - 1, 12], [68, 12], [x0 - 1, 32], [68, 32]]) {
+      s.rect(x, y, 2, 6, P.W1);
+      s.rect(x, y, 2, 2, P.CHAR_O);
+    }
   }
   if (lights) {
     for (const x of [2, 67]) s.rect(x, 2, 3, 22, P.W1);
@@ -44,6 +46,22 @@ export function makeFestaStage(planks, lights = null) {
     }
   }
   s.outline();
+  // the plot inside the stakes: raked level sand (darker, with rake lines) and a thin string from stake to stake, drawn
+  // after the outline so the string stays one pixel (an outlined string read as a fence)
+  if (site) {
+    for (let y = 15; y <= 36; y++) {
+      for (let x = x0 + 1; x <= 67; x++) {
+        if (s.has(x, y)) continue;
+        s.set(x, y, y % 3 === 0 && (x + y) % 5 ? P.S3 : P.S2);
+      }
+    }
+    for (let x = x0; x <= 68; x++) {
+      for (const y of [14, 34]) if (!s.has(x, y)) s.set(x, y, P.GUY_LINE);
+    }
+    for (let y = 14; y <= 34; y++) {
+      for (const x of [x0, 68]) if (!s.has(x, y)) s.set(x, y, P.GUY_LINE);
+    }
+  }
   return s;
 }
 

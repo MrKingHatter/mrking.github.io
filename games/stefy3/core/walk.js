@@ -1,6 +1,6 @@
 /** walk.js - free 8-way walking for Stefy, path following for Mikkel and the guests, and his follow spot behind her */
 import { findPath, nearestWalkable, WalkMask, CELL } from './nav.js';
-import { STEFY_SPEED, MIKKEL_SPEED, besideActor, clearOfActors } from './model.js';
+import { STEFY_SPEED, MIKKEL_SPEED, besideActor, clearOfActors, parkFree } from './model.js';
 import { candidates } from './targeting.js';
 
 const FOLLOW_BACK = 32;
@@ -313,24 +313,32 @@ function inKeepClear(g, x, y) {
   return (g.day?.keepClear || []).some(([rx, ry, rw, rh]) => x >= rx * 16 && x < (rx + rw) * 16 && y >= ry * 16 && y < (ry + rh) * 16);
 }
 
-/** His feet at (x, y) keep clear of her and of every guest: outside the 16 x 20 body ellipse they are drawn in. */
-function clearOfOthers(g, x, y) {
+/** His feet at (x, y) keep clear of her and of every guest: outside the 16 x 20 body ellipse they are drawn in. `park`: and off
+ * what can be pressed and the lanes (model.js parkFree), for where he waits while she stands (P3-full H4, M11). */
+function clearOfOthers(g, x, y, park = false) {
   const s = g.m.stefy;
   if (inKeepClear(g, x, y) || Math.hypot(x - s.x, y - s.y) < FOLLOW_GAP || inBody(s, x, y)) return false;
   for (const p of g.m.people.values()) if (p.visible && (Math.hypot(x - p.x, y - p.y) < FOLLOW_GAP || inBody(p, x, y))) return false;
-  return true;
+  return !park || parkFree(g.m, x, y);
 }
+
+// she has stood this long: where he waits keeps off things and lanes (while she walks he only keeps clear of bodies, so
+// he does not swap sides at every prop she passes)
+const PARK_AFTER_S = 0.3;
 
 /** Where he follows: behind her and to his side, else the other side, else beside her; a spot clear of everyone. */
 function followSpot(g) {
   const s = g.m.stefy;
-  const side = g.m.mikkel.followSide || 1;
+  const k = g.m.mikkel;
+  const side = k.followSide || 1;
   const tries = [[FOLLOW_BACK, side], [FOLLOW_BACK, -side], [0, side * 1.5], [0, -side * 1.5], [FOLLOW_BACK / 2, side * 2]];
-  for (const [back, sd] of tries) {
-    const tx = s.x - s.fx * back - s.fy * FOLLOW_SIDE * sd;
-    const ty = s.y - s.fy * back + s.fx * FOLLOW_SIDE * sd;
-    const spot = g.m.mask.fits(tx, ty) ? { x: tx, y: ty } : nearestWalkable(g.m.mask, tx, ty, 6);
-    if (spot && clearOfOthers(g, spot.x, spot.y)) return spot;
+  for (const park of k.herStill >= PARK_AFTER_S ? [true, false] : [false]) {
+    for (const [back, sd] of tries) {
+      const tx = s.x - s.fx * back - s.fy * FOLLOW_SIDE * sd;
+      const ty = s.y - s.fy * back + s.fx * FOLLOW_SIDE * sd;
+      const spot = g.m.mask.fits(tx, ty) ? { x: tx, y: ty } : nearestWalkable(g.m.mask, tx, ty, 6);
+      if (spot && clearOfOthers(g, spot.x, spot.y, park)) return spot;
+    }
   }
   // against a prop or in a crowd none of those fit: any free spot on a ring round her
   return besideActor(g.m, s, g.m.mikkel);
@@ -375,20 +383,23 @@ function talkSpot(g) {
   const was = { x: k.x, y: k.y, path: k.path };
   let found = null;
   try {
-    for (const a of TALK_ANGLES) {
-      for (const sd of [side, -side]) {
-        for (const r of TALK_RADII) {
-          const ang = (a * sd * Math.PI) / 180;
-          const x = s.x + (fx * Math.cos(ang) - fy * Math.sin(ang)) * r;
-          const y = s.y + (fx * Math.sin(ang) + fy * Math.cos(ang)) * r;
-          if (!m.mask.fits(x, y) || !clearOfOthers(g, x, y) || boxesMeet(k, s, x, y)) continue;
-          k.x = x;
-          k.y = y;
-          k.path = null;
-          const c = candidates(m)[0];
-          if (c?.ref.type !== 'mikkel') continue;
-          found = { x, y };
-          break;
+    for (const park of [true, false]) {
+      for (const a of TALK_ANGLES) {
+        for (const sd of [side, -side]) {
+          for (const r of TALK_RADII) {
+            const ang = (a * sd * Math.PI) / 180;
+            const x = s.x + (fx * Math.cos(ang) - fy * Math.sin(ang)) * r;
+            const y = s.y + (fx * Math.sin(ang) + fy * Math.cos(ang)) * r;
+            if (!m.mask.fits(x, y) || !clearOfOthers(g, x, y, park) || boxesMeet(k, s, x, y)) continue;
+            k.x = x;
+            k.y = y;
+            k.path = null;
+            const c = candidates(m)[0];
+            if (c?.ref.type !== 'mikkel') continue;
+            found = { x, y };
+            break;
+          }
+          if (found) break;
         }
         if (found) break;
       }
@@ -409,7 +420,7 @@ function settleToTalk(g) {
   const k = m.mikkel;
   if (k.herStill < TALK_SETTLE_S || k.talkFor === k.herAt || s.sit || s.pose || s.busy) return;
   k.talkFor = k.herAt;
-  if (talkReady(m)) return;
+  if (talkReady(m) && parkFree(m, k.x, k.y)) return;
   k.talkTo = talkSpot(g);
 }
 
@@ -454,7 +465,7 @@ export function followStefy(g, dt) {
     if (k.talkTo) return;
   }
   const settled = !k.following && k.followFrom && Math.hypot(s.x - k.followFrom.x, s.y - k.followFrom.y) < FOLLOW_STAY_PX;
-  if (settled && d0 <= FOLLOW_BACK * 1.8 && clearOfOthers(g, k.x, k.y)) {
+  if (settled && d0 <= FOLLOW_BACK * 1.8 && clearOfOthers(g, k.x, k.y, k.herStill >= PARK_AFTER_S)) {
     settleToTalk(g);
     return;
   }
@@ -475,8 +486,10 @@ export function followStefy(g, dt) {
   }
   const d = Math.hypot(spot.x - k.x, spot.y - k.y);
   // hysteresis: at rest he stays put until the spot is 14 px away (her small turns and steps), and once walking he
-  // stops within 4 px, so he does not start and stop every frame
-  if (d < (k.following ? 4 : 14) && !inKeepClear(g, k.x, k.y)) {
+  // stops within 4 px, so he does not start and stop every frame; at rest on a thing or in a lane he steps to a spot
+  // that is not, however near (P3-full H4: he stood on the jar's, the pot's stand point)
+  const onThing = k.herStill >= PARK_AFTER_S && !parkFree(g.m, k.x, k.y) && parkFree(g.m, spot.x, spot.y);
+  if (d < (k.following ? 4 : 14) && !inKeepClear(g, k.x, k.y) && (d < 4 || !onThing)) {
     k.following = false;
     k.followFrom = { x: s.x, y: s.y };
     k.path = null;
