@@ -8,7 +8,8 @@ import { WalkTalk } from './walktalk.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
-import { walkStefy, walkPerson, stepOutOfSolid, makeRoom } from './walk.js';
+import { walkStefy, walkPerson, stepOutOfSolid, makeRoom, stillFor } from './walk.js';
+import { busyRead } from './keybar.js';
 import { nearestWalkable } from './nav.js';
 import { tentKey } from './pitches.js';
 import { Hints } from './hints.js';
@@ -291,6 +292,18 @@ export class CampGame {
     obj = this.m.objects.get(obj)?.pool || obj;
     // day 6 starts at dusk with the camp dark: its own lines, not the evening's "lights on" ones, until the dusk pan
     return this.lines.next(obj, who, this.eveLit ? 'eve' : 'day', this._doneSteps(), this.day.day);
+  }
+
+  /**
+   * Space on `ref` with nothing else to do there looks at it (actions.js, game.special), E asks him about it (orders.js
+   * takeLine; who 'M'): whether that says or sounds anything, so the key bar never offers a silent look or ask (P3-full L3:
+   * "look at the camper van", no reply).
+   */
+  hasLook(ref, who = 'S') {
+    const o = ref.type === 'obj' ? this.m.objects.get(ref.id) : null;
+    if (who === 'S' && o && (o.hidden || o.gull || o.sfx)) return true;
+    const id = ref.type === 'mikkel' ? 'mikkel' : ref.id;
+    return this.lines.has(o?.pool || id, who, this._doneSteps());
   }
 
   /** The jobs done, and each done step of an open job as '<job>.<step index>' (a line's `until: 'j15.0'`: before the chopping). */
@@ -650,10 +663,14 @@ export class CampGame {
     if (inp.space && this.bub.typing) {
       // Space while the box types: the whole line now; Space again goes on (playtest 3: Pokemon-like text)
       this.bub.reveal();
+    } else if (inp.space && this.bub.current && !this.bub.hidden && !this.m.stefy.pose) {
+      // a line up: Space/Enter go on with it and never act on the target too (P3-full H3: picks, drops and looks under a line);
+      // her step's line goes once read, as before
+      this.hints.reset();
+      if (!this.m.stefy.busy || busyRead(this)) this.bub.next();
     } else if (inp.space) {
       this.hints.reset();
       if (pressSpace(this, target)) this.keyHints.use('space');
-      else if (this.bub.current && !this.bub.hidden && !this.m.stefy.busy && !this.m.stefy.pose) this.bub.next();
     } else if (inp.e) {
       this.hints.reset();
       pressE(this, target);
@@ -715,7 +732,10 @@ export class CampGame {
       // day 1 too, 20 s pushed into the lawn below reception read as a frozen game)
       const openEdge = (this.data.map.OPEN_EDGES || []).find(r => s.x >= r[0] * T && s.x <= (r[0] + r[2]) * T
         && s.y >= r[1] * T && s.y <= (r[1] + r[3]) * T);
-      const pushing = !moved && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && !!openEdge;
+      // pushing: walk keys held and her net displacement small, not a per-frame "did not move" (P3-full H2: sliding along
+      // the edge moved her a pixel now and then and started the wait again)
+      const still = stillFor(s, '_pushStill', dt, !!(axes.dx || axes.dy));
+      const pushing = (!moved || still > 0) && (axes.dx || axes.dy) && !s.pose && !s.sit && !s.busy?.still && !!openEdge;
       this._pushT = pushing ? (this._pushT || 0) + dt : 0;
       if (this._pushT >= EDGE_PUSH_S) {
         this.edgeAt = this.t;
