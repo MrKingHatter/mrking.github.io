@@ -4,6 +4,7 @@ import { RECIPES } from '../data/recipes.js';
 import { GUESTS } from '../data/guests.js';
 import { GUEST_RECALLS } from '../data/days/day7.js';
 import { rebuildMask } from './model.js';
+import { benchByStage } from './day6.js';
 import { nearestWalkable } from './nav.js';
 import { spriteCanvas } from '../gfx/art.js';
 import { makeJar, makeHeldFlower } from '../gfx/art/places/rent.js';
@@ -17,7 +18,7 @@ const SEAT_ROWS = [30, 44, -16, 58, -30];
 const SEAT_COLS = [-48, -36, -24, -12, 0, 12, 24, 36, 48, 60, 72];
 const SEAT_GAP = 11;
 // what stands all day 7 whatever the save said
-const SHOW = ['stage', 'festaTable', 'stove', 'pantry'];
+const SHOW = ['stage', 'festaTable', 'stove', 'pantry', 'pier', 'lanterns', 'woodpile', 'cairn', 'bin'];
 // the porch lines that name a rent flower, by the flower's place in the jar (0 the oleander)
 const RECITAL = ['po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_6', 'po7_7'];
 const TULIP_FROM = 'po7_tulip';
@@ -240,6 +241,8 @@ function day7Feature() {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
+      benchByStage(m);
+      rebuildMask(m);
       // day 6's loose stage planks are this day's woodpile planks
       const old = m.objects.get('stagePlanks');
       if (old) old.visible = false;

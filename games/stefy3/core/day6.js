@@ -21,7 +21,7 @@ const NEAR_PX = 110;
 /** The dark is on from the torch to the dusk pan (the pan, the book and the porch are lit). */
 export const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
 
-/** Days 6-7: the oleander bench moves out of the stage's frame to the path in front of it (the caller rebuilds the mask). */
+/** Day 7: the oleander bench moves out of the stage's frame to the path in front of it (the caller rebuilds the mask). */
 export function benchByStage(m) {
   const b = m.objects.get('bench');
   if (!b) return;
@@ -50,7 +50,6 @@ function day6Feature() {
     init(g) {
       const m = g.m;
       g.checkins = { ...(g.prev?.checkins || {}), ...(g.checkins || {}) };
-      benchByStage(m);
       const tom = m.people.get('tom');
       if (tom) {
         tom.visible = true;

@@ -150,7 +150,6 @@ export const DAY5 = {
     line('w5_far', 'S', 'Mikkel! Other end, please.', WORK),
     line('w5_down', 'S', 'Down for a rest. It goes to the pier.', WORK),
     line('w5_beam_down', 'S', 'The beam is in. Hammer, staff.', WORK),
-    line('w_carry_sledgehammer', 'M', 'Day two\'s hammer. Still at the cairn. I\'m consistent.', WORK),
     line('w_carry_fallenBranch', 'M', 'Heavy. Smells like storm.', WORK),
     line('w5_nailed', 'M', 'Nailed. The hammer goes home to the shed.', WORK),
     // the dusk, the book, the porch
