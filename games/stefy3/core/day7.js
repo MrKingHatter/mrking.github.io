@@ -243,6 +243,9 @@ function day7Feature() {
         if (o) o.visible = true;
       }
       parkWeek(g);
+      // the stage stands close under the camper: lift the van so Andri's spot between them can be reached from every side
+      const camper = m.objects.get('camper');
+      if (camper?.visible) camper.y -= 12;
       benchByStage(m);
       rebuildMask(m);
       // day 6's
