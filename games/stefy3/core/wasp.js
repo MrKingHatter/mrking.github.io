@@ -47,6 +47,11 @@ export function waspFeature(opts = {}) {
     },
 
     _go(g, state) {
+      // "Landed: Space on it." is about the wasp sitting: it closes when it lifts or reels off (P3-full-07: said after it was gone)
+      if (this.state === 'sit' && state !== 'sit' && o.landLine && g.bub) {
+        g.bub.unqueue([o.landLine]);
+        if (g.bub.current?.line.id === o.landLine) g.bub._close(true);
+      }
       this.state = state;
       this.t = 0;
       this._from = this.pos ? { ...this.pos } : null;

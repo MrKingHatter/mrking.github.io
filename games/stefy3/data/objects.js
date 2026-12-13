@@ -31,7 +31,7 @@ export const OBJECTS = [
   { id: 'shower', name: 'the shower', tag: 'place', area: 'showers', at: [53, 13], size: [36, 28], foot: 18, solid: [0, -12, 36, 40], icon: 'Shower' },
   { id: 'demure', name: 'the shower sign', tag: 'place', area: 'showers', at: [50.4, 14.6], size: [14, 10], foot: 4 },
   // 3 Upper pitches
-  { id: 'pine', name: 'the washing-line pine', tag: 'place', area: 'upper', at: [17.5, 11], size: [26, 36], foot: 10, icon: 'Pine' },
+  { id: 'pine', name: 'the tall pine', tag: 'place', area: 'upper', at: [17.5, 11], size: [26, 36], foot: 10, icon: 'Pine' },
   { id: 'tent', name: 'Emma\'s tent', tag: 'thing', area: 'upper', at: [19.1, 13.5], size: [16, 12], icon: 'Tent', from: 'emmaBags', his: true, pitchable: true,
     solid: [-11, -14, 38, 25] },
   { id: 'chair', name: 'Emma\'s chair', tag: 'thing', area: 'upper', at: [23.8, 13.4], size: [10, 8], icon: 'Chair', from: 'emmaBags' },

@@ -25,7 +25,7 @@ export const DAY5 = {
   music: { morning: 'seaside', noon: 'seaside', day: 'seaside' },
   taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'r', 'talk', 'checkin', 'both'],
   // the rent (core/rent.js): the cyclamen he saved under the branch this morning; he goes back for it
-  rent: { flower: 'cyclamen', name: 'cyclamen', spot: 'cyclamen', spotName: 'the cyclamen by the washing-line pine', ask: 'rent5_ask',
+  rent: { flower: 'cyclamen', name: 'cyclamen', spot: 'cyclamen', spotName: 'the cyclamen by the tall pine', ask: 'rent5_ask',
     give: ['rent5_give1', 'rent5_give2'], jar: 'rent5_jar', builds: ['cyclamenPicked'] },
 
   // the optional check-ins: the French guest's pitch by the sea (pitch 10), Ju's quiet one (pitch 1)
@@ -40,10 +40,10 @@ export const DAY5 = {
   },
 
   jobs: [
-    // the storm's branch on the path by the washing-line pine: his (tall and heavy), dragged to the woodpile by the shed; under it, a cyclamen
+    // the storm's branch on the path by the tall pine: his (tall and heavy), dragged to the woodpile by the shed; under it, a cyclamen
     { id: 'jBranch', area: 'upper', need: 'branch', clue: 'weight', owner: 'M', ask: 'b5_open',
       steps: [{ who: 'M', kind: 'pair', thing: 'fallenBranch', place: 'woodpile', dur: 1.6,
-        note: 'The storm\'s branch: under the washing-line pine. E on it, then E on the woodpile by the shed.' }],
+        note: 'The storm\'s branch: under the tall pine. E on it, then E on the woodpile by the shed.' }],
       wrong: { S: true }, builds: ['woodpile'], done: 'j5b_done', hint: 'h5_branch', hintHeld: 'h5_branch_held', recall: 'r5_branch',
       recallHeld: 'r5_branch_held', talk: ['t5_branch'] },
     // the pier (Ju's ask; j24 opens the planks in map.js): the beam carried together, then his hammer from the cairn (day 2
@@ -164,9 +164,9 @@ export const DAY5 = {
     line('po5_s', 'S', 'We did good today. Don\'t tell anyone.', { kind: 'porch', ...N, tags: ['us'] }),
     // H and R with nothing open
     line('h5_none', 'M', 'Nothing open, boss. Game night soon.', WORK),
-    line('r5_none', 'S', 'Nothing open right now. Then: game night.', WORK),
+    line('r5_none', 'S', 'No jobs right now. Then: game night.', WORK),
     // Hints: Mikkel names the place
-    line('h5_branch', 'M', '...the branch, under the washing-line pine?', WORK),
+    line('h5_branch', 'M', '...the branch, under the tall pine?', WORK),
     line('h5_branch_held', 'M', '...that branch, to the woodpile by the shed?', WORK),
     line('h5_pier', 'M', '...the driftwood beam, on the beach?', WORK),
     line('h5_lanterns', 'M', '...the lanterns, on the reception counter?', WORK),

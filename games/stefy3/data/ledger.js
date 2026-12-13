@@ -7,7 +7,7 @@ export const FIXTURES = ['sign', 'jar', 'fmnPot', 'duckie', 'bell', 'guestbook',
   'bench', 'hedge', 'boat', 'tap'];
 
 // The fixtures the day packages add (each is built where its day says; listed here so the ledger names them all):
-// basil pot by the stove, flytrap and rose pots by the reception door, the radio on the desk, the pantry crate behind the
+// basil pot at the bar, flytrap and rose pots by the porch bench, the radio on the desk, the pantry crate behind the
 // bar, two stools by the bar, the blank menu board, the plate shelf and sink, the hammer by the shed, the boulder, the
 // bins corner with the moonflower bud, Tom's empty basket.
 export const FIXTURES_LATER = ['basilPot', 'flytrapPot', 'rosePot', 'radio', 'crate', 'stools', 'menuboard', 'plateShelf', 'sledgehammer',

@@ -164,6 +164,12 @@ function day2Feature() {
       return onScreen && Math.hypot(s.x - j.x, s.y - j.y) <= SWOOP_NEAR_PX;
     },
 
+    /** H while the day waits for her: Joel and Ollie at their pitch, the gull not yet come (core/hints.js `waiting`). */
+    waitHint(g) {
+      if (this.swoop !== 'none' || !g.m.done.has('j7a') || g.m.done.has('j10') || g.jobs.openJobs().length) return null;
+      return { key: 'wait2_pingu', gist: 'g2_wait', hint: 'h2_wait', ref: { type: 'person', id: 'joel' } };
+    },
+
     update(g, dt) {
       if (this.swoop === 'none' && this._swoopNow(g)) {
         this.swoop = 'fly';

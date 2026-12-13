@@ -38,12 +38,12 @@ export const DAY6 = {
     { id: 'j34', area: 'oleander', need: 'Duckie', clue: 'hand', owner: 'S', ask: 'b6_mine',
       steps: [{ who: 'S', kind: 'use', place: 'fluff1', dur: 0.8, say: ['j34_f1'], note: 'Duckie\'s fluff: on the main path. Space on it.' },
         { who: 'S', kind: 'use', place: 'fluff2', dur: 0.8, say: ['j34_f2'], note: 'Duckie\'s fluff: on the oleander path. Space on it.' },
-        { who: 'S', kind: 'use', place: 'fluff3', dur: 0.8, say: ['j34_f3'], note: 'Duckie\'s fluff: by the bins behind the bar. Space on it.' }],
+        { who: 'S', kind: 'use', place: 'fluff3', dur: 0.8, say: ['j34_f3'], note: 'Duckie\'s fluff: by the bins, south of the bar. Space on it.' }],
       wrong: { M: true }, builds: [], done: 'j34_done', hint: 'h6_j34', recall: 'r6_j34', talk: ['t6_j34'] },
-    // Tom's basket: carried to the desk, Tom follows her to it, Duckie handed to Mikkel, who puts it back on the desk
+    // Tom's basket: carried to the desk, Tom walks to it, Duckie handed to Mikkel, who puts it back on the desk
     { id: 'jBasket', area: 'reception', guest: 'tom', need: 'basket', clue: 'hand', owner: 'S', ask: 'b6_bed',
-      steps: [{ who: 'S', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', note: 'Tom\'s basket: in reception, left of the bell. Space on it, then Space by the desk.' },
-        { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], note: 'Tom: at the bins behind the bar. Space on him: he follows to his basket.' },
+      steps: [{ who: 'S', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', note: 'Tom\'s basket: in front of reception, at its left end. Space on it, then Space by the door, at the desk\'s right end.' },
+        { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], note: 'Tom: asleep at the bins, south of the bar. Space on him: he goes to his basket.' },
         { who: 'S', kind: 'pair', thing: 'duckieLoose', place: 'mikkel', note: 'Duckie: free at the bins. Space on Duckie, then Space on Mikkel.' },
         { who: 'M', kind: 'pair', thing: 'duckieLoose', place: 'duckieSpot', dur: 0.8, note: 'Duckie: in Mikkel\'s hands. E on the desk: he puts Duckie back.' }],
       wrong: {}, builds: ['tomBasket'], done: 'jb_done', hint: 'h6_basket', hintHeld: 'h6_basket_held', recall: 'r6_basket',
@@ -103,7 +103,7 @@ export const DAY6 = {
     line('j34_done', 'S', 'Found you, thief.', REACT),
     line('jb_tom', 'S', 'Tom. Your bed. Come.', REACT),
     line('jb_done', 'M', 'Duckie is home. Crown still crooked.', JOB),
-    line('w6_basket_down', 'S', 'His own bed. Now he follows me.', WORK),
+    line('w6_basket_down', 'S', 'His own bed. Now to fetch him.', WORK),
     // the rent: the moonflower, and Duckie, her first order
     line('rent6_ask', 'M', 'Boss. Rent. It opened tonight.', STORY),
     line('rent6_give1', 'M', 'Duckie was your first order.', STORY),
@@ -128,8 +128,8 @@ export const DAY6 = {
     // Hints: Mikkel names the place
     line('h6_j30', 'M', '...the torch, on its stand by the desk?', WORK),
     line('h6_j34', 'M', '...fluff, where Tom ran? Out of the door.', WORK),
-    line('h6_basket', 'M', '...Tom\'s basket, left of the bell?', WORK),
-    line('h6_basket_held', 'M', '...that basket, by the desk?', WORK),
+    line('h6_basket', 'M', '...Tom\'s basket, in front of reception?', WORK),
+    line('h6_basket_held', 'M', '...that basket, by the door? The desk\'s right end.', WORK),
     // R: what was the job again (her words)
     line('r6_j30', 'S', 'Tom took Duckie. Torch first.', WORK),
     line('r6_j34', 'S', 'Follow Duckie\'s fluff. Where Tom ran.', WORK),

@@ -20,7 +20,7 @@ const nameOf = (id) => NAMES.get(id) || id;
 
 /**
  * A step's notebook note when its day gives none: the thing and where it lies, where it goes, and the key (Space hers,
- * E his): "The ladder: by the showers. E on it, then E on the washing-line pine."
+ * E his): "The ladder: by the showers. E on it, then E on the tall pine."
  */
 export function autoNote(step) {
   const key = step.who === 'M' ? 'E' : 'Space';

@@ -33,7 +33,7 @@ export const GUEST_RECALLS = [
 
 // Her invite and each party's yes (core/day7.js: Space on a guest, or on one who came with them, asks the whole party)
 export const INVITE_YES = [
-  ['emma', 'A festa? I\'m there. Chat says hi.'],
+  ['emma', 'A festa? I\'m there. Front row.'],
   ['cyclist', 'Then I stay one more night. Again.'],
   ['joel', 'Festa! Pingu comes too. Ollie, shoes.'],
   ['fisherman', 'I bring fish. Fresh this morning.'],
@@ -49,7 +49,7 @@ export const INVITE_YES = [
 // The week's marks: her look and his at the things the week left (only things the new week has)
 const MARKS = [
   ['sign', 'CAMPEGGIO GARA. Every letter. My sign.', 'Day one it said C_MPEGGIO. Look now.'],
-  ['jar', 'My rent jar. Six. One more tonight.', 'Six flowers. I\'m a good tenant.'],
+  ['jar', 'My rent jar. The week, in flowers.', 'A flower a day. I\'m a good tenant.'],
   ['fmnPot', 'His little pot. It\'s blue now!', 'Seven days. It listened. Don\'t touch.'],
   ['pier', 'The pier. His hammer, my lanterns.', 'It only wobbles a little. Character.'],
   ['lanterns', 'The lanterns from game night. Lit tonight.', 'Three lanterns. I carried every one.'],
@@ -86,19 +86,19 @@ export const DAY7 = {
     { id: 'j36', area: 'oleander', need: 'lights', clue: 'up', owner: 'M', festaAsk: true, ask: 'r7_j36',
       steps: [
         { who: 'M', kind: 'pair', thing: 'plankA', place: 'stage', dur: 1.5,
-          note: 'The planks: on the woodpile by the shed. E on them, then E on the festa stage.' },
+          note: 'The planks: on the woodpile, below the shed. E on them, then E on the festa stage.' },
         { who: 'M', kind: 'pair', thing: 'plankB', place: 'stage', dur: 1.5,
-          note: 'The last planks: on the woodpile by the shed. E on them, then E on the festa stage.' },
+          note: 'The last planks: on the woodpile, below the shed. E on them, then E on the festa stage.' },
         { who: 'M', kind: 'pair', thing: 'festaLights', place: 'stage', dur: 2,
-          note: 'The festa lights: coiled by reception. E on them, then E on the festa stage.' }],
+          note: 'The festa lights: coiled by the string-lights pole. E on them, then E on the festa stage.' }],
       // his lights at the stage before the deck is down: he says what comes first
       early: { M: 'w7_lights_early' },
       wrong: { S: true }, builds: ['stageFull'], done: 'j36_done', hint: 'h7_j36', recall: 'r7_j36', talk: ['t7_j36'] },
-    // the risotto: the new crate from the van to the store, her recipe at the stove (core/recipe.js), his pot to the table
+    // the risotto: the new crate from the van to the pantry, her recipe at the stove (core/recipe.js), his pot to the table
     { id: 'j37', area: 'bar', need: 'pot', clue: 'hand', owner: 'S', festaAsk: true, ask: 'r7_j37',
       steps: [
         { who: 'M', kind: 'pair', thing: 'newCrate', place: 'pantry', dur: 1,
-          note: 'The new crate: at the van by the gate. E on it, then E on the store by the bar.' },
+          note: 'The new crate: at the van by the gate. E on it, then E on the pantry by the bar.' },
         { who: 'S', kind: 'use', place: 'stove', note: 'The stove by the bar: Space on it, one step at a time. The note by it says which.' },
         { who: 'M', kind: 'pair', thing: 'festaPot', place: 'festaTable', dur: 1,
           note: 'The risotto pot: on the stove. E on it, then E on the festa table.' }],
@@ -158,7 +158,7 @@ export const DAY7 = {
     line('j36_p', 'M', 'Half a stage. Again, the woodpile.', REACT),
     line('j36_p2', 'M', 'Deck done. Now the lights.', REACT),
     line('j36_done', 'S', 'A stage. With lights. Off until tonight.', REACT),
-    line('j37_crate', 'M', 'Crate in the store. Rice, stock, all of it.', REACT),
+    line('j37_crate', 'M', 'Crate in the pantry. Rice, stock, all of it.', REACT),
     line('j37_pot', 'M', 'The pot is mine to carry. E, E.', REACT),
     line('j37_done', 'S', 'Risotto on the table. Nobody touches it yet.', REACT),
     line('j38_done', 'S', 'Everyone is coming. Everyone!', REACT),
@@ -169,7 +169,6 @@ export const DAY7 = {
     line('w7_lights_early', 'M', 'The deck first, boss. Then the lights.', WORK),
     line('w7_crate_first', 'S', 'No rice, no risotto. The crate, Mikkel!', WORK),
     line('w7_stove_m', 'M', 'Me at the stove? Don\'t let me near it. Your words.', WORK),
-    line('w7_invited', 'S', 'Invited. Tonight, at the stage.', WORK),
     // the dusk, the pan, the book, the porch
     line('b7_dusk', 'S', 'Look at my camp. Lights, music, everyone.', STORY),
     line('p7_stage', 'S', 'The stage, lit. From the storm\'s wood.', { kind: 'story', ...N }),
@@ -194,7 +193,7 @@ export const DAY7 = {
     line('h7_none', 'M', 'Nothing open, boss. Just the festa.', WORK),
     line('r7_none', 'S', 'All done. Now: festa.', WORK),
     // H: the job's place (the problem first is data/gists.js)
-    line('h7_j36', 'M', '...planks on the woodpile by the shed? The stage, then my lights.', WORK),
+    line('h7_j36', 'M', '...planks on the woodpile, below the shed? The stage, then my lights.', WORK),
     line('h7_j37', 'M', '...the van at the gate? The crate, then your stove.', WORK),
     line('h7_j38', 'M', '...everyone in the notebook? Space on each one.', WORK),
     // R: the ask in her words (the notebook adds the step)
@@ -216,7 +215,7 @@ export const DAY7 = {
     line('o7_van_m', 'M', 'A van at our gate. We\'re a real camp.', OBJ('van')),
     line('o7_newCrate_s', 'S', 'The new crate. Mikkel carries.', OBJ('newCrate')),
     line('o7_newCrate_m', 'M', 'Heavy. Rice is heavy. Who knew.', OBJ('newCrate')),
-    line('o7_pantry_s', 'S', 'The store. The crate goes here.', OBJ('pantry')),
+    line('o7_pantry_s', 'S', 'The pantry. The crate goes here.', OBJ('pantry')),
     line('o7_pantry_m', 'M', 'Day three emptied it. Today we fill it.', OBJ('pantry')),
     line('o7_plankA_s', 'S', 'Storm wood. Now stage wood.', OBJ('plankA')),
     line('o7_plankA_m', 'M', 'Planks from the woodpile. Mine.', OBJ('plankA')),

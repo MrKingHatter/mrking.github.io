@@ -92,10 +92,8 @@ function invitesFeature() {
       if (!id || !this.list?.includes(id) || job?.state !== 'open') return false;
       const s = g.m.stefy;
       if (s.busy || s.pose) return false;
-      if (this.asked.has(id)) {
-        g.say('w7_invited', 'reply', 'S');
-        return true;
-      }
+      // asked already: Space on them is their own chat again (P3-full-17: the same "Invited" line on every re-talk)
+      if (this.asked.has(id)) return false;
       const who = lead(id);
       for (const x of this.list) if (lead(x) === who) this.asked.add(x);
       // one bubble an invite: their yes says she asked; hers only where no one can answer (Tom asleep in his basket)

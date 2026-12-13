@@ -53,7 +53,8 @@ export class Hints {
     const n = this.nearest(g) || this.nearest(g, true);
     if (!n) {
       this.idle = 0;
-      g.say(this.porchWay(g, g.dusk?.hintLine() || g.day.noneHint || 'h_none'), 'reply', 'M');
+      const w = this.waiting(g);
+      g.say(w ? w.gist : this.porchWay(g, g.dusk?.hintLine() || g.day.noneHint || 'h_none'), 'reply', 'M');
       return true;
     }
     const id = n.job.id;
@@ -164,17 +165,46 @@ export class Hints {
       const st = this.stepOf(g, j);
       if (!st) continue;
       const firstRef = st.thing && !(g.m.objects.get(st.thing)?.heldBy) ? { type: 'obj', id: st.thing } : refOfPlace(st.place, g.m);
+      // a step with no place of its own (the festa invites: anyone not yet asked) is still open: H names its problem, with no
+      // way to add (P3-full-16/17: skipping it made H say "Nothing open" with three invites left)
       const b = boxOf(g.m, firstRef);
-      if (!b) continue;
-      const d = Math.hypot(b.x + b.w / 2 - s.x, b.y + b.h - s.y);
+      const d = b ? Math.hypot(b.x + b.w / 2 - s.x, b.y + b.h - s.y) : Infinity;
       // what she carries outranks distance: its own job is the one H is about
       const mine = !!s.carrying && st.thing === s.carrying;
       const n = fresh ? this.count[j.id] || 0 : 0;
       if (!best || (mine && !best.mine) || (mine === best.mine && (n !== best.n ? n < best.n : d < best.d))) {
-        best = { job: j, step: st, ref: firstRef, d, n, mine, x: b.x + b.w / 2, y: b.y + b.h };
+        best = { job: j, step: st, ref: b ? firstRef : null, d, n, mine, x: b ? b.x + b.w / 2 : s.x, y: b ? b.y + b.h : s.y };
       }
     }
     return best;
+  }
+
+  /**
+   * A problem the day has before its job opens (a day feature's `waitHint`: day 2, Pingu is taken only once she visits Joel
+   * at his pitch): { key, gist, hint, ref }. Its first H says the gist, the next the hint with the way (P3-full-03/04: H
+   * said "Something will break soon" while the day waited for her).
+   */
+  waiting(g) {
+    if (g.dusk?.phase) return null;
+    for (const f of g.features || []) {
+      const w = f.waitHint?.(g);
+      if (w && g.lines.get(w.gist) && g.lines.get(w.hint)) return w;
+    }
+    return null;
+  }
+
+  fireWaiting(g, w) {
+    const k = g.m.mikkel;
+    this.asked[w.key] = (this.asked[w.key] || 0) + 1;
+    const general = this.asked[w.key] === 1;
+    const id = general ? w.gist : w.hint;
+    g.say(general ? id : this.wayLine(g, id, w.ref), 'reply', k.present ? 'M' : 'S');
+    g.bub.markHint(id);
+    const b = boxOf(g.m, w.ref);
+    this.fired.push({ t: g.t, job: w.key, why: 'key', line: id, general, way: null, area: b ? areaAt(g.m, b.x + b.w / 2, b.y + b.h - 1) : null,
+      thing: null, place: w.ref?.id || null, from: k.present ? { x: k.x, y: k.y } : null, to: b ? { x: b.x + b.w / 2, y: b.y + b.h } : null });
+    g.ev('hint', w.key);
+    return null;
   }
 
   update(g, dt, paused) {
@@ -208,6 +238,8 @@ export class Hints {
         g.say(line('h_rent', 'S', g.rent.note(), { kind: 'work' }), 'hint', 'S');
         return null;
       }
+      const w = why === 'key' && this.waiting(g);
+      if (w) return this.fireWaiting(g, w);
       const noneId = g.dusk?.hintLine() || g.day.noneHint || (k.present || !g.lines.get('h_none_s') ? 'h_none' : 'h_none_s');
       g.say(this.porchWay(g, noneId), 'hint', k.present ? 'M' : 'S');
       if (why === 'key') g.bub.markHint(noneId);

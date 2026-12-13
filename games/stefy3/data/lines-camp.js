@@ -49,9 +49,10 @@ export const OBJECT_LINES = [
   ...O('sea', 'cove', ['The sea. Sorry, Turin.'], ['Wet. Very wet.']),
   ...O('covePitch', 'cove', [['A pitch by the sea. Fancy.', { until: 'j4' }], ['Emma\'s pitch now. Fancy.', { since: 'j4' }]],
     [['Flat. Good for a tent.', { until: 'j4' }], ['Taken. Emma\'s.', { since: 'j4' }]]),
-  ...O('pitch1', 'upper', ['Pitch 1. Empty. For now.'], ['Free pitch.']),
-  ...O('pitch2', 'upper', [['Pitch 2. Nice shade.', { until: 'j5' }], ['Pitch 2. The cyclist has it.', { since: 'j5' }]],
-    [['Free pitch.', { until: 'j5' }], ['Taken. The cyclist.', { since: 'j5' }]]),
+  // pitch looks name no owner: who camps where is the player's own choice (P3-full-17: "The cyclist has it." on pitch 2 with
+  // the cyclist on 11)
+  ...O('pitch1', 'upper', ['Pitch 1. Flat and quiet.'], ['A pitch. Flat enough.']),
+  ...O('pitch2', 'upper', ['Pitch 2. Close to reception.'], ['Good ground for a tent.']),
   ...O('mikkel', 'gate', ['Mikkael! ...Yes, I say it wrong on purpose.', 'My staff. Very tall staff.'], ['Me? Reporting for duty.', 'Yes boss?']),
   ...O('emma', 'upper', ['Emma! Welcome to my camp!'], ['Hi Emma.']),
   ...O('cyclist', 'reception', ['A cyclist. Sweaty. Welcome.'], ['Ciao!']),

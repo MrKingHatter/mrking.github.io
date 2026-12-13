@@ -96,7 +96,7 @@ export class Recipe {
     if (st.do === 'heat') return st.on ? 'Heat on: Space on the stove' : 'Heat OFF: Space on the stove';
     if (st.do === 'add') return `${cap(st.thing)}: from the crate, Space on the stove`;
     if (st.do === 'wait') return `Wait ${Math.max(1, Math.ceil(this.left ?? st.s))} s: the pan works`;
-    return 'Plate: from the shelf, Space on the stove';
+    return 'Plate: from the stack, Space on the stove';
   }
 
   save() {

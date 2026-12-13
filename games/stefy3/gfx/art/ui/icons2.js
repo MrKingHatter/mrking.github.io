@@ -47,6 +47,7 @@ export const ICONS2 = {
   crate: ['77777', '78787', '77777', '78787', '77777'],
   lantern: ['..Z..', '.ZZZ.', '.iIi.', '.iIi.', '.ZZZ.'],
   driftwood: ['aaaa.', 'AAaaa'],
+  planks: ['aaaa.', 'AAaaa', 'aaaa.'],
   guitar: ['....8', '...88', '.qqq.', 'qqoq.', '.qq..'],
   baguette: ['....Y', '...YY', '..YY.', '.YY..', 'YY...'],
   flag: ['KEvEE', 'Kvvvv', 'KEvEE', 'K....', 'K....'],

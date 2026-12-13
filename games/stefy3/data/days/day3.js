@@ -17,8 +17,8 @@ const JOBS3 = new Set(['j12', 'j13', 'j16', 'j7d', 'j7e']);
 export const DAY3 = {
   day: 3,
   title: 'Day 3. Pay day',
-  // the rent (core/rent.js): a sprig from her basil pot by the stove (there since day 1)
-  rent: { flower: 'basil', name: 'basil flower', spot: 'basil', spotName: 'her basil pot by the stove', ask: 'rent3_ask',
+  // the rent (core/rent.js): a sprig from her basil pot at the bar (there since day 1)
+  rent: { flower: 'basil', name: 'basil flower', spot: 'basil', spotName: 'her basil pot at the bar', ask: 'rent3_ask',
     give: ['rent3_give1', 'rent3_give2'], jar: 'rent3_jar' },
   // her handwritten carbonara (core/recipe.js): the two portions are the plates' (core/day3.js)
   recipe: RECIPES.carbonara,
@@ -53,10 +53,10 @@ export const DAY3 = {
       recall: 'r3_j12', talk: ['t3_j12'] },
     // carbonara: his crate to the stove, her recipe one step at a time (core/recipe.js), then a plate each for Ricky and Mikkel
     { id: 'j13', area: 'bar', guest: 'ricky', need: 'Pan', clue: 'pan', owner: 'S', ask: 'b3_cook',
-      steps: [{ who: 'M', kind: 'pair', thing: 'crate', place: 'stove', dur: 1, note: 'The pantry crate: in the store behind the bar. E on it, then E on the stove.' },
+      steps: [{ who: 'M', kind: 'pair', thing: 'crate', place: 'stove', dur: 1, note: 'The pantry crate: on the sand left of the stove. E on it, then E on the stove.' },
         { who: 'S', kind: 'use', place: 'stove', note: 'The stove: her note by it. Space on the stove, one step at a time.' },
-        { who: 'S', kind: 'use', place: 'plates', note: 'The plates: on the shelf by the bar. Space on them, Space on the stove, then Space on Ricky.' },
-        { who: 'S', kind: 'use', place: 'plates', note: 'The second plate: from the shelf. Space on the plates, Space on the stove, then Space on Mikkel.' }],
+        { who: 'S', kind: 'use', place: 'plates', note: 'The plates: stacked by the bar. Space on them, Space on the stove, then Space on Ricky.' },
+        { who: 'S', kind: 'use', place: 'plates', note: 'The second plate: from the stack. Space on the plates, Space on the stove, then Space on Mikkel.' }],
       wrong: {}, builds: [], hint: 'h3_j13', recall: 'r3_j13', talk: ['t3_j13'] },
     // the wasp: it lands on the terrace floor; Space beside it and it reels off dizzy (core/wasp.js)
     { id: 'j16', area: 'bar', guest: 'ricky', need: 'Wasp', clue: 'hand', owner: 'S', ask: 'b3_wasp',
@@ -65,10 +65,10 @@ export const DAY3 = {
     // optional: Ricky's pitch after dinner, the Dutch couple in the afternoon
     { id: 'j7d', area: 'bar', guest: 'ricky', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'ci_ricky',
       steps: [{ who: 'S', kind: 'checkin', place: 'ricky', dur: 2, note: 'Ricky: at the bar. Space on him, then pick his pitch.' }],
-      wrong: { M: true }, builds: [], recall: 'r3_j7d' },
+      wrong: { M: true }, builds: [], hint: 'h3_j7d', recall: 'r3_j7d' },
     { id: 'j7e', area: 'reception', guest: 'dutchWoman', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'b3_dutch',
       steps: [{ who: 'S', kind: 'checkin', place: 'dutchWoman', dur: 2, note: 'The Dutch couple: at reception. Space on the Dutch woman, then pick their pitch.' }],
-      wrong: { M: true }, builds: [], recall: 'r3_j7e' },
+      wrong: { M: true }, builds: [], hint: 'h3_j7e', recall: 'r3_j7e' },
   ],
 
   beats: [
@@ -92,6 +92,8 @@ export const DAY3 = {
     b3_dutch: { underWay: 'j7e' },
     b3_ricky_pitch: { underWay: 'j7d' },
     h3_j12: { held: 'stools' },
+    // "Landed: Space on it." closes with the wasp (core/wasp.js closes it when it lifts too)
+    w3_landed: { done: 'j16' },
   },
 
   // The dusk pan: the bar with its stools and the menu
@@ -132,8 +134,9 @@ export const DAY3 = {
     line('w3_plate', 'S', 'A plate. Now the pan.', WORK),
     line('w3_served_ricky', 'ricky', 'Hm. It smells right. I will judge.', WORK),
     line('w3_served_mikkel', 'M', 'My salary. Finally.', WORK),
-    line('w3_plate_first', 'S', 'A plate first. From the shelf.', WORK),
+    line('w3_plate_first', 'S', 'A plate first. From the stack.', WORK),
     line('w3_plate_full', 'S', 'Full plate. To Ricky first, then Mikkel.', WORK),
+    line('w3_plate_full_m', 'S', 'Full plate. This one is Mikkel\'s.', WORK),
     line('w3_landed', 'S', 'Landed: Space on it.', JOB),
     line('j16_done', 'ricky', 'I would do it better.', REACT),
     line('j16_ban', 'S', '!ban', { ...REACT, tags: ['joke:ban'] }),
@@ -162,8 +165,10 @@ export const DAY3 = {
     line('h3_j12', 'M', '...the stools, stacked by the bar, boss?', WORK),
     line('h3_j12_held', 'M', '...these stools, to the bar?', WORK),
     line('h3_j12m', 'M', '...the menu board, standing by the bar?', WORK),
-    line('h3_j13', 'M', '...the pantry crate, in the store behind the bar?', WORK),
+    line('h3_j13', 'M', '...the pantry crate, left of the stove?', WORK),
     line('h3_j16', 'M', '...that wasp. It sits still when it lands, boss.', WORK),
+    line('h3_j7d', 'M', '...Ricky, at the bar? He wants a pitch.', WORK),
+    line('h3_j7e', 'M', '...the Dutch couple, at reception?', WORK),
     // R: what was the job again
     line('r3_j12', 'S', 'The bar opens. Stools to the bar counter, then my menu board.', WORK),
     line('r3_j12m', 'S', 'My menu board, right of the bar. It needs its words.', WORK),

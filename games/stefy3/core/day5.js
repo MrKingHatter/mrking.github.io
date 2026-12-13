@@ -8,7 +8,7 @@ import { drawText, textWidth } from './font.js';
 const T = 16;
 // a carried thing goes down at the pier from this far (the sand at its root is the nearest ground)
 const PIER_REACH = 34;
-// where the storm left its branch on day 4 (day 4's stormBranch under the washing-line pine), when the day before did not say
+// where the storm left its branch on day 4 (day 4's stormBranch under the tall pine), when the day before did not say
 const BRANCH_AT = [18.4, 15.0];
 // what the cut day 5 left on the map from the days before (the chores, the letters, the cliff path, the loot)
 const GONE = ['mess1', 'mess2', 'mess3', 'mess4', 'driftwood', 'fallenM', 'fallenP', 'fallenG', 'bramble', 'cliffRocks', 'cliffSteps',
@@ -115,7 +115,7 @@ function day5Feature() {
 
     /** Game night fills the screen while her "IT WAS SO MUCH FUNNNN" is up. */
     funOn(g) {
-      return g.bub?.current?.id === 'b5_fun';
+      return g.bub?.current?.line.id === 'b5_fun';
     },
 
     _pierNear(g) {
