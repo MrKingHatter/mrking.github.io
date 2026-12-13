@@ -1,6 +1,5 @@
-/** lines-bar.js - the bar, the kitchen and the pizza oven (area 5): any-day pools, per-day lines and evening pools (L0) */
+/** lines-bar.js - the bar and the kitchen (area 5): any-day pools, per-day lines and evening pools (L0) */
 import { poolsLate as pools } from './lines-pools.js';
-import { line } from './line.js';
 
 export const BAR_LINES = [
   ...pools('bar', 'bar',
@@ -24,11 +23,11 @@ export const BAR_LINES = [
   ...pools('menuboard', 'bar',
     [['NO CREAM. NO CHICKEN. NO EXCEPTIONS.', 'My menu. My words. My rules.', 'Only one pasta here. The right one.'],
       ['The menu is empty. Soon. Very soon.', 'The bar\'s first menu: carbonara. Of course.', 'The storm erased the board. Rude.',
-        'New menu: carbonara and more carbonara.', 'Menu board: pizza added. Saturn crust.', 'Menu: tonight, everything. Festa menu.', 'NO CREAM. Still. Always.'],
+        'New menu: carbonara and more carbonara.', 'Menu board: the same again. No cream.', 'Menu: tonight, everything. Festa menu.', 'NO CREAM. Still. Always.'],
       ['The menu sleeps. Quiet.', 'Menu board at night: nice handwriting. Mine.']],
     [['I can\'t read this. It\'s too strict.', 'No cream. I\'ll write it again. I know how.', 'I won\'t touch it. Not even a bit.'],
       ['The board is blank. I\'ll hold the chalk.', 'Her board. Her chalk. I behave.', 'The board is dry. I\'m dry too. Mostly.',
-        'The board got wet. Not my fault.', 'A pizza on the board. Fancy.', 'The festa menu is long. I\'ll carry it.', 'Still no cream. Good.'],
+        'The board got wet. Not my fault.', 'A new line on the board. Fancy.', 'The festa menu is long. I\'ll carry it.', 'Still no cream. Good.'],
       ['I won\'t write anything. Promise.', 'Menu: no cream. Goodnight.']]),
   ...pools('stove', 'bar',
     [['The stove. My station. Move away, Mikkel.', 'Water on. Salt in. Don\'t touch the pasta.', 'Cooking. The only thing I\'m good at. Besides everything.'],
@@ -66,15 +65,6 @@ export const BAR_LINES = [
       ['I carried a sunrise. Not a drop. Boss.', 'I sipped. A tiny one. Boss, don\'t.', 'I held it in the storm. It\'s still full.',
         'A drink for the boss. I stirred. Carefully.', 'Game night drink. I had one. One.', 'Pink. Orange. Red. A sunrise. At night.', 'Cheers, boss. For the whole week.'],
       ['I\'ll just look. Don\'t sip.', 'Cheers. Quietly.']]),
-  ...pools('pizzaOven', 'bar',
-    [['The pizza oven. His. Mine too. Fine.', 'Smoke. Fire. Saturn pizza. Yes.', 'Not for me. It\'s Mikkel\'s. He\'ll burn it.'],
-      ['The oven is cold. Waiting. Soon.', 'Oven on: warm and cozy. Saturn pizza ahead.', 'The oven kept going. Even in the storm.',
-        'The oven: burnt crust. Mikkel. Of course.', 'Pizza night: oven hot. Hot hot hot.', 'Smoke at night. Cute.', 'Festa pizza. Saturn rings. Everywhere.'],
-      ['The oven is warm. Nice.', 'Little glow. Little fire. Cozy.']],
-    [['The oven. I wear gloves. Always gloves.', 'Saturn crust rings. Harmless. Mostly.', 'My oven. Hands off, boss.'],
-      ['Oven cold. I\'ll light it. Slowly.', 'Oven on. I\'ll be careful. I\'ll try.', 'The oven is dry. I stayed with it.',
-        'Burnt pizza. Not me. The oven. Okay, me.', 'Pizza night. I\'m in charge. Boss, trust me.', 'The oven glows. I\'ll tend it.', 'Festa pizza. Everyone gets rings.'],
-      ['The oven is warm. I\'ll keep it low.', 'Little fire. Little me.']]),
   ...pools('vase', 'bar',
     [['The vase. Empty? Not for long.', 'A vase for flowers. Or for my tulip. Not sure.', 'Pretty vase. Don\'t knock it.'],
       ['The vase: wildflowers. Cute.', 'The vase has hibiscus now. Pink.', 'The storm: the vase fell. We caught it.',
@@ -84,7 +74,4 @@ export const BAR_LINES = [
       ['I carried the vase. Not a drop. Okay, a drop.', 'Hibiscus? Boss, look: it\'s pink.', 'The vase fell. I caught it. With my face.',
         'The rose is saved. Look at the rose. Boss.', 'A full vase. Pink and red. Cozy.', 'Lavender. It smells. In a vase. Magic.', 'The tulip. For me? Wait. For me?'],
       ['The vase and I. Quiet.', 'I won\'t touch. Goodnight, vase.']]),
-  // the week's first hidden flower (core/actions.js): her blue tulip, for the bar vase (it stands there from day 3)
-  line('flower_tulip', 'S', 'A blue tulip. Goes in the bar vase.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
-  line('flower_tulip_n', 'S', 'Mine. It goes in the bar vase, by my blue tulip.', { kind: 'sitspot', needed: true, tags: ['sure', 'joke:tulip'] }),
 ];

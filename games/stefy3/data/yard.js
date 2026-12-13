@@ -98,7 +98,7 @@ export const YARD_DAY = {
     line('y_plated', 'S', 'Plated. No cream. Perfect.', { ...Y, tags: ['joke:carbonara'] }),
     line('y_card_wait', 'S', 'No guanciale yet. Mikkel?', Y),
     line('d_cream', 'M', 'I added cream. For flavour.', { kind: 'refusal', tags: ['joke:carbonara'] }),
-    line('d_cream_u', 'S', 'We dont wanna a soup. Out.', { kind: 'refusal', needed: true, tags: ['joke:carbonara'] }),
+    line('d_cream_u', 'S', 'We don\'t want a soup. Out.', { kind: 'refusal', needed: true, tags: ['joke:carbonara'] }),
     ...['stove', 'store', 'desk', 'yduckie', 'fbox', 'wood', 'stack', 'tallPine', 'gullPerch'].flatMap(obj => [
       line(`o_${obj}_s1`, 'S', { stove: 'My stove. My rules.', store: 'The store. Guanciale only.', desk: 'Check-in desk.',
         yduckie: 'Duckie! In the dark!', fbox: 'An empty box. Sad.', wood: 'Wood. Heavy. His.', stack: 'A neat stack.',

@@ -46,11 +46,6 @@ const HUD_TIP_S = 7;
 const HUD_TIP_QUIET_S = 1;
 // an overhead place's part over the people under it sorts after everything on the ground
 const OVERHEAD_Y = 1e9;
-// the festa's fireworks: [world tile x, y over the cove's water] and [screen x, y in the sky seen from the lookout]
-const FIREWORKS = [[41, 35.5, 236, 70], [45, 34.5, 280, 58], [38.5, 36.5, 200, 80], [43, 33.5, 256, 48], [36.5, 34.8, 216, 62]];
-const FIREWORK_GAP_S = 2.4;
-// over the cove the bursts are drawn this many times their art (blind d7-1c: a few tiny sparks, easy to miss)
-const FIREWORK_NEAR_SCALE = 2;
 // a big thing carried by the two of them is drawn this far above the ground between their feet (at their hands)
 const CARRY_LIFT_PX = 12;
 
@@ -511,8 +506,6 @@ export class CampScene extends Scene {
     const moon = time === 'night' && !g.clouded ? getArt('scene:moon') : null;
     const moonCanvas = moon && spriteCanvas(moon.frames[0]);
     if (moonCanvas) ctx.drawImage(moonCanvas, moon.screen[0] - moon.anchor[0], moon.screen[1] - moon.anchor[1]);
-    // the festa (day 7) is a mode of the camp, not a scene: his fireworks over the cove once lit, the sky's over the lookout
-    if (g.festa) this._festa(ctx, g, tx, ty);
     // the screen's own boxes over the night's dark (blind D8: the moon over the screen's boxes)
     this.iconBoxes = [];
     if (moonCanvas) this.iconBoxes.push({ x: moon.screen[0] - moon.anchor[0], y: moon.screen[1] - moon.anchor[1], w: moonCanvas.width, h: moonCanvas.height, what: 'moon' });
@@ -691,7 +684,7 @@ export class CampScene extends Scene {
     return this._bagKey;
   }
 
-  /** A bag kind's world sprite: a gathered thing of that kind, else the thing of that name ('letter A': letterA), else its icon. */
+  /** A bag kind's world sprite: a gathered thing of that kind, else the thing of that name (camelCased), else its icon. */
   _bagArt(g, key) {
     const m = g.m;
     const camel = key.replace(/[ -](\w)/g, (_, c) => c.toUpperCase());
@@ -737,33 +730,6 @@ export class CampScene extends Scene {
     const sway = Math.round(Math.sin(g.t * 9) * 2);
     const at = this._feet(g, s, false);
     this._sprite(ctx, sp, at.x + side * 7 + (tool === 'broom' ? sway : 0) - ax, at.y - (tool === 'broom' ? 1 : 8 + Math.abs(sway)) - ay, tx, ty);
-  }
-
-  /**
-   * The festa's fireworks (day 7): from his light (day7 feature's fireworksT) a burst every FIREWORK_GAP_S over the cove;
-   * on the lookout bench at night, smaller ones far off in the sky (screen-anchored). Bubbles and boxes draw after them.
-   */
-  _festa(ctx, g, tx, ty) {
-    const ft = g.features.find(f => f.id === 'day7')?.fireworksT?.(g);
-    const art = ft !== null && ft !== undefined ? getArt('scene:fireworks') : null;
-    if (!art?.frames?.length) return;
-    const ph = g.dusk.phase;
-    const far = ph === 'toPorch' || ph === 'join' || ph === 'porch' || ph === 'card' || ph === 'end';
-    const n = art.frames.length;
-    FIREWORKS.forEach(([wx, wy, sx, sy], i) => {
-      const t = ft - i * FIREWORK_GAP_S * 0.37;
-      if (t < 0) return;
-      const k = Math.floor(((t % FIREWORK_GAP_S) / FIREWORK_GAP_S) * n * 1.6);
-      if (k >= n) return;
-      const c = spriteCanvas(art.frames[k]);
-      if (!c) return;
-      const [ax, ay] = anchorOf(art, art.frames[k]);
-      if (far) ctx.drawImage(c, sx - ax, sy - ay);
-      else {
-        const k2 = FIREWORK_NEAR_SCALE;
-        ctx.drawImage(c, Math.round(tx(wx * T)) - ax * k2, Math.round(ty(wy * T)) - ay * k2, c.width * k2, c.height * k2);
-      }
-    });
   }
 
   _glow(ctx, o, tx, ty, t) {

@@ -22,7 +22,7 @@ export const BEACH_LINES = [
       ['Night sea. Cold. Beautiful.', 'The sea is breathing. I\'m listening.']]),
   ...pools('ball', 'lower',
     [['A ball! Kick it. Kick it to a kid.', 'Round. Bouncy. Dangerous. Just right.', 'Ball. I\'m the goalkeeper. Don\'t tell anyone.'],
-      ['Day one: a ball in the sand. Where\'s its kid?', 'Ball. The German kids love it. They kick.', 'Soft ball. Dry ball. Good ball.',
+      ['Day one: a ball in the sand. Where\'s its kid?', 'Ball. The kids love it. They kick.', 'Soft ball. Dry ball. Good ball.',
         'The storm took the ball. It rolled. Far.', 'The ball is back. Wow. A good ball.', 'The ball sits next to the lanterns. Cute.', 'Ball at the festa. Everyone kicks.'],
       ['The ball is sleeping. Good.', 'Moon ball. Round and bright.']],
     [['I kick it. Boss, I\'m good at this.', 'Ball. I\'ll kick it. Boss, step back.', 'Ball! Fetch! No. That\'s a dog.'],
