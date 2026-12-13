@@ -3,6 +3,7 @@ import { drawBox, COLORS, label, drawIcon, iconArt, uiBox, inkOf } from '../gfx/
 import { drawText, textWidth } from './font.js';
 import { getArt } from '../gfx/art.js';
 import { nearestWalkable, findPath, offLane } from './nav.js';
+import { parkSpot } from './model.js';
 import { GUESTS } from '../data/guests.js';
 
 const YARD_PITCHES = [
@@ -129,6 +130,8 @@ export function openPitchMap(g, o) {
       drawText(ctx, keys, 160 - textWidth(keys) / 2, 134, lit ? ink.text : ink.key);
     },
     keybar: () => CHECKIN_KEYS,
+    // its own key line is printed in the panel: no key bar under it
+    ownKeys: true,
   };
 }
 
@@ -184,8 +187,9 @@ export function pitchSpot(g, zoneId) {
   const z = g.m.zones.get(zoneId);
   if (!z) return null;
   const [gx, gy] = z.guest || [z.w + 8, z.h - 2];
-  // never in a lane (blind P2-full-27: a festa guest stood in the only gap down to the beach)
-  return offLane(g.m.mask, nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h });
+  // never in a lane (blind P2-full-27: a festa guest stood in the only gap down to the beach), nor on or before a thing
+  // (P3-full H5: guests stood in the staked stage), nor on a tent site (pitch 7's spot lay on pitch 10's)
+  return parkSpot(g.m, offLane(g.m.mask, nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h }));
 }
 
 /**

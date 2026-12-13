@@ -1,5 +1,5 @@
 /** rent.js - staff pays rent, one flower a day: the gate before the dusk (Mikkel waits at the day's spot, the jar takes it) */
-import { standPoint, rebuildMask, boxOf, distToBox, REACH } from './model.js';
+import { standPoint, rebuildMask, boxOf, distToBox, REACH, parkSpot } from './model.js';
 import { walkMikkel } from './walk.js';
 import { rentIndex } from '../gfx/art/places/rent.js';
 
@@ -53,11 +53,20 @@ export class Rent {
     g.save('rent');
   }
 
-  /** Where he waits: the stand point of the spot's object, or a tile pair. */
+  /**
+   * Where he waits: beside the spot object's stand point, park-free (P3-full H4: on the pot's own stand point he stood in
+   * front of it and took Space from it), or a tile pair. Cached per walk mask.
+   */
   spotPoint() {
     const sp = this.def.spot;
     if (Array.isArray(sp)) return { x: sp[0] * T, y: sp[1] * T };
-    return standPoint(this.g.m, { type: 'obj', id: sp }) || { x: this.g.m.stefy.x, y: this.g.m.stefy.y };
+    const m = this.g.m;
+    if (this._spot && this._spotV === m.maskVersion) return this._spot;
+    const at = standPoint(m, { type: 'obj', id: sp }, false);
+    if (!at) return { x: m.stefy.x, y: m.stefy.y };
+    this._spot = parkSpot(m, at);
+    this._spotV = m.maskVersion;
+    return this._spot;
   }
 
   /**

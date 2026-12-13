@@ -176,6 +176,12 @@ function day3Feature(cook) {
       if (job.id === 'j13' && step === job.steps[0]) g.say('w3_crate', 'reply', 'M');
     },
 
+    /** The outline's wanted ones (game.js _wantedPlaces): with a full plate, its diner over what stands by them (P3-full H4). */
+    wanted(g) {
+      if (g.m.stefy.carrying !== PLATE || !this.plateFull || !this._plateStep(g)) return null;
+      return [this._diner(g).id];
+    },
+
     /** The wasp has reeled off over the hedge: Ricky has his say, and they eat. */
     onWaspGone(g) {
       const j = g.jobs.get('j16');

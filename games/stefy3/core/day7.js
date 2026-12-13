@@ -3,7 +3,7 @@ import { recipeFeature } from './recipe.js';
 import { RECIPES } from '../data/recipes.js';
 import { GUESTS } from '../data/guests.js';
 import { GUEST_RECALLS } from '../data/days/day7.js';
-import { rebuildMask } from './model.js';
+import { rebuildMask, parkFree } from './model.js';
 import { parkWeek } from './pitches.js';
 import { benchByStage } from './day6.js';
 import { nearestWalkable } from './nav.js';
@@ -15,8 +15,8 @@ import { makeTulip } from '../gfx/art/places/day7.js';
 const VAN_SPEED = 16;
 const VAN_GONE_PX = 48;
 // the festa's seats round the table: rows below and above it (px from its top left), the nearest free ones first
-const SEAT_ROWS = [30, 44, -16, 58, -30];
-const SEAT_COLS = [-48, -36, -24, -12, 0, 12, 24, 36, 48, 60, 72];
+const SEAT_ROWS = [30, 44, -16, 58, -30, 72, -44];
+const SEAT_COLS = [-60, -48, -36, -24, -12, 0, 12, 24, 36, 48, 60, 72, 84];
 const SEAT_GAP = 20;
 // what stands all day 7 whatever the save said
 const SHOW = ['stage', 'festaTable', 'stove', 'pantry', 'pier', 'lanterns', 'woodpile', 'cairn', 'bin'];
@@ -156,13 +156,19 @@ function festaFeature() {
       m.built.add('signLit');
       const inv = g.features.find(f => f.id === 'invites');
       const table = m.objects.get('festaTable');
-      const taken = [];
-      for (const id of inv?.list || []) {
-        const p = m.people.get(id);
-        if (!p?.visible || id === 'tom' || !table) continue;
-        const seat = this._seat(m, table, taken);
-        if (!seat) continue;
-        taken.push(seat);
+      // the seats first, then each guest (the nearest to the table first) takes the free seat nearest to them, so no one
+      // walks through the ones already seated (P3-full M11: the festa crowd)
+      const who = (inv?.list || []).map(id => m.people.get(id)).filter(p => p?.visible && p.id !== 'tom');
+      const seats = [];
+      for (let i = 0; i < who.length && table; i++) {
+        const seat = this._seat(m, table, seats);
+        if (seat) seats.push(seat);
+      }
+      const tc = table && { x: table.x + table.w / 2, y: table.y + table.h / 2 };
+      for (const p of tc ? who.sort((a, b) => Math.hypot(a.x - tc.x, a.y - tc.y) - Math.hypot(b.x - tc.x, b.y - tc.y)) : []) {
+        if (!seats.length) break;
+        const i = seats.reduce((bi, s, k) => (Math.hypot(s.x - p.x, s.y - p.y) < Math.hypot(seats[bi].x - p.x, seats[bi].y - p.y) ? k : bi), 0);
+        const [seat] = seats.splice(i, 1);
         p.goal = { x: seat.x, y: seat.y };
         p.next = null;
       }
@@ -177,6 +183,12 @@ function festaFeature() {
       const cy = table.y + table.h / 2;
       const spots = SEAT_ROWS.flatMap(dy => SEAT_COLS.map(dx => ({ x: table.x + dx, y: table.y + dy })))
         .sort((p, q) => Math.hypot(p.x - cx, p.y - cy) - Math.hypot(q.x - cx, q.y - cy));
+      for (const sp of spots) {
+        const at = nearestWalkable(m.mask, sp.x, sp.y, 8);
+        // a seat is a park spot (P3-full M11: guests stood in the table and boxed her in): off the things and the lanes,
+        // and a body apart from the seats taken
+        if (at && parkFree(m, at.x, at.y) && !taken.some(q => Math.hypot(q.x - at.x, q.y - at.y) < SEAT_GAP)) return at;
+      }
       for (const sp of spots) {
         const at = nearestWalkable(m.mask, sp.x, sp.y, 8);
         if (at && !taken.some(q => Math.hypot(q.x - at.x, q.y - at.y) < SEAT_GAP)) return at;

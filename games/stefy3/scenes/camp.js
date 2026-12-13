@@ -19,6 +19,10 @@ import { END_FADE_S } from '../core/daytime.js';
 import { darkNow } from '../core/day6.js';
 
 const T = 16;
+// the open guest book's frame (_modal): y 14, 132 high
+const BOOK_Y = 14;
+const BOOK_H = 132;
+const BOOK_BOTTOM = BOOK_Y + BOOK_H;
 const clip34 = (t) => (t.length > 34 ? t.slice(0, 33) + '…' : t);
 const PAUSE_ITEMS = ['Resume', 'Controls', 'Volume', 'Line log', 'Mute', 'New game'];
 // the items that lose something: each asks once (Space: yes; any other key: no) before it runs
@@ -920,13 +924,19 @@ export class CampScene extends Scene {
     const rows = rowW(shown) <= MAX_W ? [shown] : [shown.slice(0, Math.ceil(shown.length / 2)), shown.slice(Math.ceil(shown.length / 2))];
     shown = rows.flat();
     this.keybarUi = shown;
-    // on its fixed row above the line box's slot, a line up or not (never a jump)
-    const barY = KEYBAR_Y;
+    // on its fixed row above the line box's slot, a line up or not; over the first row of a line taller than the slot
+    // (P3-full M6: R's job line) it moves up clear of it, and under the open guest book it sits below the book
+    const lb = this.lineBox;
+    const barY = g.dusk?.phase === 'book' ? BOOK_BOTTOM + 1 : lb && !g.modal ? Math.min(KEYBAR_Y, lb.y - 14) : KEYBAR_Y;
     this.keybarFit = { rows: rows.length, w: Math.max(0, ...rows.map(rowW)), y: barY - (rows.length - 1) * 13 };
+    this.keybarRects = [];
+    // a panel that prints its own keys (the pitch picker) has no bar peeking out under it
+    if (g.modal?.ownKeys) return;
     rows.forEach((row, r) => {
       if (!row.length) return;
       const w = Math.min(MAX_W, rowW(row));
       const y = barY - (rows.length - 1 - r) * 13;
+      this.keybarRects.push({ x: 318 - w, y, w, h: 13 });
       uiBox(ctx, 'keybar', 318 - w, y, w, 13, COLORS.ui, COLORS.uiDark);
       const ink = inkOf('keybar');
       let px = 322 - w;
@@ -1053,8 +1063,8 @@ export class CampScene extends Scene {
         sign: g.day.signLetter && g.day.signLetter !== '-' ? g.day.signLetter : null,
       };
       if (book?.entry) {
-        book.draw(ctx, 40, 14, 240, 132);
-        book.entry(ctx, 40, 14, 240, 132, e);
+        book.draw(ctx, 40, BOOK_Y, 240, BOOK_H);
+        book.entry(ctx, 40, BOOK_Y, 240, BOOK_H, e);
       } else {
         const ink = this._panel(ctx, 60, 24, 200, 120);
         drawText(ctx, 'Day ' + e.day, 68, 30, ink.text);

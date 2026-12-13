@@ -1,5 +1,5 @@
 /** game.js - one camp (day 1 or the controls yard): the state, the order of updates and the hooks every module calls */
-import { createModel, rebuildMask, areaAt, standPoint, sameRef, boxOf, distToBox, REACH } from './model.js';
+import { createModel, rebuildMask, areaAt, standPoint, sameRef, boxOf, distToBox, REACH, parkFree, parkSpot } from './model.js';
 import { Bubbles } from './bubbles.js';
 import { Jobs } from './jobs.js';
 import { Lines } from './lines.js';
@@ -16,7 +16,7 @@ import { KeyHints } from './keyhints.js';
 import { Beats, Dusk, timeFade } from './daytime.js';
 import { Rent } from './rent.js';
 import { Notebook } from './notebook.js';
-import { Guests } from './checkin.js';
+import { Guests, pitchSpot } from './checkin.js';
 import { ledgerStart, FIXTURES } from '../data/ledger.js';
 import { snapshot, writeSave } from './save.js';
 import { WORK_LINES, REFUSALS } from '../data/refusals.js';
@@ -192,6 +192,8 @@ export class CampGame {
     // a flower of the old hidden-flower hunt only looks (the hunt is cut)
     for (const x of this.m.objects.values()) if (x.hidden) x.carry = false;
     this._syncTents();
+    // a new day from the week before (not a reload of this one): whoever was left on a thing or in a lane steps off
+    if (this.prev && !o.save) this._settleKept(new Set((this.prev.people || []).map(w => w.id)), this.prev.guests || {});
     this._camTo(s.x, s.y, true);
   }
 
@@ -469,6 +471,37 @@ export class CampGame {
     for (const id of this.day.taught || []) this.keyHints.shown.add(id);
     this.hints.taught = true;
     rebuildMask(m);
+  }
+
+  /**
+   * The morning: whoever the day before left on a thing, before one or in a lane (a step aside for her, kept all week)
+   * stands where they stay (P3-full M11, H5): a guest placed on a pitch at its spot, the rest at the nearest spot that is
+   * not, clear of the others. A guest on the bench or placed on a thing (Tom's basket, the rocks) stays.
+   */
+  _settleKept(kept, gs) {
+    const m = this.m;
+    const bench = new Set(gs.bench || []);
+    const placed = gs.placed || {};
+    const done = [m.stefy, m.mikkel];
+    const clear = (q) => (x, y) => done.every(o => o === q || ((x - o.x) / 16) ** 2 + ((y - o.y) / 20) ** 2 >= 1.1);
+    for (const id of kept) {
+      const q = m.people.get(id);
+      const spot = placed[id];
+      // a guest with a thing set by them (Emma's chair) keeps their place: the thing would move with them overnight
+      const owns = [...m.objects.values()].some(o => o.visible && o.placed === id);
+      if (!q || owns || bench.has(id) || (spot && !m.zones.has(spot))) {
+        if (q) done.push(q);
+        continue;
+      }
+      const lead = spot && !done.some(o => o.id !== id && placed[o.id] === spot);
+      const at = lead ? pitchSpot(this, spot) : null;
+      const to = at && clear(q)(at.x, at.y) ? at : parkFree(m, q.x, q.y) && clear(q)(q.x, q.y) ? null : parkSpot(m, q, clear(q));
+      if (to) {
+        q.x = to.x;
+        q.y = to.y;
+      }
+      done.push(q);
+    }
   }
 
   spawn(who) {
@@ -782,6 +815,10 @@ export class CampGame {
     if (this.rent?.phase === 'held') return new Map([['jar', true]]);
     const hand = [this.m.mikkel.held, this.m.mikkel.carrying, this.m.stefy.carrying].filter(Boolean);
     const ids = new Map();
+    // the rent due and him at his spot: he is the one to press Space on (P3-full H4: his pot, the bins won it)
+    if (this.rent?.phase === 'due' && this.rent.atSpot()) ids.set('M', true);
+    // a day's own step that wants someone (day 3: the full plate's diner)
+    for (const f of this.features) for (const id of f.wanted?.(this) || []) ids.set(id, true);
     for (const j of this.jobs.openJobs()) {
       for (const st of j.steps) if (!st.done && st.place && hand.includes(st.thing)) ids.set(st.place, true);
       const next = this.jobs.nextStep(j);

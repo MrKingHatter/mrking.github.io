@@ -266,15 +266,20 @@ export function entry(ctx, x, y, w, h, e) {
   // there is none
   const rc = R.x + Math.floor(R.w / 2);
   if (e.flower) {
-    if (e.flowerTitle) {
-      const tw2 = textWidth(e.flowerTitle);
+    // the heading kept on the page (P3-full M6: "A cyclamen. Rent, day five." ran off its edge): wrapped to the page
+    // less the heart, two rows at most, the last one underlined
+    const heads = e.flowerTitle ? wrap(e.flowerTitle, R.w - 2 * MARGIN - 6).slice(0, 2) : [];
+    heads.forEach((row, i) => {
+      const tw2 = textWidth(row);
       const hx = rc - Math.floor(tw2 / 2);
-      drawText(ctx, e.flowerTitle, hx, R.y + 5, ink);
+      const hy = R.y + 5 + i * RULE_GAP;
+      drawText(ctx, row, hx, hy, ink);
+      if (i < heads.length - 1) return;
       // underlined by hand: a little wobble, and a tiny heart at its end
-      for (let i = 0; i < tw2; i++) px(ctx, hx + i, R.y + 16 + Math.round(Math.sin(i / 7) * 0.7), INK);
-      grid(ctx, ['U.U', 'UUU', '.U.'], hx + tw2 + 2, R.y + 13, { U: P.OL_PINK });
-    }
-    const fy = R.y + (e.flowerTitle ? 40 : 30);
+      for (let k = 0; k < tw2; k++) px(ctx, hx + k, hy + 11 + Math.round(Math.sin(k / 7) * 0.7), INK);
+      grid(ctx, ['U.U', 'UUU', '.U.'], hx + tw2 + 2, hy + 8, { U: P.OL_PINK });
+    });
+    const fy = R.y + (heads.length ? 40 + (heads.length - 1) * RULE_GAP : 30);
     (PRESSED[e.flower] || PRESSED.generic)(ctx, rc, fy);
     tape(ctx, rc - 6, fy + 18, 13, -1);
     tape(ctx, rc - 19, fy + 12, 8, 2);

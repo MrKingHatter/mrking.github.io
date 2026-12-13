@@ -39,9 +39,10 @@ export function candidates(m, limit = null, wanted = null) {
     const cy = b.y + b.h / 2 - s.y;
     const cl = Math.hypot(cx, cy) || 1;
     const cos = faced ? 1 : (cx * s.fx + cy * s.fy) / (cl * fl);
-    // the give over blocked ground only for a thing she faces (Round 16: the bell lit up two tiles behind her)
+    // the give over blocked ground only for a thing she faces (Round 16: the bell lit up two tiles behind her), or the
+    // place her carried thing goes (P3-full L4: the jar on the counter took the rent only with her pressed to it)
     const raw = distToBox(s.x, s.y, b);
-    const d = ref.type === 'obj' && cos >= CONE_COS ? reachDist(m, s, b, raw) : raw;
+    const d = ref.type === 'obj' && (cos >= CONE_COS || (wanted instanceof Map && wanted.get(ref.id) === true)) ? reachDist(m, s, b, raw) : raw;
     if (d > REACH) return;
     if (limit && !limit(ref, b)) return;
     const score = d * (cos >= CONE_COS || d < 2 ? 1 : OFF_CONE) + (cos >= CONE_COS ? 0 : 3) - (wanted?.has(ref.id) && (!(wanted instanceof Map) || wanted.get(ref.id) || cos >= NEAR_CONE_COS) ? WANTED_BONUS : 0);
@@ -74,7 +75,12 @@ export function candidates(m, limit = null, wanted = null) {
       const b = boxOf(m, c.ref);
       return b.x < kb.x + kb.w && kb.x < b.x + b.w && b.y < kb.y + kb.h && kb.y < b.y + b.h;
     })());
-    if (cos >= CONE_COS) {
+    // the open step wants him (the rent at his spot, a thing to hand him, a plate for him): in reach he wins over the
+    // things and guests round him, whatever way she faces (P3-full H4: the bins, the moonflower, his own pot won Space)
+    const wantedM = wanted?.has('M') || wanted?.has('mikkel');
+    if (wantedM && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb))) {
+      out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk - 2 * WANTED_BONUS, d: dk, cos });
+    } else if (cos >= CONE_COS) {
       if (!overThing) consider({ type: 'mikkel', id: 'M' }, kb);
     } else if (cos >= NEAR_CONE_COS && dk <= REACH && (!limit || limit({ type: 'mikkel', id: 'M' }, kb)) && out.every(c => c.cos < NEAR_CONE_COS || c.d > dk)) {
       out.push({ ref: { type: 'mikkel', id: 'M' }, score: dk, d: dk, cos });
