@@ -4,6 +4,7 @@ import { RECIPES } from '../data/recipes.js';
 import { GUESTS } from '../data/guests.js';
 import { GUEST_RECALLS } from '../data/days/day7.js';
 import { rebuildMask } from './model.js';
+import { parkWeek } from './pitches.js';
 import { benchByStage } from './day6.js';
 import { nearestWalkable } from './nav.js';
 import { spriteCanvas } from '../gfx/art.js';
@@ -241,9 +242,10 @@ function day7Feature() {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
+      parkWeek(g);
       benchByStage(m);
       rebuildMask(m);
-      // day 6's loose stage planks are this day's woodpile planks
+      // day 6's
       const old = m.objects.get('stagePlanks');
       if (old) old.visible = false;
       this._sync(g);

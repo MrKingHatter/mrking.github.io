@@ -1,6 +1,7 @@
 /** day6.js - day 6's own mechanics (outline-d6.md): Tom grabs Duckie and runs, the dark and his torch, the fluff to the bins corner, Tom's basket */
 import { torchFeature } from './torch.js';
 import { rebuildMask, besideActor, distToBox, REACH } from './model.js';
+import { parkWeek } from './pitches.js';
 
 const T = 16;
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
@@ -62,6 +63,7 @@ function day6Feature() {
       }
       this.tom = 'desk';
       this.t0 = g.t;
+      parkWeek(g);
       rebuildMask(m);
       this._sync(g);
       this.ready = true;
@@ -151,7 +153,7 @@ function day6Feature() {
         // Duckie under him, seen: the end of the run (just behind his feet, so he is drawn curled on it)
         const d = m.objects.get('duckieLoose');
         if (d) {
-          d.x = Math.round(tom.x - d.w / 2 + 4);
+          d.x = Math.round(tom.x - d.w / 2 - 2);
           d.y = Math.round(tom.y - d.h - 1);
           g.ev('show', 'duckieLoose');
         }
