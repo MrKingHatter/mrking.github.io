@@ -2,7 +2,6 @@
 import { carryFeature } from './carry.js';
 import { checkinDayFeature } from './checkin.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
-import { parkWeek } from './pitches.js';
 import { drawText, textWidth } from './font.js';
 
 const T = 16;
@@ -69,7 +68,6 @@ function day5Feature() {
       }
       const beam = m.objects.get('beam');
       if (beam) beam.visible = true;
-      if (parkWeek(g)) rebuildMask(m);
       this._sync(g);
       this.ready = true;
     },

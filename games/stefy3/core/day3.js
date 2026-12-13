@@ -3,7 +3,6 @@ import { recipeFeature } from './recipe.js';
 import { waspFeature } from './wasp.js';
 import { openCheckin, isWaiting, checkinKeys, walkWithGuests, pitchSpot } from './checkin.js';
 import { rebuildMask } from './model.js';
-import { parkWeek } from './pitches.js';
 import { registerArt } from '../gfx/art.js';
 import { drawIngredient } from '../scenes/cooking.js';
 import { makePantryCrate, makePlate } from '../gfx/art/places/day3.js';
@@ -87,7 +86,21 @@ function day3Feature(cook) {
         }
       }
       // the camper parks on the Dutch couple's pitch; Pingu stays on Joel and Ollie's tent
-      if (parkWeek(g)) changed = true;
+      const place = (id, zoneId, dx, dy) => {
+        const o = m.objects.get(id);
+        const z = zoneId && m.zones.get(zoneId);
+        if (!o || !z) return;
+        const x = Math.round(z.x + z.w / 2 - o.w / 2 + dx);
+        const y = Math.round(z.y + z.h - o.h + dy);
+        if (o.x === x && o.y === y && o.visible) return;
+        o.x = x;
+        o.y = y;
+        o.visible = true;
+        changed = true;
+      };
+      const cz = m.zones.get(g.checkins.dutchWoman);
+      if (g.checkins.dutchWoman) place('camper', g.checkins.dutchWoman, ...(cz?.camper || [0, -2]));
+      if (m.done.has('j10') || g.prev?.checkins?.joel) place('penguins', g.checkins.joel, 14, 2);
       if (changed) rebuildMask(m);
     },
 

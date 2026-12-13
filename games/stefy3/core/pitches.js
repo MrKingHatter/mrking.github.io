@@ -25,28 +25,3 @@ export function tentKey(g) {
   for (const z of g.m.zones.values()) if (z.tent && pitchTent(g, z.id) >= 0) ids.push(z.id);
   return ids.join(',');
 }
-
-/**
- * The Dutch camper van and Joel's Pingu stay on their pitches all week (outline-week-ledger): they are places, so a day's
- * save does not carry them. Stands them from the check-ins; true when one moved or appeared (the caller rebuilds the mask).
- */
-export function parkWeek(g) {
-  const m = g.m;
-  const all = { ...(g.prev?.checkins || {}), ...(g.checkins || {}) };
-  let changed = false;
-  const put = (id, zoneId, dx, dy) => {
-    const o = m.objects.get(id);
-    const z = zoneId && m.zones.get(zoneId);
-    if (!o || !z) return;
-    const x = Math.round(z.x + z.w / 2 - o.w / 2 + dx);
-    const y = Math.round(z.y + z.h - o.h + dy);
-    if (o.x === x && o.y === y && o.visible) return;
-    o.x = x;
-    o.y = y;
-    o.visible = true;
-    changed = true;
-  };
-  if (all.dutchWoman) put('camper', all.dutchWoman, ...(m.zones.get(all.dutchWoman)?.camper || [0, -2]));
-  if (all.joel && (m.done.has('j10') || g.prev?.checkins?.joel)) put('penguins', all.joel, 14, 2);
-  return changed;
-}

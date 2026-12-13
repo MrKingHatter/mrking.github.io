@@ -243,7 +243,7 @@ function day7Feature() {
       }
       benchByStage(m);
       rebuildMask(m);
-      // day 6's
+      // day 6's loose stage planks are this day's woodpile planks
       const old = m.objects.get('stagePlanks');
       if (old) old.visible = false;
       this._sync(g);

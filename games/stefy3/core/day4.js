@@ -1,6 +1,5 @@
 /** day4.js - day 4's own mechanics: the radio, Liiv's check-in, her tent (he holds, she pegs four), the storm on screen (rain, lightning, the branch the pine drops), her plants inside, the power out and the porch candle */
 import { openCheckin, isWaiting, checkinKeys, walkWithGuests, pitchSpot } from './checkin.js';
-import { parkWeek } from './pitches.js';
 import { standPoint, rebuildMask, boxOf, distToBox } from './model.js';
 import { placeThing, dropAt, clearHeld } from './orders.js';
 import { walkMikkel } from './walk.js';
@@ -69,7 +68,6 @@ function day4Feature() {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
-      if (parkWeek(g)) rebuildMask(m);
       this._sync(g);
     },
 

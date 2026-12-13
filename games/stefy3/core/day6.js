@@ -1,7 +1,6 @@
 /** day6.js - day 6's own mechanics (outline-d6.md): Tom grabs Duckie and runs, the dark and his torch, the fluff to the bins corner, Tom's basket */
 import { torchFeature } from './torch.js';
 import { rebuildMask, besideActor, distToBox, REACH } from './model.js';
-import { parkWeek } from './pitches.js';
 
 const T = 16;
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
@@ -63,7 +62,6 @@ function day6Feature() {
       }
       this.tom = 'desk';
       this.t0 = g.t;
-      parkWeek(g);
       rebuildMask(m);
       this._sync(g);
       this.ready = true;
