@@ -140,6 +140,8 @@ function day2Feature() {
           g.ev('show', 'cairn');
           g.ev('show', 'boulder');
           g.ev('show', 'shadePine');
+          const pine = m.objects.get('shadePine');
+          if (pine) pine.visible = true;
         }
       }
       if (job.id === 'j10') {
