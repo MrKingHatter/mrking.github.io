@@ -10,6 +10,9 @@ const JAR = 'jar';
 // he is at the spot within this many px (or where his walk to it ended)
 const SPOT_PX = 10;
 const STUCK_S = 3;
+// pinned: his walk reports 'moving' but he gains less than this in STUCK_S (P3-full-18: a seated festa guest on his route
+// and parkClear pushed him back each frame, so the last rent could never be paid)
+const PIN_PX = 4;
 
 /**
  * The day's rent (`day.rent`: { flower, name, spot, spotName, ask, give: [], jar, builds }). Phases: 'later' until the day's
@@ -77,6 +80,7 @@ export class Rent {
     if (!this._there) {
       const r = walkMikkel(this.g, this.spotPoint(), dt);
       this._stillT = r === 'moving' ? 0 : (this._stillT || 0) + dt;
+      this._unpin(k, dt);
       if (r === 'arrived' || this._stillT > STUCK_S || this.atSpot()) {
         this._there = true;
         k.path = null;
@@ -94,6 +98,22 @@ export class Rent {
       k.fy = Math.sign(dy) || 1;
     }
     return true;
+  }
+
+  /** Walking but pinned in place for STUCK_S: he steps on to his next waypoint and plans again from there. */
+  _unpin(k, dt) {
+    if (!this._from || Math.hypot(k.x - this._from.x, k.y - this._from.y) > PIN_PX) {
+      this._from = { x: k.x, y: k.y };
+      this._pinT = 0;
+      return;
+    }
+    this._pinT += dt;
+    if (this._pinT < STUCK_S || !k.path?.length) return;
+    const wp = k.path[0];
+    k.x = wp.x;
+    k.y = wp.y;
+    k.path = null;
+    this._from = null;
   }
 
   /** E while he waits for the rent: he stays at the spot and says so. */
