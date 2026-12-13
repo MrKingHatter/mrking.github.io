@@ -1,5 +1,6 @@
 /** torch.js - day 6's dark (in the yard): a dark layer; his torch cuts a warm circle; she acts only on targets inside it */
 import { distToBox } from './model.js';
+import { TIME_FADE_S } from './daytime.js';
 
 const R = 40;
 const T = 16;
@@ -34,7 +35,15 @@ export function torchFeature(dark, opts = {}) {
       return false;
     },
     renderOver(ctx, g, tx, ty) {
-      if (!isDark(g)) return;
+      // the dark comes and goes eased over the time-of-day fade, never in one frame (P3 M10: morning to deep night on E,
+      // the rent's dusk back to daylight); a reload already in the dark starts at full
+      const want = isDark(g) ? 1 : 0;
+      if (!opts.alpha && !want) return;
+      if (this._lvl === undefined || g.t < this._lvlT) this._lvl = want;
+      else this._lvl += Math.sign(want - this._lvl) * Math.min(Math.abs(want - this._lvl), (g.t - this._lvlT) / TIME_FADE_S);
+      this._lvlT = g.t;
+      if (this._lvl <= 0) return;
+      const ease = this._lvl * this._lvl * (3 - 2 * this._lvl);
       const k = g.m.mikkel;
       const cx = tx(k.x);
       const cy = ty(k.y - 8);
@@ -58,7 +67,7 @@ export function torchFeature(dark, opts = {}) {
         const grad = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
         grad.addColorStop(0, 'rgba(255,200,120,0.10)');
         grad.addColorStop(0.7, 'rgba(255,200,120,0)');
-        grad.addColorStop(1, `rgba(5,4,10,${opts.alpha})`);
+        grad.addColorStop(1, `rgba(5,4,10,${opts.alpha * ease})`);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 320, 180);
         ctx.restore();
@@ -68,7 +77,7 @@ export function torchFeature(dark, opts = {}) {
           const soft = ctx.createRadialGradient(lx, ly, l.r * 0.3, lx, ly, l.r);
           soft.addColorStop(0, 'rgba(255,200,120,0.12)');
           soft.addColorStop(0.7, 'rgba(255,200,120,0)');
-          soft.addColorStop(1, `rgba(5,4,10,${opts.alpha})`);
+          soft.addColorStop(1, `rgba(5,4,10,${opts.alpha * ease})`);
           ctx.fillStyle = soft;
           ctx.beginPath();
           ctx.arc(lx, ly, l.r, 0, Math.PI * 2);

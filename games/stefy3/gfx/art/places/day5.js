@@ -88,7 +88,10 @@ export function makeLanternRow(n, lit) {
   return s;
 }
 
-/** A small flower on its leaves: the cyclamen's pink swept-back petals, the moonflower closed (a bud) or open and pale. */
+/**
+ * A small flower on its leaves: the cyclamen's pink swept-back petals, the hibiscus's wide red head, the daisy's white
+ * cross round a gold eye, the moonflower closed (a bud) or open and pale.
+ */
 export function makeFlowerTuft(kind) {
   const s = spr(6, 6);
   s.rect(1, 4, 4, 2, P.G2);
@@ -97,6 +100,13 @@ export function makeFlowerTuft(kind) {
     s.rect(1, 0, 4, 2, P.OL_PINK);
     s.set(2, 0, P.OL_LIGHT);
     s.set(3, 2, P.OL_DARK);
+  } else if (kind === 'hibiscus') {
+    s.rect(0, 0, 6, 3, P.T1);
+    s.set(2, 1, P.T3);
+    s.set(3, 1, P.GOLD);
+  } else if (kind === 'daisy') {
+    for (const [x, y] of [[2, 0], [1, 1], [3, 1], [2, 2]]) s.set(x, y, P.MOON);
+    s.set(2, 1, P.GOLD);
   } else if (kind === 'bud') {
     s.rect(2, 1, 2, 2, P.G1);
     s.set(2, 0, P.MOON);

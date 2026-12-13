@@ -99,9 +99,12 @@ function waterAt(x, y) {
   return C.TAP_WATER;
 }
 
-/** Rocks: stone in three greys, boulder rims where the noise crosses a level. */
+/** Rocks: stone in three greys, boulder rims where the noise crosses a level; each boulder lit on top and casting a
+ * shadow below it, so the rocks stand up from the ground (P3 M12: a flat grey slab read as open ground). */
 function rockAt(x, y) {
   const n = valueNoise(x, y, 8, 41);
+  if (n <= 0.62 && (valueNoise(x, y - 1, 8, 41) > 0.62 || valueNoise(x, y - 2, 8, 41) > 0.62)) return C.SSH;
+  if (n > 0.62 && valueNoise(x, y + 1, 8, 41) > 0.62 && valueNoise(x, y - 1, 8, 41) <= 0.62) return C.ST0;
   if (Math.abs(n - 0.62) < 0.018) return C.ST2;
   if (n > 0.62) return valueNoise(x, y, 3, 42) > 0.5 ? C.ST0 : C.ST1;
   return n < 0.36 ? C.ST2 : C.ST1;
@@ -279,6 +282,12 @@ function walkEdges(map, tiles, walkT, out, W, H) {
       // its other sides: a 2 px rim (a dark foot line, then a mid shade) where open ground is beside it or above it
       const side = walk(x - 1, y) || walk(x + 1, y) || walk(x, y - 1) ? 1 : walk(x - 2, y) || walk(x + 2, y) || walk(x, y - 2) ? 2 : 0;
       if (side) out[i] = STONY.has(tk) ? (side === 1 ? C.SSH : C.ST2) : side === 1 ? C.G4 : C.G3;
+      // thick growth below open ground: a bushy top over the rim, its tufts catching the light (P3 M12: the yard's rough
+      // grass south of the reception and the bar read as a lawn she could walk on)
+      if (!STONY.has(tk) && !side) {
+        const up = walk(x, y - 3) ? 3 : walk(x, y - 4) ? 4 : walk(x, y - 5) ? 5 : 0;
+        if (up) out[i] = (x + Math.floor(hsh(x >> 1, y >> 4, 21) * 4)) % 4 === 0 ? C.G4 : up === 3 ? C.G2 : C.G3;
+      }
       const faceH = FACE_PX - 1 + Math.floor(hsh(x >> 1, Math.floor(y / T), 13) * 3);
       let d = 0;
       for (let k = 1; k <= faceH; k++) {

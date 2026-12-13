@@ -40,6 +40,9 @@ export const SCENERY = [
   { rect: [6, 6, 3, 22], kind: 'water', zone: 'stream' },
   { rect: [10, 22, 20, 7], kind: 'locked', zone: 'lowerPitches' },
   { rect: [0, 30, 34, 10], kind: 'sand', zone: 'longBeach' },
+  // the beach's west end and its east end below the rocks: a low rock rim, so her stop reads as one (P3 M12: flat sand)
+  { rect: [0, 30, 1, 6], kind: 'rock' },
+  { rect: [30, 34, 1, 2], kind: 'rock' },
   { rect: [30, 22, 6, 12], kind: 'rock' },
   { rect: [34, 30, 26, 10], kind: 'water' },
   { rect: [0, 36, 34, 4], kind: 'water' },

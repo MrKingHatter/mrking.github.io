@@ -56,7 +56,7 @@ export const LATER = [
   place('stool', 'the bar stool', 'bar', [43.6, 20.2], [10, 12], { foot: 4, sit: true }),
   // 7-8 Lower pitches and the beach
   thing('ball', 'the ball', 'lower', [14, 25], [6, 6]),
-  place('boulder', 'the boulder', 'lower', [16.9, 28.4], [34, 24], { foot: 20, icon: 'Rock', standAbove: true, ...D2 }),
+  place('boulder', 'the boulder', 'lower', [16.9, 28.4], [34, 24], { foot: 20, feet: [[2.6, 28]], icon: 'Rock', standAbove: true, ...D2 }),
   place('cairn', 'the cairn', 'beach', [20.6, 30.3], [14, 20], { foot: 6, sit: true, ...D2 }),
   place('crab', 'the crab', 'beach', [10, 34], [8, 6]),
   place('shells', 'the shells', 'beach', [12.5, 33.5], [8, 6]),
@@ -65,7 +65,7 @@ export const LATER = [
   place('pier', 'the pier', 'beach', [21.9, 34.6], [36, 70], { icon: 'driftwood', standAbove: true, ...D5 }),
   place('pierEnd', 'the end of the pier', 'beach', [22.1, 37.4], [32, 8], { sit: true, ...D5 }),
   // the low posts by the pier (day 5): three lanterns hang on them, one per carry, and he lights them (the art counts them)
-  place('lanterns', 'the lantern posts', 'beach', [17.0, 32.4], [40, 18], { foot: 4, ...D5 }),
+  place('lanterns', 'the lantern posts', 'beach', [17.0, 32.375], [40, 18], { foot: 4, ...D5 }),
   place('stash', 'the seagull\'s stash', 'beach', [25.4, 31.9], [30, 14], { gull: true, sfx: 'quack', ...D5 }),
   place('seagull', 'the seagull', 'beach', [32.4, 28.4], [10, 8], { gull: true, sfx: 'quack' }),
   // day 2's new things and places (core/day2.js shows them by the day's state; their spots move with the check-ins)
@@ -73,8 +73,9 @@ export const LATER = [
   thing('penguin', 'Pingu', 'beach', [28.6, 31.2], [8, 8], { icon: 'Penguin', ...D2 }),
   place('gullNest', 'the seagull\'s nest', 'beach', [28.4, 31.4], [12, 8], { foot: 0, ...D2 }),
   place('penguins', 'Joel\'s penguins', 'lower', [0, 0], [10, 6], { foot: 0, ...D2 }),
-  place('camper', 'the camper van', 'lower', [0, 0], [64, 34], { foot: 10, solid: [0, 0, 64, 34], ...D2 }),
-  place('lowerPine', 'the pines', 'lower', [10.3, 21.6], [22, 30], { foot: 8, ...D2 }),
+  // its mask is the van's drawn rows (P3 M12: the roof and wheels stopped her a cell short of them)
+  place('camper', 'the camper van', 'lower', [0, 0], [64, 34], { foot: 10, solid: [0, 2, 64, 30], ...D2 }),
+  place('lowerPine', 'the pines', 'lower', [10.3, 21.6], [22, 30], { foot: 8, feet: [[9, 5]], ...D2 }),
   // the shade at pitch 9 (day 4's check-in card: "Pitch 9, under the pines"; audit d4: no tree stood near it), on the lawn
   // once the lower pitches open (j8); no solid: the lane past pitch 9's tent stays open (its trunk narrowed it: p2b gate d7)
   place('shadePine', 'the pines', 'lower', [22.7, 25.0], [22, 30], { from: 'j8' }),
@@ -142,11 +143,11 @@ export const LATER = [
   // where Tom ran: out of the door, down the main path, along the oleander path to the bins corner
   ...[[30.0, 12.6], [34.4, 19.4], [42.6, 24.6]].map(([x, y], i) => place('fluff' + (i + 1), 'Duckie\'s fluff', 'oleander', [x, y], [8, 6], { icon: 'fluff', ...D6 })),
   place('stagePlanks', 'the festa stage planks', 'oleander', [25.2, 19.6], [24, 10], { ...D6 }),
-  place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { solid: [0, 0, 72, 28], ...D7 }),
+  place('stage', 'the festa stage', 'oleander', [24.4, 18.0], [72, 28], { solid: [0, 12, 72, 6], ...D7 }),
   place('bunting', 'the bunting', 'oleander', [24.8, 18.0], [60, 10], { ...D6 }),
   // day 7's things and places (core/day7.js shows them by the day's state)
   thing('festaLights', 'the festa lights', 'reception', [34.4, 9.8], [10, 8], { icon: 'lights', his: true, ...D7 }),
-  place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, solid: [0, -8, 32, 22], icon: 'plate', ...D7 }),
+  place('festaTable', 'the festa table', 'oleander', [29.6, 20.0], [32, 14], { foot: 4, solid: [0, 0, 32, 14], icon: 'plate', ...D7 }),
   thing('festaPot', 'the risotto pot', 'bar', [41.6, 22.4], [10, 8], { icon: 'pot', his: true, ...D7 }),
   // the stage's planks beside day 5's woodpile by the shed (its storm wood), two loads; the delivery van at the gate with
   // the new crate for the risotto, carried to the pantry by the bar (day 3's crate there is empty)
