@@ -4,7 +4,6 @@ import { RECIPES } from '../data/recipes.js';
 import { GUESTS } from '../data/guests.js';
 import { GUEST_RECALLS } from '../data/days/day7.js';
 import { rebuildMask } from './model.js';
-import { parkWeek } from './pitches.js';
 import { benchByStage } from './day6.js';
 import { nearestWalkable } from './nav.js';
 import { spriteCanvas } from '../gfx/art.js';
@@ -242,10 +241,6 @@ function day7Feature() {
         const o = m.objects.get(id);
         if (o) o.visible = true;
       }
-      parkWeek(g);
-      // the stage stands close under the camper: lift the van so Andri's spot between them can be reached from every side
-      const camper = m.objects.get('camper');
-      if (camper?.visible) camper.y -= 12;
       benchByStage(m);
       rebuildMask(m);
       // day 6's
