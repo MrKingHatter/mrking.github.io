@@ -21,7 +21,7 @@ const SHELF_REACH = 36;
 // he holds the tent only with his feet this near its box
 const HOLD_REACH = 26;
 // what the days before left that day 4 never shows (cut: playtest 3)
-const CUT = ['birdNest', 'stormLamp', 'stormTentB', 'fallenM', 'fallenP', 'fallenG', 'driftwood', 'roseVase', 'daisy', 'mess1', 'mess2', 'mess3', 'mess4',
+const CUT = ['stormLamp', 'stormTentB', 'fallenM', 'fallenP', 'fallenG', 'driftwood', 'roseVase', 'daisy', 'mess1', 'mess2', 'mess3', 'mess4',
   'wordboard', 'parasol', 'jam', 'bridge', 'rope', 'fallenPine', 'guanciale', 'vase'];
 
 /** Where a storm tent stands: Liiv's on her pitch (A), the other beside it (B: day 7's dog spot). */

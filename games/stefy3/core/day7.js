@@ -16,7 +16,7 @@ const VAN_GONE_PX = 48;
 // the festa's seats round the table: rows below and above it (px from its top left), the nearest free ones first
 const SEAT_ROWS = [30, 44, -16, 58, -30];
 const SEAT_COLS = [-48, -36, -24, -12, 0, 12, 24, 36, 48, 60, 72];
-const SEAT_GAP = 11;
+const SEAT_GAP = 20;
 // what stands all day 7 whatever the save said
 const SHOW = ['stage', 'festaTable', 'stove', 'pantry', 'pier', 'lanterns', 'woodpile', 'cairn', 'bin'];
 // the porch lines that name a rent flower, by the flower's place in the jar (0 the oleander)
