@@ -1,4 +1,4 @@
-/** day4.js - the day 4 pieces drawn in the places style: the pillow, the reception shelf, the rose in its pot, the radio and the storm's branch */
+/** day4.js - the day 4 pieces drawn in the places style: the pillow, the reception shelf, the rose in its pot, the radio, the storm's branch, Liiv's tent bag and the bar vase */
 import { P, spr } from './kit.js';
 
 /** Charmie's pillow: a small cream cushion with a seam. */
@@ -64,3 +64,26 @@ export function makeBranch() {
   return s;
 }
 
+
+/** Liiv's tent bag lying at reception: a rolled orange sack with its drawstring and a pole end. */
+export function makeTentBag() {
+  const s = spr(12, 8);
+  s.rect(1, 2, 10, 6, P.TENT2_1);
+  s.rect(1, 2, 10, 1, P.TENT2_2);
+  s.rect(1, 7, 10, 1, P.TENT2_3);
+  s.rect(3, 2, 1, 6, P.TENT2_3);
+  s.rect(9, 0, 1, 2, P.ST1);
+  s.outline();
+  return s;
+}
+
+/** The little bar vase: pale glass with a sprig in it. */
+export function makeVase() {
+  const s = spr(8, 6);
+  s.rect(2, 2, 4, 4, P.TAP_WATER_LIGHT);
+  s.rect(2, 4, 4, 2, P.TAP_WATER);
+  s.rect(3, 0, 1, 2, P.G2);
+  s.set(4, 0, P.OL_PINK);
+  s.outline();
+  return s;
+}

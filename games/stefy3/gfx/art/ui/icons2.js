@@ -28,6 +28,12 @@ export const ICONS2 = {
   plank: ['67777', '77778', '88888'],
   rope: ['.KKK.', 'KK.KK', 'K...K', 'KK.KK', '.KKK.'],
   axe: ['..aa8', '.aaA8', '..aa8', '....8', '....8'],
+  bridge: ['77777', '8.8.8', '8...8'],
+  // day 4-5: the storm's branch and the sign's fallen letters
+  branch: ['...2.', '.2.7.', '77777', '.7.2.', '2....'],
+  m: ['x...x', 'xx.xx', 'x.x.x', 'x...x', 'x...x'],
+  p: ['xxxx.', 'x...x', 'xxxx.', 'x....', 'x....'],
+  g: ['.xxx.', 'x....', 'x.xxx', 'x...x', '.xxx.'],
   tray: ['aaaaa', 'aAAAa', 'aaaaa'],
   wasp: ['.l.l.', '.lYl.', 'xYxYx', '.YxY.', '..x..'],
   jam: ['.aaa.', '.EEE.', 'EmEEE', 'EEEmE', '.EEE.'],

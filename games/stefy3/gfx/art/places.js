@@ -22,9 +22,9 @@ import {
 } from './places/layers.js';
 import { pitchTent } from '../../core/pitches.js';
 import { makeJar, makeHeldFlower, makeFmnPot, RENT_FLOWERS } from './places/rent.js';
-import { makePillow, makeShelf, makeRose } from './places/day4.js';
-import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank } from './places/day3.js';
-import { registerDay5 } from './places/day5.js';
+import { makePillow, makeShelf, makeRose, makeRadio, makeBranch, makeTentBag, makeVase } from './places/day4.js';
+import { makeStove, makeRope, makePlates, makeGuanciale, makeBasil, makeFallenPine, makeJam, makePlank, makePantryCrate, makePlate } from './places/day3.js';
+import { registerDay5, makeFlowerTuft } from './places/day5.js';
 import { registerDay6 } from './places/day6.js';
 import { registerDay7 } from './places/day7.js';
 
@@ -128,6 +128,7 @@ function registerDay2(registerArt) {
   registerArt('obj:parasol', { frames: [makeUmbrella()] });
   registerArt('obj:sledgehammer', { frames: [makeSledgehammer()] });
   for (let i = 1; i <= 5; i++) registerArt('obj:bloom' + i, { frames: [BLOOM] });
+  registerArt('obj:hibiscus', { frames: [makeFlowerTuft('hibiscus')] });
 }
 
 /** The sledgehammer from the shed (day 2): a grey head on a long handle, lying on the grass. */
@@ -166,6 +167,10 @@ function registerDay3(registerArt) {
   for (let i = 1; i <= 6; i++) registerArt('obj:plank' + i, { frames: [makePlank()] });
   registerArt('obj:jam', { frames: [makeJam(true), makeJam(false)], frame: (g) => (g.m.done.has('j16') ? 1 : 0) });
   registerArt('obj:basil', { frames: [makeBasil()] });
+  // the day's own code (core/day3.js) swaps these for its live frames; a later day (a fixture, a reload) keeps them drawn
+  registerArt('obj:crate', { frames: [makePantryCrate(false), makePantryCrate(true)], frame: (g) => (g.day.day > 3 ? 1 : 0) });
+  registerArt('obj:plate', { frames: [makePlate(false)] });
+  registerArt('obj:vase', { frames: [makeVase()] });
 }
 
 /** The day 4 layer's art (core/day4.js shows each by the day's state; a storm tent flaps while the wind has it). */
@@ -181,6 +186,10 @@ function registerDay4(registerArt) {
   // his branches (1, 3) are wood; her leaf heaps (2, 4) are leaves (blind d5-1a: all four read as branches)
   const mess = makeStormMess();
   for (let i = 1; i <= 4; i++) registerArt('obj:mess' + i, { frames: [i % 2 ? mess[i - 1] : makeLeafHeap(i)], bake: true });
+  registerArt('obj:radio', { frames: [makeRadio()] });
+  registerArt('obj:stormBranch', { frames: [makeBranch()] });
+  registerArt('obj:tentBag', { frames: [makeTentBag()] });
+  registerArt('obj:daisy', { frames: [makeFlowerTuft('daisy')] });
 }
 
 /** Registers the places' art (called once by the registry). */
