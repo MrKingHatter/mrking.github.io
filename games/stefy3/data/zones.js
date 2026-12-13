@@ -16,8 +16,9 @@ export const ZONES = [
 export const ZONES_D2 = [
   // pitch 3's east corner is where the main path turns down past it, pitch 6's east side the lane into the lower pitches (D9 C9)
   // camper: [dx, dy] of the Dutch camper (64 px, wider than the pitch) off the pitch's middle, clear of the cyclist's tent;
-  // its guests stand in front of their tent, off the corner where the main path meets the oleander path (playtest 2)
-  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper', tent: TENT, guest: [24, 40], camper: [6, -2] },
+  // its guests stand in front of their camper's west end, off the corner where the main path meets the oleander path
+  // (playtest 2) and clear of the gap down past it, which day 7's stage narrows (the festa stands on that lawn)
+  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper', tent: TENT, guest: [0, 57], camper: [6, -2] },
   { id: 'pitch4', name: 'pitch 4', rect: [12.4, 23.4, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'pitch5', name: 'pitch 5', rect: [11.6, 26.6, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [-8, 30] },
