@@ -144,7 +144,8 @@ export class Dusk {
     this.upBefore = new Set(g.m.built);
     // a guest she never placed waits on the reception bench from tonight (core/checkin.js Guests)
     g.guests?.benchUnplaced();
-    g.setTime('dusk');
+    // the light never goes back: a day already in its night (day 6's night shift) keeps it (P3 M10)
+    if (g.time !== 'night') g.setTime('dusk');
     g.say(this.day.duskStart || 'b_dusk', 'needed', 'S');
     g.save('dusk');
   }

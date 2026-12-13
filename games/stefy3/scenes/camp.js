@@ -1067,20 +1067,24 @@ export class CampScene extends Scene {
     }
     if (d.phase === 'end') {
       const k = Math.min(1, d.t / END_FADE_S);
-      ctx.fillStyle = `rgba(0,0,0,${(0.6 * k).toFixed(3)})`;
+      // the night stays a dim over the porch pair and the jar; the card's lines sit on their own dark plate at the top,
+      // off the pair (P3 M14: white text over them at 0.6 dim read badly)
+      ctx.fillStyle = `rgba(0,0,0,${(0.35 * k).toFixed(3)})`;
       ctx.fillRect(0, 0, 320, 180);
-      ctx.globalAlpha = k;
-      label(ctx, 'Day ' + g.day.day + ' done. Godnat.', 160, 60, '#ffffff');
-      if (hasDay(g.day.day + 1)) label(ctx, 'Space: on to day ' + (g.day.day + 1), 160, 96, '#ffe9a8');
+      const rows = [['Day ' + g.day.day + ' done. Godnat.', '#ffffff']];
+      if (hasDay(g.day.day + 1)) rows.push(['Space: on to day ' + (g.day.day + 1), '#ffe9a8']);
       else if (g.day.ending) {
         // the last day: the week is over, the credits come next (scenes/credits.js)
-        label(ctx, 'The end of the week. Grazie, boss.', 160, 88, '#ffffff');
-        label(ctx, 'Space: the credits', 160, 104, '#ffe9a8');
+        rows.push(['The end of the week. Grazie, boss.', '#ffffff'], ['Space: the credits', '#ffe9a8']);
       } else {
-        label(ctx, 'Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', 160, 88, '#ffffff');
-        label(ctx, 'Space: back to the title', 160, 104, '#ffe9a8');
+        rows.push(['Day ' + (g.day.day + 1) + ' is coming. Mikkel is still building it.', '#ffffff'], ['Space: back to the title', '#ffe9a8']);
       }
-      label(ctx, (d.replayAsked ? 'R again: play day ' : 'R: play day ') + g.day.day + ' again', 160, 122, '#ffe9a8');
+      rows.push([(d.replayAsked ? 'R again: play day ' : 'R: play day ') + g.day.day + ' again', '#ffe9a8']);
+      const pw = Math.max(...rows.map(([s]) => textWidth(s))) + 16;
+      ctx.globalAlpha = k;
+      ctx.fillStyle = 'rgba(12,10,20,0.88)';
+      ctx.fillRect(160 - pw / 2, 6, pw, rows.length * 12 + 6);
+      rows.forEach(([s, c], i) => label(ctx, s, 160, 9 + i * 12, c));
       ctx.globalAlpha = 1;
       if (g.modal?.kind === 'pause') this._pause(ctx, g, g.modal);
       return;
