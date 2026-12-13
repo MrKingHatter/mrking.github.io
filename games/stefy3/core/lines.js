@@ -36,6 +36,11 @@ export class Lines {
     return this.byId.get(id) || null;
   }
 
+  /** Whether next() would give a line for this pool now (no position moves). */
+  has(obj, who, done = null) {
+    return (this.pools.get(obj + ':' + who) || []).some(l => fitsDone(l, done));
+  }
+
   /**
    * The next line of an object's pool for 'S', 'M' or a guest (time: 'day' | 'eve' picks the evening pool when it has
    * one; done: the jobs done, for lines with until / since; day: the day number, so an object's line of that day comes

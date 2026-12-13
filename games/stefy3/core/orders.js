@@ -116,6 +116,7 @@ function startOrder(g, order) {
   k.order = { ...order, phase: order.thing ? 'toThing' : 'toPlace', t: 0, seq: k.orderSeq };
   k.path = null;
   k.stuck = 0;
+  k._stuckAt = null;
 }
 
 /** E: the grammar of gate 2 (nothing held / "this?" held), after the yard features had their turn. */

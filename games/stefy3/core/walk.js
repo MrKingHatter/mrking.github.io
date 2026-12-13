@@ -8,6 +8,9 @@ const FOLLOW_SIDE = 16;
 const FOLLOW_EASE = 5;
 const REPLAN_PX = 8;
 const STUCK_S = 2;
+// a body is still while it stays within this of where its window began: no progress is net displacement, never a per-frame
+// test (P3-full H2: pushed back and forth, or sliding a pixel along a wall, read as progress and restarted the wait)
+export const STILL_PX = 6;
 // a corner she walks straight into is slipped round when the way is open within this many px to one side
 const SLIP_PX = 6;
 // a guest blocks her like a wall (playtest 3: guests no longer step out of her way): this ellipse round their feet
@@ -259,30 +262,39 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
   return a.path.length ? 'moving' : 'arrived';
 }
 
-/** Mikkel walks to `goal` with the stuck rule (no progress for 2 s: re-plan and say "...wait"; off-screen: skip a cell). */
+/**
+ * Seconds the body `o` has stayed within `px` of its anchor `o[key]` (set where it stood when the window began, set again
+ * once it got further than `px`); `on` false lets the anchor go and returns 0.
+ */
+export function stillFor(o, key, dt, on = true, px = STILL_PX) {
+  const a = o[key];
+  if (!on || !a || Math.hypot(o.x - a.x, o.y - a.y) > px) {
+    o[key] = on ? { x: o.x, y: o.y, t: 0 } : null;
+    return 0;
+  }
+  a.t += dt;
+  return a.t;
+}
+
+/** Mikkel walks to `goal` with the stuck rule (no net progress for 2 s: re-plan and say "...wait"; off-screen: skip a cell). */
 export function walkMikkel(g, goal, dt) {
   const k = g.m.mikkel;
   // an end point never lies inside anyone's body (she or a guest may have walked onto it since it was chosen)
   goal = clearOfActors(g.m, goal);
-  const before = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : Infinity;
   const r = followPath(k, g.m, goal, MIKKEL_SPEED, dt, true);
-  const after = k.path && k.path.length ? Math.hypot(k.path[k.path.length - 1].x - k.x, k.path[k.path.length - 1].y - k.y) : 0;
-  if (r === 'moving' && after >= before - 0.01) {
-    k.stuck += dt;
-    if (k.stuck >= STUCK_S) {
-      k.stuck = 0;
-      k.stuckCount++;
-      const old = k.path;
-      k.path = null;
-      g.say('w_wait', 'work', 'M');
-      if (!g.onScreen({ x: k.x, y: k.y }) && old?.length) {
-        const wp = old[0];
-        k.x = wp.x;
-        k.y = wp.y;
-      }
-    }
-  } else {
+  k.stuck = stillFor(k, '_stuckAt', dt, r === 'moving');
+  if (k.stuck >= STUCK_S) {
     k.stuck = 0;
+    k._stuckAt = null;
+    k.stuckCount++;
+    const old = k.path;
+    k.path = null;
+    g.say('w_wait', 'work', 'M');
+    if (!g.onScreen({ x: k.x, y: k.y }) && old?.length) {
+      const wp = old[0];
+      k.x = wp.x;
+      k.y = wp.y;
+    }
   }
   if (r === 'nopath') {
     const near = nearestWalkable(g.m.mask, goal.x, goal.y, 30);
@@ -520,7 +532,9 @@ export function makeRoom(g, dt, dx, dy, moved) {
   if (s.pose || s.sit || s.busy || g.modal) return;
   const kIdle = !!k.present && !k.order && !k.pending && !k.script && !k.pose && !k.following && !k.path?.length && !k.talkTo;
   const still = [...m.people.values()].filter(p => p.visible && !p.goal && !p.next && !p.pose && !p.sit && !p.follows);
-  const push = (dx || dy) && !moved;
+  // pushing: keys held and her net displacement small over the window (P3-full H2: never a per-frame "did not move")
+  const herStill = stillFor(s, '_roomStill', dt, !!(dx || dy));
+  const push = (dx || dy) && (!moved || herStill > 0);
   for (const p of kIdle ? [...still, k] : still) {
     const nd = ndOf(p, s.x, s.y);
     const ahead = p === k && push && (p.x - s.x) * dx + (p.y - s.y) * dy > 0;

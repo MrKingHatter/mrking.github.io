@@ -159,6 +159,23 @@ function day3Feature(cook) {
         g.say('w3_plate', 'reply', 'S');
         return true;
       }
+      // an empty plate goes back on the shelf (P3-full H1: once in her hands it could never be put back or down)
+      if (s.carrying === PLATE && !this.plateFull && t?.type === 'obj' && t.id === 'plates') {
+        const p = m.objects.get(PLATE);
+        p.heldBy = null;
+        p.visible = false;
+        s.carrying = null;
+        g.sfx('place');
+        g.ev('put', PLATE);
+        rebuildMask(m);
+        return true;
+      }
+      // the plate is never set down anywhere else, nor swapped for another thing (H1: a full plate dropped on the sand was
+      // lost with its portion): she says where it goes
+      if (s.carrying === PLATE && !(t?.type === 'obj' && t.id === 'stove' && !this.plateFull)) {
+        g.say(this.plateFull ? 'w3_plate_full' : 'w3_plate', 'reply', 'S');
+        return true;
+      }
       return false;
     },
 
@@ -201,7 +218,19 @@ function day3Feature(cook) {
       const s = g.m.stefy;
       if (!this._plateStep(g)) return null;
       if (t?.type === 'obj' && t.id === 'plates' && !s.carrying) return [{ key: 'Space', text: 'take a plate', short: 'plate' }];
-      if (s.carrying === PLATE && this.plateFull && (t?.type === 'person' || t?.type === 'mikkel')) return [{ key: 'Space', text: 'serve the plate', short: 'serve' }];
+      return null;
+    },
+
+    /**
+     * What Space does with the plate in her hands (core/keybar.js asks; undefined: not the plate's to say): only the diner due
+     * now takes a full plate (P3-full H1: the bar offered Ricky's serve at Mikkel), an empty one goes back on the shelf; on
+     * anything else Space only says where it goes, so the bar offers none.
+     */
+    spaceKey(g, t) {
+      if (g.m.stefy.carrying !== PLATE || !this._plateStep(g)) return undefined;
+      const want = this._diner(g);
+      if (this.plateFull && t?.type === want.type && (t.type !== 'person' || t.id === want.id)) return { key: 'Space', text: 'serve the plate', short: 'serve' };
+      if (!this.plateFull && t?.type === 'obj' && t.id === 'plates') return { key: 'Space', text: 'put the plate back', short: 'put back' };
       return null;
     },
 

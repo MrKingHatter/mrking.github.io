@@ -208,6 +208,8 @@ export function recipeFeature(opts) {
     keybar(g, t) {
       if (!atStove(g, t) || recipe.done || o.ready(g) === false || g.modal) return null;
       const st = recipe.step;
+      // a portion needs a plate in her hands to go on: without one Space only says so, so the bar offers none (P3-full L3)
+      if (st.do === 'portion' && !o.plate(g)) return null;
       const text = st.do === 'heat' ? (st.on ? 'heat on' : 'heat off') : st.do === 'add' ? `${st.thing} in the pan` :
         st.do === 'wait' ? `wait (${Math.max(1, Math.ceil(recipe.left ?? st.s))} s)` : 'portion a plate';
       return [{ key: 'Space', text, short: text }];

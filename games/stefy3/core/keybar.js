@@ -76,7 +76,12 @@ export function keybarModel(g, target) {
   // her step under way says so, never the same action again (blind D8: the second Space at the shed did nothing); its
   // read line goes on with Space
   const rent = g.rent?.phase;
-  if (rent === 'held') items.push(target?.type === 'obj' && target.id === 'jar' ? { key: 'Space', text: 'put the rent in the jar', short: 'pay the rent' }
+  // a feature that owns what Space does with what she holds says so (day 3's plate): an item, or null for none
+  let own;
+  for (const f of g.features || []) if (own === undefined && f.spaceKey) own = f.spaceKey(g, target);
+  if (own !== undefined) {
+    if (own) items.push(own);
+  } else if (rent === 'held') items.push(target?.type === 'obj' && target.id === 'jar' ? { key: 'Space', text: 'put the rent in the jar', short: 'pay the rent' }
     : { key: g.m.objects.get('rentFlower')?.name.replace(/^the /, '') || 'flower', text: 'to the jar at reception' });
   else if (rent === 'due' && target?.type === 'mikkel' && g.rent.atSpot()) items.push({ key: 'Space', text: 'take the rent', short: 'rent' });
   else if (s.busy && !s.pose) items.push(busyRead(g) ? { key: 'Space', text: 'next' } : { key: s.busy.kind === 'talk' ? 'talking' : 'working', text: 'under way...' });
@@ -121,7 +126,8 @@ export function keybarModel(g, target) {
       const now = g.jobs.evaluate('S', null, target).step?.now;
       items.push(now ? { key: 'Space', text: `pick up ${name}`, short: 'pick up' } : { key: 'Space', text: `use ${name}`, short: 'use' });
     }
-    else items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
+    // a look only where Space says or sounds something (P3-full L3: "look at the camper van" with no reply)
+    else if (g.hasLook?.(target) !== false) items.push({ key: 'Space', text: `look at ${name}`, short: 'look' });
   } else if (s.carrying && !s.pose) items.push({ key: 'Space', text: 'put down' });
   // E
   if (k.present && !s.pose) {
@@ -132,7 +138,8 @@ export function keybarModel(g, target) {
         else {
           const out = g.jobs.evaluate('M', null, target);
           if (out.type === 'step') items.push({ key: 'E', text: `send Mikkel to ${refName(m, target)}`, short: 'send Mikkel' });
-          else items.push({ key: 'E', text: target.type === 'mikkel' ? 'ask Mikkel' : `ask Mikkel about ${name}`, short: 'ask Mikkel' });
+          // an ask only where he has a word for it (P3-full L3: "ask Mikkel about the camper van", no reply)
+          else if (out.type === 'refuse' || g.hasLook?.(target, 'M') !== false) items.push({ key: 'E', text: target.type === 'mikkel' ? 'ask Mikkel' : `ask Mikkel about ${name}`, short: 'ask Mikkel' });
         }
       }
     } else if (!(target && target.type === 'obj' && target.id === k.held)) {
