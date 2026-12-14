@@ -52,7 +52,11 @@ export function makeHeldFlower(ix) {
   return s;
 }
 
-/** His forget-me-not pot on the porch: 0 a sprout, 1 in bud, 2 in bloom, 3 picked (the stem only). */
+/**
+ * His forget-me-not pot on the porch: 0 a sprout, 1 in bud, 2 in bloom, 3 picked (the stem only). Planted, not empty:
+ * a leafy tuft and his seed label on a stick with its blue flower, so it never reads as the place a flower goes
+ * (playtest 4, 1.3: the pot by the bench read as where the day's flower belonged).
+ */
 export function makeFmnPot(stage) {
   const s = spr(10, 14);
   s.rect(2, 8, 6, 5, P.T3);
@@ -60,8 +64,7 @@ export function makeFmnPot(stage) {
   s.rect(3, 9, 1, 3, P.T2);
   if (stage === 0) {
     s.rect(4, 4, 1, 3, P.G2);
-    s.set(3, 4, P.G1);
-    s.set(5, 3, P.G1);
+    for (const [x, y] of [[2, 5], [3, 4], [5, 3], [6, 5], [3, 6], [5, 6]]) s.set(x, y, P.G1);
   } else {
     s.rect(4, stage === 3 ? 3 : 2, 1, 5, P.G3);
     s.set(3, 5, P.G2);
@@ -73,6 +76,12 @@ export function makeFmnPot(stage) {
         s.set(x, y, P.GOLD);
       }
     }
+  }
+  // his seed label: a cream card with the blue flower on a stick in the soil (until it blooms the card says what grows)
+  if (stage < 2) {
+    s.rect(8, 4, 1, 4, P.W2);
+    s.rect(7, 1, 3, 3, P.P0);
+    s.set(8, 2, P.CHAR_D);
   }
   s.outline();
   return s;

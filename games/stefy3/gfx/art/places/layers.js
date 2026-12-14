@@ -108,14 +108,13 @@ export function makeMenuBoard(who) {
   s.rect(2, 1, 32, 22, P.W1);
   s.rect(4, 3, 28, 18, P.CHAR_G_LC);
   const his = who === 'his';
-  const text = who === 'blank' ? '' : his ? 'CREAM' : 'NO CREAM';
-  if (text) font3(s, text, 18 - Math.floor(font3Width(text) / 2), 6, P.P0);
+  // her NO CREAM in two rows: in one it ran past the slate (playtest 4, 3.1)
+  const rows = who === 'blank' ? [] : his ? ['CREAM'] : ['NO', 'CREAM'];
+  const slate = { x: 4, y: 3, w: 28, h: 18 };
+  rows.forEach((t, i) => font3(s, t, 18 - Math.floor(font3Width(t) / 2), 5 + i * 7, P.P0, undefined, slate));
   if (his) {
     for (const [x, y] of [[16, 14], [18, 14], [15, 15], [16, 15], [17, 15], [18, 15], [19, 15], [16, 16], [17, 16], [18, 16], [17, 17]]) s.set(x, y, P.OL_PINK);
-  } else if (text) {
-    for (let x = 8; x < 28; x += 2) s.set(x, 14, P.P1);
-    for (let x = 8; x < 22; x += 2) s.set(x, 17, P.P1);
-  }
+  } else if (rows.length) for (let x = 8; x < 28; x += 2) s.set(x, 18, P.P1);
   for (const x of [5, 28]) s.rect(x, 23, 2, 6, P.W2);
   s.outline();
   return s;

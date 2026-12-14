@@ -194,7 +194,7 @@ export function makeReception() {
   s.rect(bx, 44, bw, 9, P.W1);
   s.rect(bx, 44, bw, 1, P.W0);
   s.rect(bx, 52, bw, 1, P.W2);
-  font3(s, 'RECEPTION', bx + 5, 46, P.P0);
+  font3(s, 'RECEPTION', bx + 5, 46, P.P0, undefined, { x: bx, y: 45, w: bw, h: 7 });
   // the front wall
   const wy = roofH + 1;
   s.rect(4, wy, w - 8, h - wy - 3, P.P0);

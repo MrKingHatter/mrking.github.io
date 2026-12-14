@@ -434,9 +434,7 @@ export function day7Features() {
     onDone: (g) => day.cooked(g),
   });
   // the pan on the stove until the risotto is in its pot
-  const drawPan = cook.renderWorld.bind(cook);
-  cook.renderWorld = (ctx, g, tx, ty) => {
-    if (!cook.recipe.done) drawPan(ctx, g, tx, ty);
-  };
+  const drawPan = cook.worldSorted.bind(cook);
+  cook.worldSorted = (ctx, g, tx, ty) => (cook.recipe.done ? [] : drawPan(ctx, g, tx, ty));
   return [day, invitesFeature(), festaFeature(), cook];
 }

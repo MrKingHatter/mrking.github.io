@@ -13,14 +13,23 @@ export function makePillow() {
   return s;
 }
 
-/** The small table by the reception door: a plank top on two legs with a crossbar, where her plants stand. */
+/**
+ * The small table by the reception door, where her plants stand: a plank top on two legs with a crossbar, under its own
+ * little reed roof on two posts, so the plants stand dry in day 4's storm (playtest 4, 4.5: they stood in the rain).
+ */
 export function makeShelf() {
-  const s = spr(16, 12);
-  s.rect(0, 3, 16, 1, P.W0);
-  s.rect(0, 4, 16, 2, P.W1);
-  s.rect(0, 5, 16, 1, P.W2);
-  for (const x of [1, 13]) s.rect(x, 6, 2, 6, P.W2);
-  s.rect(3, 9, 10, 1, P.W1);
+  // 20 px wide over the 16 px table, so the roof's eaves reach past both plants (the flytrap's leaves stick out)
+  const s = spr(20, 32);
+  for (const x of [1, 18]) s.rect(x, 4, 1, 19, P.W2);
+  for (let y = 0; y < 5; y++) {
+    const inset = Math.max(0, 2 - y);
+    for (let x = inset; x < 20 - inset; x++) s.set(x, y, y === 4 ? P.SSH : (x + y) % 3 === 0 ? P.S3 : P.S1);
+  }
+  s.rect(2, 23, 16, 1, P.W0);
+  s.rect(2, 24, 16, 2, P.W1);
+  s.rect(2, 25, 16, 1, P.W2);
+  for (const x of [3, 15]) s.rect(x, 26, 2, 6, P.W2);
+  s.rect(5, 29, 10, 1, P.W1);
   s.outline();
   return s;
 }

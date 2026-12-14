@@ -377,22 +377,44 @@ function day4Feature() {
       return id === TENT && this._storm(g) && !!this._pegStep(g) && this.holding !== id && Math.floor(g.t * 4) % 2 === 0;
     },
 
-    renderWorld(ctx, g, tx, ty) {
+    worldSorted(ctx, g, tx, ty) {
       const m = g.m;
-      // the four pegs round the tent: up until she hammers each in
+      const out = [];
+      // the four pegs round the tent: up until she hammers each in; each in the feet order at its own foot
       const tent = m.objects.get(TENT);
       if (tent?.visible && (this._pegStep(g) || m.done.has('j19'))) {
         const corners = [[-3, tent.h - 2], [tent.w + 1, tent.h - 2], [-3, tent.h + 3], [tent.w + 1, tent.h + 3]];
         corners.forEach(([dx, dy], i) => {
-          const x = Math.round(tx(tent.x + dx));
-          const y = Math.round(ty(tent.y + dy));
           const inn = i < this.pegs || m.done.has('j19');
-          ctx.fillStyle = '#5a5a60';
-          ctx.fillRect(x, y - (inn ? 2 : 5), 2, inn ? 2 : 5);
-          ctx.fillStyle = '#9a9aa0';
-          ctx.fillRect(x - 1, y - (inn ? 2 : 5), 4, 1);
+          const wx = Math.round(tent.x + dx);
+          const wy = Math.round(tent.y + dy);
+          out.push({ y: wy, rect: { x: wx - 1, y: wy - (inn ? 2 : 5), w: 4, h: inn ? 2 : 5 }, draw: () => {
+            const x = Math.round(tx(wx));
+            const y = Math.round(ty(wy));
+            ctx.fillStyle = '#5a5a60';
+            ctx.fillRect(x, y - (inn ? 2 : 5), 2, inn ? 2 : 5);
+            ctx.fillStyle = '#9a9aa0';
+            ctx.fillRect(x - 1, y - (inn ? 2 : 5), 4, 1);
+          } });
         });
       }
+      // the porch candle's flame: on the bench, in its feet order
+      if (this._candle(g)) {
+        const p = m.objects.get('porch');
+        out.push({ y: p.y + p.h + 0.001, draw: () => {
+          const x = tx(p.x + p.w - 4);
+          const y = ty(p.y - 2);
+          ctx.fillStyle = '#f0e8d0';
+          ctx.fillRect(x, y, 2, 4);
+          ctx.fillStyle = Math.floor(g.t * 6) % 2 ? '#ffd070' : '#ffb040';
+          ctx.fillRect(x, y - 3, 2, 3);
+        } });
+      }
+      return out;
+    },
+
+    renderWorld(ctx, g, tx, ty) {
+      const m = g.m;
       // the branch falling from the pine's crown onto the path
       if (this.branch === 'falling') {
         const b = m.objects.get('stormBranch');
@@ -409,15 +431,6 @@ function day4Feature() {
           ctx.fillRect(x + 6, y - 1, 6, 2);
         }
       }
-      // the porch candle's flame
-      if (!this._candle(g)) return;
-      const p = m.objects.get('porch');
-      const x = tx(p.x + p.w - 4);
-      const y = ty(p.y - 2);
-      ctx.fillStyle = '#f0e8d0';
-      ctx.fillRect(x, y, 2, 4);
-      ctx.fillStyle = Math.floor(g.t * 6) % 2 ? '#ffd070' : '#ffb040';
-      ctx.fillRect(x, y - 3, 2, 3);
     },
 
     renderOver(ctx, g) {

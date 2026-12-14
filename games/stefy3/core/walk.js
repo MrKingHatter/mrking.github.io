@@ -256,7 +256,7 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
     const spot = asideSpot(m, into, a, { x: (goal.x - x0) / l, y: (goal.y - y0) / l });
     if (spot) into.goal = spot;
   }
-  if (into && a.bodyWait <= BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0)) {
+  if (into && (into._holding || a.bodyWait <= BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0))) {
     a.x = x0;
     a.y = y0;
     a.path = null;
@@ -364,6 +364,18 @@ function faceHer(k, s) {
   k.fy = (s.y - k.y) / l;
 }
 
+// how near she comes facing him before he holds still for her (her talk reach and a step)
+const HOLD_PX = 44;
+// a walking guest she comes up to with a thing in hand waits for her this long at most (then walks on)
+const GUEST_HOLD_S = 6;
+
+/** She faces him (within 60 degrees) from HOLD_PX or nearer. */
+function facesHim(s, k, d) {
+  const fl = Math.hypot(s.fx, s.fy);
+  if (d < 0.5 || d > HOLD_PX || !fl) return false;
+  return ((k.x - s.x) * s.fx + (k.y - s.y) * s.fy) / (d * fl) >= FACES_COS;
+}
+
 /** Their drawn boxes (his 10 x 24, hers 10 x 18 over the feet) overlap: one would hide the other. */
 function boxesMeet(k, s, x, y) {
   return Math.abs(x - s.x) < (k.w + s.w) / 2 && y - k.h < s.y && s.y - s.h < y;
@@ -453,6 +465,15 @@ export function followStefy(g, dt) {
     return;
   }
   const d0 = Math.hypot(k.x - s.x, k.y - s.y);
+  // she comes up to him facing him: he holds still and turns to her, so Space reaches him (playtest 4, 3.4: he kept
+  // walking round to his follow spot behind her as she turned to him)
+  if (facesHim(s, k, d0) && !inBody(s, k.x, k.y)) {
+    k.following = false;
+    k.path = null;
+    k.followFrom = { x: s.x, y: s.y };
+    faceHer(k, s);
+    return;
+  }
   // a path that ended on her (a narrow place where his follow spot is cut off): he steps out of her body first
   if (inBody(s, k.x, k.y)) {
     const out = besideActor(g.m, s, k);
@@ -621,7 +642,21 @@ function clearOf(m, w, pt) {
  * someone standing there (her, him, a guest waiting) is waited for beside it instead.
  */
 export function walkPerson(p, m, dt, speed = 50) {
+  p._holding = false;
   if (!p.goal) return;
+  // she comes up to a walking guest facing them with something in her hands (the pillow for Charmie): they stop and turn
+  // to her a while, so she can hand it over (playtest 4, 4.4: Liiv and co walked on to their pitch, away from her)
+  const s = m.stefy;
+  const d = Math.hypot(p.x - s.x, p.y - s.y);
+  // (the guest leads: who walks with them trails and stops by them, never held on their own in her way); a walker
+  // meeting a held guest waits for them like for anyone standing, never walks through (followPath: _holding)
+  if (s.carrying && !p.follows && (p._holdT || 0) < GUEST_HOLD_S && facesHim(s, p, d)) {
+    p._holdT = (p._holdT || 0) + dt;
+    p._holding = true;
+    faceHer(p, s);
+    return;
+  }
+  if (d > HOLD_PX * 2) p._holdT = 0;
   for (const w of bodiesOf(m, p)) {
     if (w.goal || w.path?.length || w === m.people.get(p.follows) || w.follows === p.id) continue;
     const at = clearOf(m, w, p.goal);

@@ -12,7 +12,7 @@ import { RECIPES } from '../data/recipes.js';
 const PLATE = 'plate';
 // an ingredient she takes from the crate is held up this long before it goes in the pan
 const HELD_UP_S = 0.8;
-// Ricky's plate is empty this long after the wasp went (renderWorld empties plate 0 at 4 s)
+// Ricky's plate is empty this long after he starts eating (worldSorted empties a plate at 4 s)
 const RICKY_EATS_S = 5;
 // he leaves his stool for his pitch at the latest this long after the wasp
 const RICKY_MAX_S = 20;
@@ -23,17 +23,31 @@ const DINER_REACH = 56;
 const KEEP = ['cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer'];
 const CUT = ['wordboard', 'parasol', 'jam', 'bridge', 'rope', 'fallenPine', 'guanciale', 'radio', 'vase'];
 
-/** The counter spot where plate n (0 Ricky's, 1 Mikkel's) stands once served: on the bar, over the stools. */
-function platePoint(g, n) {
-  const st = g.m.objects.get('stools');
-  if (!st) return { x: 0, y: 0 };
-  return { x: Math.round(st.x + 4 + n * 14), y: Math.round(st.y - 3) };
+// the bar's counter ledge (gfx/art/places/props.js makeBar: art rows 35-37, columns 10-68; the art sits 2 px left of the box)
+const COUNTER_X0 = 8;
+const COUNTER_X1 = 66;
+const PLATE_DY = 10;
+
+/**
+ * The counter spot where plate n (0 Ricky's, 1 Mikkel's) stands once served: on the bar's counter in front of where its
+ * diner stood (x), else along the counter from its left end; never on the stools (playtest 4, 3.3: it landed on them).
+ */
+function platePoint(g, n, x = null) {
+  const bar = g.m.objects.get('bar');
+  if (!bar) return { x: 0, y: 0 };
+  const lo = bar.x + COUNTER_X0;
+  const hi = bar.x + COUNTER_X1 - 10;
+  // beside the diner's head, not behind it: the plate from just right of where they stand
+  const px = x === null || x === undefined ? lo + 6 + n * 14 : x + 3;
+  return { x: Math.round(Math.max(lo, Math.min(hi, px))), y: Math.round(bar.y + PLATE_DY) };
 }
 
 function day3Feature(cook) {
   return {
     id: 'day3',
     served: 0,
+    // where each served plate's diner stood (its x on the counter)
+    plateX: [],
     plateFull: false,
     up: null,
     init(g) {
@@ -51,13 +65,14 @@ function day3Feature(cook) {
     },
 
     save(g) {
-      return { checkins: { ...g.checkins }, served: this.served, plateFull: this.plateFull, carrying: g.m.stefy.carrying === PLATE };
+      return { checkins: { ...g.checkins }, served: this.served, plateX: this.plateX.slice(), plateFull: this.plateFull, carrying: g.m.stefy.carrying === PLATE };
     },
 
     load(g, d) {
       if (!d) return;
       g.checkins = { ...(d.checkins || {}) };
       this.served = d.served | 0;
+      this.plateX = Array.isArray(d.plateX) ? d.plateX.slice() : [];
       this.plateFull = !!d.plateFull;
       const p = g.m.objects.get(PLATE);
       if (d.carrying && p) {
@@ -159,6 +174,8 @@ function day3Feature(cook) {
         p.visible = false;
         s.carrying = null;
         this.plateFull = false;
+        const diner = t.type === 'mikkel' ? m.mikkel : m.people.get(t.id);
+        this.plateX[this.served] = diner ? Math.round(diner.x) : null;
         g.say(this.served === 0 ? 'w3_served_ricky' : 'w3_served_mikkel', 'reply', this.served === 0 ? 'ricky' : 'M');
         this.served++;
         g.sfx('place');
@@ -224,7 +241,7 @@ function day3Feature(cook) {
     /** Diner n (0 Ricky, 1 Mikkel) stands by their plate on the counter: they eat there, never from afar (playtest 4, 3.5). */
     _atPlate(g, n) {
       const a = n === 0 ? g.m.people.get('ricky') : g.m.mikkel;
-      const p = platePoint(g, n);
+      const p = platePoint(g, n, this.plateX[n]);
       return !!a && a.visible !== false && Math.hypot(a.x - p.x - 5, a.y - p.y) <= DINER_REACH;
     },
 
@@ -292,17 +309,23 @@ function day3Feature(cook) {
       const m = g.m;
       // the ingredient she took from the crate, held up over her head a moment
       if (this.up && g.t - this.up.t < HELD_UP_S) drawIngredient(ctx, Math.round(tx(m.stefy.x) - 4), Math.round(ty(m.stefy.y - 34)), this.up.thing);
-      // the served plates on the counter; after the wasp they eat (the plates empty bite by bite)
-      for (let n = 0; n < this.served; n++) {
-        const p = platePoint(g, n);
-        const eaten = this.eatAt?.[n] !== undefined && g.t - this.eatAt[n] > 4;
-        const x = Math.round(tx(p.x));
-        const y = Math.round(ty(p.y));
-        ctx.fillStyle = '#f4f0e8';
-        ctx.fillRect(x, y + 2, 10, 2);
-        ctx.fillStyle = '#9a948e';
-        ctx.fillRect(x + 1, y + 4, 8, 1);
-        if (!eaten) {
+    },
+
+    /** The served plates on the counter, drawn with the bar; after the wasp they eat (the plates empty bite by bite). */
+    worldSorted(ctx, g, tx, ty) {
+      const bar = g.m.objects.get('bar');
+      const out = [];
+      for (let n = 0; n < this.served && bar; n++) {
+        const p = platePoint(g, n, this.plateX[n]);
+        out.push({ y: bar.y + bar.h + 0.001, rect: { x: p.x, y: p.y - 3, w: 10, h: 8 }, draw: () => {
+          const eaten = this.eatAt?.[n] !== undefined && g.t - this.eatAt[n] > 4;
+          const x = Math.round(tx(p.x));
+          const y = Math.round(ty(p.y));
+          ctx.fillStyle = '#f4f0e8';
+          ctx.fillRect(x, y + 2, 10, 2);
+          ctx.fillStyle = '#9a948e';
+          ctx.fillRect(x + 1, y + 4, 8, 1);
+          if (eaten) return;
           ctx.fillStyle = '#e8c030';
           ctx.fillRect(x + 2, y, 6, 3);
           ctx.fillStyle = '#d07080';
@@ -313,8 +336,9 @@ function day3Feature(cook) {
             ctx.fillStyle = '#c0c0c8';
             ctx.fillRect(x + 8, y - 3, 1, 3);
           }
-        }
+        } });
       }
+      return out;
     },
   };
 }
@@ -334,7 +358,7 @@ export function day3Features() {
     onStep: (g, step, recipe) => day.onRecipeStep(g, step, recipe),
   });
   day = day3Feature(cook);
-  const counter = (n) => (g) => platePoint(g, n);
+  const counter = (n) => (g) => platePoint(g, n, day.plateX[n]);
   const wasp = waspFeature({
     from: 'hedge',
     plate: (g) => { const p = counter(0)(g); return { x: p.x + 5, y: p.y + 2 }; },

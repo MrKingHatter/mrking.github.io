@@ -63,8 +63,12 @@ export function font3Width(text) {
   return [...text].reduce((a, ch) => a + FONT3[ch][0].length + 1, 0) - 1;
 }
 
-/** Draws a text in FONT3 at (x, y); skip(i) leaves a glyph out (its place kept). */
-export function font3(s, text, x, y, c, skip = () => false) {
+/**
+ * Draws a text in FONT3 at (x, y); skip(i) leaves a glyph out (its place kept). board: the board's inner rect
+ * { x, y, w, h } the text is written on, kept on the sprite (s.texts) so the text-fit check sees every board's text.
+ */
+export function font3(s, text, x, y, c, skip = () => false, board = null) {
+  (s.texts = s.texts || []).push({ text, x, y, w: font3Width(text), h: 5, board });
   [...text].forEach((ch, i) => {
     const g = FONT3[ch];
     if (!skip(i, ch)) g.forEach((row, yy) => { for (let xx = 0; xx < row.length; xx++) if (row[xx] === '#') s.set(x + xx, y + yy, c); });

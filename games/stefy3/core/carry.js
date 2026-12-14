@@ -113,6 +113,9 @@ export function carryFeature(o = {}) {
         const wob = Math.sin(g.t * 5) * 2;
         k.x = s.x - s.fx * 26 + wob;
         k.y = s.y - s.fy * 26 + Math.cos(g.t * 5);
+        // he walks the way they carry it, not facing one way the whole carry (playtest 4, 5.4)
+        k.fx = s.fx;
+        k.fy = s.fy;
         // his end stays on walkable ground: behind her, else at her side, else nearer (audit d7: he stood inside the
         // festa table on the cake carry)
         if (!m.mask.fits(k.x, k.y)) {
