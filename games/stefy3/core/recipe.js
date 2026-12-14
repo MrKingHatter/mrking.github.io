@@ -216,10 +216,11 @@ export function recipeFeature(opts) {
     },
 
     /** The pan on the stove in its state and the heat's glow (what she holds up is the day's to draw: drawIngredient). */
-    renderWorld(ctx, g, tx, ty) {
+    worldSorted(ctx, g, tx, ty) {
       const s = g.m.objects.get(o.stove);
-      if (!s?.visible || (o.ready(g) === false && !recipe.pan.length)) return;
-      drawPan(ctx, tx(s.x + s.w / 2), ty(s.y + 2), recipe.panState, recipe.heat, g.t);
+      if (!s?.visible || (o.ready(g) === false && !recipe.pan.length)) return [];
+      // the pan on the stove, in the stove's feet order (whoever stands in front of the stove stands in front of it)
+      return [{ y: s.y + s.h + 0.001, draw: () => drawPan(ctx, tx(s.x + s.w / 2), ty(s.y + 2), recipe.panState, recipe.heat, g.t) }];
     },
   };
 }

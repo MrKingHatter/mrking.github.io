@@ -228,6 +228,12 @@ function day2Feature() {
         ctx.fillStyle = '#f4f0e8';
         ctx.fillRect(x, y + 3, 2, 3);
       }
+    },
+
+    /** The beach's rocks and the fisherman's rod, in the feet order (renderWorld drew them over whoever stood in front). */
+    worldSorted(ctx, g, tx, ty) {
+      const m = g.m;
+      const out = [];
       // the beach's east end: rocks down to the water, so the corner reads as closed (d2-3)
       const rock = (rx, ry, w, h) => {
         const x = Math.round(tx(rx * T));
@@ -239,19 +245,24 @@ function day2Feature() {
         ctx.fillStyle = '#4a4440';
         ctx.fillRect(x, y + h - 1, w, 1);
       };
-      for (const [rx, ry, w, h] of [[29.5, 30.4, 10, 8], [29.2, 31.6, 12, 9], [29.6, 33.0, 9, 8], [29.0, 34.2, 13, 10], [29.4, 35.4, 11, 8]]) rock(rx, ry, w, h);
-      // the fisherman's rod at the rocks, once he fishes there
+      for (const [rx, ry, w, h] of [[29.5, 30.4, 10, 8], [29.2, 31.6, 12, 9], [29.6, 33.0, 9, 8], [29.0, 34.2, 13, 10], [29.4, 35.4, 11, 8]]) {
+        out.push({ y: ry * T + h, draw: () => rock(rx, ry, w, h) });
+      }
+      // the fisherman's rod at the rocks, once he fishes there: in his hands, so in his feet order
       if (g.checkins.fisherman === 'fisherRocks') {
         const p = m.people.get('fisherman');
         if (p?.visible && !p.goal) {
-          const x = Math.round(tx(p.x + 4));
-          const y = Math.round(ty(p.y - 14));
-          ctx.fillStyle = '#6a4a2a';
-          for (let i = 0; i < 12; i++) ctx.fillRect(x + i, y - Math.floor(i / 2), 1, 1);
-          ctx.fillStyle = '#d0d0d0';
-          ctx.fillRect(x + 12, y - 5, 1, 14);
+          out.push({ y: p.y + 0.001, draw: () => {
+            const x = Math.round(tx(p.x + 4));
+            const y = Math.round(ty(p.y - 14));
+            ctx.fillStyle = '#6a4a2a';
+            for (let i = 0; i < 12; i++) ctx.fillRect(x + i, y - Math.floor(i / 2), 1, 1);
+            ctx.fillStyle = '#d0d0d0';
+            ctx.fillRect(x + 12, y - 5, 1, 14);
+          } });
         }
       }
+      return out;
     },
   };
 }

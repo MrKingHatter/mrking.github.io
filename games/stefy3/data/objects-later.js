@@ -97,7 +97,7 @@ export const LATER = [
   thing('pillow', 'the pillow', 'reception', [41.4, 9.7], [10, 6], { icon: 'pillow', ...D4 }),
   thing('flytrap', 'the flytrap', 'reception', [45.9, 9.4], [8, 10], { icon: 'flytrap', ...D4 }),
   thing('rose', 'her rose', 'reception', [46.6, 9.4], [8, 10], { icon: 'rose', ...D4 }),
-  place('shelf', 'the reception shelf', 'reception', [47.0, 6.0], [16, 12], { foot: 0, icon: 'Box', ...D4 }),
+  place('shelf', 'the reception shelf', 'reception', [47.0, 6.0], [16, 12], { foot: 4, icon: 'Box', ...D4 }),
   // Liiv's tent in its bag (he carries it to her pitch) and the branch the storm breaks off the pine onto the path
   thing('tentBag', 'Liiv\'s tent bag', 'reception', [36.4, 9.4], [12, 8], { icon: 'Tent', his: true, ...D4 }),
   place('stormBranch', 'the fallen branch', 'upper', [18.4, 15.0], [34, 10], { foot: 0, ...D4 }),
@@ -137,7 +137,7 @@ export const LATER = [
   place('moon', 'the moon', 'cliff', [6, 0.5], [14, 14]),
   // day 6's things and places (core/day6.js shows them by the day's state)
   place('torchStand', 'the torch', 'reception', [35.0, 6.6], [8, 12], { icon: 'torch', ...D6 }),
-  place('bin', 'the bins', 'bar', [44.4, 24.6], [14, 14], { ...D6 }),
+  place('bin', 'the bins', 'bar', [44.4, 24.6], [14, 14], { foot: 4, ...D6 }),
   // Duckie, where Tom sleeps on it at the bins corner (core/day6.js puts it under him), until Mikkel takes it back to the desk
   thing('duckieLoose', 'Duckie', 'bar', [44.9, 25.4], [10, 10], { icon: 'Duckie', mergeInto: 'duckieSpot', ...D6 }),
   // where Tom ran: out of the door, down the main path, along the oleander path to the bins corner

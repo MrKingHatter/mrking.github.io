@@ -331,8 +331,8 @@ export class CampScene extends Scene {
   _overPlaces(g, ctx, drawables, tx, ty) {
     const out = [];
     for (const { o, f } of this._baked || []) {
-      // a pitch is a marking on the ground
-      if (g.m.zones.has(o.id)) continue;
+      // a pitch is a marking on the ground, a deck (the pier) the ground she walks on (playtest 4, 5.5: drawn over her)
+      if (g.m.zones.has(o.id) || f.deck) continue;
       const at = this._artAt(o, f);
       const art = { x: at.x, y: at.y, w: f.sprite.w, h: f.sprite.h };
       const feet = o.y + o.h;
@@ -477,6 +477,9 @@ export class CampScene extends Scene {
       const feetY = tgt.type === 'zone' ? -Infinity : tgt.type === 'obj' ? b && b.y + b.h : tgt.type === 'mikkel' ? k.y : m.people.get(tgt.id)?.y;
       if (b) drawables.push({ y: (feetY ?? b.y + b.h) + 0.001, outline: true, draw: () => outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone') });
     }
+    // what the features draw standing in the world (pegs, plates on the counter, the pan): in the feet order, never over
+    // whoever stands in front (playtest 4, 4.2: the pegs over the people); renderWorld is left for what hangs in the air
+    for (const f of g.features) for (const d of f.worldSorted?.(ctx, g, tx, ty) || []) drawables.push(d);
     const bodies = Object.fromEntries(drawables.filter(d => d.id).map(d => [d.id, d.rect]));
     this.bodyRects = Object.values(bodies);
     this.stefyRect = bodies.stefy || null;

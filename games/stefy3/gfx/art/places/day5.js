@@ -122,7 +122,7 @@ export function makeFlowerTuft(kind) {
 /** The day 5 layer's art (core/day5.js shows each by the day's state). */
 export function registerDay5(registerArt) {
   // the old posts, then the pier once he nailed the beam (the beam is part of it)
-  registerArt('obj:pier', { frames: [makePierPosts(), makePier(false)], bake: true,
+  registerArt('obj:pier', { frames: [makePierPosts(), makePier(false)], bake: true, deck: true,
     frame: (g) => (g.m.built.has('pier') || g.jobs.get('j24')?.steps[1]?.done ? 1 : 0) });
   registerArt('obj:beam', { frames: [makeBeam()] });
   registerArt('obj:fallenBranch', { frames: [makeBranch()] });

@@ -244,7 +244,7 @@ export function register(registerArt) {
   registerArt('obj:pines', { frames: makePines(), bake: true });
   registerArt('obj:boulder', { frames: [makeBoulder(false), makeBoulder(true)], bake: true });
   registerArt('obj:cairn', { frames: [makeCairn()], bake: true });
-  registerArt('obj:pier', { frames: [makePier(false), makePier(true)], bake: true });
+  registerArt('obj:pier', { frames: [makePier(false), makePier(true)], bake: true, deck: true });
   registerArt('obj:bridge', { frames: [makeBridge(true), makeBridge(false)], bake: true, frame: (g) => (g.jobs.get('j15')?.steps[2]?.done || g.m.done.has('j15') ? 1 : 0) });
   registerArt('obj:lookout', { frames: [makeLookout()], bake: true });
   registerArt('obj:cliffSteps', { frames: [makeCliffSteps()], bake: true });

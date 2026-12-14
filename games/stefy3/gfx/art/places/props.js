@@ -32,8 +32,9 @@ export function makeSign(withC, withA = false, withI = false, blown = false, wit
   const gone = (i) => (SIGN_GONE.includes(i) && !(i === 1 && withA) && !(i === 7 && withI) && !(i === 12 && withR)) || (i === 0 && !withC)
     || (blown === 'e' ? i === SIGN_E : !!blown && SIGN_BLOWN.includes(i));
   const tx = 2 + Math.floor((bw - font3Width(SIGN_TEXT)) / 2);
-  font3(s, SIGN_TEXT, tx, 5, P.TEXT_SHADOW, gone);
-  font3(s, SIGN_TEXT, tx, 4, P.P0, gone);
+  const board = { x: 2, y: 2, w: bw, h: 10 };
+  font3(s, SIGN_TEXT, tx, 5, P.TEXT_SHADOW, gone, board);
+  font3(s, SIGN_TEXT, tx, 4, P.P0, gone, board);
   // a gone letter leaves its two nail holes
   let x = tx;
   [...SIGN_TEXT].forEach((ch, i) => {
