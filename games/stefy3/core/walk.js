@@ -553,9 +553,10 @@ export function makeRoom(g, dt, dx, dy, moved) {
   const herStill = stillFor(s, '_roomStill', dt, !!(dx || dy));
   const push = (dx || dy) && (!moved || herStill > 0);
   for (const p of kIdle ? [...still, k] : still) {
-    // a guest is "on her" only inside their feet (she never walks into them: a placement put them there); Mikkel by his body
+    // the guest's feet block her; a guest or idle Mikkel in her body for ROOM_S steps off (a standing guest she walks up to
+    // must not leave her pinned: day 2's Joel and Ollie at the penguin way)
     const nd = ndOf(p, s.x, s.y);
-    const onHer = p === k ? nd < 0.8 : footDist(p, s.x, s.y) < 1;
+    const onHer = nd < 0.8;
     const ahead = p === k && push && (p.x - s.x) * dx + (p.y - s.y) * dy > 0;
     p._roomT = onHer || (ahead && nd < 1.5) ? (p._roomT || 0) + dt : 0;
     if (p._roomT < ROOM_S) continue;
