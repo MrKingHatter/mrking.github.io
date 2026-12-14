@@ -1,6 +1,7 @@
 /** recipe.js - a recipe as one current step at a time (heat, add, wait, portion), saved, its waits resuming; and its stove feature */
 import { RECIPE_LINES } from '../data/recipes.js';
 import { drawPan } from '../scenes/cooking.js';
+import { cap } from '../data/line.js';
 
 // Space at the stove reaches this far from the stove's middle (px); Mikkel this close during a `mix` wait hovers
 const HOVER_PX = 28;
@@ -113,7 +114,6 @@ export class Recipe {
   }
 }
 
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * The recipe at a stove as a game feature (saved through the day's features, its waits frozen with the game's pause):

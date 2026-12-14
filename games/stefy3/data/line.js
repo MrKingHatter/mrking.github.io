@@ -13,3 +13,6 @@ export function line(id, who, text, o = {}) {
     time: o.time || null, tags: o.tags || [], needed: !!o.needed, until: o.until || null, since: o.since || null,
   };
 }
+
+/** The text with its first letter upper case. */
+export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

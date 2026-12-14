@@ -9,13 +9,13 @@ import { DAY7 } from './day7.js';
 import { OBJECTS, PEOPLE } from '../objects.js';
 import { ZONES, ZONES_D2, ZONES_D4, ZONES_D5 } from '../zones.js';
 import { AREAS } from '../map.js';
+import { cap } from '../line.js';
 
 export const DAYS = { 1: DAY1, 2: DAY2, 3: DAY3, 4: DAY4, 5: DAY5, 6: DAY6, 7: DAY7 };
 
 const NAMES = new Map([...OBJECTS, ...PEOPLE, ...ZONES, ...ZONES_D2, ...ZONES_D4, ...ZONES_D5].map(o => [o.id, o.name]));
 const AREA_OF = new Map(OBJECTS.map(o => [o.id, o.area]));
 const AREA_NAMES = new Map(AREAS.map(a => [a.id, a.name]));
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const nameOf = (id) => NAMES.get(id) || id;
 
 /**

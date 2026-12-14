@@ -4,12 +4,11 @@ import { placeThing, dropAt } from './orders.js';
 import { nearestWalkable } from './nav.js';
 import { canGive, busyRead } from './keybar.js';
 import { refOfPlace } from './jobs.js';
-import { line as makeLine } from '../data/line.js';
+import { line as makeLine, cap } from '../data/line.js';
 
 const TALK_MAX_S = 9;
 // a carried job thing goes on its own place from this far (her feet to its box), not down beside it
 const OWN_PLACE_REACH = 24;
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Space on the current target; returns true when something happened. */
 export function pressSpace(g, target) {

@@ -1,7 +1,5 @@
-/**
- * sound.js - the camp's sound beside the game: the music variant by the day and the time of day, her steps by the ground, ambience (the
- * storm's rain and wind), and the box's typing blips in each speaker's own pitch
- */
+/** sound.js - the camp's sound: music by day and time of day, her steps by the ground, storm ambience, typing blips */
+// Each speaker's blips have their own pitch.
 import { kindTiles, KINDS } from '../gfx/ground.js';
 import { musicFor } from '../data/music.js';
 import { BLIP_EVERY } from '../data/pacing.js';

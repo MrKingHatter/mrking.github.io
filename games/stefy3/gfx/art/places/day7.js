@@ -66,7 +66,7 @@ export function makeFestaStage(planks, lights = null) {
 }
 
 /** Planks from the woodpile: a short stack of storm wood, sawn straight. */
-export function makePlanks() {
+export function makeWoodpilePlanks() {
   const s = spr(16, 8);
   for (let i = 0; i < 3; i++) {
     s.rect(1 + (i % 2), 5 - i * 2, 13, 2, i % 2 ? P.W0 : P.W1);
@@ -166,8 +166,8 @@ export function registerDay7(registerArt) {
       const st = g.jobs.get('j36')?.steps;
       return st?.[1]?.done ? 2 : st?.[0]?.done ? 1 : 0;
     } });
-  registerArt('obj:plankA', { frames: [makePlanks()] });
-  registerArt('obj:plankB', { frames: [makePlanks()] });
+  registerArt('obj:plankA', { frames: [makeWoodpilePlanks()] });
+  registerArt('obj:plankB', { frames: [makeWoodpilePlanks()] });
   // not baked: it drives off
   registerArt('obj:van', { frames: [makeVan()] });
   registerArt('obj:newCrate', { frames: [makeCrate(5)] });
