@@ -400,7 +400,9 @@ export class CampGame {
     const spot = where === 'gate' ? GATE_WAIT : this.data.map.SPOTS[where];
     if (!spot) return;
     const near = where === 'gate' ? nearestWalkable(this.m.mask, spot[0] * T, spot[1] * T, 24) : null;
-    p.goal = near ? { x: near.x, y: near.y } : { x: spot[0] * T, y: spot[1] * T };
+    // a pitch: the guest's spot there, the one placing them stands on (Emma's walk after the tent job)
+    const stand = this.m.zones.has(where) ? pitchSpot(this, where) : null;
+    p.goal = near || stand ? { x: (near || stand).x, y: (near || stand).y } : { x: spot[0] * T, y: spot[1] * T };
     p.faceAfter = where === 'gate' ? { fx: 0, fy: 1 } : null;
   }
 

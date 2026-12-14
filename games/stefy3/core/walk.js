@@ -17,14 +17,18 @@ const SLIP_PX = 6;
 const FOOT_RX = 9;
 const FOOT_RY = 6;
 
+/** How far (x, y) is into the guest's feet ellipse: under 1 is inside it (a small animal, Charmie, by its size). */
+function footDist(p, x, y) {
+  const k = Math.min(1, (p.h || 20) / 20);
+  return Math.hypot((x - p.x) / (FOOT_RX * k), (y - p.y) / (FOOT_RY * k));
+}
+
 /** The guest whose feet her step from (x0, y0) to (x, y) goes into, or null (out of them is always free). */
 export function guestBlocks(m, x0, y0, x, y) {
   for (const p of m.people.values()) {
     if (p.visible === false) continue;
-    // a small animal (Charmie) by its size
-    const k = Math.min(1, (p.h || 20) / 20);
-    const d = Math.hypot((x - p.x) / (FOOT_RX * k), (y - p.y) / (FOOT_RY * k));
-    if (d < 1 && d < Math.hypot((x0 - p.x) / (FOOT_RX * k), (y0 - p.y) / (FOOT_RY * k))) return p;
+    const d = footDist(p, x, y);
+    if (d < 1 && d < footDist(p, x0, y0)) return p;
   }
   return null;
 }
@@ -549,9 +553,11 @@ export function makeRoom(g, dt, dx, dy, moved) {
   const herStill = stillFor(s, '_roomStill', dt, !!(dx || dy));
   const push = (dx || dy) && (!moved || herStill > 0);
   for (const p of kIdle ? [...still, k] : still) {
+    // a guest is "on her" only inside their feet (she never walks into them: a placement put them there); Mikkel by his body
     const nd = ndOf(p, s.x, s.y);
+    const onHer = p === k ? nd < 0.8 : footDist(p, s.x, s.y) < 1;
     const ahead = p === k && push && (p.x - s.x) * dx + (p.y - s.y) * dy > 0;
-    p._roomT = nd < 0.8 || (ahead && nd < 1.5) ? (p._roomT || 0) + dt : 0;
+    p._roomT = onHer || (ahead && nd < 1.5) ? (p._roomT || 0) + dt : 0;
     if (p._roomT < ROOM_S) continue;
     p._roomT = 0;
     const l = Math.hypot(s.fx, s.fy) || 1;

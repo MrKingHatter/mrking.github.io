@@ -88,8 +88,9 @@ export const DAY2_ADDS = {
     [19, 30, 11, 0.6, 'no way up'],
     // the rocks east of the lower pitches (blind D9-full-08: read as the way to the cove, a third time)
     [30, 22, 0.6, 7, 'no way: rocks'],
-    // the same rocks at the beach's east end
-    [29.6, 30, 0.8, 4, 'no way: rocks'],
+    // the same rocks at the beach's east end, down to the rim below them, and the rim at its west end
+    [29.6, 30, 0.8, 6, 'no way: rocks'],
+    [0.6, 30, 0.8, 6, 'no way: rocks'],
   ],
   SPOTS: {
     // by the bell, clear of the way in from the gate (the gap left of the bell, above the string lights)
