@@ -161,7 +161,12 @@ function day5Feature() {
       // the shed when she points him (playtest 4, 5.6: he ran off to the shed on his own)
       if (job.id === 'j24' && step === job.steps[1]) {
         const k = g.m.mikkel;
-        dropAt(g, 'sledgehammer', k.x, k.y + 4);
+        dropAt(g, 'sledgehammer', k.x + 16, k.y + 4);
+        const h = g.m.objects.get('sledgehammer');
+        if (h) {
+          h.carry = true;
+          h.placed = null;
+        }
         g.say('w5_nailed', 'work', 'M');
       }
       this._sync(g);
