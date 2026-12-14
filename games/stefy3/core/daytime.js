@@ -1,6 +1,7 @@
 /** daytime.js - the day's beats (gate 2 §3) and the dusk: lights on, the pan, the guest book, the porch */
 import { readTime } from '../data/pacing.js';
 import { boxOf, areaAt } from './model.js';
+import { CAM_BIAS } from './linebox.js';
 import { isGradeTime } from '../gfx/grade.js';
 
 const T = 16;
@@ -13,6 +14,12 @@ const SEAT_DX = 6;
 // (blind d5-1d: 6 s and 1.2 s read as nothing happening after Space)
 const JOIN_MAX_S = 3;
 const JOIN_SETTLE_S = 0.6;
+// the end card's frame: its plate's height at the top (four rows on the last day), a margin at the foot, how tall a
+// sitter is over the bench's foot line and how far the jar's flowers stand above its box
+const END_PLATE_PX = 62;
+const END_FOOT_PX = 8;
+const SITTER_PX = 30;
+const JAR_UP_PX = 12;
 const PAN_ARRIVE_MAX_S = 3;
 // Space starts the pan before the evening's fade is over, but not in its first moment
 const LIGHTS_MIN_S = 1;
@@ -323,6 +330,8 @@ export class Dusk {
     this.phase = 'end';
     this.t = 0;
     this.replayAsked = false;
+    // the camera frames the pair on the bench and the flower jar under the card's plate (playtest 4, 1.7)
+    this.cam = this.endFrame(g);
     g.box(null);
     g.save('porch');
     g.ev('day-end');
@@ -358,6 +367,27 @@ export class Dusk {
       // the camera moves on once her caption has closed (Round 16 pass 2: the bubble rode along with the scrolling camp)
       if (this.t >= readTime(line.text) + 0.6 && g.bub.current?.line.id !== s.say) this._nextStop(g);
     }
+  }
+
+  /**
+   * The end card's frame (a camera centre for g._camTo): the porch bench with the two of them on it and the flower jar,
+   * all below the card's plate at the top (scenes/camp.js: up to END_PLATE_PX tall) and above the screen's foot.
+   */
+  endFrame(g) {
+    const o = g.m.objects.get(g.porchId);
+    if (!o) return null;
+    let x0 = o.x - 12;
+    let x1 = o.x + o.w;
+    let y0 = o.y + o.h - SITTER_PX;
+    const y1 = o.y + o.h + 2;
+    const jar = g.m.objects.get('jar');
+    if (jar?.visible) {
+      x0 = Math.min(x0, jar.x);
+      x1 = Math.max(x1, jar.x + jar.w);
+      y0 = Math.min(y0, jar.y - JAR_UP_PX);
+    }
+    const top = y1 - y0 <= g.cam.h - END_PLATE_PX - END_FOOT_PX ? y0 - END_PLATE_PX : y1 - (g.cam.h - END_FOOT_PX);
+    return { x: (x0 + x1) / 2, y: top + g.cam.h / 2 - CAM_BIAS };
   }
 
   porchSpot(g) {
