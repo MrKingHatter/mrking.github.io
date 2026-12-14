@@ -20,6 +20,24 @@ export const GUESTS = {
   tom: { day: 6, spot: 'tomBasket', wish: 'his basket at reception', bench: [37.4, 8.9] },
 };
 
+/**
+ * The week's other tent pitches, in the order a check-in map offers them when the day's own cards have too few free for the
+ * guests the day still brings (playtest 4, 5.7: the cyclist on pitch 1 and Andri on pitch 2 left the French guest none).
+ */
+export const SPARE_PITCHES = [
+  { id: 'pitch5', n: 5, pic: 'sun', word: 'free' },
+  { id: 'pitch4', n: 4, pic: 'pine', word: 'free' },
+  { id: 'pitch8', n: 8, pic: 'flower', word: 'free' },
+  { id: 'pitch3', n: 3, pic: 'sun', word: 'free' },
+  { id: 'pitch6', n: 6, pic: 'flower', word: 'free' },
+  { id: 'pitch9', n: 9, pic: 'pine', word: 'free' },
+  { id: 'pitch7', n: 7, pic: 'wave', word: 'free' },
+  { id: 'pitch10', n: 10, pic: 'wave', word: 'free' },
+  { id: 'pitch2', n: 2, pic: 'flower', word: 'free' },
+  { id: 'pitch1', n: 1, pic: 'pine', word: 'free' },
+  { id: 'pitch11', n: 11, pic: 'sign', word: 'free' },
+].map(p => ({ ...p, say: 'ci_spare' }));
+
 /** The guests who arrive on day n. */
 export function guestsOf(n) {
   return Object.keys(GUESTS).filter(id => GUESTS[id].day === n);

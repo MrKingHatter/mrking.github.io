@@ -1,6 +1,7 @@
 /** daytime.js - the day's beats (gate 2 §3) and the dusk: lights on, the pan, the guest book, the porch */
 import { readTime } from '../data/pacing.js';
 import { boxOf, areaAt } from './model.js';
+import { unplacedHere } from './plots.js';
 import { isGradeTime } from '../gfx/grade.js';
 
 const T = 16;
@@ -94,6 +95,8 @@ export class Beats {
     for (const b of this.list) {
       if (this.fired.has(b.id)) continue;
       if (!this._ready(g, b)) continue;
+      // the dusk waits for every guest the day brought to be placed (playtest 4, 3.7: the day ended on the Dutch couple)
+      if (b.dusk && unplacedHere(g).length) continue;
       // the dusk waits for the rent: the day's flower in the jar (core/rent.js)
       if (b.dusk && g.rent && !g.rent.letDusk()) continue;
       this.fire(g, b);
