@@ -5,6 +5,7 @@ import { getArt } from '../gfx/art.js';
 import { nearestWalkable, findPath, offLane } from './nav.js';
 import { parkSpot } from './model.js';
 import { GUESTS } from '../data/guests.js';
+import { pitchCards, toPlace } from './plots.js';
 
 const YARD_PITCHES = [
   { id: 'p1', pic: 'tree', word: 'ombra' },
@@ -205,7 +206,8 @@ export function openCheckin(g, guest, ci, job, picked, around = false) {
   g.ev('checkin-open', guest);
   openPitchMap(g, {
     guest, name: p.name.replace(/^the /, 'The '), ask: ask?.text || '', wish: ci.wish,
-    pitches: g.day.pitches.map(x => ({ ...x, taken: taken.has(x.id) })),
+    // never fewer free cards than the guests the day still brings, whatever went where before (playtest 4, 5.7)
+    pitches: pitchCards(g.day, taken, Math.max(1, toPlace(g).length), (id) => m.zones.has(id)),
     onPick: (pitch, best) => {
       g.checkins[guest] = pitch.id;
       g.guests?.place(guest, pitch.id);
@@ -213,7 +215,8 @@ export function openCheckin(g, guest, ci, job, picked, around = false) {
       const step = job.steps[0];
       const s = m.stefy;
       s.busy = { kind: 'talk', job: job.id, until: g.t + (step.dur || 1), key: 'step:' + job.id + ':' + g.t.toFixed(2), step, still: true,
-        after: () => toPitch(g, guest, around) };
+        // a guest a day holds back (day 3: Ricky eats at his stool first) walks to the pitch when the day lets them
+        after: () => (g.features?.some(f => f.holdsGuest?.(g, guest)) ? null : toPitch(g, guest, around)) };
       g.say(pitch.say, 'reply', 'S', null, s.busy.key);
       g.say(best ? ci.best : ci.ok, 'needed', guest, null, s.busy.key);
       g.sfx('place');

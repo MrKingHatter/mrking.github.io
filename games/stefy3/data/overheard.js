@@ -27,7 +27,7 @@ const DAY_ROWS = {
     ['emma', { area: 'oleander', since: 'j12' }, 'emma', 'Basil in the air. I sit and breathe. Good.', 'S', 'Basil is my favourite. Don\'t tell the mint.'],
     ['cyclist', { area: 'reception', since: 'j12' }, 'cyclist', 'Un bar! Il mio sogno. Un caffè, per favore.', 'S', 'Bar opens tonight. Walk, Italian. Walk.'],
     ['upper', { area: 'upper', since: 'j13' }, 'S', 'Plank wood, pine wood, my wood. Hammer, Mikkel.', 'M', 'The hammer is shy. I\'m coaxing it.'],
-    ['showers', { area: 'showers', since: 'j12' }, 'S', 'Hot water again. A small miracle.', 'M', 'Don\'t thank me. Thank the wrench.'],
+    ['showers', { area: 'showers', since: 'j12' }, 'S', 'Hot water again. A small miracle.', 'M', 'Don\'t thank me. Thank the boiler.'],
     ['beach', { area: 'beach', since: 'j12' }, 'S', 'Sea, basil, dinner smell. A good day to exist.', 'M', 'A good day for me too. I only drip a little.'],
   ],
   4: [

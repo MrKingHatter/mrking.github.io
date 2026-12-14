@@ -358,7 +358,9 @@ export class CampGame {
     }
     if (paused || this.bub.busy || this.dusk.phase) return;
     const a = list.find(x => !this._ambientUsed.has(x.id) && this._ambientArmed[x.id] !== undefined &&
-      this.t - this._ambientArmed[x.id] <= AMBIENT_WINDOW_S && this._canSpeak(this.lineWho(x.id)));
+      this.t - this._ambientArmed[x.id] <= AMBIENT_WINDOW_S && this._canSpeak(this.lineWho(x.id)) &&
+      // the reply is said too, or the question is not asked (playtest 4, 2.4: "your favourite flower?" with him at the hibiscus)
+      (!x.reply || this._canSpeak(this.lineWho(x.reply))));
     if (!a) return;
     // ambient talk needs room under the new-bubbles budget (an exchange also for its reply)
     if (this.bub.records.filter(r => r.start > this.t - 60).length > BUDGET.newBubblesPer60s - (a.reply ? 4 : 3)) return;

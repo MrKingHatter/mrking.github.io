@@ -48,13 +48,28 @@ export class Jobs {
   }
 
   _evaluate(who, thing, placeRef) {
+    const out = this._evaluateIn(this.openJobs(), who, thing, placeRef);
+    if (out.type !== 'none' || !thing) return out;
+    // a thing in hand works at its place at once, also before its job's beat opened it (playtest 4, 4.8: the pillow before
+    // the pegs): completeStep opens the job first
+    const early = this._evaluateIn(this.list.filter(j => j.state === 'hidden'), who, thing, placeRef);
+    return early.type === 'step' ? early : { type: 'none' };
+  }
+
+  /** A step's place, or for a guest's step also the pitch she placed them on (4.1: Liiv's tent bag to Liiv or her pitch). */
+  _placeMatch(stepRef, placeRef) {
+    if (sameRef(stepRef, placeRef)) return true;
+    return stepRef.type === 'person' && placeRef?.type === 'zone' && !!placeRef.id && this.g.checkins?.[stepRef.id] === placeRef.id;
+  }
+
+  _evaluateIn(jobs, who, thing, placeRef) {
     const m = this.g.m;
-    for (const job of this.openJobs()) {
+    for (const job of jobs) {
       // a job of either order: the step that wants this thing (blind L1-10: his rose for the small table found the flytrap's step)
       const step = (job.anyOrder && thing && job.steps.find(s => !s.done && s.thing === thing)) || this.nextStep(job);
       if (!step) continue;
       const stepRef = refOfPlace(step.place, m);
-      const placeMatch = sameRef(stepRef, placeRef);
+      const placeMatch = this._placeMatch(stepRef, placeRef);
       const thingMatch = (step.thing || null) === (thing || null);
       if (placeMatch && thingMatch) {
         // one rule for who does what: a thing carried to its place is a put either of them may do (her guanciale to the
@@ -88,6 +103,8 @@ export class Jobs {
 
   /** Marks a step done; finishes the job when it was the last one. */
   completeStep(job, step) {
+    // a step done before its job's beat (a thing in hand at its place) opens the job as it is done
+    if (job.state === 'hidden') this.openJob(job.id);
     step.done = true;
     this.progressT = this.g.t;
     this.log.push({ t: this.g.t, ev: 'step', job: job.id });

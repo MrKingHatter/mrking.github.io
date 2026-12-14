@@ -93,15 +93,14 @@ const CYCLIST = chat('cyclist', { tags: ['lang:it'] },
 
 const JOEL = chat('joel', { day: 2 },
   [{ until: 'j7a' }, [
-    'Ollie has a blister. Pingu has a blister. We need shade.',
+    'Ollie has a blister. Pingu has a blister. We need sand.',
     'Boss, a pitch? We walk very slowly. Penguins.',
-    'Do you have a tree? A big one. Pingu is hot.',
+    'Is the beach close? Pingu is hot.',
   ]],
   // Pingu's good mood ends before the gull takes him (the twist follows the nap, after j7c; blind D9-full-04)
   [{ since: 'j7a', until: 'j7c' }, [
-    'Shade! Thank you! Pingu is in a good mood.',
+    'A pitch! Thank you! Pingu is in a good mood.',
     'Pingu says the pitch is very good. I agree.',
-    'Wait, where is Pingu? Ollie! Is he with you?',
   ]],
   [{}, [
     'Fun fact: penguins give pebbles. Like love letters.',

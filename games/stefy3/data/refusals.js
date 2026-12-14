@@ -27,6 +27,8 @@ export const WORK_LINES = [
   line('w_heavy_his', 'M', 'Too heavy for you. I move it, not you.', W),
   line('w_notthere', 'S', 'Not there.', W),
   line('w_down', 'S', 'Down it goes.', W),
+  // a spare pitch on the check-in map, any day (core/plots.js: the day's own cards were taken)
+  line('ci_spare', 'S', 'This one is free. Yours.', { kind: 'job' }),
   // the day's fallbacks (hints.js, daytime.js): nothing open yet, and the porch once the day's jobs are done
   // the rent (core/rent.js): him waiting at the flower, her hands full, the flower on its way to the jar
   line('rent_wait', 'M', 'I wait here, boss. Rent first.', W),

@@ -55,6 +55,8 @@ function day2Feature() {
       const broken = m.done.has('j8');
       const want = {
         boulder: !broken, cairn: broken, penguins: m.done.has('j10'), wordboard: false, parasol: false, camper: false,
+        // the rent's hibiscus, once she took it, is gone from the sand (playtest 4, 2.7)
+        hibiscus: !m.built.has('hibiscusPicked') && !['held', 'paid'].includes(g.rent?.phase),
       };
       for (let i = 1; i <= 5; i++) want['bloom' + i] = false;
       let changed = false;
@@ -157,7 +159,8 @@ function day2Feature() {
     _swoopNow(g) {
       const m = g.m;
       const j = m.people.get('joel');
-      if (!m.done.has('j7a') || !j?.visible || j.goal || j.next || g.modal || g.dusk?.phase) return false;
+      // the gull's nest is on the beach: it waits until the rock is gone, so Pingu never lands where she cannot go yet
+      if (!m.done.has('j7a') || !m.done.has('j8') || !j?.visible || j.goal || j.next || g.modal || g.dusk?.phase) return false;
       const s = m.stefy;
       const c = g.cam;
       const onScreen = !c || (j.x >= c.x && j.x <= c.x + c.w && j.y - 20 >= c.y && j.y <= c.y + c.h);

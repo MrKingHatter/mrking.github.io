@@ -2,6 +2,7 @@
 import { standPoint, rebuildMask, boxOf, distToBox, REACH, parkSpot } from './model.js';
 import { walkMikkel } from './walk.js';
 import { rentIndex } from '../gfx/art/places/rent.js';
+import { unplacedHere } from './plots.js';
 
 const T = 16;
 // the held flower in the world: an object the carry code draws held up over her head
@@ -15,6 +16,8 @@ const STUCK_S = 3;
 const PIN_PX = 4;
 // a job opened this recently and still open holds the rent ask back: its beat plays, she may take it on first
 const RENT_WAIT_S = 20;
+// his rent ask waits for him on screen at most this long (class 1's off-screen wait), then he walks anyway
+const ASK_WAIT_S = 45;
 
 /**
  * The day's rent (`day.rent`: { flower, name, spot, spotName, ask, give: [], jar, builds }). Phases: 'later' until the day's
@@ -49,6 +52,8 @@ export class Rent {
   _waits() {
     const g = this.g;
     if (g.bub?.talking) return true;
+    // a guest the day brought still waits for a plot: the rent ask comes once they are placed (playtest 4, 3.7, 3.6)
+    if (unplacedHere(g).length) return true;
     const log = g.jobs?.log || [];
     return g.jobs?.openJobs().some(j => {
       const at = log.findLast(e => e.ev === 'open' && e.job === j.id)?.t;
@@ -59,6 +64,7 @@ export class Rent {
   _due() {
     const g = this.g;
     this.phase = 'due';
+    this.dueAt = g.t;
     const k = g.m.mikkel;
     k.order = null;
     k.pending = null;
@@ -103,6 +109,9 @@ export class Rent {
     const k = this.g.m.mikkel;
     if (!k.present) return false;
     if (!this._there) {
+      // he sets off once his ask was on screen (playtest 4, 3.6: "Rent" and a run to the basil, unprompted); an ask that
+      // never shows (he waited out of view) lets him go after ASK_WAIT_S
+      if (!this._asked()) return true;
       const r = walkMikkel(this.g, this.spotPoint(), dt);
       this._stillT = r === 'moving' ? 0 : (this._stillT || 0) + dt;
       this._unpin(k, dt);
@@ -123,6 +132,13 @@ export class Rent {
       k.fy = Math.sign(dy) || 1;
     }
     return true;
+  }
+
+  /** His rent ask has shown (or had its time to): he may walk to the spot. */
+  _asked() {
+    const g = this.g;
+    if (!this.def.ask || this.dueAt === undefined || g.t - this.dueAt > ASK_WAIT_S) return true;
+    return (g.bub?.records || []).some(r => r.id === this.def.ask);
   }
 
   /** Walking but pinned in place for STUCK_S: he steps on to his next waypoint and plans again from there. */

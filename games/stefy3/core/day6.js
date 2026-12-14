@@ -2,6 +2,7 @@
 import { torchFeature } from './torch.js';
 import { rebuildMask, besideActor, distToBox, REACH } from './model.js';
 import { parkWeek } from './pitches.js';
+import { keepStormTents } from './day4.js';
 
 const T = 16;
 const FLUFF = ['fluff1', 'fluff2', 'fluff3'];
@@ -131,6 +132,8 @@ function day6Feature() {
         if (this.ready) g.ev('show', id);
         changed = true;
       }
+      // Liiv's tent from day 4 stays on her pitch all week (playtest 4, 5.3)
+      if (keepStormTents(g)) changed = true;
       if (changed) rebuildMask(m);
     },
 

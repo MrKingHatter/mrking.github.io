@@ -113,11 +113,27 @@ function pitchFrames(n) {
   return [make(null), ...TENT_SET.map((c, i) => make(tents[i * 3]))];
 }
 
+/** A spot with no pitch post (the fisherman's rocks): nothing, or a guest's tent in their colour (frame 1 + TENT_SET index). */
+function rockTentFrames() {
+  const tents = makeTents();
+  const make = (tent) => {
+    const s = spr(40, 28);
+    if (tent) {
+      s.blit(tent, Math.floor((40 - tent.w) / 2), 28 - tent.h - 1);
+      s.outline();
+    }
+    return s;
+  };
+  return [make(null), ...TENT_SET.map((c, i) => make(tents[i * 3]))];
+}
+
 /** The day 2 layer's art under the ids its objects and zones use (core/day2.js shows them by the day's state). */
 function registerDay2(registerArt) {
   for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 11]) {
     registerArt('obj:pitch' + n, { frames: pitchFrames(n), bake: true, frame: (g, z) => pitchTent(g, z.id) + 1 });
   }
+  // the fisherman's rocks: bare, or his tent beside his rod once she put him there (playtest 4, 2.6)
+  registerArt('obj:fisherRocks', { frames: rockTentFrames(), bake: true, frame: (g, z) => pitchTent(g, z.id) + 1 });
   registerArt('obj:wordboard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true,
     frame: (g) => (Object.keys(g.checkins || {}).length >= 3 ? 1 : 0) });
   registerArt('obj:penguins', { frames: [makePenguins(false), makePenguins(true)] });
@@ -233,7 +249,7 @@ export function register(registerArt) {
   registerArt('obj:boat', { frames: [makeBoat()], bake: true });
   registerArt('obj:flower', { frames: [TULIP] });
   // the day 1 layer: the pitches' markers (zones, baked by the scene like static places), the cyclist's tent on pitch 2
-  registerArt('obj:pitch1', { frames: [makePitch(48, 32, 1, false)], bake: true });
+  registerArt('obj:pitch1', { frames: pitchFrames(1), bake: true, frame: (g, z) => pitchTent(g, z.id) + 1 });
   registerArt('obj:pitch2', { frames: [makePitch(48, 32, 2, false), makePitch(48, 32, 2, true)], bake: true,
     frame: (g) => (pitchTent(g, 'pitch2') >= 0 ? 1 : 0) });
   registerArt('obj:covePitch', { frames: [makePitch(48, 32, 0, false)], bake: true });

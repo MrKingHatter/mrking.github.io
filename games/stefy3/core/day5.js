@@ -2,7 +2,9 @@
 import { carryFeature } from './carry.js';
 import { checkinDayFeature } from './checkin.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
+import { dropAt } from './orders.js';
 import { parkWeek } from './pitches.js';
+import { keepStormTents } from './day4.js';
 import { drawText, textWidth } from './font.js';
 
 const T = 16;
@@ -12,7 +14,7 @@ const PIER_REACH = 34;
 const BRANCH_AT = [18.4, 15.0];
 // what the cut day 5 left on the map from the days before (the chores, the letters, the cliff path, the loot)
 const GONE = ['mess1', 'mess2', 'mess3', 'mess4', 'driftwood', 'fallenM', 'fallenP', 'fallenG', 'bramble', 'cliffRocks', 'cliffSteps',
-  'lookoutBench', 'stash', 'lanternCrates', 'stormTentA', 'stormTentB', 'stormBranch', 'bridge'];
+  'lookoutBench', 'stash', 'lanternCrates', 'stormTentB', 'stormBranch', 'bridge'];
 const LANTERNS = ['lantern1', 'lantern2', 'lantern3'];
 const FUN = 'IT WAS SO MUCH FUNNNN';
 
@@ -110,6 +112,8 @@ function day5Feature() {
         for (let i = 0; i < 3; i++) L.push([Math.round(lan.x + 6 + i * 14), Math.round(lan.y + 6), 34, [255, 210, 140], 0.5]);
       }
       if (JSON.stringify(L) !== JSON.stringify(g.extraLights || [])) g.extraLights = L;
+      // Liiv's tent from day 4 stays on her pitch all week (playtest 4, 5.3)
+      if (keepStormTents(g)) changed = true;
       if (changed) rebuildMask(m);
     },
 
@@ -153,14 +157,17 @@ function day5Feature() {
     },
 
     onStepDone(g, job, step) {
-      const m = g.m;
-      // nailed: the beam is part of the pier, and he takes the hammer home to the shed (seen; it stays there)
+      // nailed: the beam is part of the pier; the hammer is set down where he stood, on reachable ground, and goes home to
+      // the shed when she points him (playtest 4, 5.6: he ran off to the shed on his own)
       if (job.id === 'j24' && step === job.steps[1]) {
-        const k = m.mikkel;
+        const k = g.m.mikkel;
+        dropAt(g, 'sledgehammer', k.x + 16, k.y + 4);
+        const h = g.m.objects.get('sledgehammer');
+        if (h) {
+          h.carry = true;
+          h.placed = null;
+        }
         g.say('w5_nailed', 'work', 'M');
-        k.orderSeq++;
-        k.order = { kind: 'pair', thing: 'sledgehammer', place: { type: 'obj', id: 'shed' }, phase: 'toThing', t: 0, seq: k.orderSeq };
-        k.path = null;
       }
       this._sync(g);
     },
