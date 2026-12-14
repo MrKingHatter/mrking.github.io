@@ -256,7 +256,7 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
     const spot = asideSpot(m, into, a, { x: (goal.x - x0) / l, y: (goal.y - y0) / l });
     if (spot) into.goal = spot;
   }
-  if (into && a.bodyWait <= BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0)) {
+  if (into && (into._holding || a.bodyWait <= BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0))) {
     a.x = x0;
     a.y = y0;
     a.path = null;
@@ -642,13 +642,17 @@ function clearOf(m, w, pt) {
  * someone standing there (her, him, a guest waiting) is waited for beside it instead.
  */
 export function walkPerson(p, m, dt, speed = 50) {
+  p._holding = false;
   if (!p.goal) return;
   // she comes up to a walking guest facing them with something in her hands (the pillow for Charmie): they stop and turn
   // to her a while, so she can hand it over (playtest 4, 4.4: Liiv and co walked on to their pitch, away from her)
   const s = m.stefy;
   const d = Math.hypot(p.x - s.x, p.y - s.y);
-  if (s.carrying && (p._holdT || 0) < GUEST_HOLD_S && facesHim(s, p, d)) {
+  // (the guest leads: who walks with them trails and stops by them, never held on their own in her way); a walker
+  // meeting a held guest waits for them like for anyone standing, never walks through (followPath: _holding)
+  if (s.carrying && !p.follows && (p._holdT || 0) < GUEST_HOLD_S && facesHim(s, p, d)) {
     p._holdT = (p._holdT || 0) + dt;
+    p._holding = true;
     faceHer(p, s);
     return;
   }
