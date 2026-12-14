@@ -45,8 +45,20 @@ export function busyRead(g) {
   return !!s.busy && !!cur && cur.conv === s.busy.key && g.bub.t - cur.start >= cur.min;
 }
 
-/** The key bar model: [{ key, text, short? }] (short: the same without the target's name, used when the bar is full). */
+/**
+ * The key bar model: [{ key, text, short? }] (short: the same without the target's name, used when the bar is full). With a
+ * line up Space goes on with it and never acts on the target (game.js), so the bar says that, not the target's verb
+ * (playtest 4, 1.6: Space read as landing on the cyclist while it only clicked through his lines).
+ */
 export function keybarModel(g, target) {
+  const items = keybarCore(g, target);
+  const b = g.bub;
+  if (g.finished || g.modal || g.dusk?.active || !b?.current || b.hidden || g.m.stefy.pose) return items;
+  if (g.m.stefy.busy && !busyRead(g)) return items;
+  return [{ key: 'Space', text: 'next line', short: 'next' }, ...items.filter(i => i.key !== 'Space')];
+}
+
+function keybarCore(g, target) {
   const m = g.m;
   const s = m.stefy;
   const k = m.mikkel;
