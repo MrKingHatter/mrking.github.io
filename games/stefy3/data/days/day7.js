@@ -100,7 +100,7 @@ export const DAY7 = {
         { who: 'M', kind: 'pair', thing: 'newCrate', place: 'pantry', dur: 1,
           note: 'The new crate: at the van by the gate. E on it, then E on the pantry by the bar.' },
         { who: 'S', kind: 'use', place: 'stove', note: 'The stove by the bar: Space on it, one step at a time. The note by it says which.' },
-        { who: 'M', kind: 'pair', thing: 'festaPot', place: 'festaTable', dur: 1,
+        { who: 'M', kind: 'pair', thing: 'festaPot', place: 'festaTable', dur: 1, hint: 'h7_j37p',
           note: 'The risotto pot: on the stove. E on it, then E on the festa table.' }],
       wrong: { pairs: [] }, builds: ['festaDinner'], done: 'j37_done', hint: 'h7_j37', recall: 'r7_j37', talk: ['t7_j37'] },
     // the invites: every guest present this week, placed or on the reception bench (core/day7.js keeps the step's note)
@@ -195,6 +195,7 @@ export const DAY7 = {
     // H: the job's place (the problem first is data/gists.js)
     line('h7_j36', 'M', '...planks on the woodpile, below the shed? The stage, then my lights.', WORK),
     line('h7_j37', 'M', '...the van at the gate? The crate, then your stove.', WORK),
+    line('h7_j37p', 'M', '...the risotto pot, on the stove? To the festa table.', WORK),
     line('h7_j38', 'M', '...everyone in the notebook? Space on each one.', WORK),
     // R: the ask in her words (the notebook adds the step)
     line('r7_j36', 'S', 'The stage and the lights. His.', WORK),

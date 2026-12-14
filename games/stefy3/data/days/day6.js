@@ -43,9 +43,9 @@ export const DAY6 = {
     // Tom's basket: carried to the desk, Tom walks to it, Duckie handed to Mikkel, who puts it back on the desk
     { id: 'jBasket', area: 'reception', guest: 'tom', need: 'basket', clue: 'hand', owner: 'S', ask: 'b6_bed',
       steps: [{ who: 'S', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', note: 'Tom\'s basket: in front of reception, at its left end. Space on it, then Space by the door, at the desk\'s right end.' },
-        { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], note: 'Tom: asleep at the bins, south of the bar. Space on him: he goes to his basket.' },
-        { who: 'S', kind: 'pair', thing: 'duckieLoose', place: 'mikkel', note: 'Duckie: free at the bins. Space on Duckie, then Space on Mikkel.' },
-        { who: 'M', kind: 'pair', thing: 'duckieLoose', place: 'duckieSpot', dur: 0.8, note: 'Duckie: in Mikkel\'s hands. E on the desk: he puts Duckie back.' }],
+        { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], hint: 'h6_basket2', note: 'Tom: asleep at the bins, south of the bar. Space on him: he goes to his basket.' },
+        { who: 'S', kind: 'pair', thing: 'duckieLoose', place: 'mikkel', hint: 'h6_basket3', note: 'Duckie: free at the bins. Space on Duckie, then Space on Mikkel.' },
+        { who: 'M', kind: 'pair', thing: 'duckieLoose', place: 'duckieSpot', dur: 0.8, hint: 'h6_basket4', note: 'Duckie: in Mikkel\'s hands. E on the desk: he puts Duckie back.' }],
       wrong: {}, builds: ['tomBasket'], done: 'jb_done', hint: 'h6_basket', hintHeld: 'h6_basket_held', recall: 'r6_basket',
       recallHeld: 'r6_basket_held', talk: ['t6_basket'] },
   ],
@@ -129,6 +129,9 @@ export const DAY6 = {
     line('h6_j30', 'M', '...the torch, on its stand by the desk?', WORK),
     line('h6_j34', 'M', '...fluff, where Tom ran? Out of the door.', WORK),
     line('h6_basket', 'M', '...Tom\'s basket, in front of reception?', WORK),
+    line('h6_basket2', 'M', '...Tom, asleep by the bins?', WORK),
+    line('h6_basket3', 'M', '...Duckie, loose by the bins? Hand him to me.', WORK),
+    line('h6_basket4', 'M', '...Duckie, in my hands? Back on the desk.', WORK),
     line('h6_basket_held', 'M', '...that basket, by the door? The desk\'s right end.', WORK),
     // R: what was the job again (her words)
     line('r6_j30', 'S', 'Tom took Duckie. Torch first.', WORK),

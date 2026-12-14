@@ -53,7 +53,7 @@ export const DAY4 = {
     // her plants inside: the flytrap and the rose from by the porch bench to the shelf, either first
     { id: 'j22', area: 'reception', need: 'flytrap', clue: 'hand', owner: 'S', anyOrder: true, ask: 'b4_plants',
       steps: [{ who: 'S', kind: 'pair', thing: 'flytrap', place: 'shelf', note: 'Her flytrap: by the porch bench. Space on it, then Space on the reception shelf.' },
-        { who: 'S', kind: 'pair', thing: 'rose', place: 'shelf', note: 'Her rose: by the porch bench. Space on it, then Space on the reception shelf.' }],
+        { who: 'S', kind: 'pair', thing: 'rose', place: 'shelf', hint: 'h4_j22r', note: 'Her rose: by the porch bench. Space on it, then Space on the reception shelf.' }],
       wrong: { M: true }, builds: ['plantsIn'], done: 'j22_done', hint: 'h4_j22', hintHeld: 'h4_j22_held', recall: 'r4_j22', recallHeld: 'r4_j22_held',
       talk: ['t4_j22'] },
     // optional: Charmie shakes at the thunder; her pillow from reception
@@ -159,6 +159,7 @@ export const DAY4 = {
     line('h4_j20', 'M', '...a pillow? In front of reception, boss.', WORK),
     line('h4_j20_held', 'M', '...that pillow, to Charmie at Liiv\'s tent?', WORK),
     line('h4_j22', 'M', '...your flytrap, by the porch bench?', WORK),
+    line('h4_j22r', 'M', '...your rose, by the porch bench?', WORK),
     line('h4_j22_held', 'M', '...that one, to the shelf inside?', WORK),
     // R: what was the job again
     line('r4_j18', 'S', 'Liiv and brambuska need a pitch. And Charmie. Sheltered.', WORK),
