@@ -1,7 +1,7 @@
 /** day3.js - day 3's own mechanics: the bar's stools and crate, her carbonara on the recipe machine, the plates from the shelf to the diners, the wasp, the optional check-ins */
 import { recipeFeature } from './recipe.js';
 import { waspFeature } from './wasp.js';
-import { openCheckin, isWaiting, checkinKeys, walkWithGuests, pitchSpot } from './checkin.js';
+import { openCheckin, isWaiting, checkinKeys, walkWithGuests, pitchSpot, toPitch } from './checkin.js';
 import { rebuildMask } from './model.js';
 import { parkWeek } from './pitches.js';
 import { registerArt } from '../gfx/art.js';
@@ -12,6 +12,12 @@ import { RECIPES } from '../data/recipes.js';
 const PLATE = 'plate';
 // an ingredient she takes from the crate is held up this long before it goes in the pan
 const HELD_UP_S = 0.8;
+// Ricky's plate is empty this long after the wasp went (renderWorld empties plate 0 at 4 s)
+const RICKY_EATS_S = 5;
+// he leaves his stool for his pitch at the latest this long after the wasp
+const RICKY_MAX_S = 20;
+// a diner eats with their feet this near their plate on the counter
+const DINER_REACH = 56;
 // what the days before left that day 3 never shows (their jobs were cut: playtest 3)
 // what day 2 left that stays all week (outline-week-ledger.md)
 const KEEP = ['cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer'];
@@ -38,7 +44,8 @@ function day3Feature(cook) {
       // today's bar, and what day 2 left (the cairn with his hammer, the gull's nest, the hibiscus, the pines): the ledger
       for (const id of ['stools', 'menuboard', 'stove', 'plates', 'basil', 'crate', ...KEEP]) {
         const o = m.objects.get(id);
-        if (o) o.visible = true;
+        // the rent's hibiscus, picked on day 2, stays picked (playtest 4, 2.7)
+        if (o && !(id === 'hibiscus' && m.built.has('hibiscusPicked'))) o.visible = true;
       }
       this._sync(g);
     },
@@ -60,7 +67,7 @@ function day3Feature(cook) {
       }
       for (const [guest, pitch] of Object.entries(g.checkins)) {
         const per = g.m.people.get(guest);
-        const at = per?.visible && g.day.checkins?.[guest] && pitchSpot(g, pitch);
+        const at = per?.visible && g.day.checkins?.[guest] && !this.holdsGuest(g, guest) && pitchSpot(g, pitch);
         if (!at) continue;
         per.x = at.x;
         per.y = at.y;
@@ -114,8 +121,8 @@ function day3Feature(cook) {
     onSpace(g, t) {
       const m = g.m;
       const s = m.stefy;
-      // a waiting guest's check-in (the Dutch couple, Ricky after dinner)
-      if (t?.type === 'person' && g.day.checkins?.[t.id] && isWaiting(g, t.id) && !this._plateStep(g)) {
+      // a waiting guest's check-in (the Dutch couple, Ricky any time: with a plate in her hands it is his dinner first)
+      if (t?.type === 'person' && g.day.checkins?.[t.id] && isWaiting(g, t.id) && s.carrying !== PLATE) {
         if (s.busy || s.pose || s.carrying) return false;
         const ci = g.day.checkins[t.id];
         openCheckin(g, t.id, ci, g.jobs.get(ci.job), () => this._sync(g));
@@ -204,16 +211,52 @@ function day3Feature(cook) {
       return [this._diner(g).id];
     },
 
-    /** The wasp has reeled off over the hedge: Ricky has his say, and they eat. */
+    /** The wasp has reeled off over the hedge: Ricky has his say; each diner eats once at their plate (update). */
     onWaspGone(g) {
       const j = g.jobs.get('j16');
       if (j?.state === 'open') g.jobs.completeStep(j, j.steps[0]);
       const conv = 'eat:' + g.t.toFixed(2);
-      for (const [id, who] of [['j16_done', 'ricky'], ['j16_ban', 'S'], ['w3_eat_ricky', 'ricky'], ['w3_eat_mikkel', 'M']]) g.say(id, 'needed', who, null, conv);
+      for (const [id, who] of [['j16_done', 'ricky'], ['j16_ban', 'S']]) g.say(id, 'needed', who, null, conv);
       this.ateAt = g.t;
+      this.eatAt = [];
+    },
+
+    /** Diner n (0 Ricky, 1 Mikkel) stands by their plate on the counter: they eat there, never from afar (playtest 4, 3.5). */
+    _atPlate(g, n) {
+      const a = n === 0 ? g.m.people.get('ricky') : g.m.mikkel;
+      const p = platePoint(g, n);
+      return !!a && a.visible !== false && Math.hypot(a.x - p.x - 5, a.y - p.y) <= DINER_REACH;
+    },
+
+    /** Ricky checked in before he ate stays at his stool until his plate is empty (design 3.8: hungry first). */
+    holdsGuest(g, id) {
+      return id === 'ricky' && (!g.m.done.has('j16') || (this.ateAt !== undefined && g.t - this.ateAt <= RICKY_MAX_S &&
+        (this.eatAt?.[0] === undefined || g.t - this.eatAt[0] <= RICKY_EATS_S)));
     },
 
     update(g) {
+      // the evening: the plate stack is washed and put away, never left on the sand for the rest of the week (playtest 4, 5.2)
+      const stack = g.m.objects.get('plates');
+      if (g.dusk?.phase && stack?.visible && !stack.heldBy && g.m.stefy.carrying !== PLATE) {
+        stack.visible = false;
+        g.ev('show', 'plates');
+        rebuildMask(g.m);
+      }
+      // after the wasp each diner at their plate starts eating, with their word (Mikkel only once he is back at the bar)
+      if (this.ateAt !== undefined) {
+        for (const [n, id, who] of [[0, 'w3_eat_ricky', 'ricky'], [1, 'w3_eat_mikkel', 'M']]) {
+          if (this.eatAt[n] !== undefined || n >= this.served || !this._atPlate(g, n)) continue;
+          this.eatAt[n] = g.t;
+          g.say(id, 'needed', who);
+        }
+      }
+      // his plate empty: a Ricky checked in before dinner walks to his pitch now
+      if (g.checkins?.ricky && !this.rickySent && !this.holdsGuest(g, 'ricky')) {
+        this.rickySent = true;
+        const r = g.m.people.get('ricky');
+        const at = r?.visible && !r.goal && !r.next && pitchSpot(g, g.checkins.ricky);
+        if (at && Math.hypot(r.x - at.x, r.y - at.y) > 24) toPitch(g, 'ricky');
+      }
       // the second plate down: a wasp comes for Ricky's
       if (this.served >= 2 && g.jobs.get('j16')?.state === 'hidden') {
         g.jobs.openJob('j16');
@@ -252,7 +295,7 @@ function day3Feature(cook) {
       // the served plates on the counter; after the wasp they eat (the plates empty bite by bite)
       for (let n = 0; n < this.served; n++) {
         const p = platePoint(g, n);
-        const eaten = this.ateAt !== undefined && g.t - this.ateAt > 4 + n;
+        const eaten = this.eatAt?.[n] !== undefined && g.t - this.eatAt[n] > 4;
         const x = Math.round(tx(p.x));
         const y = Math.round(ty(p.y));
         ctx.fillStyle = '#f4f0e8';

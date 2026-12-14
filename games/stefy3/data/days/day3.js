@@ -62,8 +62,8 @@ export const DAY3 = {
     { id: 'j16', area: 'bar', guest: 'ricky', need: 'Wasp', clue: 'hand', owner: 'S', ask: 'b3_wasp',
       steps: [{ who: 'S', kind: 'use', place: 'wasp', note: 'The wasp: landed on the terrace floor by the bar. Space beside it.' }],
       wrong: {}, builds: [], hint: 'h3_j16', recall: 'r3_j16', talk: ['t3_j16'] },
-    // optional: Ricky's pitch after dinner, the Dutch couple in the afternoon
-    { id: 'j7d', area: 'bar', guest: 'ricky', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'ci_ricky',
+    // Ricky's pitch (from his arrival; checked in, he still eats at his stool first: core/day3.js), the Dutch couple's in the afternoon
+    { id: 'j7d', area: 'bar', guest: 'ricky', need: 'Talk', clue: 'talk', owner: 'S', ask: 'ci_ricky',
       steps: [{ who: 'S', kind: 'checkin', place: 'ricky', dur: 2, note: 'Ricky: at the bar. Space on him, then pick his pitch.' }],
       wrong: { M: true }, builds: [], hint: 'h3_j7d', recall: 'r3_j7d' },
     { id: 'j7e', area: 'reception', guest: 'dutchWoman', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'b3_dutch',
@@ -74,12 +74,12 @@ export const DAY3 = {
   beats: [
     { id: 'morning', on: { start: true }, say: ['b3_pay', 'b3_bar'], exchange: true, open: ['j12'] },
     // the bar is open: Ricky walks in through the gate, hungry, with opinions, and takes a stool
-    { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_cream', 'b3_cook'], exchange: true, open: ['j13'] },
+    { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_cream', 'b3_cook'], exchange: true, open: ['j13', 'j7d'] },
     // (the wasp: core/day3.js opens j16 as the second plate lands)
     // the afternoon: the Dutch couple in their camper (optional check-in)
     { id: 'dutch', on: { after: 'ricky', wait: 40 }, time: 'noon', spawn: ['dutchWoman', 'dutchMan'], say: ['b3_dutch'], open: ['j7e'] },
-    // after dinner Ricky wants a pitch near the kitchen (optional)
-    { id: 'rickyPitch', on: { job: 'j16' }, say: ['b3_ricky_pitch'], open: ['j7d'] },
+    // after dinner Ricky, still with no pitch, asks for one near the kitchen (his check-in is open from his arrival: playtest 4, 3.8)
+    { id: 'rickyPitch', on: { job: 'j16' }, say: ['b3_ricky_pitch'] },
     { id: 'dusk', on: { jobs: ['j12', 'j13', 'j16'] }, dusk: true },
   ],
 
@@ -138,7 +138,7 @@ export const DAY3 = {
     line('w3_plate_full', 'S', 'Full plate. To Ricky first, then Mikkel.', WORK),
     line('w3_plate_full_m', 'S', 'Full plate. This one is Mikkel\'s.', WORK),
     line('w3_landed', 'S', 'Landed: Space on it.', JOB),
-    line('j16_done', 'ricky', 'I would do it better.', REACT),
+    line('j16_done', 'ricky', 'The wasp is gone. Now I judge.', REACT),
     line('j16_ban', 'S', '!ban', { ...REACT, tags: ['joke:ban'] }),
     line('w3_eat_ricky', 'ricky', '...No cream. Correct.', { ...REACT, tags: ['joke:carbonara'] }),
     line('w3_eat_mikkel', 'M', 'Best pay ever.', REACT),

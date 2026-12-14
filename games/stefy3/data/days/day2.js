@@ -22,7 +22,7 @@ export const DAY2 = {
   title: 'Day 2. The beach',
   // the rent (core/rent.js): after Pingu is home Mikkel waits by the hibiscus beside the gull's nest; it goes in the jar
   rent: { flower: 'hibiscus', name: 'red hibiscus', spot: 'hibiscus', spotName: 'the red hibiscus on the beach, by the rocks', ask: 'rent2_ask',
-    give: ['rent2_give1', 'rent2_give2'], jar: 'rent2_jar' },
+    give: ['rent2_give1', 'rent2_give2'], jar: 'rent2_jar', builds: ['hibiscusPicked'] },
   minutes: 7,
   mostOpen: 3,
   flower: 'hibiscus',
@@ -43,11 +43,11 @@ export const DAY2 = {
     { id: 'pitch4', n: 4, pic: 'pine', word: 'shade', say: 'ci_p4' },
     { id: 'pitch5', n: 5, pic: 'sun', word: 'sun', say: 'ci_p5' },
   ],
-  // each guest's wish in their words and its picture; `tent`: the colour of their tent (art TENT_SET), -1 none (the fisherman's rod)
+  // each guest's wish in their words and its picture; `tent`: the colour of their tent (art TENT_SET), -1 none
   checkins: {
     joel: { job: 'j7a', wish: 'wave', ask: 'ci_joel', best: 'ci_joel_best', ok: 'ci_joel_ok', tent: 2, with: 'ollie', lang: 'English' },
     andri: { job: 'j7b', wish: 'sign', ask: 'ci_andri', best: 'ci_andri_best', ok: 'ci_andri_ok', tent: 3, lang: 'Spanish' },
-    fisherman: { job: 'j7c', wish: 'drop', ask: 'ci_fisher', best: 'ci_fisher_best', ok: 'ci_fisher_ok', tent: -1, lang: 'Italian' },
+    fisherman: { job: 'j7c', wish: 'drop', ask: 'ci_fisher', best: 'ci_fisher_best', ok: 'ci_fisher_ok', tent: 0, lang: 'Italian' },
   },
 
   jobs: [
@@ -71,11 +71,12 @@ export const DAY2 = {
 
   beats: [
     // the good-morning race; Joel and Ollie walk in with their bags and wait at reception
-    { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_second'], exchange: true, spawn: ['joel', 'ollie'] },
+    { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_second'], exchange: true, spawn: ['joel', 'ollie'], open: ['j7a'] },
     // Ollie wants the beach; the boulder from day 1 blocks it: Mikkel's
     { id: 'boulder', on: { after: 'morning', read: true }, say: ['b2_beach', 'b2_hammer'], exchange: true, open: ['j8'] },
-    // the way down is open: Joel and Ollie cheer, then their check-in; Andri walks in once they are off the desk
-    { id: 'beach', on: { job: 'j8' }, say: ['b2_cheer', 'b2_checkin'], exchange: true, open: ['j7a'] },
+    // the way down is open: Joel and Ollie cheer (their check-in is open from the morning: playtest 4, 2.3); Andri walks in
+    // once they are off the desk
+    { id: 'beach', on: { job: 'j8' }, say: ['b2_cheer'] },
     { id: 'andriIn', on: { job: 'j7a' }, spawn: ['andri'], say: ['b2_andri'], open: ['j7b'] },
     // the fisherman, once the beach is open and Andri has stepped off the desk spot
     { id: 'fisher', on: { after: 'andriIn', wait: 14 }, spawn: ['fisherman'], say: ['b2_fisher'], open: ['j7c'] },

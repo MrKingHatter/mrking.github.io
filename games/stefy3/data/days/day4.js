@@ -66,7 +66,7 @@ export const DAY4 = {
     // the radio on the desk says a storm tonight
     { id: 'morning', on: { start: true }, say: ['b4_radio', 'b4_radio_m', 'b4_radio_s'], exchange: true },
     // Liiv, brambuska and Charmie walk in: Charmie hates thunder
-    { id: 'guests', on: { after: 'morning', read: true }, spawn: ['liiv', 'brambuska', 'charmie'], say: ['b4_guests', 'b4_guests_s'], exchange: true, open: ['j18'] },
+    { id: 'guests', on: { after: 'morning', read: true }, spawn: ['liiv', 'brambuska', 'charmie'], say: ['b4_guests', 'b4_guests_s'], exchange: true, open: ['j18', 'j20'] },
     { id: 'tent', on: { job: 'j18' }, say: ['b4_tent'], open: ['j19'] },
     // the tent is up: the first thunder far off
     { id: 'thunderFar', on: { job: 'j19' }, sfx: 'splash', say: ['b4_far'] },
@@ -127,6 +127,7 @@ export const DAY4 = {
     line('b4_plants', 'S', 'My flytrap! Not again.', STORY),
     line('b4_soft', 'liiv', 'Charmie shakes. Has she got something soft?', { ...STORY, needed: false }),
     line('b4_crash', 'S', 'The pine! A branch. On my path.', REACT),
+    line('b4_crash_tent', 'S', 'The pine! A branch. Right by a tent!', REACT),
     // the jobs' done lines
     line('j19_done', 'M', 'Four pegs. It holds. Charmie, in you go.', REACT),
     line('j22_done', 'S', 'Not this time.', REACT),
