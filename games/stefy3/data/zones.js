@@ -6,7 +6,7 @@ const TENT = [8, 3, 38, 25];
 export const ZONES = [
   { id: 'covePitch', name: 'cove pitch', rect: [38, 27, 3, 2], kind: 'pitch', area: 'cove' },
   { id: 'sea', name: 'the sea', rect: [34, 30, 14, 4], kind: 'sea', area: 'cove' },
-  { id: 'pitch1', name: 'pitch 1', rect: [15, 14, 3, 2], kind: 'pitch', area: 'upper' },
+  { id: 'pitch1', name: 'pitch 1', rect: [15, 14, 3, 2], kind: 'pitch', area: 'upper', tent: [8, 3, 38, 25] },
   { id: 'pitch2', name: 'pitch 2', rect: [22, 15, 3, 2], kind: 'pitch', area: 'upper', tent: [3, 3, 38, 25] },
   // pitch 11 by the gate: the cyclist's on day 1 ("on the road at six")
   { id: 'pitch11', name: 'pitch 11', rect: [22.6, 7.6, 3, 2], kind: 'pitch', area: 'upper', tent: [8, 3, 38, 25] },
@@ -24,8 +24,9 @@ export const ZONES_D2 = [
   { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [-8, 30] },
   { id: 'pitch7', name: 'pitch 7', rect: [24.6, 26.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'beachSea', name: 'the sea', rect: [1, 36, 29, 3], kind: 'sea', area: 'beach' },
-  // the fisherman's spot on the flat rocks at the sea (day 2, his heart): no tent, his rod (core/day2.js)
-  { id: 'fisherRocks', name: 'the rocks at the sea', rect: [25.6, 33.8, 2.4, 1.4], kind: 'spot', area: 'beach', guest: [10, 14] },
+  // the fisherman's spot on the flat rocks at the sea (day 2, his heart): his rod (core/day2.js), and the tent of whoever
+  // she put there (`tent`: its base, solid like a pitch's dome)
+  { id: 'fisherRocks', name: 'the rocks at the sea', rect: [25.6, 33.8, 2.4, 1.4], kind: 'spot', area: 'beach', guest: [10, 14], tent: [8, 8, 22, 12] },
 ];
 
 // Day 4's two new pitches on the lower lawn (job 18: Liiv's, and one more for Charmie); only day 4 on loads them (boot.js)

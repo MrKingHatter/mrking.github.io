@@ -27,7 +27,7 @@ const CUT = ['stormLamp', 'stormTentB', 'fallenM', 'fallenP', 'fallenG', 'driftw
 
 /** Where a storm tent stands: Liiv's on her pitch (A), the other beside it (B: day 7's dog spot). */
 export function tentHome(g, id) {
-  const mine = g.checkins?.liiv;
+  const mine = g.checkins?.liiv || g.prev?.checkins?.liiv;
   const zid = id === 'stormTentA' ? mine : (mine === 'pitch8' ? 'pitch9' : 'pitch8');
   const z = zid && g.m.zones.get(zid);
   const o = g.m.objects.get(id);
@@ -65,9 +65,10 @@ function day4Feature() {
         charmie.side = -1;
       }
       // today's things, and what days 2 and 3 left (the ledger: the cairn and hammer, the bar, the stove, the crate)
-      for (const id of ['radio', 'pillow', 'flytrap', 'rose', 'shelf', 'cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer', 'stools', 'menuboard', 'stove', 'plates', 'basil', 'crate']) {
+      for (const id of ['radio', 'pillow', 'flytrap', 'rose', 'shelf', 'cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer', 'stools', 'menuboard', 'stove', 'basil', 'crate']) {
         const o = m.objects.get(id);
-        if (o) o.visible = true;
+              // the rent's hibiscus, picked on day 2, stays picked (playtest 4, 2.7)
+              if (o && !(id === 'hibiscus' && m.built.has('hibiscusPicked'))) o.visible = true;
       }
       if (parkWeek(g)) rebuildMask(m);
       this._sync(g);
@@ -348,7 +349,9 @@ function day4Feature() {
           this.branch = 'down';
           g.sfx('splash');
           g.ev('show', 'stormBranch');
-          g.say('b4_crash', 'reply', 'S');
+          // the line says where it fell: by a guest's tent when pitch 1 beside it has one (playtest 4, 4.3)
+          const byTent = Object.values({ ...(g.prev?.checkins || {}), ...(g.checkins || {}) }).includes('pitch1');
+          g.say(byTent ? 'b4_crash_tent' : 'b4_crash', 'reply', 'S');
           this._sync(g);
           g.save?.('branch');
         }

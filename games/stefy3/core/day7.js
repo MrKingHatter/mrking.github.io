@@ -5,6 +5,7 @@ import { GUESTS } from '../data/guests.js';
 import { GUEST_RECALLS } from '../data/days/day7.js';
 import { rebuildMask, parkFree } from './model.js';
 import { parkWeek } from './pitches.js';
+import { keepStormTents } from './day4.js';
 import { benchByStage } from './day6.js';
 import { nearestWalkable } from './nav.js';
 import { spriteCanvas } from '../gfx/art.js';
@@ -288,6 +289,8 @@ function day7Feature() {
         o.visible = v;
         changed = true;
       }
+      // Liiv's tent from day 4 stays on her pitch all week (playtest 4, 5.3)
+      if (keepStormTents(g)) changed = true;
       if (changed) rebuildMask(m);
       // the festa's lights: the stage's bulbs, the lit sign, the table's candle
       const L = [];
