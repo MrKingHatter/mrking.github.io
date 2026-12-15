@@ -2,6 +2,8 @@
 import { RECIPE_LINES } from '../data/recipes.js';
 import { drawPan } from '../scenes/cooking.js';
 import { cap } from '../data/line.js';
+import { drawCounter, drawBigPan, drawKnob, drawTimer, drawPic, drawCursor, drawPaper } from '../gfx/art/ui/kitchen.js';
+import { drawText, textWidth } from './font.js';
 
 // Space at the stove reaches this far from the stove's middle (px); Mikkel this close during a `mix` wait hovers
 const HOVER_PX = 28;
@@ -15,6 +17,8 @@ export class Recipe {
     this.heat = false;
     this.pan = [];
     this.portions = 0;
+    // a mess in the pan (the card, playtest 4 3.2): { thing, kind, snap }; Q tips it out (fix)
+    this.mess = null;
     this.load(saved);
   }
 
@@ -58,6 +62,54 @@ export class Recipe {
     return { ok: true, step };
   }
 
+  /**
+   * The card's way (playtest 4, 3.2): she does what she likes and the pan shows it. The knob turns the heat either way (a
+   * heat step is done when the heat is as it asks); an add off the note's order, during a wait (raw), the eggs on the heat
+   * (scrambled) or a decoy (cream, parmesan) is a mess. Returns { ok, step, mess }.
+   */
+  play(kind, thing = null) {
+    const step = this.step;
+    if (!step || this.mess) return { ok: false, step };
+    if (kind === 'heat') {
+      this.heat = !this.heat;
+      if (step.do === 'heat' && step.on === this.heat) {
+        this._next();
+        return { ok: true, step };
+      }
+      return { ok: true, step: null };
+    }
+    const inSteps = this.def.steps.some(s => s.do === 'add' && s.thing === thing);
+    const why = !inSteps ? 'decoy' : step.do === 'wait' ? 'raw' : thing === 'eggs' && this.heat ? 'scrambled' :
+      step.do !== 'add' || step.thing !== thing ? 'order' : null;
+    if (why) {
+      this.mess = { thing, kind: why, snap: { ix: this.ix, left: this.left, heat: this.heat, pan: [...this.pan] } };
+      return { ok: false, step, mess: this.mess };
+    }
+    this.pan.push(thing);
+    this._next();
+    return { ok: true, step };
+  }
+
+  /** Q on a mess: the pan as it was before it, the thing back on the board (the eggs: new eggs). */
+  fix() {
+    if (!this.mess) return false;
+    const s = this.mess.snap;
+    this.ix = s.ix;
+    this.left = s.left;
+    this.heat = s.heat;
+    this.pan = [...s.pan];
+    this.mess = null;
+    return true;
+  }
+
+  /** The big pan's look on the card, from what went in last. */
+  get bigPan() {
+    const last = this.pan[this.pan.length - 1];
+    if (!last) return this.heat ? 'oil' : 'empty';
+    if (last === 'guanciale') return this.waiting ? 'raw' : 'crispy';
+    return { pepper: 'pepper', pasta: 'pasta', eggs: 'eggs', pecorino: 'done', rice: 'rice', stock: 'stock', butter: 'creamy', parmesan: 'creamy' }[last] || 'done';
+  }
+
   _next() {
     this.ix++;
     this.left = this.waiting ? this.step.s : null;
@@ -65,7 +117,8 @@ export class Recipe {
 
   /** Runs a wait down by dt seconds; true when it ran out and the next step is current. */
   update(dt) {
-    if (!this.waiting) return false;
+    // a wait holds while the pan is a mess or off the heat
+    if (!this.waiting || this.mess || !this.heat) return false;
     if (this.left === null) this.left = this.step.s;
     this.left -= dt;
     if (this.left > 0) return false;
@@ -101,7 +154,7 @@ export class Recipe {
   }
 
   save() {
-    return { ix: this.ix, left: this.left, heat: this.heat, pan: [...this.pan], portions: this.portions };
+    return { ix: this.ix, left: this.left, heat: this.heat, pan: [...this.pan], portions: this.portions, mess: this.mess };
   }
 
   load(d) {
@@ -110,6 +163,7 @@ export class Recipe {
     this.heat = !!d.heat;
     this.pan = Array.isArray(d.pan) ? [...d.pan] : [];
     this.portions = d.portions | 0;
+    this.mess = d.mess?.snap ? { ...d.mess } : null;
     this.left = this.waiting ? (typeof d.left === 'number' && d.left > 0 ? Math.min(d.left, this.step.s) : this.step.s) : null;
   }
 }
@@ -171,6 +225,11 @@ export function recipeFeature(opts) {
     onSpace(g, t) {
       if (!atStove(g, t) || recipe.done || o.ready(g) === false) return false;
       const st = recipe.step;
+      // the cooking itself is the card (playtest 4, 3.2): her note, the board, the pan; the portions are the world's
+      if (o.recipe.board && st.do !== 'portion') {
+        this._open(g);
+        return true;
+      }
       if (st.do === 'wait') {
         say(g, 'waitPan');
         return true;
@@ -187,7 +246,11 @@ export function recipeFeature(opts) {
     update(g, dt) {
       if (recipe.done || o.ready(g) === false) return;
       const was = recipe.step;
-      if (recipe.update(dt)) this._did(g, was);
+      if (recipe.update(dt)) {
+        // the tomato timer rings
+        g.sfx?.('bell');
+        this._did(g, was);
+      }
       // a mixing wait: if he hovers at the stove she shoos him, once per wait
       const st = recipe.step;
       if (st?.mix && this.mixSaid !== recipe.ix) {
@@ -208,11 +271,87 @@ export function recipeFeature(opts) {
     keybar(g, t) {
       if (!atStove(g, t) || recipe.done || o.ready(g) === false || g.modal) return null;
       const st = recipe.step;
+      if (o.recipe.board && st.do !== 'portion') return [{ key: 'Space', text: 'cook', short: 'cook' }];
       // a portion needs a plate in her hands to go on: without one Space only says so, so the bar offers none (P3-full L3)
       if (st.do === 'portion' && !o.plate(g)) return null;
       const text = st.do === 'heat' ? (st.on ? 'heat on' : 'heat off') : st.do === 'add' ? `${st.thing} in the pan` :
         st.do === 'wait' ? `wait (${Math.max(1, Math.ceil(recipe.left ?? st.s))} s)` : 'portion a plate';
       return [{ key: 'Space', text, short: text }];
+    },
+
+    /** The card at the stove: arrows choose on the board (the knob first), Space: that one, Q: tip a mess out, Esc: step away. */
+    _open(g) {
+      const self = this;
+      const slots = ['knob', ...o.recipe.board];
+      g.ev?.('card-open', o.recipe.id);
+      g.modal = {
+        kind: 'cooking', ix: 0, slots, recipe,
+        input(inp) {
+          if (inp.left) this.ix = Math.max(0, this.ix - 1);
+          else if (inp.right) this.ix = Math.min(slots.length - 1, this.ix + 1);
+          if (inp.esc) {
+            g.modal = null;
+            return;
+          }
+          if (inp.q && recipe.mess) {
+            recipe.fix();
+            g.sfx?.('pickup');
+            g.ev?.('recipe', 'fix');
+            return;
+          }
+          if (!inp.space || recipe.mess) return;
+          const id = slots[this.ix];
+          let r;
+          if (id === 'knob') r = recipe.play('heat');
+          else if (!o.has(g, id)) {
+            say(g, 'needThing');
+            return;
+          } else {
+            r = recipe.play('add', id);
+            if (r.ok) o.take?.(g, id);
+          }
+          if (r.mess) {
+            say(g, 'mess_' + (r.mess.kind === 'decoy' ? r.mess.thing : r.mess.kind));
+            g.sfx?.('splash');
+            g.ev?.('recipe', 'mess:' + r.mess.kind);
+          } else if (r.ok) {
+            g.sfx?.(id === 'knob' ? 'pickup' : 'place');
+            if (r.step) self._did(g, r.step);
+          }
+          // the dish is in the pan: the card closes, the plates are the world's
+          if (recipe.done || recipe.step?.do === 'portion') g.modal = null;
+        },
+        render(ctx) {
+          self._card(ctx, g, this);
+        },
+        keybar() {
+          if (recipe.mess) return [{ key: 'Q', text: 'tip it out' }, { key: 'Esc', text: 'step away' }];
+          const id = slots[this.ix];
+          return [{ key: 'Space', text: id === 'knob' ? (recipe.heat ? 'heat off' : 'heat on') : `${id} in the pan` }, { key: 'Esc', text: 'step away' }];
+        },
+      };
+    },
+
+    _card(ctx, g, md) {
+      const t = g.t;
+      ctx.fillStyle = '#5a3a2a';
+      ctx.fillRect(6, 6, 308, 154);
+      drawCounter(ctx, 8, 8, 198, 150);
+      drawBigPan(ctx, 100, 74, recipe.bigPan, recipe.heat, t, recipe.mess);
+      const slotAt = (i) => (i === 0 ? { x: 24, y: 72, w: 12, h: 12 } : { x: 14 + (i - 1) * 27, y: 128, w: 20, h: 16 });
+      drawKnob(ctx, 24, 72, recipe.heat);
+      drawText(ctx, recipe.heat ? 'ON' : 'OFF', 30 - textWidth(recipe.heat ? 'ON' : 'OFF') / 2, 86, '#3a3a40');
+      const st = recipe.step;
+      if (st?.do === 'wait' || recipe.mess) drawTimer(ctx, 166, 40, recipe.left ?? st?.s ?? 0, st?.s || 1, false, t);
+      md.slots.forEach((id, i) => {
+        if (i === 0) return;
+        const s = slotAt(i);
+        drawPic(ctx, s.x, s.y, id, recipe.pan.includes(id) && !(recipe.mess?.thing === id));
+      });
+      const c = slotAt(md.ix);
+      drawCursor(ctx, c.x, c.y, c.w, c.h, t);
+      const notes = recipe.noteLines();
+      drawPaper(ctx, 212, 12, 98, 144, o.recipe.name.toUpperCase(), notes, o.recipe.footer || '');
     },
 
     /** The pan on the stove in its state and the heat's glow (what she holds up is the day's to draw: drawIngredient). */

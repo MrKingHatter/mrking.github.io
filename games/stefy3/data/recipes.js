@@ -18,24 +18,34 @@ export const RECIPE_LINES = {
   mix: line('rc7_mix', 'S', 'MIX MIX MIX.', D7),
   risottoDone: line('rc7_done', 'S', 'Risotto. For everyone.', D7),
   needThing: line('rc_need', 'S', 'From the crate first.', { kind: 'reply' }),
+  // a mess on the card (playtest 4, 3.2): the pan shows it; Q tips it out
+  mess_cream: line('rc_mess_cream', 'S', 'CREAM?! In MY pan? This never happened.', { kind: 'reply' }),
+  mess_parmesan: line('rc_mess_parm', 'S', 'Parmesan. Wrong cheese. Nonna felt that.', { kind: 'reply' }),
+  mess_scrambled: line('rc_mess_scr', 'S', 'Scrambled. Is omelette now. I said heat OFF.', { kind: 'reply' }),
+  mess_raw: line('rc_mess_raw', 'S', 'Too soon. Raw. Patience, Stefy.', { kind: 'reply' }),
+  mess_order: line('rc_mess_order', 'S', 'Wrong order. My own note, Stefy. Read it.', { kind: 'reply' }),
 };
 
 export const RECIPES = {
   carbonara: {
     id: 'carbonara',
     name: 'Carbonara',
-    note: [['1 heat on', 1], ['2 guanciale, wait', 2], ['3 pepper and pecorino, wait', 3], ['4 pasta', 1], ['5 heat OFF', 1], ['6 eggs', 1]],
+    // her note on the card, [line, how many steps it covers]; the board: what is on the counter (two that never go in)
+    note: [['1 heat ON', 1], ['2 guanciale, wait for crispy', 2], ['3 pepper, lots', 1], ['4 pasta', 2], ['5 heat OFF!!! (or is omelette)', 1],
+      ['6 eggs + pecorino', 2]],
+    footer: 'NO CREAM. never.',
+    board: ['guanciale', 'pepper', 'pecorino', 'pasta', 'eggs', 'cream', 'parmesan'],
     done: 'plated',
     steps: [
       { do: 'heat', on: true },
       { do: 'add', thing: 'guanciale', say: 'sizzle' },
-      { do: 'wait', s: 10, pan: 'browning' },
+      { do: 'wait', s: 8, pan: 'browning' },
       { do: 'add', thing: 'pepper' },
-      { do: 'add', thing: 'pecorino' },
-      { do: 'wait', s: 5, pan: 'browning' },
       { do: 'add', thing: 'pasta' },
+      { do: 'wait', s: 4, pan: 'browning' },
       { do: 'heat', on: false, refuse: 'heatOff' },
       { do: 'add', thing: 'eggs' },
+      { do: 'add', thing: 'pecorino' },
       { do: 'portion' },
       { do: 'portion' },
     ],
@@ -44,6 +54,8 @@ export const RECIPES = {
     id: 'risotto',
     name: 'Risotto',
     note: [['1 heat on', 1], ['2 rice, toast, wait', 2], ['3 stock, MIX, wait (x3)', 6], ['4 heat off', 1], ['5 butter and parmesan', 2]],
+    footer: 'still NO cream.',
+    board: ['rice', 'stock', 'butter', 'parmesan', 'cream'],
     done: 'risottoDone',
     steps: [
       { do: 'heat', on: true },
