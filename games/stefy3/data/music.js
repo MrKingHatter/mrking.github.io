@@ -1,6 +1,6 @@
 /** music.js - Campeggio Gara's one summer theme (F major, by the sea), its variants by day and time, in the engine's v2 format */
 // One tune, two halves: A (the hook) and B (the bridge), eight bars of eighth notes each (stepsPerBeat 2). Every
-// variant plays the same melody; only the tempo, the voices and the accompaniment change. Each loops whole (loopFrom 0).
+// variant plays the same hook; each day has its own bridge and key (the porch's dusk and night stay home). Each loops whole (loopFrom 0).
 
 // The melody: a step is 0 (rest), a MIDI note, or [note, steps].
 const MEL_A = [
@@ -22,6 +22,73 @@ const MEL_B = [
   [79, 3], 0, 0, 76, 72, 0, 74, 76,
   77, 0, 74, 0, [76, 2], 0, 79, 0,
   [77, 4], 0, 0, 0, 0, 0, 0, 0,
+];
+// Each day its own bridge over the same chords (playtest 4, O.1: one tune read as the same on laptop speakers)
+// day 2: busy repeated notes
+const MEL_B2 = [
+  74, 74, 74, 0, 77, 77, 74, 0,
+  76, 76, 76, 0, 79, 79, 76, 0,
+  72, 72, 76, 72, 81, 81, 79, 76,
+  77, 77, 74, 74, [69, 2], 0, 72, 74,
+  77, 77, 77, 0, 74, 74, 77, 79,
+  79, 79, 76, 76, [72, 2], 0, 74, 76,
+  76, 79, 76, 79, [84, 2], 0, 79, 0,
+  [77, 4], 0, 0, 0, 72, 0, 77, 0,
+];
+// day 3: a lilting kitchen tune
+const MEL_B3 = [
+  [74, 3], 0, 0, 77, [74, 3], 0, 0, 70,
+  [72, 3], 0, 0, 76, [79, 3], 0, 0, 76,
+  [76, 3], 0, 0, 72, [69, 3], 0, 0, 72,
+  [74, 6], 0, 0, 0, 0, 0, 77, 74,
+  [77, 3], 0, 0, 74, [70, 3], 0, 0, 74,
+  [76, 3], 0, 0, 79, [84, 3], 0, 0, 79,
+  [76, 3], 0, 0, 72, [74, 3], 0, 0, 76,
+  [77, 6], 0, 0, 0, 0, 0, 0, 0,
+];
+// day 4: a questioning rise
+const MEL_B4 = [
+  70, 0, 74, 0, 77, 0, [79, 2], 0,
+  72, 0, 76, 0, 79, 0, [81, 2], 0,
+  69, 0, 72, 0, 76, 0, [79, 2], 0,
+  [74, 4], 0, 0, 0, [81, 4], 0, 0, 0,
+  77, 0, 74, 0, 77, 0, [82, 2], 0,
+  79, 0, 76, 0, 79, 0, [84, 2], 0,
+  [79, 4], 0, 0, 0, 76, 0, [79, 2], 0,
+  [77, 4], 0, 0, 0, [81, 4], 0, 0, 0,
+];
+// day 5: a long swell
+const MEL_B5 = [
+  [74, 8], 0, 0, 0, 0, 0, 0, 0,
+  [76, 8], 0, 0, 0, 0, 0, 0, 0,
+  [72, 4], 0, 0, 0, [76, 4], 0, 0, 0,
+  [77, 8], 0, 0, 0, 0, 0, 0, 0,
+  [74, 4], 0, 0, 0, [77, 4], 0, 0, 0,
+  [79, 8], 0, 0, 0, 0, 0, 0, 0,
+  [76, 4], 0, 0, 0, [79, 4], 0, 0, 0,
+  [77, 8], 0, 0, 0, 0, 0, 0, 0,
+];
+// day 6: sparse, the night
+const MEL_B6 = [
+  74, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 76, 0, 0, 0, 0, 0,
+  72, 0, 0, 0, 69, 0, 0, 0,
+  [74, 4], 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 77, 0, 0, 0, 74, 0,
+  76, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 79, 0, 76, 0, 0, 0,
+  [77, 6], 0, 0, 0, 0, 0, 0, 0,
+];
+// day 7: a fanfare
+const MEL_B7 = [
+  70, 70, 74, 0, 77, 0, [82, 2], 0,
+  79, 79, 76, 0, 72, 0, [79, 2], 0,
+  81, 81, 76, 0, 72, 0, [76, 2], 0,
+  [77, 3], 0, 0, 74, [77, 3], 0, 0, 81,
+  82, 0, 81, 0, 79, 0, 77, 0,
+  79, 0, [84, 2], 0, 79, 0, 76, 0,
+  79, 79, 79, 0, [84, 3], 0, 0, 0,
+  [89, 4], 0, 0, 0, [77, 4], 0, 0, 0,
 ];
 const CHORDS_A = ['F', 'Dm', 'Bb', 'C', 'F', 'Am', 'C', 'F'];
 const CHORDS_B = ['Bb', 'C', 'Am', 'Dm', 'Bb', 'C', 'C', 'F'];
@@ -75,9 +142,10 @@ const minor = (steps) => steps.map(s => {
 /**
  * One variant: `voices` by name; `parts` per voice: 'melody' | { bass } | { harm } | { hat } | { kick } | { echo: n }
  * (the melody n steps late) with an optional `lift` in semitones; `level` scales every voice (the loudness match);
- * `inMinor`: the tune in F minor (its tonal voices, not the drums).
+ * `inMinor`: the tune in F minor (its tonal voices, not the drums); `bridge`: the day's B melody; `key`: every tonal part
+ * lifted by that many semitones (the day's key).
  */
-function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1, inMinor = false }) {
+function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1, inMinor = false, bridge = MEL_B, key = 0 }) {
   const section = (mel, chords) => {
     const out = { steps: mel.length };
     for (const [name, p] of Object.entries(parts)) {
@@ -85,6 +153,7 @@ function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1, inMinor = 
         p.harm ? bars(chords, HARM[p.harm]) : p.hat ? bars(chords, HAT[p.hat]) : bars(chords, KICK[p.kick]);
       if (p.lift) steps = lift(steps, p.lift);
       if (inMinor && !p.hat && !p.kick) steps = minor(steps);
+      if (key && !p.hat && !p.kick) steps = lift(steps, key);
       out[name] = steps;
     }
     return out;
@@ -92,7 +161,7 @@ function variant({ bpm, voices, parts, order = ['A', 'B'], level = 1, inMinor = 
   const scaled = Object.fromEntries(Object.entries(voices).map(([k, v]) => [k, { ...v, vol: +(v.vol * level).toFixed(4) }]));
   return {
     version: 2, bpm, stepsPerBeat: 2, voices: scaled, order, loopFrom: 0,
-    sections: { A: section(MEL_A, CHORDS_A), B: section(MEL_B, CHORDS_B) },
+    sections: { A: section(MEL_A, CHORDS_A), B: section(bridge, CHORDS_B) },
   };
 }
 
@@ -116,6 +185,16 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true }, bass: { bass: 'half' }, harm: { harm: 'arp' } },
   }),
+  // Day 4 before the storm: the radio's morning (playtest 4, O.1): morning voices, a tiptoe bass, a soft hat, a questioning bridge.
+  radio: variant({
+    bridge: MEL_B4,
+    bpm: 96, level: 0.73,
+    voices: {
+      lead: V('triangle', 0.22, 0.9, 0.006, 0.12, 0.6, 0.08), bass: V('triangle', 0.26, 0.9, 0.004, 0.1, 0.6, 0.06),
+      harm: V('sine', 0.07, 0.8, 0.004, 0.08, 0.5, 0.06), hat: V('noise', 0.02, 0.25, 0.002, 0.03, 0, 0.02),
+    },
+    parts: { lead: { melody: true }, bass: { bass: 'tiptoe' }, harm: { harm: 'pluck' }, hat: { hat: 'soft' } },
+  }),
   // Day: the working tune, light on its feet.
   day: variant({
     bpm: 108, level: 0.85,
@@ -128,6 +207,7 @@ export const TRACKS = {
   // Day 2, the check-in rush: the working tune hurried, the bass bouncing, a second voice answering the first (five
   // languages at the desk).
   rush: variant({
+    bridge: MEL_B2, key: 2,
     bpm: 114, level: 0.8,
     voices: {
       lead: V('square', 0.11, 0.7, 0.004, 0.1, 0.6, 0.05), echo: V('triangle', 0.06, 0.6, 0.004, 0.1, 0.5, 0.05),
@@ -138,6 +218,7 @@ export const TRACKS = {
   }),
   // Day 3, carbonara night: the working tune at a kitchen pace, a softer echo a fifth up, the bass still bouncing.
   cook: variant({
+    bridge: MEL_B3, key: -2,
     bpm: 104, level: 0.8,
     voices: {
       lead: V('square', 0.1, 0.7, 0.004, 0.1, 0.6, 0.05), echo: V('triangle', 0.06, 0.6, 0.004, 0.1, 0.5, 0.05),
@@ -166,6 +247,7 @@ export const TRACKS = {
   }),
   // Day 7, the festa: the day tune at a party pace, a bright echo an octave up, kick and hat on every beat.
   festa: variant({
+    bridge: MEL_B7, key: 5,
     bpm: 120, level: 0.82,
     voices: {
       lead: V('square', 0.11, 0.7, 0.004, 0.1, 0.6, 0.05), echo: V('triangle', 0.06, 0.6, 0.004, 0.1, 0.5, 0.05),
@@ -204,6 +286,7 @@ export const TRACKS = {
   // Day 5, game night by the sea: the tune unhurried and swaying, the harmony rolling like the swell, a soft echo up an
   // octave like the light on the water
   seaside: variant({
+    bridge: MEL_B5, key: 3,
     bpm: 96, level: 0.75,
     voices: {
       lead: V('triangle', 0.2, 0.9, 0.006, 0.12, 0.6, 0.08), echo: V('sine', 0.06, 0.6, 0.004, 0.15, 0.4, 0.12),
@@ -214,6 +297,7 @@ export const TRACKS = {
   }),
   // Day 6, the night shift: the tune low and on tiptoe in F minor, a quiet pluck and a ticking hat, the camp asleep
   nightShift: variant({
+    bridge: MEL_B6,
     bpm: 88, level: 0.66, inMinor: true,
     voices: {
       lead: V('square', 0.08, 0.5, 0.004, 0.1, 0.4, 0.06), bass: V('triangle', 0.24, 0.6, 0.003, 0.08, 0.5, 0.04),

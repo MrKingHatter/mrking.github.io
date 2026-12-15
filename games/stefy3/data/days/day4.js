@@ -25,7 +25,7 @@ export const DAY4 = {
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'morning',
   // the storm turns the music to the storm track (data/music.js)
-  music: { morning: 'morning', noon: 'day', storm: 'storm' },
+  music: { morning: 'radio', noon: 'radio', storm: 'storm' },
   taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin'],
 
   // Liiv's check-in: pitch 9, sheltered by the pine, lights their heart (any pitch works)
