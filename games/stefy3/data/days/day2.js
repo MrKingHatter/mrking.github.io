@@ -1,6 +1,5 @@
 /** day2.js - day 2 (The beach, outline-d2.md): the godmorgen race, the boulder and the cairn, Joel and Ollie's pitch, Pingu from the gull's nest; the rent (a red hibiscus); the fisherman and Andri optional */
 import { line } from '../line.js';
-import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 2 };
 const STORY = { kind: 'story', needed: true, day: 2 };
@@ -14,8 +13,6 @@ const GUEST = { kind: 'guest', day: 2 };
 const checkin = (id, guest, note, more) => ({ id, area: 'reception', guest, need: 'Talk', clue: 'talk', owner: 'S',
   steps: [{ who: 'S', kind: 'checkin', place: guest, dur: 2, note }], wrong: { M: true }, builds: [], ...more });
 
-// the day's job ids (its overheard pairs are filtered by them)
-const JOBS2 = new Set(['j8', 'j7a', 'j7b', 'j7c', 'j10']);
 
 export const DAY2 = {
   day: 2,
@@ -110,40 +107,36 @@ export const DAY2 = {
   porch: ['po2_m', 'po2_s'],
 
   ambient: [
-    { id: 'amb2_hum', after: 'boulder' },
+    // playtest 4 (voice pass): a quiet camp, at most three moments a day, each earned by a deed of hers
     { id: 'amb2_fav', area: 'oleander', since: 'j8', reply: 'amb2_fav_m' },
-    { id: 'amb2_cyc', since: 'j7c' },
-    { id: 'amb2_emma', area: 'cove' },
+    { id: 'amb2_hum', after: 'beach', reply: 'amb2_hum_m' },
     { id: 'amb2_gull', area: 'beach', since: 'j10' },
-    { id: 'amb2_ollie', since: 'j10', reply: 'amb2_ollie_s' },
-    // the overheard pairs of this day's jobs only (a pair tied to a cut job, or naming a cut thing, is left out)
-    ...OVERHEARD_AMBIENT[2].filter(a => [a.since, a.until].every(j => !j || JOBS2.has(j)) && !['ov2_oleander'].includes(a.id)),
   ],
 
   lines: [
     // the rent: a red hibiscus from beside the nest (outline-d2: lines call it red, the art is red)
-    line('rent2_ask', 'M', 'Rent, boss.', STORY),
+    line('rent2_ask', 'M', 'Rent, bølle. Come see.', STORY),
     line('rent2_give1', 'M', 'For losing the godmorgen race. Again.', STORY),
     // 'firstt': her own spelling, on purpose
     line('rent2_give2', 'S', 'I was the firstt. I am always the firstt.', { ...STORY, tags: ['joke:first'] }),
-    line('rent2_jar', 'S', 'Two. A red one. Like my face when I lose.', STORY),
+    line('rent2_jar', 'S', 'Two. Red, like your face when you lose.', STORY),
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { ...STORY, tags: ['joke:first'] }),
-    line('b2_second', 'M', 'Second. Again. I let you win.', STORY),
-    line('b2_beach', 'joel', 'Ollie wants the beach. A rock blocks it.', STORY),
+    line('b2_second', 'M', 'Second. Again. I let you win. (I did not let her win.)', STORY),
+    line('b2_beach', 'joel', 'Hi! Ollie wants the beach. There\'s a boulder in the way.', STORY),
     line('b2_hammer', 'S', 'Mikkel. Hammer. Boulder.', STORY),
     line('b2_cheer', 'joel', 'The beach! Ollie, look! A beach!', STORY),
     line('b2_checkin', 'S', 'Now a pitch for you two. Welcome!', STORY),
     line('b2_andri', 'andri', '¡Hola! ¿Hay wifi?', { ...STORY, needed: false, tags: ['lang:es'] }),
     line('b2_fisher', 'fisherman', 'Buongiorno! Un posto per pescare?', { ...STORY, needed: false, tags: ['lang:it'] }),
     line('b2_penguin', 'joel', 'Stefy! The seagull took Pingu!', STORY),
-    line('b2_penguin_s', 'S', 'Down on the beach. Its nest. I go.', STORY),
+    line('b2_penguin_s', 'S', 'Nobody steals in my camp. Except me. I go.', STORY),
     // the check-in picture map: what each guest asks, her pitch, their answer
     line('ci_joel', 'joel', 'By the beach path, please. Ollie wants sand.', { ...GUEST, needed: true }),
     line('ci_andri', 'andri', 'Donde llega el wifi, por favor.', { ...GUEST, needed: true, tags: ['lang:es'] }),
     line('ci_fisher', 'fisherman', 'Sugli scogli, vicino al mare.', { ...GUEST, needed: true, tags: ['lang:it'] }),
     line('ci_p7', 'S', 'Pitch 7. By the beach path.', REACT),
     line('ci_p2', 'S', 'Pitch 2. The wifi reaches. Mostly.', REACT),
-    line('ci_rocks', 'S', 'The rocks. At the sea.', REACT),
+    line('ci_rocks', 'S', 'The rocks. Wet feet, happy fish.', REACT),
     line('ci_p4', 'S', 'Pitch 4. Under the pines.', REACT),
     line('ci_p5', 'S', 'Pitch 5. All the sun.', REACT),
     line('ci_joel_best', 'joel', 'The beach path! Perfect.', JOB),
@@ -153,7 +146,7 @@ export const DAY2 = {
     line('ci_fisher_best', 'fisherman', 'Gli scogli! Perfetto.', { ...JOB, tags: ['lang:it'] }),
     line('ci_fisher_ok', 'fisherman', 'Niente mare... Va bene.', { ...JOB, tags: ['lang:it'] }),
     // the jobs' done lines
-    line('j8_done', 'M', 'Rock: zero. Hammer: one. Cairn: free.', REACT),
+    line('j8_done', 'M', 'Boulder: gone. My back: also gone.', REACT),
     line('j10_done', 'joel', 'PINGU! Stefy, you hero. Ollie, look!', REACT),
     line('b2_dusk', 'S', 'Lights on. Day two, done.', STORY),
     line('p2_beach', 'S', 'A beach, and my cairn.', { kind: 'story', ...N }),
@@ -184,20 +177,20 @@ export const DAY2 = {
     line('r2_j10', 'S', 'Pingu is in the gull\'s nest. On the beach sand.', WORK),
     line('r2_j10_held', 'S', 'Pingu goes back to Joel.', WORK),
     // Space on Mikkel: a word on the job nearest to her
-    line('t2_j7a', 'M', 'Guests are yours, boss. My English: fine. My Danish: dangerous.', WORK),
+    line('t2_j7a', 'M', 'Guests are yours. I\'d greet them in Danish. Loudly.', WORK),
     line('t2_j7b', 'M', 'Spanish? I know one word. It\'s "taco".', WORK),
     line('t2_j7c', 'M', 'An Italian guest. Your turf, boss.', WORK),
-    line('t2_j8_1', 'M', 'Hammer by the shed. Boulder by the beach path. Point me.', WORK),
+    line('t2_j8_1', 'M', 'A boulder, a hammer, a tall man. I see where this goes.', WORK),
     line('t2_j8_2', 'M', 'A big rock and a big hammer. My kind of job.', WORK),
-    line('t2_j10', 'M', 'That seagull hates me. Pingu is yours, boss.', WORK),
+    line('t2_j10', 'M', 'That seagull hates me. We had words. Pingu is yours.', WORK),
     line('w2_penguin_s', 'S', 'No, Pingu goes back to Joel.', WORK),
-    line('w2_scare', 'M', 'That gull bites. Pingu is yours, boss.', { kind: 'refusal', day: 2 }),
+    line('w2_scare', 'M', 'That gull bites. I bruise. Pingu is yours, boss.', { kind: 'refusal', day: 2 }),
     // the guests: Space on them (what they say fits how far their own jobs are)
     line('joel_chat_wait', 'joel', 'A pitch, a pitch! Ollie is tired.', { ...GUEST, obj: 'joel', until: 'j7a' }),
-    line('joel_chat', 'joel', 'Sand, waves, Ollie. Life is good.', { ...GUEST, obj: 'joel', since: 'j7a', until: 'j10' }),
+    line('joel_chat', 'joel', 'Ollie has sand now. Ollie is quiet. It\'s a miracle.', { ...GUEST, obj: 'joel', since: 'j7a', until: 'j10' }),
     line('joel_chat2', 'joel', 'Pingu says thank you. In penguin.', { ...GUEST, obj: 'joel', since: 'j10' }),
     line('andri_chat_wait', 'andri', '¿Wifi? ¿Un poquito?', { ...GUEST, obj: 'andri', until: 'j7b', tags: ['lang:es'] }),
-    line('andri_chat', 'andri', 'Sicily is hot. This is nicer.', { ...GUEST, obj: 'andri', since: 'j7b' }),
+    line('andri_chat', 'andri', 'Wifi! Now I can tell Sicily I\'m somewhere nicer.', { ...GUEST, obj: 'andri', since: 'j7b' }),
     line('fisherman_chat_wait', 'fisherman', 'Un posto vicino al mare?', { ...GUEST, obj: 'fisherman', until: 'j7c', tags: ['lang:it'] }),
     line('fisherman_chat', 'fisherman', 'Pesce? Domani. Oggi, sole.', { ...GUEST, obj: 'fisherman', since: 'j7c', tags: ['lang:it'] }),
     line('o_hibiscus_s', 'S', 'A red hibiscus. On the gull\'s rocks. Brave.', { kind: 'object', obj: 'hibiscus', day: 2 }),
@@ -211,7 +204,7 @@ export const DAY2 = {
     line('w_carry_sledgehammer', 'M', 'Heavy. Good. Very good. Stand back.', WORK),
     line('ollie_chat', 'ollie', 'Hi! Joel talks. I nod.', { ...GUEST, obj: 'ollie' }),
     line('ollie_chat2', 'ollie', 'Pingu is our baby. Don\'t tell Joel I said that.', { ...GUEST, obj: 'ollie', since: 'j10' }),
-    line('emma_chat_d2', 'emma', 'Day two. Still waves. Still no alarm.', { ...GUEST, obj: 'emma' }),
+    line('emma_chat_d2', 'emma', 'More guests. Stefy, you\'re a real camp now.', { ...GUEST, obj: 'emma' }),
     line('cyclist_chat_d2', 'cyclist', 'Buongiorno, capo! Tutto bene.', { ...GUEST, obj: 'cyclist', tags: ['lang:it'] }),
     line('o_pitch4_s', 'S', 'Pitch 4. Shade all day. Penguin weather.', { kind: 'object', obj: 'pitch4', day: 2 }),
     line('o_pitch4_m', 'M', 'Pine shade. Pine needles. Pine everything.', { kind: 'object', obj: 'pitch4', day: 2 }),
@@ -228,8 +221,9 @@ export const DAY2 = {
     line('o_lowerPine_s', 'S', 'Pines. Shade for pitch 4.', { kind: 'object', obj: 'lowerPine', day: 2 }),
     line('o_lowerPine_m', 'M', 'Short pines. I like them.', { kind: 'object', obj: 'lowerPine', day: 2, tags: ['joke:height'] }),
     line('amb2_fav', 'S', 'Mikkel, your favourite flower?', { kind: 'ambient', day: 2 }),
-    line('amb2_fav_m', 'M', 'Whatever pays the rent.', { kind: 'ambient', day: 2 }),
-    line('amb2_hum', 'M', 'Bolle, bølle, boble... same word, no?', { kind: 'ambient', day: 2, tags: ['joke:bolle'] }),
+    line('amb2_fav_m', 'M', 'Whichever one I\'m paying you with.', { kind: 'ambient', day: 2 }),
+    line('amb2_hum', 'S', 'Bølle, bolle, boble. Same word, no?', { kind: 'ambient', day: 2, tags: ['joke:bolle'] }),
+  line('amb2_hum_m', 'M', 'Rascal, bun, bubble. Careful which one you call me.', { kind: 'ambient', day: 2, tags: ['joke:bolle'] }),
     line('amb2_cyc', 'cyclist', 'Un altro italiano! Finalmente.', { kind: 'ambient', day: 2, tags: ['lang:it'] }),
     line('amb2_emma', 'emma', 'Mmh. More guests. More noise.', { kind: 'ambient', day: 2 }),
     line('amb2_gull', 'S', 'That seagull. I know where you live now.', { kind: 'ambient', day: 2, area: 'beach' }),

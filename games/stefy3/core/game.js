@@ -5,6 +5,7 @@ import { Jobs } from './jobs.js';
 import { Lines } from './lines.js';
 import { Rng } from './rng.js';
 import { WalkTalk } from './walktalk.js';
+import { FLAVOURED, flavourFor } from '../data/flavour.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
@@ -64,7 +65,9 @@ export class CampGame {
     this.m = createModel(o.data);
     // a footprint made solid under a body (a tent, the stage) steps it out to open ground
     this.m.afterMask = (before) => stepOutOfSolid(this.m, before);
-    this.lines = new Lines(...o.data.lines, this.day.lines, WORK_LINES, GIST_LINES, REFUSALS);
+    // the voice pass's flavour (data/flavour.js) replaces the older pools of each thing and guest it names (playtest 4)
+    const fresh = (l) => !(l.kind === 'object' || l.kind === 'guest') || !FLAVOURED.has((l.obj || '') + ':' + l.who);
+    this.lines = new Lines(...o.data.lines.map(set => set.filter(fresh)), this.day.lines, flavourFor(this.day.day), WORK_LINES, GIST_LINES, REFUSALS);
     this.bub = new Bubbles(this.lines.byId);
     // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
     // with a thing (w_carry_<thing>) after he set it down
@@ -318,6 +321,9 @@ export class CampGame {
   /** The jobs done, and each done step of an open job as '<job>.<step index>' (a line's `until: 'j15.0'`: before the chopping). */
   _doneSteps() {
     const done = new Set(this.m.done);
+    if (this.rent?.paid) done.add('rent');
+    // where she placed each guest, as 'at:<guest>:<pitch>' (a guest's line about their own pitch)
+    for (const [who, z] of Object.entries({ ...(this.prev?.checkins || {}), ...(this.checkins || {}) })) done.add(`at:${who}:${z}`);
     for (const j of this.jobs.list) j.steps.forEach((s, i) => s.done && done.add(j.id + '.' + i));
     return done;
   }
@@ -351,7 +357,7 @@ export class CampGame {
     for (const x of list) {
       if (this._ambientUsed.has(x.id)) continue;
       const fits = (!x.area || x.area === area) && (!x.since || m.done.has(x.since)) && (!x.until || !m.done.has(x.until)) &&
-        (!x.after || this.beats.fired.has(x.after));
+        (!x.after || this.beats.fired.has(x.after)) && (!x.when || !!x.when(this));
       if (fits && !this._ambientFit[x.id]) this._ambientArmed[x.id] = this.t;
       if (!fits) delete this._ambientArmed[x.id];
       this._ambientFit[x.id] = fits;

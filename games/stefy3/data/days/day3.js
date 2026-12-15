@@ -11,8 +11,6 @@ const WORK = { kind: 'work', day: 3 };
 const GUEST = { kind: 'guest', day: 3 };
 const OBJ = (obj) => ({ kind: 'object', obj, day: 3 });
 
-// the day's job ids (its overheard pairs are filtered by them)
-const JOBS3 = new Set(['j12', 'j13', 'j16', 'j7d', 'j7e']);
 
 export const DAY3 = {
   day: 3,
@@ -108,28 +106,28 @@ export const DAY3 = {
   porch: ['po3_m', 'po3_s'],
 
   ambient: [
+    // playtest 4 (voice pass): a quiet camp, at most three moments a day, each earned by a deed of hers
+    ...OVERHEARD_AMBIENT[3],
     { id: 'amb3_cyc', since: 'j13' },
-    { id: 'amb3_emma', area: 'cove' },
-    // the overheard pairs of this day's jobs only (a pair tied to a cut job, or naming a cut thing, is left out)
-    ...OVERHEARD_AMBIENT[3].filter(a => [a.since, a.until].every(j => !j || JOBS3.has(j)) && !['ov3_upper', 'ov3_beach'].includes(a.id)),
+    { id: 'amb3_m', when: (g) => g.rent?.paid },
   ],
 
   lines: [
     // the rent: a sprig of her own basil
-    line('rent3_ask', 'M', 'Rent. Your basil.', STORY),
+    line('rent3_ask', 'M', 'Boss. Rent. You\'ll hate where I got it.', STORY),
     line('rent3_give1', 'S', 'You pay me with MY basil?', STORY),
     line('rent3_give2', 'S', '...Accepted. No cream, or I chase you.', { ...STORY, tags: ['joke:carbonara'] }),
     line('rent3_jar', 'S', 'Three. This one smells good.', STORY),
-    line('b3_pay', 'M', 'Day three, boss. I work for carbonara, remember?', STORY),
+    line('b3_pay', 'M', 'Pay day, boss. I work for carbonara, remember?', STORY),
     line('b3_bar', 'S', 'Bar first. Then you eat.', STORY),
     line('b3_ricky', 'ricky', 'A bar? Finally. Carbonara? With cream?', STORY),
     line('b3_cream', 'S', 'Say cream again.', { ...STORY, tags: ['joke:carbonara'] }),
-    line('b3_cook', 'S', 'Mikkel, the crate. My note says how.', STORY),
+    line('b3_cook', 'S', 'Mikkel, the crate. And nobody reads my note but me.', STORY),
     line('b3_wasp', 'S', 'A wasp. On Ricky\'s dinner. No.', STORY),
     line('b3_dutch', 'dutchWoman', 'Zon! Veel zon! Een plek?', { ...STORY, needed: false, tags: ['lang:nl'] }),
     line('b3_ricky_pitch', 'ricky', 'Now a pitch. Near the kitchen. I smell it from there.', { ...STORY, needed: false }),
     // the jobs' moments
-    line('j12_done', 'S', 'CARBONARA. NO CREAM. Fits. Just.', { ...REACT, tags: ['joke:carbonara'] }),
+    line('j12_done', 'S', 'CARBONARA. NO CREAM. Fits. Like it was always there.', { ...REACT, tags: ['joke:carbonara'] }),
     line('w3_crate', 'M', 'Crate at the stove. Chef, it\'s yours.', WORK),
     line('w3_plate', 'S', 'A plate. Now the pan.', WORK),
     line('w3_served_ricky', 'ricky', 'Hm. It smells right. I will judge.', WORK),
@@ -141,8 +139,8 @@ export const DAY3 = {
     line('j16_done', 'ricky', 'The wasp is gone. Now I judge.', REACT),
     line('j16_ban', 'S', '!ban', { ...REACT, tags: ['joke:ban'] }),
     line('w3_eat_ricky', 'ricky', '...No cream. Correct.', { ...REACT, tags: ['joke:carbonara'] }),
-    line('w3_eat_mikkel', 'M', 'Best pay ever.', REACT),
-    line('b3_dusk', 'S', 'Lights on. Day three, done.', STORY),
+    line('w3_eat_mikkel', 'M', 'Best pay ever. I\'d work here for free. Don\'t tell my boss.', REACT),
+    line('b3_dusk', 'S', 'Lights on. Paid, fed, nobody said cream twice.', STORY),
     line('p3_bar', 'S', 'My bar. Stools and all.', { kind: 'story', ...N }),
     line('p3_menu', 'S', 'The menu. No cream. Ever.', { kind: 'story', ...N }),
     line('gb3_caption', 'S', 'Day 3. Basil.', { kind: 'postcard', ...N }),
@@ -181,17 +179,17 @@ export const DAY3 = {
     line('r3_j7d', 'S', 'Ricky wants a pitch by the bar path.', WORK),
     line('r3_j7e', 'S', 'The Dutch couple want sun for the camper.', WORK),
     // Space on Mikkel
-    line('t3_j12', 'M', 'Stools are heavy. Stools are mine. Menu board: yours.', WORK),
+    line('t3_j12', 'M', 'Stools are heavy. Stools are mine. Words are yours.', WORK),
     line('t3_j13', 'M', 'I carry the crate. The pan is yours. I only eat.', WORK),
-    line('t3_j16', 'M', 'Wasps hate me. Stomp it, boss.', WORK),
+    line('t3_j16', 'M', 'Wasps hate me. It\'s mutual. Stomp it, boss.', WORK),
     line('w_carry_stools', 'M', 'Stools. Four legs each. I counted.', WORK),
     line('w_carry_crate', 'M', 'Guanciale, pecorino, eggs. I did not taste. Much.', WORK),
     // the guests: Space on them
     line('ricky_chat_wait', 'ricky', 'A bar without a menu. Tragic.', { ...GUEST, obj: 'ricky', until: 'j13' }),
     line('ricky_chat', 'ricky', 'Carbonara at night. I approve. Barely.', { ...GUEST, obj: 'ricky', since: 'j13' }),
-    line('dutchWoman_chat', 'dutchWoman', 'Mooi! Very nice camping.', { ...GUEST, obj: 'dutchWoman', tags: ['lang:nl'] }),
+    line('dutchWoman_chat', 'dutchWoman', 'Mooi! And the sun is free. In Holland we pay for sun.', { ...GUEST, obj: 'dutchWoman', tags: ['lang:nl'] }),
     line('dutchMan_chat', 'dutchMan', 'Koffie? No? More for me.', { ...GUEST, obj: 'dutchMan', tags: ['lang:nl'] }),
-    line('emma_chat_d3', 'emma', 'Day three. Louder. Smells like guanciale.', { ...GUEST, obj: 'emma' }),
+    line('emma_chat_d3', 'emma', 'The bar smells like guanciale. I live here now.', { ...GUEST, obj: 'emma' }),
     line('cyclist_chat_d3', 'cyclist', 'Mamma mia, la carbonara! Profumo!', { ...GUEST, obj: 'cyclist', tags: ['lang:it'] }),
     // the day's things (Space and E)
     line('o_stools_s', 'S', 'Two stools. Tall ones. Not for me.', OBJ('stools')),
@@ -203,6 +201,7 @@ export const DAY3 = {
     line('o_basil_s', 'S', 'My basil. It flowered. Look at it.', OBJ('basil')),
     line('o_basil_m', 'M', 'Smells like your kitchen. Hungry now.', OBJ('basil')),
     line('amb3_cyc', 'cyclist', 'Carbonara! Senza panna? Bravo!', { kind: 'ambient', day: 3, tags: ['lang:it'] }),
+  line('amb3_m', 'M', '(Paid in carbonara and paying rent in basil. Who\'s winning here.)', { kind: 'ambient', day: 3 }),
     line('amb3_emma', 'emma', 'Mmh. A bar. More people. More noise.', { kind: 'ambient', day: 3 }),
   ],
 };

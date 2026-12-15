@@ -10,8 +10,6 @@ const WORK = { kind: 'work', day: 4 };
 const GUEST = { kind: 'guest', day: 4 };
 const OBJ = (obj) => ({ kind: 'object', obj, day: 4 });
 
-// the day's job ids (its overheard pairs are filtered by them)
-const JOBS4 = new Set(['j18', 'j19', 'j20', 'j22']);
 
 export const DAY4 = {
   day: 4,
@@ -101,12 +99,10 @@ export const DAY4 = {
   porch: ['po4_m', 'po4_s'],
 
   ambient: [
-    // rain lines wait for the storm
+    // playtest 4 (voice pass): a quiet camp, at most three moments a day, each earned by a deed of hers; rain lines wait for the storm
     { id: 'amb4_bram', since: 'j18', after: 'storm', reply: 'amb4_bram_s' },
-    { id: 'amb4_emma', area: 'cove', after: 'storm' },
-    { id: 'amb4_cyc', after: 'storm' },
-    // the overheard pairs of this day's jobs only (a pair tied to a cut job, or naming a cut thing, is left out)
-    ...OVERHEARD_AMBIENT[4].filter(a => [a.since, a.until].every(j => !j || JOBS4.has(j)) && !['ov4_tea'].includes(a.id)),
+    ...OVERHEARD_AMBIENT[4],
+    { id: 'amb4_m', since: 'j22' },
   ],
 
   lines: [
@@ -117,21 +113,21 @@ export const DAY4 = {
     line('rent4_give3', 'S', 'One flytrap lost to a storm. Not this time.', STORY),
     line('b4_radio', 'M', 'Storm tonight, boss. Big one.', STORY),
     line('b4_radio_m', 'M', 'The radio says so. The radio is never wrong.', STORY),
-    line('b4_radio_s', 'S', 'The radio plays one song. Seven times. Okay.', STORY),
+    line('b4_radio_s', 'S', 'One song and the weather. Both bad.', STORY),
     line('b4_guests', 'liiv', 'Charmie hates thunder. Somewhere sheltered?', STORY),
     line('b4_guests_s', 'S', 'Welcome! Both of you. And the dog.', STORY),
     line('b4_tent', 'S', 'Mikkel, their tent. Up before the sky turns.', STORY),
     line('b4_far', 'liiv', 'Thunder. Far away. Charmie is inside.', STORY),
     line('b4_rain', 'S', 'Here it comes.', STORY),
-    line('b4_inside', 'M', 'Inside things, boss.', STORY),
+    line('b4_inside', 'M', 'Rain! Real rain. (I\'m Danish. I feel at home.)', STORY),
     line('b4_plants', 'S', 'My flytrap! Not again.', STORY),
     line('b4_soft', 'liiv', 'Charmie shakes. Has she got something soft?', { ...STORY, needed: false }),
-    line('b4_crash', 'S', 'The pine! A branch. On my path.', REACT),
+    line('b4_crash', 'S', 'The pine! It dropped a branch. Rude pine.', REACT),
     line('b4_crash_tent', 'S', 'The pine! A branch. Right by a tent!', REACT),
     // the jobs' done lines
     line('j19_done', 'M', 'Four pegs. It holds. Charmie, in you go.', REACT),
     line('j22_done', 'S', 'Not this time.', REACT),
-    line('w4_power', 'M', 'And the power. I have a candle.', REACT),
+    line('w4_power', 'M', 'And the power\'s gone. I have one candle and no plan.', REACT),
     line('j20_done', 'liiv', 'She curled up on it. Thank you, Stefy.', REACT),
     line('w4_peg', 'S', 'Peg.', WORK),
     line('w4_needhold', 'S', 'Mikkel, hold it. Then I peg.', WORK),
@@ -139,12 +135,12 @@ export const DAY4 = {
     line('w4_noreach', 'M', 'I can\'t get round to that tent, boss.', WORK),
     line('w4_letgo', 'M', 'I let go. Peg it later, boss.', WORK),
     line('w4_handsfull', 'S', 'Hands full.', WORK),
-    line('b4_dusk', 'S', 'No power, no lights. A look round, then the porch.', STORY),
+    line('b4_dusk', 'S', 'No power, no lights. My camp by candle. Wet. Cute.', STORY),
     line('p4_tent', 'S', 'Liiv\'s tent. Four pegs. It held.', { kind: 'story', ...N }),
     line('p4_plants', 'S', 'My flytrap and my rose. Dry.', { kind: 'story', ...N }),
     line('gb4_caption', 'S', 'Day 4. The storm. A rose.', { kind: 'postcard', ...N }),
     line('gb4_flowers', 'S', 'A rose for Stefy', { kind: 'postcard', day: 4 }),
-    line('b4_porch', 'M', 'No power. I lit a candle on the porch, boss.', STORY),
+    line('b4_porch', 'M', 'No power. I lit a candle on the porch, solstråle.', STORY),
     line('po4_m', 'M', 'Godnat, solstråle.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po4_s', 'S', 'Is raining, silly.', { kind: 'porch', ...N, tags: ['mean', 'us'] }),
     // the check-in: Liiv's wish, the pitches, the answers
@@ -171,18 +167,18 @@ export const DAY4 = {
     line('r4_j22_held', 'S', 'My plants go on the shelf inside.', WORK),
     // Space on Mikkel
     line('t4_j18', 'M', 'Guests are yours. Small dogs too. I stay back.', WORK),
-    line('t4_j19', 'M', 'E on the tent: I hold it. Then Space: you peg it.', WORK),
+    line('t4_j19', 'M', 'I hold, you peg. Like IKEA, but wet.', WORK),
     line('t4_j22', 'M', 'Your plants, your hands. The flytrap bites me.', WORK),
     // carrying words
-    line('w_carry_tentBag', 'M', 'A tent. In a bag. For now.', WORK),
+    line('w_carry_tentBag', 'M', 'A tent in a bag. A heavy burrito.', WORK),
     line('w_carry_pillow', 'M', 'A pillow. Soft. I want one too.', WORK),
     line('w_carry_flytrap', 'M', 'It is looking at me. Hungry.', WORK),
     // the guests: Space on them
     line('liiv_chat_wait', 'liiv', 'Charmie wants a pitch. And a nap.', { ...GUEST, obj: 'liiv', until: 'j18' }),
-    line('liiv_chat', 'liiv', 'Nice camp. Windy, though.', { ...GUEST, obj: 'liiv', since: 'j18' }),
+    line('liiv_chat', 'liiv', 'Chat would love this weather. Charmie would not.', { ...GUEST, obj: 'liiv', since: 'j19' }),
     line('brambuska_chat', 'brambuska', 'Hi. The wifi is down. I am fine.', { ...GUEST, obj: 'brambuska' }),
-    line('charmie_chat', 'charmie', 'Wuff.', { ...GUEST, obj: 'charmie', until: 'j20' }),
-    line('charmie_thanks', 'charmie', 'Wuff. Soft pillow. Good.', { ...GUEST, obj: 'charmie', since: 'j20' }),
+    line('charmie_chat', 'charmie', '*Charmie shakes. Charmie is being very brave about it.*', { ...GUEST, obj: 'charmie', until: 'j20' }),
+    line('charmie_thanks', 'charmie', '*Charmie turns three times on the pillow. Sold.*', { ...GUEST, obj: 'charmie', since: 'j20' }),
     line('emma_chat_d4_am', 'emma', 'Windy night. My tent held. Mostly.', { ...GUEST, obj: 'emma', until: 'j19' }),
     line('emma_chat_d4', 'emma', 'He pegged it on day one. It holds.', { ...GUEST, obj: 'emma', since: 'j19' }),
     line('cyclist_chat_d4', 'cyclist', 'Che vento! La mia bici vola.', { ...GUEST, obj: 'cyclist', tags: ['lang:it'] }),
@@ -206,6 +202,7 @@ export const DAY4 = {
     line('o_stormTentA_m', 'M', 'Good tent. I hold it like a pro.', OBJ('stormTentA')),
     line('amb4_bram', 'brambuska', 'No signal. No stream. Just rain.', { kind: 'ambient', day: 4 }),
     line('amb4_bram_s', 'S', 'Rain is a stream too. Listen.', { kind: 'ambient', day: 4 }),
+  line('amb4_m', 'M', '(She saved the flytrap. She didn\'t even look at me. Fair.)', { kind: 'ambient', day: 4 }),
     line('amb4_emma', 'emma', 'Rain on the sea. Shh. Sleepy time.', { kind: 'ambient', day: 4 }),
     line('amb4_cyc', 'cyclist', 'La bici è bagnata. Io anche.', { kind: 'ambient', day: 4, tags: ['lang:it'] }),
   ],

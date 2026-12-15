@@ -8,6 +8,8 @@ const JOB = { kind: 'job', needed: true, day: 6 };
 const REACT = { kind: 'job', day: 6 };
 const WORK = { kind: 'work', day: 6 };
 const OBJ = (obj) => ({ kind: 'object', obj, day: 6 });
+// one look line per tuft, in the order she finds them
+const FLUFF_S = ['Duckie\'s fluff. I\'ll stitch you back, Duckie.', 'More Duckie. I made you. I can fix you.', 'Last tuft. Tom, you owe me wool.'];
 
 export const DAY6 = {
   day: 6,
@@ -79,33 +81,32 @@ export const DAY6 = {
   porch: ['po6_m', 'po6_s'],
 
   ambient: [
+    // playtest 4 (voice pass): a quiet camp, at most three moments a day, each earned by a deed of hers
     { id: 'amb6_emma', area: 'cove', after: 'torch' },
-    { id: 'amb6_fisher', area: 'beach', after: 'torch' },
-    { id: 'amb6_pingu', area: 'lower', after: 'torch' },
-    { id: 'amb6_arm', since: 'j34' },
     ...OVERHEARD_AMBIENT[6],
+    { id: 'amb6_arm', since: 'j34' },
   ],
 
   lines: [
     // Duckie goes; the asks
     line('b6_took', 'M', 'Boss. Tom took Duckie.', STORY),
     line('b6_mine', 'S', 'Nobody steals from my staff. Only me.', STORY),
-    line('b6_torch_m', 'M', 'Torch is on its stand. E. I light, you look.', STORY),
+    line('b6_torch_m', 'M', 'My torch. I light, you look. Like always.', STORY),
     line('b6_light', 'S', 'I only see where it shines. Fluff!', STORY),
     line('b6_hiss', 'S', 'Tom. On Duckie. Under my moonflower.', STORY),
     line('b6_fair', 'M', 'He hisses at me. Fair.', STORY),
     line('b6_bed', 'S', 'He needs his own bed.', STORY),
     // the jobs' ends
     line('j30_done', 'M', 'Torch on. Where you go, I shine.', REACT),
-    line('j34_f1', 'S', 'A tuft of Duckie. He went this way.', REACT),
-    line('j34_f2', 'S', 'More fluff. Towards the bar.', REACT),
+    line('j34_f1', 'S', 'A tuft of Duckie. Tom, you bølle.', REACT),
+    line('j34_f2', 'S', 'More fluff. Duckie is going bald.', REACT),
     line('j34_f3', 'S', 'The last tuft. Shh.', REACT),
     line('j34_done', 'S', 'Found you, thief.', REACT),
     line('jb_tom', 'S', 'Tom. Your bed. Come.', REACT),
     line('jb_done', 'M', 'Duckie is home. Crown still crooked.', JOB),
     line('w6_basket_down', 'S', 'His own bed. Now to fetch him.', WORK),
     // the rent: the moonflower, and Duckie, her first order
-    line('rent6_ask', 'M', 'Boss. Rent. It opened tonight.', STORY),
+    line('rent6_ask', 'M', 'Filur. Rent. It opened tonight.', STORY),
     line('rent6_give1', 'M', 'Duckie was your first order.', STORY),
     line('rent6_give2', 'S', 'My first customer. Crooked crown. You paid. Is still weird.', STORY),
     line('rent6_give3', 'M', 'Best money I ever spent.', STORY),
@@ -139,16 +140,16 @@ export const DAY6 = {
     line('r6_basket', 'S', 'Tom needs his own bed. Then Duckie is free.', WORK),
     line('r6_basket_held', 'S', 'His basket goes by the desk.', WORK),
     // Space on Mikkel
-    line('t6_j30', 'M', 'The torch is mine. E, and I carry it.', WORK),
+    line('t6_j30', 'M', 'The torch is mine. Tall man, tall light.', WORK),
     line('t6_j34', 'M', 'The fluff is yours, boss. I just shine.', WORK),
     line('t6_basket', 'M', 'A basket. Cats love a basket. Trust me.', WORK),
     // the day's things and places (Space and E)
     line('o6_torchStand_s', 'S', 'His torch. On a stand. Very Mikkel.', OBJ('torchStand')),
-    line('o6_torchStand_m', 'M', 'My torch. I will carry it.', OBJ('torchStand')),
-    ...[1, 2, 3].flatMap(n => [line(`o6_fluff${n}_s`, 'S', 'Duckie\'s fluff. Poor Duckie.', OBJ('fluff' + n)),
+    line('o6_torchStand_m', 'M', 'My torch. Danish winters trained me for this.', OBJ('torchStand')),
+    ...[1, 2, 3].flatMap(n => [line(`o6_fluff${n}_s`, 'S', FLUFF_S[n - 1], OBJ('fluff' + n)),
       line(`o6_fluff${n}_m`, 'M', 'A trail. I hold the light.', OBJ('fluff' + n))]),
     line('o6_tomBasket_s', 'S', 'An empty basket. Nobody sleeps in it. Yet.', OBJ('tomBasket')),
-    line('o6_tomBasket_m', 'M', 'A basket. Your hands, boss.', OBJ('tomBasket')),
+    line('o6_tomBasket_m', 'M', 'A basket. Tom will hate it. Then love it. Cats.', OBJ('tomBasket')),
     line('o6_duckieLoose_s', 'S', 'Duckie! Warm. And a bit chewed.', OBJ('duckieLoose')),
     line('o6_duckieLoose_m', 'M', 'Tom guards it. Your hands, not mine.', OBJ('duckieLoose')),
     line('o6_moonflower_s', 'S', 'My moonflower. Only opens at night.', OBJ('moonflower')),
@@ -156,9 +157,9 @@ export const DAY6 = {
     line('o6_bin_s', 'S', 'The bins corner. Tom\'s secret office.', OBJ('bin')),
     line('o6_bin_m', 'M', 'Bins. Smells like a cat\'s bedroom.', OBJ('bin')),
     // the torch walk past the guests: one night line each at their spot
-    line('amb6_emma', 'emma', 'Your torch is bobbing. Like a lighthouse.', { kind: 'ambient', day: 6 }),
+    line('amb6_emma', 'emma', 'Mikkel with a torch. A lighthouse with legs.', { kind: 'ambient', day: 6 }),
     line('amb6_fisher', 'fisherman', 'Night fishing. Shh. They bite now.', { kind: 'ambient', day: 6 }),
     line('amb6_pingu', 'joel', 'Ollie says Pingu is scared of the dark. Ollie is.', { kind: 'ambient', day: 6 }),
-    line('amb6_arm', 'M', 'I held the torch all night. My arm is a statue.', { kind: 'ambient', day: 6 }),
+    line('amb6_arm', 'M', 'My torch arm fell asleep. Lucky arm.', { kind: 'ambient', day: 6 }),
   ],
 };

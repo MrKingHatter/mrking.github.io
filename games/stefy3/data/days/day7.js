@@ -19,13 +19,13 @@ export const GUEST_RECALLS = [
   ['joel', 'Pingu is home. The seagull can look, not touch.'],
   ['ollie', 'Pingu still smells of seagull. Worth it.'],
   ['fisherman', 'The rock is gone, the fish are here.', { rocks: 'Best spot, by the sea.' }],
-  ['andri', 'Good camp.', { fits: 'Good camp. Good wifi.', bench: 'The bench is comfy.' }],
+  ['andri', 'Good camp. Muy bien, jefa.', { fits: 'Good camp. Good wifi.', bench: 'The bench is comfy.' }],
   ['ricky', 'No cream. I read the board. Every day.'],
   ['dutchWoman', 'Zon! Every day zon.'],
   ['dutchMan', 'The camper never moved. Perfect.'],
   ['liiv', 'The storm night. Our tent held.'],
   ['brambuska', 'Game night was free. Best price.'],
-  ['charmie', 'Wuff! (A happy little spin.)'],
+  ['charmie', '*A happy little spin. Then another. Then risotto.*'],
   ['frenchGuest', 'The pier at night. Magnifique.'],
   ['ju', 'Game night again next summer? Same pier.'],
   ['tom', '*purrs in his basket, Duckie-free*'],
@@ -37,10 +37,10 @@ export const INVITE_YES = [
   ['cyclist', 'Then I stay one more night. Again.'],
   ['joel', 'Festa! Pingu comes too. Ollie, shoes.'],
   ['fisherman', 'I bring fish. Fresh this morning.'],
-  ['andri', 'Festa? Claro. I\'m in.'],
+  ['andri', 'Festa? Claro. I bring the Spanish. You bring the food.'],
   ['ricky', 'I come. I\'ll tell you how to stir. Kidding.'],
   ['dutchWoman', 'Festa! Dank je wel. We come, both.'],
-  ['liiv', 'We come! Charmie too. She loves people.'],
+  ['liiv', 'We come! Charmie too. She loves people. And risotto.'],
   ['frenchGuest', 'Une fête? Oui, bien sûr!'],
   ['ju', 'Festa? I bring the playlist.'],
   ['tom', '*one eye opens. A yes, probably.*'],
@@ -52,7 +52,7 @@ const MARKS = [
   ['jar', 'My rent jar. The week, in flowers.', 'A flower a day. I\'m a good tenant.'],
   ['fmnPot', 'His little pot. It\'s blue now!', 'Seven days. It listened. Don\'t touch.'],
   ['pier', 'The pier. His hammer, my lanterns.', 'It only wobbles a little. Character.'],
-  ['lanterns', 'The lanterns from game night. Lit tonight.', 'Three lanterns. I carried every one.'],
+  ['lanterns', 'The lanterns from game night. Lit tonight.', 'Three lanterns. I lit every one.'],
   ['tomBasket', 'Tom\'s basket. Tom, and no Duckie in it.', 'He hissed at me. Fair.'],
   ['stage', 'Our stage. From the storm\'s wood.', 'Every plank, mine. Every bulb, mine.'],
 ];
@@ -138,7 +138,8 @@ export const DAY7 = {
   porch: ['po7_jar', 'po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_6', 'po7_7', 'po7_tulip', 'po7_m', 'po7_end'],
 
   ambient: [
-    { id: 'amb7_music', since: 'j36' },
+    // playtest 4 (voice pass): a quiet camp; Ju's playlist once she said she brings it (her invite)
+    { id: 'amb7_music', when: (g) => !!g.features.find(f => f.id === 'invites')?.asked.has('ju') },
     ...OVERHEARD_AMBIENT[7],
   ],
 
@@ -155,11 +156,11 @@ export const DAY7 = {
     line('rent7_give1', 'S', 'As if I could.', STORY),
     line('rent7_jar', 'S', 'Seven. The jar is full.', STORY),
     // the jobs' lines
-    line('j36_p', 'M', 'Half a stage. Again, the woodpile.', REACT),
-    line('j36_p2', 'M', 'Deck done. Now the lights.', REACT),
+    line('j36_p', 'M', 'Half a stage. Half a back.', REACT),
+    line('j36_p2', 'M', 'Deck done. Now the lights. The fun part.', REACT),
     line('j36_done', 'S', 'A stage. With lights. Off until tonight.', REACT),
     line('j37_crate', 'M', 'Crate in the pantry. Rice, stock, all of it.', REACT),
-    line('j37_pot', 'M', 'The pot is mine to carry. E, E.', REACT),
+    line('j37_pot', 'M', 'The pot is mine to carry. You\'d taste it on the way.', REACT),
     line('j37_done', 'S', 'Risotto on the table. Nobody touches it yet.', REACT),
     line('j38_done', 'S', 'Everyone is coming. Everyone!', REACT),
     line('inv7_ask', 'S', 'Festa tonight! At the stage.', INVITE),
@@ -202,7 +203,7 @@ export const DAY7 = {
     line('r7_j37', 'S', 'My risotto. For everyone.', WORK),
     line('r7_j38', 'S', 'Invite everyone. Every guest.', WORK),
     // Space on Mikkel
-    line('t7_j36', 'M', 'Planks twice, then the lights. My job.', WORK),
+    line('t7_j36', 'M', 'Stage and lights. Tall work. Finally, my size.', WORK),
     line('t7_j37', 'M', 'I carry the crate and the pot. You cook. I don\'t touch.', WORK),
     line('t7_j38', 'M', 'The invites are yours. I\'d forget someone.', WORK),
     // the day's things and places
@@ -220,7 +221,7 @@ export const DAY7 = {
     line('o7_pantry_m', 'M', 'Day three emptied it. Today we fill it.', OBJ('pantry')),
     line('o7_plankA_s', 'S', 'Storm wood. Now stage wood.', OBJ('plankA')),
     line('o7_plankA_m', 'M', 'Planks from the woodpile. Mine.', OBJ('plankA')),
-    line('o7_plankB_s', 'S', 'Storm wood. Now stage wood.', OBJ('plankB')),
+    line('o7_plankB_s', 'S', 'More storm wood. My stage eats planks.', OBJ('plankB')),
     line('o7_plankB_m', 'M', 'The last planks. Mine.', OBJ('plankB')),
     ...MARKS.flatMap(([obj, s, m]) => [line(`o7_${obj}_s`, 'S', s, OBJ(obj)), line(`o7_${obj}_m`, 'M', m, OBJ(obj))]),
     // the festa recalls: one per guest, and their variants
