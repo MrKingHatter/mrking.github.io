@@ -164,7 +164,8 @@ function festaFeature() {
         if (seat) seats.push(seat);
       }
       const tc = table && { x: table.x + table.w / 2, y: table.y + table.h / 2 };
-      for (const p of tc ? who.sort((a, b) => Math.hypot(a.x - tc.x, a.y - tc.y) - Math.hypot(b.x - tc.x, b.y - tc.y)) : []) {
+      // the farthest choose first and take the seats on their way in, so who sits early sits deeper and nobody walks through a seated guest (p4 B0)
+      for (const p of tc ? who.sort((a, b) => Math.hypot(b.x - tc.x, b.y - tc.y) - Math.hypot(a.x - tc.x, a.y - tc.y)) : []) {
         if (!seats.length) break;
         const i = seats.reduce((bi, s, k) => (Math.hypot(s.x - p.x, s.y - p.y) < Math.hypot(seats[bi].x - p.x, seats[bi].y - p.y) ? k : bi), 0);
         const [seat] = seats.splice(i, 1);

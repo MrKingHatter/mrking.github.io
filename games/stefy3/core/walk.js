@@ -117,6 +117,8 @@ const BODY_PAD = 6;
 const AVOID_REPLAN_S = 0.3;
 const BODY_WAIT_S = 1;
 const ROOM_WAIT_S = 2.5;
+// one walking ahead the same way is trailed, not walked through, this long (playtest 4 B0: the festa invites' crowd)
+const FLOW_WAIT_S = 6;
 
 export const inBody = (p, x, y) => ((x - p.x) / BODY_RX) ** 2 + ((y - p.y) / BODY_RY) ** 2 < 1;
 
@@ -256,7 +258,8 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
     const spot = asideSpot(m, into, a, { x: (goal.x - x0) / l, y: (goal.y - y0) / l });
     if (spot) into.goal = spot;
   }
-  if (into && (into._holding || a.bodyWait <= BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0))) {
+  const flowing = !!into && !!(into.goal || into.path?.length) && (into.fx * (a.x - x0) + into.fy * (a.y - y0)) > 0;
+  if (into && (into._holding || a.bodyWait <= (flowing ? FLOW_WAIT_S : BODY_WAIT_S + (standing ? ROOM_WAIT_S : 0)))) {
     a.x = x0;
     a.y = y0;
     a.path = null;
