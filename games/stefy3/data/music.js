@@ -192,6 +192,15 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true, lift: -12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
   }),
+  // the siesta's dream: a music box an octave up with its own echo, over a soft floor
+  dream: variant({
+    bpm: 84, order: ['A'], level: 0.93,
+    voices: {
+      lead: V('sine', 0.18, 0.5, 0.003, 0.2, 0.2, 0.3), echo: V('sine', 0.07, 0.5, 0.003, 0.2, 0.2, 0.3),
+      bass: V('triangle', 0.2, 7.6, 0.05, 0.6, 0.5, 0.4), harm: V('sine', 0.06, 1.6, 0.02, 0.2, 0.5, 0.2),
+    },
+    parts: { lead: { melody: true, lift: 12 }, echo: { echo: 3, lift: 12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
+  }),
   // Day 5, game night by the sea: the tune unhurried and swaying, the harmony rolling like the swell, a soft echo up an
   // octave like the light on the water
   seaside: variant({

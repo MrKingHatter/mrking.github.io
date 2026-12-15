@@ -7,6 +7,7 @@ import { Rng } from './rng.js';
 import { WalkTalk } from './walktalk.js';
 import { FLAVOURED, flavourFor, LEAD_LINES } from '../data/flavour.js';
 import { leadFeature } from './lead.js';
+import { siestaFeature } from './siesta.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
@@ -153,7 +154,7 @@ export class CampGame {
     this.beats = new Beats(this.day);
     this.dusk = new Dusk(this.day);
     // every day: she may lead a placed guest to another pitch (core/lead.js)
-    this.features = [leadFeature(), ...(o.features || [])];
+    this.features = [leadFeature(), siestaFeature(), ...(o.features || [])];
     this.touched = new Set();
     this.time = this.day.startTime || 'noon';
     this.timeFrom = null;
@@ -677,6 +678,8 @@ export class CampGame {
   /** One frame of input (pressed flags) and movement axes. */
   input(inp) {
     if (this.finished) return;
+    // the siesta waits for no key at all (core/siesta.js)
+    if (Object.values(inp).some(Boolean)) this.lastKeyAt = this.t;
     const acted = inp.space || inp.e || inp.q;
     if (acted) this.bub.acted();
     if (inp.m) this.onMute?.();
@@ -753,9 +756,16 @@ export class CampGame {
   // --- the frame ---
 
   update(dt, axes) {
+    if (axes && (axes.dx || axes.dy)) this.lastKeyAt = this.t;
     // the pause menu stops the day: no clock, no dialogue timers, no walking behind the panel
     if (this.modal?.kind === 'pause') {
       this.dt = 0;
+      return;
+    }
+    // the siesta stops the day as the pause does; only its own clock runs (core/siesta.js: the dream ends by itself)
+    if (this.modal?.kind === 'nap') {
+      this.dt = 0;
+      this.nap?.update(this, dt);
       return;
     }
     this.dt = dt;

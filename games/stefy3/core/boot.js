@@ -5,6 +5,7 @@ import { Volume } from './volume.js';
 import { TitleScene } from '../scenes/title.js';
 import { CampScene } from '../scenes/camp.js';
 import { CreditsScene } from '../scenes/credits.js';
+import { NapScene } from '../scenes/nap.js';
 import * as MAP from '../data/map.js';
 import { OBJECTS, PEOPLE } from '../data/objects.js';
 import { ZONES, ZONES_D2, ZONES_D4, ZONES_D5 } from '../data/zones.js';
@@ -142,6 +143,7 @@ export function bootCamp(o) {
   scenes.register(new CampScene({ name: 'camp', data: (p) => campData(dayOf(p)), storage: o.storage, makeCanvas, sfx: SFX, onGame }));
   scenes.register(new CampScene({ name: 'yard', data: YARD, storage: null, makeCanvas, sfx: SFX, onGame, features: yardFeatures }));
   scenes.register(new CreditsScene());
+  scenes.register(new NapScene());
   scenes.switchTo(o.startScene || 'title', o.startParams || {});
   return { world, scenes, offscreen };
 }
