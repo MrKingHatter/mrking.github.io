@@ -166,7 +166,7 @@ export function stepOutOfSolid(m, before) {
 }
 
 /** The walk mask with the cells under the others' bodies blocked, so the planned route goes round them (never the walker's own cell: a route starts there). */
-function maskAround(m, list, self, pad = BODY_PAD) {
+export function maskAround(m, list, self, pad = BODY_PAD) {
   const c = new WalkMask(m.mask.w, m.mask.h);
   c.cells = m.mask.cells.slice();
   const rx = BODY_RX + pad;

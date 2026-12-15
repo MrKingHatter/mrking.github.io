@@ -7,7 +7,8 @@ import { rebuildMask, parkFree } from './model.js';
 import { parkWeek } from './pitches.js';
 import { keepStormTents } from './day4.js';
 import { benchByStage } from './day6.js';
-import { nearestWalkable } from './nav.js';
+import { nearestWalkable, findPath } from './nav.js';
+import { maskAround } from './walk.js';
 import { spriteCanvas } from '../gfx/art.js';
 import { makeJar, makeHeldFlower } from '../gfx/art/places/rent.js';
 import { makeTulip } from '../gfx/art/places/day7.js';
@@ -170,11 +171,39 @@ function festaFeature() {
         if (seat) seats.push(seat);
       }
       const tc = table && { x: table.x + table.w / 2, y: table.y + table.h / 2 };
-      // the farthest choose first and take the seats on their way in, so who sits early sits deeper and nobody walks through a seated guest (p4 B0)
-      for (const p of tc ? who.sort((a, b) => Math.hypot(b.x - tc.x, b.y - tc.y) - Math.hypot(a.x - tc.x, a.y - tc.y)) : []) {
+      // who arrives first (the shortest walk, not the straight line: a guest round the stage walks far) sits first, at the
+      // seat they reach soonest round the seats already given (and whoever else stands there), the deeper the better; so a
+      // later guest's seat is never behind a seated one and nobody walks through them (p5 gate: Ollie's way round put his
+      // seat behind Ricky's, Ju's behind Charmie's)
+      const others = [...m.people.values()].filter(p => p.visible && !who.includes(p));
+      const depth = (s) => Math.hypot(s.x - tc.x, s.y - tc.y);
+      const walkLen = (mask, p, to) => {
+        const path = findPath(mask, p, to);
+        if (!path) return Infinity;
+        let d = 0;
+        let at = p;
+        for (const wp of path) {
+          d += Math.hypot(wp.x - at.x, wp.y - at.y);
+          at = wp;
+        }
+        return d;
+      };
+      const order = tc && seats.length ? who.map(p => [p, walkLen(m.mask, p, seats[0])]).sort((a, b) => a[1] - b[1]).map(([p]) => p) : [];
+      const given = [];
+      for (const p of order) {
         if (!seats.length) break;
-        const i = seats.reduce((bi, s, k) => (Math.hypot(s.x - p.x, s.y - p.y) < Math.hypot(seats[bi].x - p.x, seats[bi].y - p.y) ? k : bi), 0);
+        const mask = maskAround(m, [...others, ...given], p, 0);
+        let i = 0;
+        let best = Infinity;
+        seats.forEach((s, k) => {
+          const score = walkLen(mask, p, s) + depth(s);
+          if (score < best) {
+            best = score;
+            i = k;
+          }
+        });
         const [seat] = seats.splice(i, 1);
+        given.push(seat);
         // at the table each takes their own seat (who came with someone no longer stands at their side: an overlap there)
         p.follows = null;
         p.goal = { x: seat.x, y: seat.y };
