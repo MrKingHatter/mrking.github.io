@@ -75,7 +75,8 @@ export const DAY2_ADDS = {
     { rect: [1, 30, 29, 6], kind: 'sand' },
     // reception's sand reaches the main path: the lights pole stands on its edge and the way round the word board's
     // left leg is open; the lawn strip between was a dead-end nook (blind d2-2 and d2-3: stuck behind the board and the pole)
-    { rect: [32, 7, 2, 4], kind: 'path' },
+    // (drawn as the lawn it was on day 1, so the bush round the pole stays: playtest 4, 2.1)
+    { rect: [32, 7, 2, 4], kind: 'grass' },
   ],
   // where an edge of the walkable ground looks open but is not (grass that reads as lawn): only here does pushing into it
   // say "no way through" (blind d2-2: the chip on every hedge, sea and rock edge was noise)

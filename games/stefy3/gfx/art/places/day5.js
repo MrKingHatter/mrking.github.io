@@ -2,6 +2,7 @@
 import { P, spr } from './kit.js';
 import { makePier, makeCliffSteps, makeLookout, makeBramble, makeRocks } from './areas.js';
 import { makeBranch } from './day4.js';
+import { head, rentIndex } from './rent.js';
 
 /** How many lanterns hang on the posts (0-3): the lantern job's steps done (core/day5.js keeps the same count). */
 const lanternsHung = (g) => {
@@ -93,6 +94,18 @@ export function makeLanternRow(n, lit) {
  * cross round a gold eye, the moonflower closed (a bud) or open and pale.
  */
 export function makeFlowerTuft(kind) {
+  // the rent's flowers in the world: the same heads as the jar's (playtest 4, 2.9), over a leafy tuft
+  const rent = { cyclamen: 'cyclamen', hibiscus: 'hibiscus', open: 'moonflower' }[kind];
+  if (rent) {
+    const t = spr(10, 10);
+    t.rect(2, 7, 6, 3, P.G2);
+    t.set(1, 8, P.G1);
+    t.set(8, 8, P.G1);
+    t.rect(4, 6, 1, 2, P.G3);
+    head(t, rentIndex(rent), 1, 0);
+    t.outline();
+    return t;
+  }
   const s = spr(6, 6);
   s.rect(1, 4, 4, 2, P.G2);
   s.set(2, 3, P.G3);

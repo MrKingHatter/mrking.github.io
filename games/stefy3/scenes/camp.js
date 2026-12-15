@@ -19,6 +19,8 @@ import { END_FADE_S } from '../core/daytime.js';
 import { darkNow } from '../core/day6.js';
 
 const T = 16;
+// the strip past the map's south edge mirrors this many rows of it (the open sea or sand, never a prop standing near the edge)
+const EDGE_ROWS = 12;
 // the open guest book's frame (_modal): y 14, 132 high
 const BOOK_Y = 14;
 const BOOK_H = 132;
@@ -413,7 +415,11 @@ export class CampScene extends Scene {
     // the camera looks past the map's south edge by the box's slot (core/linebox.js): that strip mirrors the ground above it
     // instead of showing the frame's black
     const past = cy + 180 - g.m.h;
-    for (let i = 0; i < past; i++) ctx.drawImage(this._layer.canvas, cx, g.m.h - 1 - i, 320, 1, 0, 180 - past + i, 320, 1);
+    // (back and forth over the last EDGE_ROWS rows only: a deeper mirror showed day 7's pier again below its end, playtest 4 5.8)
+    for (let i = 0; i < past; i++) {
+      const k = i % (2 * EDGE_ROWS);
+      ctx.drawImage(this._layer.canvas, cx, g.m.h - 1 - (k < EDGE_ROWS ? k : 2 * EDGE_ROWS - 1 - k), 320, 1, 0, 180 - past + i, 320, 1);
+    }
     this._fadeA = this._fading ? g.fadeLevel() : 0;
     if (this._fadeA > 0) {
       ctx.globalAlpha = this._fadeA;

@@ -20,7 +20,7 @@ export const OBJECTS = [
   { id: 'guestbook', name: 'the guest book', tag: 'place', area: 'reception', at: [44.5, 5], size: [10, 6], foot: 0 },
   // the rent: the jar on the counter (core/rent.js), the flower she holds on the way to it, his forget-me-not pot by the
   // porch bench ("Don't touch. Day seven.")
-  { id: 'jar', name: 'the rent jar', tag: 'place', area: 'reception', at: [40.7, 4.7], size: [14, 12], foot: 0 },
+  { id: 'jar', name: 'the rent jar', tag: 'place', area: 'reception', at: [40.5, 4.45], size: [20, 16], foot: 0 },
   { id: 'rentFlower', name: 'the rent flower', tag: 'thing', area: 'reception', at: [40.7, 6], size: [7, 11], from: 'rent', carry: false },
   { id: 'fmnPot', name: 'his little pot', tag: 'place', area: 'reception', at: [45.5, 8.6], size: [10, 10], foot: 0, from: 'pot' },
   { id: 'porch', name: 'the porch bench', tag: 'place', area: 'reception', at: [43.6, 8.6], size: [28, 10], foot: 6 },
