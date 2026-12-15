@@ -259,13 +259,18 @@ function day2Feature() {
         const p = m.people.get('fisherman');
         const at = p?.visible && !p.goal && !p.next && pitchSpot(g, 'fisherRocks');
         if (at && Math.hypot(p.x - at.x, p.y - at.y) < 24) {
+          // cast to his left, away from his tent, the line down into the sea below the rocks (playtest 6, F5: it fell in his tent)
           out.push({ y: p.y + 0.001, draw: () => {
-            const x = Math.round(tx(p.x + 4));
+            const x = Math.round(tx(p.x - 4));
             const y = Math.round(ty(p.y - 14));
             ctx.fillStyle = '#6a4a2a';
-            for (let i = 0; i < 12; i++) ctx.fillRect(x + i, y - Math.floor(i / 2), 1, 1);
+            for (let i = 0; i < 12; i++) ctx.fillRect(x - i, y - Math.floor(i / 2), 1, 1);
             ctx.fillStyle = '#d0d0d0';
-            ctx.fillRect(x + 12, y - 5, 1, 14);
+            ctx.fillRect(x - 12, y - 5, 1, 45);
+            ctx.fillStyle = '#e04030';
+            ctx.fillRect(x - 13, y + 39, 3, 1);
+            ctx.fillStyle = '#f4f0e8';
+            ctx.fillRect(x - 12, y + 38, 1, 1);
           } });
         }
       }

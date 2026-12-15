@@ -6,7 +6,7 @@ import { GUEST_RECALLS } from '../data/days/day7.js';
 import { rebuildMask, parkFree } from './model.js';
 import { parkWeek } from './pitches.js';
 import { keepStormTents } from './day4.js';
-import { benchByStage } from './day6.js';
+import { benchByStage, basketSeat, curlInBasket } from './day6.js';
 import { nearestWalkable, findPath } from './nav.js';
 import { maskAround } from './walk.js';
 import { spriteCanvas } from '../gfx/art.js';
@@ -413,6 +413,10 @@ function day7Feature() {
         g.ev('show', 'tomBasket');
         rebuildMask(g.m);
       }
+      // ...and sleeps in it all day: curled in its hollow, not standing in it (playtest 6, F6)
+      const tom = g.m.people.get('tom');
+      const seat = basket?.visible && basketSeat(g);
+      if (seat && tom?.visible && tom.pose !== 'nap' && !tom.goal && Math.hypot(tom.x - seat.x, tom.y - seat.y) < 12) curlInBasket(g, tom);
       this._sync(g);
       // the cooking step's note follows the recipe (the notebook and R say the step now current)
       const j = g.jobs.get('j37');

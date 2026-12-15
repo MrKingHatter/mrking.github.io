@@ -25,6 +25,8 @@ function footDist(p, x, y) {
 
 /** The guest whose feet her step from (x0, y0) to (x, y) goes into, or null (out of them is always free). */
 export function guestBlocks(m, x0, y0, x, y) {
+  // at the festa she walks through the crowd (playtest 6, F2: the seated guests walled off the bench)
+  if (m.built.has('festaOn')) return null;
   for (const p of m.people.values()) {
     if (p.visible === false) continue;
     const d = footDist(p, x, y);

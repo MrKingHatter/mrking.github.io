@@ -306,8 +306,10 @@ export class CampScene extends Scene {
    */
   _feet(g, a, along) {
     const s = g.m.stefy;
-    if (!along) return { x: Math.round(a.x), y: Math.round(a.y) };
-    return { x: Math.round(s.x) + Math.round(a.x - s.x), y: Math.round(s.y) + Math.round(a.y - s.y) };
+    // `lift`: drawn this many px above the feet (Tom curled in his basket: in its hollow, still sorted in front of it)
+    const up = a.lift || 0;
+    if (!along) return { x: Math.round(a.x), y: Math.round(a.y) - up };
+    return { x: Math.round(s.x) + Math.round(a.x - s.x), y: Math.round(s.y) + Math.round(a.y - s.y) - up };
   }
 
   /** Where a carried thing's art is drawn: held up in the carrier's drawn hands; null without art. */

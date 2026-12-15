@@ -408,8 +408,11 @@ function day3Feature(cook) {
         if (this.walk[n] === 'carry') {
           const a = this._dinerOf(g, n);
           if (!a) continue;
-          out.push({ y: a.y + 0.002, rect: { x: Math.round(a.x - 5), y: Math.round(a.y - 17), w: 10, h: 8 }, draw: () => {
-            const x = Math.round(tx(a.x - 5));
+          // walking away it is behind their body, sideways at their front hand (playtest 6, F4: it read as on their back)
+          const away = (a.fy || 0) < -0.5;
+          const dx = Math.round((a.fx || 0) * 4) - 5;
+          out.push({ y: a.y + (away ? -0.002 : 0.002), rect: { x: Math.round(a.x + dx), y: Math.round(a.y - 17), w: 10, h: 8 }, draw: () => {
+            const x = Math.round(tx(a.x + dx));
             const y = Math.round(ty(a.y - 15));
             ctx.fillStyle = '#f4f0e8';
             ctx.fillRect(x, y + 2, 10, 2);

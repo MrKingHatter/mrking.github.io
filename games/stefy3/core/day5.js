@@ -236,6 +236,8 @@ function day5Feature() {
         if (!p?.visible) continue;
         // who came with someone takes their own spot tonight (they stood in each other at their side)
         p.follows = null;
+        // where they stay: the next day finds them back at their camp, not on the shore (playtest 6, F1; core/save.js)
+        p.home ??= { x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) };
         this.walking.push(p.id);
         p.goal = { x: w.spot.x, y: w.spot.y };
         p.next = null;

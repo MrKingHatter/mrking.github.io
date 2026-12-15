@@ -23,6 +23,26 @@ const NEAR_PX = 110;
 /** The dark is on from the torch to the dusk pan (the pan, the book and the porch are lit). */
 export const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
 
+// Tom curled in his basket is drawn this far above his feet: in its hollow, its front rim below him (playtest 6, F6)
+const TOM_LIFT = 4;
+
+/** Where Tom curls up: his feet just in front of his basket's rim, so he sorts in front of it; null without one. */
+export function basketSeat(g) {
+  const b = g.m.objects.get('tomBasket');
+  return b ? { x: b.x + b.w / 2, y: b.y + b.h + 1 } : null;
+}
+
+/** Tom asleep in his basket (days 6-7): at its seat, curled up, drawn in its hollow. */
+export function curlInBasket(g, tom) {
+  const at = basketSeat(g);
+  if (!tom || !at) return;
+  tom.x = Math.round(at.x);
+  tom.y = Math.round(at.y);
+  tom.goal = null;
+  tom.pose = 'nap';
+  tom.lift = TOM_LIFT;
+}
+
 /** Day 7: the oleander bench moves out of the stage's frame to the path in front of it (the caller rebuilds the mask). */
 export function benchByStage(m) {
   const b = m.objects.get('bench');
@@ -93,7 +113,7 @@ function day6Feature() {
       if (this.tom === 'led') this.tom = 'basket';
       const tom = g.m.people.get('tom');
       if (tom && this.tom === 'bins') this._at(tom, TOM_BINS, 'nap');
-      if (tom && this.tom === 'basket') this._at(tom, this._basketSeat(g), 'nap');
+      if (tom && this.tom === 'basket') curlInBasket(g, tom);
       // Tom in it: the basket stays where he sleeps (a reload made it carryable again)
       const basket = g.m.objects.get('tomBasket');
       if (basket && this.tom === 'basket') basket.carry = false;
@@ -106,13 +126,12 @@ function day6Feature() {
       p.y = Math.round(Array.isArray(at) ? at[1] * T : at.y);
       p.goal = null;
       p.pose = pose;
+      p.lift = 0;
     },
 
-    /** Where Tom curls up: on his basket's middle (his feet just below its rim). */
+    /** Where Tom curls up (basketSeat), or by the desk without a basket. */
     _basketSeat(g) {
-      const b = g.m.objects.get('tomBasket');
-      // his feet just in front of its rim, so he is drawn in it, never under it (playtest 5, 6.5)
-      return b ? { x: b.x + b.w / 2, y: b.y + b.h + 1 } : { x: TOM_DESK[0] * T, y: TOM_DESK[1] * T + 24 };
+      return basketSeat(g) || { x: TOM_DESK[0] * T, y: TOM_DESK[1] * T + 24 };
     },
 
     /** The day's places shown by its state (not saved: they follow the jobs, Tom and the rent). */
@@ -199,6 +218,7 @@ function day6Feature() {
         const tom = m.people.get('tom');
         if (tom) {
           tom.pose = null;
+          tom.lift = 0;
           this.tom = 'led';
           const at = this._basketSeat(g);
           tom.goal = { x: at.x, y: at.y };
@@ -231,7 +251,7 @@ function day6Feature() {
 
     _home(g) {
       const tom = g.m.people.get('tom');
-      if (tom) this._at(tom, this._basketSeat(g), 'nap');
+      if (tom) curlInBasket(g, tom);
       this.tom = 'basket';
       // Tom in it: the basket stays where he sleeps
       const b = g.m.objects.get('tomBasket');

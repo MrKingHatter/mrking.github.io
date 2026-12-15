@@ -20,6 +20,14 @@ export class MemoryStorage {
   }
 }
 
+/** Where everyone stands; at the day's end where they stay (day 5's pier evening walks them out for the night: their home). */
+function peopleAt(g, end) {
+  return [...g.m.people.values()].filter(p => p.visible).map(p => {
+    const at = (end && p.home) || { x: p.goal?.x ?? p.x, y: p.goal?.y ?? p.y };
+    return { id: p.id, x: Math.round(at.x), y: Math.round(at.y) };
+  });
+}
+
 /** The saved fields of a game (positions and timers are not saved: a reload restarts at the save point). */
 export function snapshot(g, point) {
   const m = g.m;
@@ -37,7 +45,7 @@ export function snapshot(g, point) {
     things: [...m.objects.values()].filter(o => o.tag === 'thing').map(o => ({ id: o.id, x: o.x, y: o.y, visible: o.visible,
       carry: o.carry !== false, placed: o.placed || null })),
     pools: { ...g.lines.pos },
-    people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })),
+    people: peopleAt(g, g.dusk?.phase === 'end'),
     dusk: g.dusk?.phase || null,
     // the rent (core/rent.js): its phase, and whether today's flower is in the jar
     rent: g.rent?.save() || null,
@@ -56,7 +64,7 @@ export function weekOf(g) {
     jar: g.rent ? g.rent.jarCount() : g.prev?.jar || 0,
     guests: g.guests?.save() || g.prev?.guests || null,
     checkins: { ...(g.prev?.checkins || {}), ...(g.checkins || {}) },
-    people: [...g.m.people.values()].filter(p => p.visible).map(p => ({ id: p.id, x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) })) };
+    people: peopleAt(g, true) };
 }
 
 /** The week a finished day's save leaves the next day (its save point is the porch's end). */

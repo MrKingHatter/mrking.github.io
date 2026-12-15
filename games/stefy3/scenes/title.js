@@ -1,4 +1,4 @@
-/** title.js - the title: start day 1, continue from the save, or the controls yard (arrows and Space) */
+/** title.js - the title: start day 1, continue from the save, or go to Stefy 1 or 2 (arrows and Space) */
 import { Scene } from '../engine.js';
 import { drawText, textWidth } from '../core/font.js';
 import { readSave, clearSave, weekOfSave } from '../core/save.js';
@@ -23,7 +23,9 @@ export class TitleScene extends Scene {
     if (sv && !ended && !params.done) this._items.push({ id: 'continue', text: 'Continue day ' + day });
     if (sv && ended && day > 1) this._items.push({ id: 'next', text: 'Play day ' + day + ' again', day, prev: sv.prev });
     this._items.push({ id: 'new', text: params.done && day === 1 ? 'Play day 1 again' : 'New game: day 1' });
-    this._items.push({ id: 'yard', text: 'The controls yard' });
+    // the controls yard is off the menu (playtest 6, F3); the first two games instead
+    this._items.push({ id: 'link', text: 'Play Flowers for Stefy 1', href: '../stefy1/' });
+    this._items.push({ id: 'link', text: 'Play Flowers for Stefy 2', href: '../stefy2/' });
     this._ix = 0;
     this._confirm = false;
     this._done = params.done || null;
@@ -59,7 +61,7 @@ export class TitleScene extends Scene {
       }
       clearSave(this._storage);
       this.manager.transitionTo('camp', {});
-    } else this.manager.transitionTo('yard', {});
+    } else if (it.href) window.location.href = it.href;
   }
 
   render() {
@@ -79,12 +81,14 @@ export class TitleScene extends Scene {
       const d = DAYS[this._done]?.ending ? 'The week is done. Grazie, Stefy.' : hasDay(this._done + 1) ? 'Day ' + this._done + ' done.' : 'Day ' + this._done + ' done. Day ' + (this._done + 1) + ' comes later.';
       drawText(ctx, d, 160 - textWidth(d) / 2, 62, '#ffd36a');
     }
+    // five choices (a finished day's next and again) close up so the last clears the key line
+    const gap = this._items.length > 4 ? 15 : 18;
     this._items.forEach((it, i) => {
       const w = textWidth(it.text) + 12;
       const fill = i === this._ix ? '#ffe9a8' : COLORS.ui;
-      if (art) uiBox(ctx, 'choice', 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
-      else drawBox(ctx, 160 - w / 2, 84 + i * 18, w, 14, fill, COLORS.uiDark);
-      drawText(ctx, it.text, 166 - w / 2, 86 + i * 18, art ? inkOf('choice').text : COLORS.text);
+      if (art) uiBox(ctx, 'choice', 160 - w / 2, 84 + i * gap, w, 14, fill, COLORS.uiDark);
+      else drawBox(ctx, 160 - w / 2, 84 + i * gap, w, 14, fill, COLORS.uiDark);
+      drawText(ctx, it.text, 166 - w / 2, 86 + i * gap, art ? inkOf('choice').text : COLORS.text);
     });
     const keys = this._confirm ? 'Start over? This day is lost. Space: yes · Esc: no' : 'Arrows: choose · Space or Enter: start · M: mute';
     drawText(ctx, keys, 160 - textWidth(keys) / 2, 160, this._confirm ? '#ffd36a' : '#c8c0d8');
