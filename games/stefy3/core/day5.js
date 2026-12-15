@@ -22,8 +22,9 @@ const LANTERNS = ['lantern1', 'lantern2', 'lantern3'];
 // (everyone gets a spot of their own, who came with someone too: side by side they stood in each other; the pier's root is
 // left for her and him)
 const PIER_SPOTS = [[368, 606]];
+// (none behind the cairn, at about (330-344, 485-505): who stood there was hard to reach, playtest 6 round 2)
 const SHORE_SPOTS = [[338, 548], [404, 548], [294, 546], [448, 548], [250, 544], [316, 522], [360, 522], [404, 522], [272, 520],
-  [448, 522], [294, 498], [338, 498], [382, 498], [426, 498]];
+  [448, 522], [294, 498], [470, 522], [382, 498], [426, 498]];
 // they set off one after another, so the gap in the hedge down to the beach never jams
 const EVENING_GAP_S = 1.2;
 // the dusk waits for them this long at most
@@ -236,6 +237,8 @@ function day5Feature() {
         if (!p?.visible) continue;
         // who came with someone takes their own spot tonight (they stood in each other at their side)
         p.follows = null;
+        // a watcher keeps their spot: nobody steps aside for her walking past (playtest 6 round 2; core/walk.js makeRoom)
+        p.stay = true;
         // where they stay: the next day finds them back at their camp, not on the shore (playtest 6, F1; core/save.js)
         p.home ??= { x: Math.round(p.goal?.x ?? p.x), y: Math.round(p.goal?.y ?? p.y) };
         this.walking.push(p.id);

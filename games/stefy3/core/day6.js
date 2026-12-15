@@ -25,6 +25,8 @@ export const darkNow = (g) => g.m.done.has('j30') && !g.dusk.phase;
 
 // Tom curled in his basket is drawn this far above his feet: in its hollow, its front rim below him (playtest 6, F6)
 const TOM_LIFT = 4;
+// the guests asleep in their tent or camper tonight: who has no line for being out at night (flavour.js day 6)
+const IN_TENT = ['cyclist', 'ollie', 'dutchMan'];
 
 /** Where Tom curls up: his feet just in front of his basket's rim, so he sorts in front of it; null without one. */
 export function basketSeat(g) {
@@ -84,6 +86,14 @@ function day6Feature() {
       }
       this.tom = 'desk';
       this.t0 = g.t;
+      // asleep tonight (their night lines say so): in their tents, not out on the camp (playtest 6 round 2, G2)
+      for (const id of IN_TENT) {
+        const p = m.people.get(id);
+        if (!p?.visible) continue;
+        p.visible = false;
+        p.inTent = true;
+        p.goal = null;
+      }
       this._torchLit(g);
       parkWeek(g);
       rebuildMask(m);

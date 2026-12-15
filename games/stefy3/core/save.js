@@ -22,7 +22,8 @@ export class MemoryStorage {
 
 /** Where everyone stands; at the day's end where they stay (day 5's pier evening walks them out for the night: their home). */
 function peopleAt(g, end) {
-  return [...g.m.people.values()].filter(p => p.visible).map(p => {
+  // (who sleeps in their tent tonight, day 6, is still at camp: back out tomorrow)
+  return [...g.m.people.values()].filter(p => p.visible || p.inTent).map(p => {
     const at = (end && p.home) || { x: p.goal?.x ?? p.x, y: p.goal?.y ?? p.y };
     return { id: p.id, x: Math.round(at.x), y: Math.round(at.y) };
   });

@@ -364,7 +364,8 @@ export class CampScene extends Scene {
           if (c.x + c.w > px1) under.push({ x: Math.max(c.x, px1), y: c.y, w: c.x + c.w - Math.max(c.x, px1), h: c.h });
         }
       }
-      if (behind.length) out.push({ y: feet, over: o.id, rects: behind, draw: () => this._placeOver(ctx, o, f, at, behind, tx, ty) });
+      // (just before whoever sits on its front edge, at its feet: drawn for a guest behind, it never covers a sitter's face; playtest 6 round 2, G5)
+      if (behind.length) out.push({ y: feet - 0.001, over: o.id, rects: behind, draw: () => this._placeOver(ctx, o, f, at, behind, tx, ty) });
       if (under.length) out.push({ y: OVERHEAD_Y, over: o.id, rects: under, draw: () => this._placeOver(ctx, o, f, at, under, tx, ty) });
     }
     return out;

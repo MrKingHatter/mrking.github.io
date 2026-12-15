@@ -36,6 +36,11 @@ export function festaNames() {
 
 const lead = (id) => GUESTS[id]?.with || id;
 const isFesta = (g) => g.beats.fired.has('festa');
+// a few faint fireworks over the festa once it is dark (playtest 6 round 2, G4): one at a time, a rise then a small burst
+const FIREWORK_EVERY_S = 3.4;
+const FIREWORK_RISE_S = 0.5;
+const FIREWORK_LIFE_S = 1.7;
+const FIREWORK_COLOURS = ['#ffd27a', '#ff9ec4', '#9ee6ff', '#c8f59e'];
 
 /** The person a target is, for the invites and recalls: a guest, or Tom by his basket. */
 function guestOf(t) {
@@ -432,6 +437,36 @@ function day7Feature() {
     load(g, d) {
       this.vanGone = !!d?.vanGone;
       this._sync(g);
+    },
+
+    /** The festa's fireworks over the stage after dark: faint dots, one firework every FIREWORK_EVERY_S. */
+    renderOver(ctx, g, tx, ty) {
+      if (!g.m.built.has('festaOn') || (g.time !== 'dusk' && g.time !== 'night')) return;
+      const st = g.m.objects.get('stage');
+      if (!st) return;
+      const n = Math.floor(g.t / FIREWORK_EVERY_S);
+      const age = g.t - n * FIREWORK_EVERY_S;
+      if (age > FIREWORK_LIFE_S) return;
+      const h = Math.imul(n + 1, 2654435761) >>> 0;
+      const x = st.x + st.w / 2 + (h % 81) - 40;
+      const top = st.y - 26 - ((h >>> 8) % 22);
+      const colour = FIREWORK_COLOURS[(h >>> 16) % FIREWORK_COLOURS.length];
+      ctx.save();
+      ctx.fillStyle = colour;
+      if (age < FIREWORK_RISE_S) {
+        ctx.globalAlpha = 0.5;
+        const y = st.y - (st.y - top) * (age / FIREWORK_RISE_S);
+        ctx.fillRect(Math.round(tx(x)), Math.round(ty(y)), 1, 2);
+      } else {
+        const k = (age - FIREWORK_RISE_S) / (FIREWORK_LIFE_S - FIREWORK_RISE_S);
+        const r = 3 + k * 11;
+        ctx.globalAlpha = 0.6 * (1 - k);
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          ctx.fillRect(Math.round(tx(x + Math.cos(a) * r)), Math.round(ty(top + Math.sin(a) * r + k * k * 5)), 1, 1);
+        }
+      }
+      ctx.restore();
     },
 
     /** The recital on the porch: the jar at seven beside them, the flower she names held up over it; then her tulip in his hand. */

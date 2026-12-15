@@ -255,7 +255,7 @@ export function followPath(a, m, goal, speed, dt, avoid = false) {
   const into = list && list.find(p => inBody(p, a.x, a.y) && !inBody(p, x0, y0) && !inBody(p, goal.x, goal.y));
   a.bodyWait = into ? (a.bodyWait || 0) + dt : 0;
   const standing = !!into && into !== m.stefy && into !== m.mikkel && !into.goal && !into.pose && !into.sit;
-  if (standing && a.bodyWait > BODY_WAIT_S && !into.next) {
+  if (standing && a.bodyWait > BODY_WAIT_S && !into.next && !into.stay) {
     const l = Math.hypot(goal.x - x0, goal.y - y0) || 1;
     const spot = asideSpot(m, into, a, { x: (goal.x - x0) / l, y: (goal.y - y0) / l });
     if (spot) into.goal = spot;
@@ -574,7 +574,7 @@ export function makeRoom(g, dt, dx, dy, moved) {
   const k = m.mikkel;
   if (s.pose || s.sit || s.busy || g.modal) return;
   const kIdle = !!k.present && !k.order && !k.pending && !k.script && !k.pose && !k.following && !k.path?.length && !k.talkTo;
-  const still = [...m.people.values()].filter(p => p.visible && !p.goal && !p.next && !p.pose && !p.sit && !p.follows);
+  const still = [...m.people.values()].filter(p => p.visible && !p.goal && !p.next && !p.pose && !p.sit && !p.follows && !p.stay);
   // pushing: keys held and her net displacement small over the window (P3-full H2: never a per-frame "did not move")
   const herStill = stillFor(s, '_roomStill', dt, !!(dx || dy));
   const push = (dx || dy) && (!moved || herStill > 0);

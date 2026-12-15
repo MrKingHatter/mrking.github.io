@@ -31,7 +31,7 @@ export const LATER = [
   place('keyrack', 'the key rack', 'reception', [46.2, 3], [12, 10]),
   place('cacti', 'the cacti', 'reception', [46.4, 7.4], [10, 12], { foot: 4 }),
   // Tom's empty basket (day 6 carries it from left of the desk to the desk's right end, where Tom sleeps in it from then on)
-  thing('tomBasket', 'Tom\'s basket', 'reception', [36.2, 6.8], [24, 14], { icon: 'basket', ...D6 }),
+  thing('tomBasket', 'Tom\'s basket', 'reception', [36.2, 6.8], [24, 14], { icon: 'basket', his: true, ...D6 }),
   // where the basket goes, at the desk's right end off the way to the porch, and where Duckie sits on the desk (Mikkel puts it back there)
   // where Tom sleeps by the bins: his basket is brought to him there (playtest 5, 6.2)
   place('basketSpot', 'the bins corner', 'bar', [43.0, 25.8], [24, 14], { foot: 0, ...D6 }),

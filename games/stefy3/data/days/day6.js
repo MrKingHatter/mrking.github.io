@@ -44,9 +44,9 @@ export const DAY6 = {
         { who: 'S', kind: 'use', place: 'fluff2', now: true, say: ['j34_f2'], note: 'Duckie\'s fluff: on the oleander path. Space on it.' },
         { who: 'S', kind: 'use', place: 'fluff3', now: true, say: ['j34_f3'], note: 'Duckie\'s fluff: by the bins, south of the bar. Space on it.' }],
       wrong: { M: true }, builds: [], hint: 'h6_j34', recall: 'r6_j34', talk: ['t6_j34'] },
-    // Tom's basket: carried to the desk, Tom walks to it, Duckie handed to Mikkel, who puts it back on the desk
+    // Tom's basket: Mikkel carries it to the bins (his thing, playtest 6 round 2), Tom walks to it, Duckie handed to Mikkel, who puts it back on the desk
     { id: 'jBasket', area: 'reception', guest: 'tom', need: 'basket', clue: 'hand', owner: 'S', ask: 'b6_bed',
-      steps: [{ who: 'S', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', note: 'Tom\'s basket: in front of reception, at its left end. Space on it, then Space by the bins, where Tom sleeps.' },
+      steps: [{ who: 'M', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', dur: 1, note: 'Tom\'s basket: in front of reception, at its left end. E on it, then E by the bins, where Tom sleeps.' },
         { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], hint: 'h6_basket2', note: 'Tom: asleep at the bins, south of the bar. Space on him: he climbs into his basket.' },
         { who: 'S', kind: 'pair', thing: 'duckieLoose', place: 'mikkel', hint: 'h6_basket3', note: 'Duckie: free at the bins. Space on Duckie, then Space on Mikkel.' },
         { who: 'M', kind: 'pair', thing: 'duckieLoose', place: 'duckieSpot', dur: 0.8, hint: 'h6_basket4', note: 'Duckie: in Mikkel\'s hands. E on the desk: he puts Duckie back.' }],
