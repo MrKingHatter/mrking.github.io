@@ -87,6 +87,8 @@ export function leadFeature() {
     },
 
     _settle(g, guest, zoneId) {
+      // day 7 keeps no checkins of its own: the week's, from the day before (a lead there threw)
+      g.checkins ||= { ...(g.prev?.checkins || {}) };
       g.checkins[guest] = zoneId;
       g.guests?.place(guest, zoneId);
       for (const f of g.features) f._sync?.(g);

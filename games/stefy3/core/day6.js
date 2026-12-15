@@ -70,11 +70,13 @@ function day6Feature() {
       this.ready = true;
     },
 
-    save() {
-      return { tom: this.tom };
+    save(g) {
+      // a guest she led to another pitch today stays there on a reload (core/lead.js; save.js reads a feature's checkins)
+      return { tom: this.tom, checkins: { ...(g.checkins || {}) } };
     },
 
     load(g, d) {
+      if (d?.checkins) g.checkins = { ...(g.checkins || {}), ...d.checkins };
       this.tom = d?.tom || 'desk';
       // a reload mid-run: Tom is where the save left him, asleep at the bins
       if (this.tom === 'run') this.tom = 'bins';
