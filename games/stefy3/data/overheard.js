@@ -12,9 +12,7 @@ const DAY_ROWS = {
   3: [
     ['ricky', { area: 'bar', since: 'j13' }, 'ricky', 'Guanciale! Crispy. Like my opinions.', 'S', 'Crispy opinions. Eat, talk less.'],
   ],
-  4: [
-    ['bar', { area: 'bar', since: 'j18', after: 'storm' }, 'M', 'Rain on the bar roof. Best drummer ever.', 'S', 'Mikkel and the Rain. Support act: your knees.'],
-  ],
+  4: [],
   5: [
     ['pier', { area: 'beach', since: 'j28' }, 'ju', 'Pier tournament! First to fall in loses.', 'S', 'First to fall is Mikkel. Everyone bets on him.'],
   ],

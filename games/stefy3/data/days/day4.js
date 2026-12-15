@@ -1,6 +1,5 @@
 /** day4.js - day 4 (The storm, outline-d4.md): the radio's warning, Liiv's tent before the storm (he holds, she pegs), the storm on screen with its falling branch, her flytrap and rose inside, the power out; the rent (a bloom of her saved rose); Charmie's pillow optional */
 import { line } from '../line.js';
-import { OVERHEARD_AMBIENT } from '../overheard.js';
 
 const N = { needed: true, day: 4 };
 const STORY = { kind: 'story', needed: true, day: 4 };
@@ -62,16 +61,16 @@ export const DAY4 = {
 
   beats: [
     // the radio on the desk says a storm tonight
-    { id: 'morning', on: { start: true }, say: ['b4_radio', 'b4_radio_m', 'b4_radio_s'], exchange: true },
+    { id: 'morning', on: { start: true }, say: ['b4_radio', 'b4_radio_s'], exchange: true },
     // Liiv, brambuska and Charmie walk in: Charmie hates thunder
     { id: 'guests', on: { after: 'morning', read: true }, spawn: ['liiv', 'brambuska', 'charmie'], say: ['b4_guests', 'b4_guests_s'], exchange: true, open: ['j18', 'j20'] },
     { id: 'tent', on: { job: 'j18' }, say: ['b4_tent'], open: ['j19'] },
-    // the tent is up: the first thunder far off
-    { id: 'thunderFar', on: { job: 'j19' }, sfx: 'splash', say: ['b4_far'] },
-    // the storm on screen: dark, rain, the storm track; the pine's branch falls while she can see it (core/day4.js)
-    { id: 'storm', on: { after: 'thunderFar', wait: 3, quiet: true }, time: 'storm', say: ['b4_rain', 'b4_inside'], exchange: true, open: ['j20'] },
-    { id: 'plants', on: { after: 'storm', read: true }, say: ['b4_plants'], open: ['j22'] },
-    { id: 'soft', on: { after: 'plants', wait: 6 }, say: ['b4_soft'] },
+    // the tent is up: the first thunder far off (no line)
+    { id: 'thunderFar', on: { job: 'j19' }, sfx: 'splash' },
+    // the storm on screen at once: dark, rain, the storm track; one exchange and one ask (playtest 4, 4.7: the storm window
+    // was nine lines and three asks); the pine's branch falls while she can see it (core/day4.js)
+    { id: 'storm', on: { after: 'thunderFar', wait: 3, quiet: true }, time: 'storm', say: ['b4_rain', 'b4_plants'], exchange: true, open: ['j20', 'j22'] },
+    { id: 'soft', on: { after: 'storm', wait: 6 }, say: ['b4_soft'] },
     { id: 'dusk', on: { jobs: ['j18', 'j19', 'j22'] }, dusk: true },
   ],
 
@@ -98,12 +97,8 @@ export const DAY4 = {
   duskLine: 'b4_porch',
   porch: ['po4_m', 'po4_s'],
 
-  ambient: [
-    // playtest 4 (voice pass): a quiet camp, at most three moments a day, each earned by a deed of hers; rain lines wait for the storm
-    { id: 'amb4_bram', since: 'j18', after: 'storm', reply: 'amb4_bram_s' },
-    ...OVERHEARD_AMBIENT[4],
-    { id: 'amb4_m', since: 'j22' },
-  ],
+  // playtest 4, 4.7: no ambient talk on day 4; the storm's moments are the guests' own lines (data/flavour.js)
+  ambient: [],
 
   lines: [
     // the rent: one bloom from the rose she saved
@@ -112,14 +107,11 @@ export const DAY4 = {
     line('rent4_give2', 'M', 'Recycling.', STORY),
     line('rent4_give3', 'S', 'One flytrap lost to a storm. Not this time.', STORY),
     line('b4_radio', 'M', 'Storm tonight, boss. Big one.', STORY),
-    line('b4_radio_m', 'M', 'The radio says so. The radio is never wrong.', STORY),
     line('b4_radio_s', 'S', 'One song and the weather. Both bad.', STORY),
     line('b4_guests', 'liiv', 'Charmie hates thunder. Somewhere sheltered?', STORY),
     line('b4_guests_s', 'S', 'Welcome! Both of you. And the dog.', STORY),
     line('b4_tent', 'S', 'Mikkel, their tent. Up before the sky turns.', STORY),
-    line('b4_far', 'liiv', 'Thunder. Far away. Charmie is inside.', STORY),
     line('b4_rain', 'S', 'Here it comes.', STORY),
-    line('b4_inside', 'M', 'Rain! Real rain. (I\'m Danish. I feel at home.)', STORY),
     line('b4_plants', 'S', 'My flytrap! Not again.', STORY),
     line('b4_soft', 'liiv', 'Charmie shakes. Has she got something soft?', { ...STORY, needed: false }),
     line('b4_crash', 'S', 'The pine! It dropped a branch. Rude pine.', REACT),
@@ -200,10 +192,5 @@ export const DAY4 = {
     line('o_shelf_m', 'M', 'A little shelf. Even I can reach it.', OBJ('shelf')),
     line('o_stormTentA_s', 'S', 'Liiv\'s tent. Pegged. Mostly.', OBJ('stormTentA')),
     line('o_stormTentA_m', 'M', 'Good tent. I hold it like a pro.', OBJ('stormTentA')),
-    line('amb4_bram', 'brambuska', 'No signal. No stream. Just rain.', { kind: 'ambient', day: 4 }),
-    line('amb4_bram_s', 'S', 'Rain is a stream too. Listen.', { kind: 'ambient', day: 4 }),
-  line('amb4_m', 'M', '(She saved the flytrap. She didn\'t even look at me. Fair.)', { kind: 'ambient', day: 4 }),
-    line('amb4_emma', 'emma', 'Rain on the sea. Shh. Sleepy time.', { kind: 'ambient', day: 4 }),
-    line('amb4_cyc', 'cyclist', 'La bici è bagnata. Io anche.', { kind: 'ambient', day: 4, tags: ['lang:it'] }),
   ],
 };

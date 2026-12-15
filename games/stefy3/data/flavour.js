@@ -201,6 +201,7 @@ const ROWS = [
   ['bin', 'S', ALL, {}, ['The bins. Tom\'s favourite restaurant.']],
   ['bin', 'M', ALL, {}, ['I take them out. It\'s my one skill. Tall arms.']],
   // actors on every day: Space on Mikkel with nothing open, and E on each guest (his take)
+  ['mikkel', 'S', [4], { since: 'j19' }, ['Your umbrella leans at me. Your shoulder is wet. Good.']],
   ['mikkel', 'S', [6], {}, ['You\'re glowing, Mikkel. It\'s the torch. Don\'t get ideas.']],
   ['mikkel', 'S', [7], {}, ['Last day, staff. Don\'t get sentimental. ...Okay, a little.']],
   ['mikkel', 'S', ALL, {}, ['Mikkael! ...Yes, I say it wrong on purpose.', 'My staff. Tall, blond, mostly useful.', 'You\'re in my light, biondino. Like always.']],
@@ -285,6 +286,7 @@ const ROWS = [
   ['liiv', 'liiv', [5], {}, ['Stefy, you\'d be a good streamer. You\'re already mean to chat.']],
   ['liiv', 'liiv', [6], {}, ['Charmie\'s asleep. If she wakes, chat wakes.']],
   ['liiv', 'liiv', [7], {}, ['Chat wants to see the festa. Chat can wait. Tonight is ours.']],
+  ['brambuska', 'brambuska', [4], { since: 'j19' }, ['No signal. No stream. Just rain.']],
   ['brambuska', 'brambuska', [4], { until: 'j18' }, ['Wifi is down. I am calm. Calm. Calm.']],
   ['brambuska', 'brambuska', D(4, 5), { since: 'j18' }, ['No money, no party. No wifi, also no party.', 'Your tall one held the tent in the rain. Ten points. Liiv says nine.']],
   ['brambuska', 'brambuska', [6], {}, ['I\'m awake. I\'m always awake. Hello.']],

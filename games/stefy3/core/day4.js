@@ -10,6 +10,8 @@ import { makeRadio, makeBranch } from '../gfx/art/places/day4.js';
 
 const TENT = 'stormTentA';
 const PEGS = 4;
+// the four peg marks round the tent, from its top-left
+const PEG_AT = (tent) => [[-3, tent.h - 2], [tent.w + 1, tent.h - 2], [-3, tent.h + 3], [tent.w + 1, tent.h + 3]];
 // the rain: streaks over the view (fewer once the storm tires at dusk); lightning at most once in LIGHTNING_S, 2 frames
 const RAIN_N = 70;
 const RAIN_DUSK_N = 34;
@@ -52,6 +54,7 @@ function day4Feature() {
     id: 'day4',
     holding: null,
     pegs: 0,
+    pegged: [],
     branch: 'none',
     fallT: 0,
     init(g) {
@@ -82,6 +85,7 @@ function day4Feature() {
       if (!d) return;
       g.checkins = { ...(d.checkins || {}) };
       this.pegs = d.pegs | 0;
+      this.pegged = [0, 1, 2, 3].slice(0, this.pegs);
       this.branch = d.branch || 'none';
       for (const [guest, pitch] of Object.entries(g.checkins)) {
         const p = g.m.people.get(guest);
@@ -211,6 +215,16 @@ function day4Feature() {
     },
 
     _peg(g) {
+      // the open peg mark nearest her goes in (playtest 4, 4.7: four fixed marks, not a hidden order)
+      const tent = g.m.objects.get(TENT);
+      const s = g.m.stefy;
+      let best = -1;
+      PEG_AT(tent).forEach(([dx, dy], i) => {
+        if (this.pegged.includes(i)) return;
+        const d = Math.hypot(tent.x + dx - s.x, tent.y + dy - s.y);
+        if (best < 0 || d < best.d) best = { i, d };
+      });
+      if (best !== -1) this.pegged.push(best.i);
       this.pegs++;
       g.sfx('hammer');
       g.ev('peg', String(this.pegs));
@@ -377,15 +391,62 @@ function day4Feature() {
       return id === TENT && this._storm(g) && !!this._pegStep(g) && this.holding !== id && Math.floor(g.t * 4) % 2 === 0;
     },
 
+    /** His umbrella (playtest 4, 4.6): open from the storm on whenever his hands are free; on the porch over both, tilted to her. */
+    _umbrella(g) {
+      const k = g.m.mikkel;
+      if (!this._storm(g) || !k.present) return null;
+      const porch = ['join', 'porch', 'card', 'end'].includes(g.dusk?.phase);
+      if (porch && g.dusk.seat) {
+        const a = g.dusk.seat(g, 'S');
+        const b = g.dusk.seat(g, 'M');
+        return { x: (a.x + b.x) / 2 - 2, y: Math.min(a.y, b.y) - 38, foot: Math.max(a.y, b.y) + 0.002, tilt: -1, hx: b.x - 3, hy: b.y - 16 };
+      }
+      if (k.carrying || k.held || k.order?.kind === 'hold' || this.holding) return null;
+      const side = k.fx < 0 ? -1 : 1;
+      return { x: k.x + side * 3, y: k.y - 40, foot: k.y + 0.002, tilt: 0, hx: k.x + side * 5, hy: k.y - 14 };
+    },
+
     worldSorted(ctx, g, tx, ty) {
       const m = g.m;
       const out = [];
+      const u = this._umbrella(g);
+      if (u && !this.umbrellaOpen) {
+        this.umbrellaOpen = true;
+        g.sfx('pickup');
+      }
+      if (u) {
+        out.push({ y: u.foot, draw: () => {
+          const x0 = Math.round(tx(u.x));
+          const y0 = Math.round(ty(u.y));
+          // the shaft from his hand up to the canopy
+          ctx.fillStyle = '#3a2a34';
+          const hx = Math.round(tx(u.hx));
+          const hy = Math.round(ty(u.hy));
+          for (let yy = y0 + 8; yy <= hy; yy++) ctx.fillRect(Math.round(hx + (x0 - hx) * (hy - yy) / Math.max(1, hy - y0 - 8)), yy, 1, 1);
+          // the canopy: dark blue, ribs, a wet shine, tilted one row per side on the porch
+          const rows = [6, 14, 20, 24, 26];
+          rows.forEach((w, i) => {
+            const dx = u.tilt * Math.round((rows.length - i) / 2);
+            ctx.fillStyle = i === 0 ? '#4a5a9a' : '#2a3a6a';
+            ctx.fillRect(x0 - w / 2 + dx, y0 + i * 2, w, 2);
+          });
+          ctx.fillStyle = '#1a2a4a';
+          for (const rx of [-12, -6, 0, 6, 12]) ctx.fillRect(x0 + rx, y0 + 8, 1, 2);
+          ctx.fillStyle = '#8aa0d0';
+          ctx.fillRect(x0 - 5 + u.tilt * 2, y0 + 2, 3, 1);
+          // drips off the rim
+          if (Math.floor(g.t * 3) % 2) {
+            ctx.fillStyle = '#c0d0e8';
+            ctx.fillRect(x0 - 13, y0 + 11, 1, 2);
+            ctx.fillRect(x0 + 12, y0 + 12, 1, 2);
+          }
+        } });
+      }
       // the four pegs round the tent: up until she hammers each in; each in the feet order at its own foot
       const tent = m.objects.get(TENT);
       if (tent?.visible && (this._pegStep(g) || m.done.has('j19'))) {
-        const corners = [[-3, tent.h - 2], [tent.w + 1, tent.h - 2], [-3, tent.h + 3], [tent.w + 1, tent.h + 3]];
-        corners.forEach(([dx, dy], i) => {
-          const inn = i < this.pegs || m.done.has('j19');
+        PEG_AT(tent).forEach(([dx, dy], i) => {
+          const inn = this.pegged.includes(i) || m.done.has('j19');
           const wx = Math.round(tent.x + dx);
           const wy = Math.round(tent.y + dy);
           out.push({ y: wy, rect: { x: wx - 1, y: wy - (inn ? 2 : 5), w: 4, h: inn ? 2 : 5 }, draw: () => {
