@@ -278,7 +278,8 @@ function day7Feature() {
       const want = {
         plankA: !this._stepDone(g, 'j36', 0),
         plankB: !this._stepDone(g, 'j36', 1),
-        festaLights: !this._stepDone(g, 'j36', 2),
+        // the coil is put out by the lights pole once the deck is down: before that there is nothing to string them on (playtest 4, class 10)
+        festaLights: this._stepDone(g, 'j36', 1) && !this._stepDone(g, 'j36', 2),
         newCrate: !this._stepDone(g, 'j37', 0),
         van: !this.vanGone,
         festaPot: this._stepDone(g, 'j37', 1) && !this._stepDone(g, 'j37', 2),

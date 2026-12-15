@@ -24,7 +24,7 @@ export const KEY_HINTS = {
   // waiting guest, core/day2.js), and the two of them at work at once
   checkin: { text: 'Space: check in', on: 'joel', uses: 2 },
   // a check-in off the guest's picture: they can be moved (blind D9-full-03/04: the move was never shown)
-  movePitch: { text: 'Wrong pitch? Space on them: move', on: 'S', uses: 1, ttl: 25 },
+  movePitch: { text: 'Wrong pitch? Space on them twice: move', on: 'S', uses: 1, ttl: 25 },
   // over him, but only while she is near the guest it is about (`near`: core/day2.js moves it on; null hides it)
   both: { text: 'E: send him · Space: you work', on: 'M', uses: 2, ttl: 60, near: null },
 };

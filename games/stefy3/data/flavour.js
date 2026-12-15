@@ -317,3 +317,15 @@ export function flavourFor(day) {
   });
   return out;
 }
+
+// leading a placed guest to another pitch (core/lead.js): her words, and each guest's one go-along line
+export const LEAD_LINES = [
+  line('lead_go', 'S', 'Come. I have a better pitch for you.'),
+  line('lead_here', 'S', 'Here. Better. Trust me, I\'m the boss.'),
+  line('lead_taken', 'S', 'Taken. Somebody beat us to it.'),
+  line('lead_back', 'S', 'Never mind. Back you go.'),
+  ...[['emma', 'A new view? Lead the way, Stefy.'], ['cyclist', 'Andiamo, capo. Slowly. My legs.'], ['joel', 'Moving? Ollie, Pingu, we move!'],
+    ['andri', 'Vamos. Is there wifi there?'], ['fisherman', 'Va bene. Near the fish, please.'], ['dutchWoman', 'Verhuizen? Okay. Sun, please.'],
+    ['ricky', 'Actually, I liked my pitch. Fine. Lead.'], ['liiv', 'Charmie, come. We have a new spot.'], ['frenchGuest', 'Allons-y. With a view, oui?'],
+    ['ju', 'Moving day! Chat, we move.']].map(([who, t]) => line('lead_' + who, who, t)),
+];

@@ -5,7 +5,8 @@ import { Jobs } from './jobs.js';
 import { Lines } from './lines.js';
 import { Rng } from './rng.js';
 import { WalkTalk } from './walktalk.js';
-import { FLAVOURED, flavourFor } from '../data/flavour.js';
+import { FLAVOURED, flavourFor, LEAD_LINES } from '../data/flavour.js';
+import { leadFeature } from './lead.js';
 import { Targeting } from './targeting.js';
 import { pressE, pressQ, updateMikkel, clearHeld } from './orders.js';
 import { pressSpace, updateStefy, sitOn, standUp } from './actions.js';
@@ -67,7 +68,7 @@ export class CampGame {
     this.m.afterMask = (before) => stepOutOfSolid(this.m, before);
     // the voice pass's flavour (data/flavour.js) replaces the older pools of each thing and guest it names (playtest 4)
     const fresh = (l) => !(l.kind === 'object' || l.kind === 'guest') || !FLAVOURED.has((l.obj || '') + ':' + l.who);
-    this.lines = new Lines(...o.data.lines.map(set => set.filter(fresh)), this.day.lines, flavourFor(this.day.day), WORK_LINES, GIST_LINES, REFUSALS);
+    this.lines = new Lines(...o.data.lines.map(set => set.filter(fresh)), this.day.lines, flavourFor(this.day.day), LEAD_LINES, WORK_LINES, GIST_LINES, REFUSALS);
     this.bub = new Bubbles(this.lines.byId);
     // a waiting line that is no longer true goes unshown: its `until` job got done meanwhile, or his word on the way
     // with a thing (w_carry_<thing>) after he set it down
@@ -151,7 +152,8 @@ export class CampGame {
     this.keyHints = new KeyHints();
     this.beats = new Beats(this.day);
     this.dusk = new Dusk(this.day);
-    this.features = o.features || [];
+    // every day: she may lead a placed guest to another pitch (core/lead.js)
+    this.features = [leadFeature(), ...(o.features || [])];
     this.touched = new Set();
     this.time = this.day.startTime || 'noon';
     this.timeFrom = null;

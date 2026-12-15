@@ -91,8 +91,6 @@ export const DAY7 = {
           note: 'The last planks: on the woodpile, below the shed. E on them, then E on the festa stage.' },
         { who: 'M', kind: 'pair', thing: 'festaLights', place: 'stage', dur: 2,
           note: 'The festa lights: coiled by the string-lights pole. E on them, then E on the festa stage.' }],
-      // his lights at the stage before the deck is down: he says what comes first
-      early: { M: 'w7_lights_early' },
       wrong: { S: true }, builds: ['stageFull'], done: 'j36_done', hint: 'h7_j36', recall: 'r7_j36', talk: ['t7_j36'] },
     // the risotto: the new crate from the van to the pantry, her recipe at the stove (core/recipe.js), his pot to the table
     { id: 'j37', area: 'bar', need: 'pot', clue: 'hand', owner: 'S', festaAsk: true, ask: 'r7_j37',
@@ -167,7 +165,6 @@ export const DAY7 = {
     line('inv7_bench', 'S', 'And you too, from the bench. Festa tonight!', INVITE),
     ...INVITE_YES.map(([who, text]) => line('inv7_' + who, who, text, INVITE)),
     // not now, not his, not hers
-    line('w7_lights_early', 'M', 'The deck first, boss. Then the lights.', WORK),
     line('w7_crate_first', 'S', 'No rice, no risotto. The crate, Mikkel!', WORK),
     line('w7_stove_m', 'M', 'Me at the stove? Don\'t let me near it. Your words.', WORK),
     // the dusk, the pan, the book, the porch
