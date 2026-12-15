@@ -34,7 +34,7 @@ export const DAY6 = {
   jobs: [
     // the torch: his (E); from then on it is dark and her light is where he stands (core/torch.js)
     { id: 'j30', area: 'reception', need: 'torch', clue: 'weight', owner: 'M', ask: 'b6_took',
-      steps: [{ who: 'M', kind: 'use', place: 'torchStand', dur: 1, note: 'The torch: on its stand by the desk. E on it.' }],
+      steps: [{ who: 'M', kind: 'use', place: 'torchStand', dur: 1, say: ['w6_torch'], note: 'The torch: on its stand by the desk. E on it.' }],
       wrong: { S: true }, builds: [], done: 'j30_done', hint: 'h6_j30', recall: 'r6_j30', talk: ['t6_j30'] },
     // Duckie's fluff where Tom ran: three tufts down the main path and the oleander path to the bins corner (hers, in his light)
     { id: 'j34', area: 'oleander', need: 'Duckie', clue: 'hand', owner: 'S', ask: 'b6_mine',
@@ -144,6 +144,7 @@ export const DAY6 = {
     line('t6_j34', 'M', 'The fluff is yours, boss. I just shine.', WORK),
     line('t6_basket', 'M', 'A basket. Cats love a basket. Trust me.', WORK),
     // the day's things and places (Space and E)
+    line('w6_torch', 'M', 'Got it. One torch, one tall lighthouse.', WORK),
     line('o6_torchStand_s', 'S', 'His torch. On a stand. Very Mikkel.', OBJ('torchStand')),
     line('o6_torchStand_m', 'M', 'My torch. Danish winters trained me for this.', OBJ('torchStand')),
     ...[1, 2, 3].flatMap(n => [line(`o6_fluff${n}_s`, 'S', FLUFF_S[n - 1], OBJ('fluff' + n)),

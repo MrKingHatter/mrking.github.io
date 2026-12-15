@@ -74,6 +74,13 @@ export function siestaFeature() {
         return;
       }
       if (this.phase === 'settle') {
+        // a key or a line while he walks over: no siesta after all
+        const idle = g.t - (g.lastKeyAt ?? 0);
+        if (!this._quiet(g) || !(idle >= IDLE_S || (g.m.stefy.sit && idle >= SIT_S))) {
+          this.phase = null;
+          g.m.mikkel.script = null;
+          return;
+        }
         // he lies down beside her first (his walk there), then both doze
         if (g.m.mikkel.script && this.t < 4) {
           this.t += dt;

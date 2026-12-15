@@ -5,8 +5,9 @@
 import { nearestWalkable } from './nav.js';
 import { toPitch } from './checkin.js';
 
-// the second Space starts the lead once their line has been up this long (no double-tap accident)
-const LEAD_AFTER_S = 0.4;
+// Space on them again within this long after their own chat line closed starts the lead (Space with a line up goes on
+// with the line: game.js)
+const LEAD_WINDOW_S = 6;
 // how far behind her the led guest walks
 const TRAIL_PX = 24;
 // who never goes: the cat lives in his basket
@@ -36,7 +37,16 @@ export function leadFeature() {
 
     _quiet(g) {
       const s = g.m.stefy;
-      return !g.modal && !g.dusk?.phase && !s.busy && !s.pose && !s.carrying && !s.sit;
+      // at the festa they sit at the table (day 7)
+      return !g.modal && !g.dusk?.phase && !s.busy && !s.pose && !s.carrying && !s.sit && !g.features.find(f => f.id === 'festa')?.started;
+    },
+
+    /** Their own chat line (Space on them) closed a moment ago, and no line is up. */
+    _justTalked(g, who, lead) {
+      const b = g.bub;
+      const last = b.lastShown;
+      const l = last?.line;
+      return !b.current && !!l && l.kind === 'guest' && (l.who === who || l.who === lead) && b.t - (last.rec?.end ?? b.t) < LEAD_WINDOW_S;
     },
 
     onSpace(g, t) {
@@ -59,9 +69,7 @@ export function leadFeature() {
       if (!p?.visible || STAYS.has(id) || !placedAt(g, id) || walking(p)) return false;
       // Liiv stays put once the pegging of her tent began in the storm (day 4); from day 5 she moves like anyone
       if (id === 'liiv' && g.day.day === 4 && g.features.find(f => f.id === 'day4')?.pegs > 0) return false;
-      const cur = g.bub.current;
-      const who = cur?.line?.who;
-      if (!cur || !(who === t.id || who === id) || g.bub.t - cur.rec.start < LEAD_AFTER_S) return false;
+      if (!this._justTalked(g, t.id, id)) return false;
       g.leading = { guest: id, from: placedAt(g, id) };
       g.say(g.lines.get('lead_' + id) ? 'lead_' + id : 'lead_go', 'reply', g.lines.get('lead_' + id) ? id : 'S');
       g.ev('lead', id);
@@ -99,8 +107,7 @@ export function leadFeature() {
       if (t?.type !== 'person' || !this._quiet(g)) return null;
       const id = rootOf(g, t.id);
       const p = g.m.people.get(id);
-      const who = g.bub.current?.line?.who;
-      if (!p || STAYS.has(id) || !placedAt(g, id) || walking(p) || !(who === t.id || who === id)) return null;
+      if (!p || STAYS.has(id) || !placedAt(g, id) || walking(p) || !this._justTalked(g, t.id, id)) return null;
       return [{ key: 'Space', text: 'move their pitch', short: 'move' }];
     },
 

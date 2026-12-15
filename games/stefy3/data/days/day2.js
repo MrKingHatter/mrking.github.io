@@ -194,7 +194,7 @@ export const DAY2 = {
     line('fisherman_chat_wait', 'fisherman', 'Un posto vicino al mare?', { ...GUEST, obj: 'fisherman', until: 'j7c', tags: ['lang:it'] }),
     line('fisherman_chat', 'fisherman', 'Pesce? Domani. Oggi, sole.', { ...GUEST, obj: 'fisherman', since: 'j7c', tags: ['lang:it'] }),
     line('o_hibiscus_s', 'S', 'A red hibiscus. On the gull\'s rocks. Brave.', { kind: 'object', obj: 'hibiscus', day: 2 }),
-    line('o_hibiscus_m', 'M', 'Red. Very red. Not for picking. Yet.', { kind: 'object', obj: 'hibiscus', day: 2 }),
+    line('o_hibiscus_m', 'M', 'Red. Very red.', { kind: 'object', obj: 'hibiscus', day: 2 }),
     line('o_cairn_s', 'S', 'My cairn. Rock art.', { kind: 'object', obj: 'cairn', day: 2 }),
     line('o_cairn_m', 'M', 'I made that. With violence.', { kind: 'object', obj: 'cairn', day: 2 }),
     line('o_pitch2_s', 'S', 'Pitch 2. Close to reception. The wifi reaches.', { kind: 'object', obj: 'pitch2', day: 2 }),

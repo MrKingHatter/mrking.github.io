@@ -57,7 +57,7 @@ export const DAY1 = {
     // optional: the cyclist's check-in (any pitch; pitch 11 by the gate is the one he asks for)
     { id: 'j5', area: 'reception', guest: 'cyclist', need: 'Talk', clue: 'talk', owner: 'S', optional: true, ask: 'b_cyclist',
       steps: [{ who: 'S', kind: 'checkin', place: 'cyclist', dur: 2, note: 'The cyclist: at reception. Space on him, then pick his pitch.' }],
-      wrong: { M: true }, builds: [], hint: 'h_j5', done: 'j5_done', recall: 'r_j5', talk: ['t_j5_1', 't_j5_2', 't_j5_3'] },
+      wrong: { M: true }, builds: [], hint: 'h_j5', done: 'j5_done', recall: 'r_j5', talk: ['t_j5_1', 't_j5_2'] },
   ],
 
   // Beats: `on` is when it fires; `say` lines in order (a job's done line is said by the job); `open` jobs; `spawn` people;
@@ -205,7 +205,6 @@ export const DAY1 = {
     line('t_j4_3', 'M', 'Tent to the cove. If it floats away, that\'s on you, boss.', { kind: 'work', day: 1 }),
     line('t_j5_1', 'M', 'Your Italian beats mine. Mine beats nobody.', { kind: 'work', day: 1 }),
     line('t_j5_2', 'M', 'I\'ll smile at him. Smiling is international.', { kind: 'work', day: 1 }),
-    line('t_j5_3', 'M', 'You talk to the cyclist. I\'ll smile from here.', { kind: 'work', day: 1 }),
     // Space on a guest: what she says fits how far her own jobs are
     line('emma_chat_pole', 'emma', 'My pole is still up the pine!', { kind: 'guest', day: 1, obj: 'emma', until: 'j3' }),
     line('emma_chat_sea', 'emma', 'By the sea, please. I want to fall asleep to waves.', { kind: 'guest', day: 1, obj: 'emma', since: 'j3', until: 'j4' }),

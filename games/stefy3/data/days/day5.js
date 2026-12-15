@@ -79,7 +79,7 @@ export const DAY5 = {
       open: ['j24', 'j28', 'jJu'], keyHint: 'eCarry' },
     { id: 'french', on: { job: 'jBranch', after: 'ju' }, spawn: ['frenchGuest'], say: ['b5_french'], open: ['jFr'] },
     // the lanterns lit: her call is why everyone comes to the pier; the game night itself fills the screen (core/day5.js)
-    { id: 'gamenight', on: { jobs: ['jBranch', 'j24', 'j28'] }, say: ['b5_game', 'b5_fun'] },
+    { id: 'gamenight', on: { jobs: ['jBranch', 'j24', 'j28'] }, say: ['b5_game'] },
     { id: 'dusk', on: { after: 'gamenight', read: true }, dusk: true },
   ],
 
@@ -96,6 +96,10 @@ export const DAY5 = {
     h5_branch: { held: 'fallenBranch' },
     h5_pier: { held: 'beam' },
   },
+
+  // her real line after game night is past tense: said as the dusk starts (playtest 4 voice pass)
+
+  duskStart: 'b5_fun',
 
   pan: [
     { add: 'woodpile', obj: 'woodpile', say: 'p5_woodpile' },
