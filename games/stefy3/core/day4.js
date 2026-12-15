@@ -354,7 +354,9 @@ function day4Feature() {
         if (this._pegStep(g)) g.say('w4_letgo', 'work', 'M');
       }
       // the storm breaks a branch off the pine while she can see it fall; it stays on the path until day 5
-      if (this.branch === 'none' && this._storm(g) && !g.modal && this._branchSeen(g)) {
+      // (after the storm's own exchange is read: its crash line never cuts "Here it comes", playtest 4 4.7)
+      const storyUp = g.bub.current?.needed || g.bub.queue.some(q => q.needed);
+      if (this.branch === 'none' && this._storm(g) && !g.modal && !storyUp && this._branchSeen(g)) {
         this.branch = 'falling';
         this.fallT = 0;
       } else if (this.branch === 'falling') {

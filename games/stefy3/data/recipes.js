@@ -35,7 +35,6 @@ export const RECIPES = {
       ['6 eggs + pecorino', 2]],
     footer: 'NO CREAM. never.',
     board: ['guanciale', 'pepper', 'pecorino', 'pasta', 'eggs', 'cream', 'parmesan'],
-    done: 'plated',
     steps: [
       { do: 'heat', on: true },
       { do: 'add', thing: 'guanciale', say: 'sizzle' },
@@ -46,7 +45,8 @@ export const RECIPES = {
       { do: 'heat', on: false, refuse: 'heatOff' },
       { do: 'add', thing: 'eggs' },
       { do: 'add', thing: 'pecorino' },
-      { do: 'portion' },
+      // the dish is done as the card closes (not once both plates are out: three lines at once, the d3 text budget)
+      { do: 'portion', say: 'plated' },
       { do: 'portion' },
     ],
   },

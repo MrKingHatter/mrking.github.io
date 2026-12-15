@@ -4,6 +4,7 @@
 // the jar, 'at:<guest>:<pitch>' where she placed them). An obj named here keeps no older pool (game.js): these replace them.
 // Rules: dev voice.md. Lines from what is on screen or what she did; one turn; about them; she wins.
 import { line } from './line.js';
+import { DAYS } from './days/index.js';
 
 const ALL = null;
 const D = (a, b = a) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -312,8 +313,14 @@ export const FLAVOURED = new Set(ROWS.map(r => r[0] + ':' + r[1]));
 /** The flavour lines of day `day`, as line.js lines (a row of that day's comes before the every-day rows: lines.js). */
 export function flavourFor(day) {
   const out = [];
-  ROWS.forEach(([obj, who, days, when, texts], r) => {
+  // a row's job from an earlier day is done by today: its `since` holds, its `until` is past
+  const own = new Set((DAYS[day]?.jobs || []).map(j => j.id));
+  const earlier = (id) => !!id && id !== 'rent' && !id.startsWith('at:') && !own.has(id.split('.')[0]);
+  ROWS.forEach(([obj, who, days, when0, texts], r) => {
     if (days && !days.includes(day)) return;
+    if (earlier(when0.until)) return;
+    const when = { ...when0 };
+    if (earlier(when.since)) delete when.since;
     const kind = PEOPLE.has(obj) && who !== 'S' ? 'guest' : 'object';
     texts.forEach((t, i) => out.push(line(`fv_${obj}_${who}_${r}_${i + 1}`, who, t, { kind, obj, day: days ? day : null, ...when })));
   });

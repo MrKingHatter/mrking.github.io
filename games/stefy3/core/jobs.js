@@ -42,8 +42,9 @@ export class Jobs {
    */
   evaluate(who, thing, placeRef) {
     const out = this._evaluate(who, thing, placeRef);
-    // him on who came with a guest (Ollie, the Dutch husband) is him on that guest (playtest 2: Joel yes, Ollie no)
-    const lead = who === 'M' && out.type === 'none' && placeRef?.type === 'person' && this.g.m.people.get(placeRef.id)?.follows;
+    // either of them on who came with a guest (Ollie, the Dutch husband) is on that guest (playtest 2: Joel yes, Ollie no;
+    // playtest 4: Pingu handed to Ollie is Pingu back with them)
+    const lead = out.type === 'none' && placeRef?.type === 'person' && this.g.m.people.get(placeRef.id)?.follows;
     return lead ? this._evaluate(who, thing, { type: 'person', id: lead }) : out;
   }
 
