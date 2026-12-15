@@ -45,6 +45,7 @@ export function parkWeek(g) {
     o.y = y;
     o.visible = true;
     changed = true;
+    g.ev?.('park', id);
   };
   if (all.dutchWoman) put('camper', all.dutchWoman, ...(m.zones.get(all.dutchWoman)?.camper || [0, -2]));
   if (all.joel && (m.done.has('j10') || g.prev?.checkins?.joel)) put('penguins', all.joel, 14, 2);

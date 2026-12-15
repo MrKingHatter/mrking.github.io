@@ -5,6 +5,7 @@
 // Rules: dev voice.md. Lines from what is on screen or what she did; one turn; about them; she wins.
 import { line } from './line.js';
 import { DAYS } from './days/index.js';
+import { weather } from './lines-pools.js';
 
 const ALL = null;
 const D = (a, b = a) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -47,7 +48,7 @@ const ROWS = [
   ['lights', 'M', ALL, { time: 'eve' }, ['Lights on. You\'re welcome. Again.']],
   ['wordboard', 'S', ALL, {}, ['One word from every guest. I learn them all. Then I correct them.']],
   ['wordboard', 'M', ALL, {}, ['I added "bølle". Nobody checked.', 'Every language but Danish. I see how it is.']],
-  ['fmnPot', 'S', D(1, 6), {}, ['His pot. Empty. "Day seven," he says. So mysterious.', 'Empty pot, big secret. He\'s terrible at secrets.']],
+  ['fmnPot', 'S', D(1, 6), {}, ['His pot. Something green. "Day seven," he says. So mysterious.', 'A little green secret. He\'s terrible at secrets.']],
   ['fmnPot', 'M', D(1, 6), {}, ['Don\'t touch. Day seven. Please. Day seven.', '(She looked at the pot. Act normal. I am normal.)']],
   ['duckieSpot', 'S', [6], {}, ['Duckie\'s spot. Empty. Unacceptable.']],
   ['duckieSpot', 'M', [6], {}, ['No Duckie. The desk looks naked.']],
@@ -289,7 +290,7 @@ const ROWS = [
   ['liiv', 'liiv', [7], {}, ['Chat wants to see the festa. Chat can wait. Tonight is ours.']],
   ['brambuska', 'brambuska', [4], { since: 'j19' }, ['No signal. No stream. Just rain.']],
   ['brambuska', 'brambuska', [4], { until: 'j18' }, ['Wifi is down. I am calm. Calm. Calm.']],
-  ['brambuska', 'brambuska', D(4, 5), { since: 'j18' }, ['No money, no party. No wifi, also no party.', 'Your tall one held the tent in the rain. Ten points. Liiv says nine.']],
+  ['brambuska', 'brambuska', D(4, 5), { since: 'j19' }, ['No money, no party. No wifi, also no party.', 'Your tall one held the tent in the rain. Ten points. Liiv says nine.']],
   ['brambuska', 'brambuska', [6], {}, ['I\'m awake. I\'m always awake. Hello.']],
   ['brambuska', 'brambuska', [7], {}, ['Free festa. Best price. Again.']],
   ['charmie', 'charmie', [4], { until: 'j20' }, ['*Charmie hides behind Liiv\'s legs. Thunder is not invited.*']],
@@ -322,7 +323,9 @@ export function flavourFor(day) {
     const when = { ...when0 };
     if (earlier(when.since)) delete when.since;
     const kind = PEOPLE.has(obj) && who !== 'S' ? 'guest' : 'object';
-    texts.forEach((t, i) => out.push(line(`fv_${obj}_${who}_${r}_${i + 1}`, who, t, { kind, obj, day: days ? day : null, ...when })));
+    // a day's own row that names the rain waits for the storm, as the older pools do (lines-pools.js weather)
+    texts.forEach((t, i) => out.push(line(`fv_${obj}_${who}_${r}_${i + 1}`, who, t,
+      { kind, obj, day: days ? day : null, ...(days && !when.since ? weather(day, t) : {}), ...when })));
   });
   return out;
 }

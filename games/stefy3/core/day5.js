@@ -101,6 +101,8 @@ function day5Feature() {
         const o = m.objects.get(id);
         if (!o || o.visible === v || o.heldBy) continue;
         o.visible = v;
+        // a thing shown or hidden by the day's state says so in the event log (the persistence check reads its cause)
+        g.ev(v ? 'show' : 'hide', id);
         // the cause, logged (class 2: nothing appears or vanishes without one)
         if (this.ready) g.ev('show', id);
         changed = true;

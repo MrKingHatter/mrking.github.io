@@ -131,7 +131,7 @@ export const DAY1 = {
     // her rules and the rent (outline-d1: staff pays rent, one flower a day), and his pot for day seven
     line('b_rent', 'S', 'And staff pays rent. One flower a day.', STORY),
     line('b_rent_m', 'M', 'Flowers as rent. I\'m rich. Lucky you.', STORY),
-    line('b_pot', 'M', 'And this pot is mine. Empty till day seven. Don\'t touch.', STORY),
+    line('b_pot', 'M', 'And the pot by the porch is mine. Seeds. Day seven. Don\'t touch.', STORY),
     line('b_note', 'M', 'Two things. Write it down, boss.', STORY),
     line('w_tent_sea', 'M', 'Emma swims, boss. She doesn\'t sleep in it.', { kind: 'refusal', day: 1 }),
     // the rent: he waits at the oleander, she takes it, the jar on the counter

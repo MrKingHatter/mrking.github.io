@@ -64,6 +64,8 @@ function day2Feature() {
         const o = m.objects.get(id);
         if (!o || o.visible === v) continue;
         o.visible = v;
+        // a thing shown or hidden by the day's state says so in the event log (the persistence check reads its cause)
+        g.ev(v ? 'show' : 'hide', id);
         changed = true;
       }
       const pingu = m.objects.get('penguin');

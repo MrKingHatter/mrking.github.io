@@ -40,7 +40,8 @@ export function tentHome(g, id) {
 /** Liiv's tent stays up for the rest of the week once it was pitched; true when it changed. */
 export function keepStormTents(g) {
   const o = g.m.objects.get(TENT);
-  const home = g.checkins?.liiv && tentHome(g, TENT);
+  // (day 7 keeps no checkins of its own: her pitch is the week's, from the day before)
+  const home = (g.checkins?.liiv || g.prev?.checkins?.liiv) && tentHome(g, TENT);
   if (!o || !home) return false;
   const changed = !o.visible || o.x !== home.x || o.y !== home.y;
   o.visible = true;

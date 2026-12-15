@@ -13,6 +13,8 @@ const LOG_MAX = 30;
 const AMBIENT_SHARE_WINDOW_S = 90;
 const STAY_MOVE_PX = 48;
 const STAY_CAP_S = 1;
+// her own look stays at least this long before walking off closes it
+const REPLY_WALK_S = 1;
 // an overheard line whose speaker walks out of view closes after this
 const WALKED_S = 0.5;
 // a needed or done line stays up at least this long (and until it has typed out): her own key reply waits for it instead
@@ -120,6 +122,14 @@ export class Bubbles {
 
   _say(item) {
     const { line, kind } = item;
+    // a line whose moment is already over as it comes (her ladder line with the ladder already in his hands) is never
+    // shown, not even for a frame: dropped as a waiting one is, with the day's short line in its place
+    if (kind !== 'reply' && this._past(item)) {
+      this.obsoleteDropped++;
+      const r = this.instead?.(line);
+      if (r && r !== line.id) this.say(r, 'needed', this.line(r)?.who);
+      return false;
+    }
     if (kind === 'reply') {
       // her press while needed lines still wait (or cutting one short): she acts faster than she reads
       const cur = this.current;
@@ -406,6 +416,9 @@ export class Bubbles {
       if (done && cur.needed && cur.kind !== 'reply' && !this.queue.length) {
         done = cur.moved >= STAY_MOVE_PX || cur.acted || age >= cur.min + STAY_CAP_S;
       }
+      // her own look or answer (not a needed line) goes once she walks off from it, typed out (sitting P4-full-01: the
+      // sign's look stayed up as she walked away)
+      if (!done && cur.kind === 'reply' && !cur.needed && cur.moved >= STAY_MOVE_PX && age >= REPLY_WALK_S && !this.typing) done = true;
       if (done) this._close(true);
     }
     if (this.held && (!this.current || this.current.kind !== 'needed' || this.t - this.current.start >= holdOf(this.current) || this.frozen?.())) {

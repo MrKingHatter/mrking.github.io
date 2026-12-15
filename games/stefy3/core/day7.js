@@ -289,6 +289,8 @@ function day7Feature() {
         const o = m.objects.get(id);
         if (!o || o.visible === v || o.heldBy) continue;
         o.visible = v;
+        // a thing shown or hidden by the day's state says so in the event log (the persistence check reads its cause)
+        g.ev(v ? 'show' : 'hide', id);
         changed = true;
       }
       // Liiv's tent from day 4 stays on her pitch all week (playtest 4, 5.3)

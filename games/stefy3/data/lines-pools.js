@@ -10,7 +10,8 @@ const festaDay = (text) => (/\bfesta\b/i.test(text) ? { day: DAYS } : {});
 // audit d4: rain lines in the sunny morning); also the walk-and-talk and the guests' chatter. The check is
 // dev/camp/harness/class-checks.mjs
 const STORM_SINCE = { 4: 'j19' };
-const WEATHER = /\b(rain\w*|wet|puddles?|thunder|soaked|drips?|dripping|storm(?! (lamp|rose|once)))\b/i;
+// the radio's forecast ("It said storm") and a storm still to come ("The storm can't have them") are true before it
+export const WEATHER = /\b(rain\w*|wet|puddles?|thunder|soaked|drips?|dripping|(?<!said )storm(?! (lamp|rose|once|can't)))\b/i;
 export const weather = (day, text) => (STORM_SINCE[day] && WEATHER.test(text) ? { since: STORM_SINCE[day] } : {});
 
 // a day's line that looks back on the day ("We did good today", "After the day we had") fits only in the evening (blind

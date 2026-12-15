@@ -55,7 +55,10 @@ export function keybarModel(g, target) {
   const b = g.bub;
   if (g.finished || g.modal || g.dusk?.active || !b?.current || b.hidden || g.m.stefy.pose) return items;
   if (g.m.stefy.busy && !busyRead(g)) return items;
-  return [{ key: 'Space', text: 'next line', short: 'next' }, ...items.filter(i => i.key !== 'Space')];
+  // the last line up (nothing waits behind it) closes on Space: the bar says so, never "next line" into a new look
+  // (sitting P4-full-01: Space after a look's last line read as "more", and looked again)
+  const more = b.queue.length > 0 || !!b.held;
+  return [{ key: 'Space', text: more ? 'next line' : 'close', short: more ? 'next' : 'close' }, ...items.filter(i => i.key !== 'Space')];
 }
 
 function keybarCore(g, target) {

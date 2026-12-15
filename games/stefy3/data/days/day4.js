@@ -180,7 +180,7 @@ export const DAY4 = {
     line('o_radio_m', 'M', 'It said storm. It is never wrong.', OBJ('radio')),
     line('o_tentBag_s', 'S', 'Liiv\'s tent. In a bag. His to carry.', OBJ('tentBag')),
     line('o_tentBag_m', 'M', 'Heavy. Good tent.', OBJ('tentBag')),
-    line('o_stormBranch_s', 'S', 'The storm broke my pine. A bit.', OBJ('stormBranch')),
+    line('o_stormBranch_s', 'S', 'The storm broke my pine. A bit.', { ...OBJ('stormBranch'), since: 'j19' }),
     line('o_stormBranch_m', 'M', 'Tomorrow I move it. Tonight it stays.', OBJ('stormBranch')),
     line('o_pillow_s', 'S', 'Soft. For someone small and scared.', OBJ('pillow')),
     line('o_pillow_m', 'M', 'A pillow. I could nap. Again.', OBJ('pillow')),
