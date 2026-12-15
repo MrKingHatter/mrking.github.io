@@ -19,9 +19,11 @@ const GONE = ['mess1', 'mess2', 'mess3', 'mess4', 'driftwood', 'fallenM', 'falle
 const LANTERNS = ['lantern1', 'lantern2', 'lantern3'];
 // the pier evening (playtest 5, 5.7): where the camp stands to watch, on the pier and along the shore by it (px), and the
 // glowing jellies drifting in the sea below it ([x, y] px, each its own drift)
-// (a guest who came with others gets a shore spot: theirs stand at their side, so the shore spots are two bodies apart)
-const PIER_SPOTS = [[368, 580], [368, 604]];
-const SHORE_SPOTS = [[338, 548], [404, 548], [294, 546], [448, 548], [250, 544], [316, 522], [360, 522], [404, 522], [272, 520], [448, 522]];
+// (everyone gets a spot of their own, who came with someone too: side by side they stood in each other; the pier's root is
+// left for her and him)
+const PIER_SPOTS = [[368, 606]];
+const SHORE_SPOTS = [[338, 548], [404, 548], [294, 546], [448, 548], [250, 544], [316, 522], [360, 522], [404, 522], [272, 520],
+  [448, 522], [294, 498], [338, 498], [382, 498], [426, 498]];
 // they set off one after another, so the gap in the hedge down to the beach never jams
 const EVENING_GAP_S = 1.2;
 // the dusk waits for them this long at most
@@ -146,16 +148,16 @@ function day5Feature() {
       const pier = m.objects.get('pier');
       // (a guest of today still waiting for a pitch stays at reception: the dusk waits for them there)
       const placed = { ...(g.prev?.checkins || {}), ...(g.checkins || {}) };
-      const who = [...m.people.values()].filter(p => p.visible && !p.follows && (GUESTS[p.id] || p.id === 'emma' || p.id === 'cyclist') &&
-        !(g.day.checkins?.[p.id] && !placed[p.id]));
+      const lead = (p) => (p.follows ? m.people.get(p.follows) : p);
+      const who = [...m.people.values()].filter(p => p.visible && (GUESTS[p.id] || p.id === 'emma' || p.id === 'cyclist') &&
+        !(g.day.checkins?.[lead(p)?.id] && !placed[lead(p)?.id]));
       if (pier) who.sort((a, b) => Math.hypot(a.x - pier.x, a.y - pier.y) - Math.hypot(b.x - pier.x, b.y - pier.y));
       const taken = [];
-      const party = (p) => [...m.people.values()].some(q => q.follows === p.id && q.visible);
       this.walkers = [];
       this.walking = [];
       this.eveAt = g.t;
       for (const p of who) {
-        const list = party(p) ? SHORE_SPOTS : [...PIER_SPOTS, ...SHORE_SPOTS];
+        const list = [...PIER_SPOTS, ...SHORE_SPOTS];
         const spot = list.map(([x, y]) => nearestWalkable(m.mask, x, y, 10)).find(at => at && !taken.some(q => Math.hypot(q.x - at.x, q.y - at.y) < 20));
         if (!spot) break;
         taken.push(spot);
@@ -232,6 +234,8 @@ function day5Feature() {
         const w = this.walkers.shift();
         const p = g.m.people.get(w.id);
         if (!p?.visible) continue;
+        // who came with someone takes their own spot tonight (they stood in each other at their side)
+        p.follows = null;
         this.walking.push(p.id);
         p.goal = { x: w.spot.x, y: w.spot.y };
         p.next = null;
