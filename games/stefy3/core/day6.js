@@ -64,10 +64,20 @@ function day6Feature() {
       }
       this.tom = 'desk';
       this.t0 = g.t;
+      this._torchLit(g);
       parkWeek(g);
       rebuildMask(m);
       this._sync(g);
       this.ready = true;
+    },
+
+    /** The night opens with his torch already lit (playtest 5, 6.6): its job is done from the first frame, with no line. */
+    _torchLit(g) {
+      const j = g.jobs?.get('j30');
+      if (!j || j.state === 'done') return;
+      j.state = 'done';
+      for (const s of j.steps) s.done = true;
+      g.m.done.add('j30');
     },
 
     save(g) {
@@ -98,7 +108,8 @@ function day6Feature() {
     /** Where Tom curls up: on his basket's middle (his feet just below its rim). */
     _basketSeat(g) {
       const b = g.m.objects.get('tomBasket');
-      return b ? { x: b.x + b.w / 2, y: b.y + b.h - 2 } : { x: TOM_DESK[0] * T, y: TOM_DESK[1] * T + 24 };
+      // his feet just in front of its rim, so he is drawn in it, never under it (playtest 5, 6.5)
+      return b ? { x: b.x + b.w / 2, y: b.y + b.h + 1 } : { x: TOM_DESK[0] * T, y: TOM_DESK[1] * T + 24 };
     },
 
     /** The day's places shown by its state (not saved: they follow the jobs, Tom and the rent). */
@@ -219,6 +230,9 @@ function day6Feature() {
       const tom = g.m.people.get('tom');
       if (tom) this._at(tom, this._basketSeat(g), 'nap');
       this.tom = 'basket';
+      // Tom in it: the basket stays where he sleeps
+      const b = g.m.objects.get('tomBasket');
+      if (b) b.carry = false;
       g.guests?.place('tom', 'tomBasket');
       g.save?.('tom');
     },
@@ -271,6 +285,7 @@ function day6Feature() {
     },
 
     update(g) {
+      this._torchLit(g);
       this._tomUpdate(g);
       this._sync(g);
       const k = g.m.mikkel;
@@ -320,6 +335,7 @@ export function day6Features() {
     }
     return null;
   };
+  const day = day6Feature();
   return [
     torchFeature(null, {
       on: darkNow, alpha: 0.92, radius: LIGHT_PX,
@@ -335,11 +351,14 @@ export function day6Features() {
       lights: (g) => {
         const gl = glowing(g);
         const out = gl ? [{ x: gl.o.x + (gl.o.w || 0) / 2, y: gl.o.y + (gl.o.h || 0) / 2 - (gl.o.w ? 0 : 10), r: 22 }] : [];
+        // Tom's grab and run in the dark: the desk lamp on him, so it is seen (playtest 5, 6.6)
+        const tom = g.m.people.get('tom');
+        if (tom?.visible && (day.tom === 'desk' || day.tom === 'run')) out.push({ x: tom.x, y: tom.y - 6, r: 26 });
         const jar = g.m.objects.get('jar');
         if (jar && g.rent?.phase === 'held') out.push({ x: jar.x + jar.w / 2, y: jar.y + jar.h / 2, r: 22 });
         return out;
       },
     }),
-    day6Feature(),
+    day,
   ];
 }

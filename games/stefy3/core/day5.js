@@ -1,11 +1,12 @@
-/** day5.js - day 5's own mechanics (outline-d5.md): the storm's branch to the woodpile, the beam carried together and the pier, three lanterns, game night */
+/** day5.js - day 5's own mechanics (outline-d5.md): the storm's branch to the woodpile, the beam carried together and the pier, three lanterns, the quiet evening on the pier with the jellies */
 import { carryFeature } from './carry.js';
 import { checkinDayFeature } from './checkin.js';
 import { rebuildMask, boxOf, distToBox } from './model.js';
 import { dropAt } from './orders.js';
 import { parkWeek } from './pitches.js';
 import { keepStormTents } from './day4.js';
-import { drawText, textWidth } from './font.js';
+import { nearestWalkable } from './nav.js';
+import { GUESTS } from '../data/guests.js';
 
 const T = 16;
 // a carried thing goes down at the pier from this far (the sand at its root is the nearest ground)
@@ -16,7 +17,14 @@ const BRANCH_AT = [18.4, 15.0];
 const GONE = ['mess1', 'mess2', 'mess3', 'mess4', 'driftwood', 'fallenM', 'fallenP', 'fallenG', 'bramble', 'cliffRocks', 'cliffSteps',
   'lookoutBench', 'stash', 'lanternCrates', 'stormTentB', 'stormBranch', 'bridge'];
 const LANTERNS = ['lantern1', 'lantern2', 'lantern3'];
-const FUN = 'IT WAS SO MUCH FUNNNN';
+// the pier evening (playtest 5, 5.7): where the camp stands to watch, on the pier and along the shore by it (px), and the
+// glowing jellies drifting in the sea below it ([x, y] px, each its own drift)
+// (a guest who came with others gets a shore spot: theirs stand at their side, so the shore spots are two bodies apart)
+const PIER_SPOTS = [[368, 580], [368, 604]];
+const SHORE_SPOTS = [[338, 548], [404, 548], [294, 546], [448, 548], [250, 544], [316, 522], [360, 522], [404, 522], [272, 520], [448, 522]];
+// they set off one after another, so the gap in the hedge down to the beach never jams
+const EVENING_GAP_S = 1.2;
+const JELLIES = [[300, 596], [330, 612], [404, 600], [430, 616], [262, 610], [452, 598], [318, 630], [418, 634], [282, 624]];
 
 /** A job that says whose step is next (day 6's torch, day 7): the next step on this place is the other one's; its line, or null. */
 export function notYours(g, t, who) {
@@ -107,10 +115,10 @@ function day5Feature() {
         if (this.ready) g.ev('show', id);
         changed = true;
       }
-      // the lanterns he lit glow from game night on
+      // the lanterns he lit glow from the evening on
       const L = [];
       const lan = m.objects.get('lanterns');
-      if (m.built.has('lanternsLit') && lan && (g.time === 'dusk' || g.time === 'night' || this.funOn(g))) {
+      if (m.built.has('lanternsLit') && lan && (g.time === 'dusk' || g.time === 'night')) {
         for (let i = 0; i < 3; i++) L.push([Math.round(lan.x + 6 + i * 14), Math.round(lan.y + 6), 34, [255, 210, 140], 0.5]);
       }
       if (JSON.stringify(L) !== JSON.stringify(g.extraLights || [])) g.extraLights = L;
@@ -119,9 +127,28 @@ function day5Feature() {
       if (changed) rebuildMask(m);
     },
 
-    /** Game night fills the screen while her "IT WAS SO MUCH FUNNNN" is up. */
-    funOn(g) {
-      return g.bub?.current?.line.id === 'b5_fun';
+    /** The pier evening has begun (its beat fired). */
+    evening(g) {
+      return !!g.beats?.fired.has('evening');
+    },
+
+    /** The evening: everyone the camp has walks out to watch, on the pier and along the shore by it (who came with someone, with them). */
+    _gather(g) {
+      const m = g.m;
+      const pier = m.objects.get('pier');
+      const who = [...m.people.values()].filter(p => p.visible && !p.follows && (GUESTS[p.id] || p.id === 'emma' || p.id === 'cyclist'));
+      if (pier) who.sort((a, b) => Math.hypot(a.x - pier.x, a.y - pier.y) - Math.hypot(b.x - pier.x, b.y - pier.y));
+      const taken = [];
+      const party = (p) => [...m.people.values()].some(q => q.follows === p.id && q.visible);
+      this.walkers = [];
+      for (const p of who) {
+        const list = party(p) ? SHORE_SPOTS : [...PIER_SPOTS, ...SHORE_SPOTS];
+        const spot = list.map(([x, y]) => nearestWalkable(m.mask, x, y, 10)).find(at => at && !taken.some(q => Math.hypot(q.x - at.x, q.y - at.y) < 20));
+        if (!spot) break;
+        taken.push(spot);
+        this.walkers.push({ id: p.id, spot, at: g.t + this.walkers.length * EVENING_GAP_S });
+      }
+      g.ev('evening', 'gather');
     },
 
     _pierNear(g) {
@@ -163,6 +190,9 @@ function day5Feature() {
       // the shed when she points him (playtest 4, 5.6: he ran off to the shed on his own)
       if (job.id === 'j24' && step === job.steps[1]) {
         const k = g.m.mikkel;
+        // the pier is walkable as soon as it is nailed (playtest 5, 5.6: only once the hammer was home)
+        g.m.built.add('pierNailed');
+        rebuildMask(g.m);
         dropAt(g, 'sledgehammer', k.x + 16, k.y + 4);
         const h = g.m.objects.get('sledgehammer');
         if (h) {
@@ -180,25 +210,43 @@ function day5Feature() {
 
     update(g) {
       this._sync(g);
+      if (!this.gathered && this.evening(g)) {
+        this.gathered = true;
+        this._gather(g);
+      }
+      // the walkers set off in turn
+      while (this.walkers?.length && g.t >= this.walkers[0].at) {
+        const w = this.walkers.shift();
+        const p = g.m.people.get(w.id);
+        if (!p?.visible) continue;
+        p.goal = { x: w.spot.x, y: w.spot.y };
+        p.next = null;
+        p.faceAfter = { fx: 0, fy: 1 };
+      }
       // the carry's key hint stands over the beam while it waits on the beach
       const c = g.keyHints.active.get('eCarry');
       if (c) c.on = g.m.objects.get('beam')?.visible && !this._stepDone(g, 'j24', 0) ? 'beam' : null;
     },
 
-    renderOver(ctx, g, tx, ty) {
-      if (!this.funOn(g)) return;
-      const c = g.cam;
-      const x0 = tx(c.x);
-      const y0 = ty(c.y);
-      ctx.fillStyle = 'rgba(20,16,40,0.55)';
-      ctx.fillRect(x0, y0, c.w, c.h);
-      const sc = 2;
-      const w = textWidth(FUN) * sc;
-      ctx.save();
-      ctx.translate(Math.round(x0 + c.w / 2 - w / 2), Math.round(y0 + c.h / 2 - 12));
-      ctx.scale(sc, sc);
-      drawText(ctx, FUN, 0, 0, '#ffe7a8', '#3a2040');
-      ctx.restore();
+    /** The jellies in the sea below the pier, glowing from the evening on: slow, each on its own drift (playtest 5, 5.7). */
+    renderWorld(ctx, g, tx, ty) {
+      if (!this.evening(g) || (g.time !== 'dusk' && g.time !== 'night')) return;
+      JELLIES.forEach(([bx, by], i) => {
+        const x = Math.round(tx(bx + Math.sin(g.t * 0.3 + i * 1.7) * 9));
+        const y = Math.round(ty(by + Math.sin(g.t * 0.5 + i * 2.3) * 3));
+        const pulse = Math.floor(g.t * 1.5 + i) % 2;
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = i % 3 ? '#80d0ff' : '#f0a8e8';
+        ctx.fillRect(x - 4, y - 3, 9, 6);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = i % 3 ? '#c8f0ff' : '#f8d8f4';
+        ctx.fillRect(x - 2 - pulse, y - 1, 5 + pulse * 2, 2);
+        ctx.fillRect(x - 1, y - 2, 3, 1);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y - 2, 1, 1);
+        ctx.fillStyle = i % 3 ? '#80c8f0' : '#e0a0e0';
+        for (const dx of [-1, 1]) ctx.fillRect(x + dx, y + 1, 1, 2 + ((i + pulse) % 2));
+      });
     },
   };
 }

@@ -140,7 +140,8 @@ export const DAY5_ADDS = {
     { rect: [22, 36, 2, 2], kind: 'water' },
   ],
   BARRIERS: [
-    { id: 'pierPlanks', rect: [22, 36, 2, 2], until: 'j24', name: 'the pier', unseen: true },
+    // (open: a build that lifts it before its job is done: the pier is walkable once nailed, before the hammer goes home, playtest 5 5.6)
+  { id: 'pierPlanks', rect: [22, 36, 2, 2], until: 'j24', open: 'pierNailed', name: 'the pier', unseen: true },
   ],
   SPOTS: {
     frenchGuestFrom: [30.4, 2.6], juFrom: [29.2, 2.4],

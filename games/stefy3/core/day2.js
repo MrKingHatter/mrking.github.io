@@ -253,10 +253,12 @@ function day2Feature() {
       for (const [rx, ry, w, h] of [[29.5, 30.4, 10, 8], [29.2, 31.6, 12, 9], [29.6, 33.0, 9, 8], [29.0, 34.2, 13, 10], [29.4, 35.4, 11, 8]]) {
         out.push({ y: ry * T + h, draw: () => rock(rx, ry, w, h) });
       }
-      // the fisherman's rod at the rocks, once he fishes there: in his hands, so in his feet order
+      // the fisherman's rod at the rocks, once he fishes there: in his hands, so in his feet order (only at the rocks: playtest 5,
+      // 2.1, it was cast at the reception desk while he was still being checked in)
       if (g.checkins.fisherman === 'fisherRocks') {
         const p = m.people.get('fisherman');
-        if (p?.visible && !p.goal) {
+        const at = p?.visible && !p.goal && !p.next && pitchSpot(g, 'fisherRocks');
+        if (at && Math.hypot(p.x - at.x, p.y - at.y) < 24) {
           out.push({ y: p.y + 0.001, draw: () => {
             const x = Math.round(tx(p.x + 4));
             const y = Math.round(ty(p.y - 14));

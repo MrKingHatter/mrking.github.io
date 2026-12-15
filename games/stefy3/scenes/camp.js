@@ -226,9 +226,9 @@ export class CampScene extends Scene {
     return out.sort((a, b) => a.o.y + a.o.h - (b.o.y + b.o.h));
   }
 
-  /** Where an object's art sits: its anchor on the bottom centre of its box (layer pixels). */
+  /** Where an object's art sits: its anchor on the bottom centre of its box (layer pixels); `artDy` lifts it (a thing on the bar's counter until it is moved). */
   _artAt(o, f) {
-    return { x: Math.round(o.x + o.w / 2) - f.ax, y: Math.round(o.y + o.h) - 1 - f.ay };
+    return { x: Math.round(o.x + o.w / 2) - f.ax, y: Math.round(o.y + o.h) - 1 - f.ay - (o.placed ? 0 : o.artDy || 0) };
   }
 
   _bake(g) {
@@ -434,7 +434,7 @@ export class CampScene extends Scene {
     // barriers
     for (const b of g.data.map.BARRIERS || []) {
       // an `unseen` barrier is shown by its place's own art (day 5: the pier's bare posts in the water), not by bushes
-      if (m.done.has(b.until) || b.unseen) continue;
+      if (m.done.has(b.until) || m.built.has(b.open) || b.unseen) continue;
       this._bushes(ctx, tx(b.rect[0] * T), ty(b.rect[1] * T), b.rect[2] * T, b.rect[3] * T, (c) => shade(c, time, L, b.rect[0] * T, b.rect[1] * T));
     }
     // things and places, people, the two leads: sorted by the y of their feet
@@ -443,12 +443,13 @@ export class CampScene extends Scene {
       if (!o.visible || o.heldBy) continue;
       const art = objectFrame(o, g);
       if (art && art.bake) continue;
+      const feetY = o.y + o.h;
       if (art) {
         const at = this._artAt(o, art);
-        drawables.push({ y: o.y + o.h, rect: { x: at.x, y: at.y, w: art.sprite.w, h: art.sprite.h }, draw: () => this._sprite(ctx, art.sprite, at.x, at.y, tx, ty) });
+        drawables.push({ y: feetY, rect: { x: at.x, y: at.y, w: art.sprite.w, h: art.sprite.h }, draw: () => this._sprite(ctx, art.sprite, at.x, at.y, tx, ty) });
         continue;
       }
-      drawables.push({ y: o.y + o.h, rect: { x: Math.round(o.x), y: Math.round(o.y), w: o.w, h: o.h }, draw: () => this._drawObject(ctx, g, o, tx, ty) });
+      drawables.push({ y: feetY, rect: { x: Math.round(o.x), y: Math.round(o.y), w: o.w, h: o.h }, draw: () => this._drawObject(ctx, g, o, tx, ty) });
     }
     for (const p of m.people.values()) {
       if (!p.visible) continue;
@@ -490,9 +491,11 @@ export class CampScene extends Scene {
     if (tgt && !g.modal && !g.dusk.active) {
       const b = boxOf(m, tgt);
       // a board taller than its box (the sign): the outline goes round the board, not through its letters
-      const up = (tgt.type === 'obj' && m.objects.get(tgt.id)?.outlineUp) || 0;
+      const to = tgt.type === 'obj' ? m.objects.get(tgt.id) : null;
+      // a thing whose art is lifted (artDy: on the bar's counter): the outline goes round the art
+      const up = (to?.outlineUp || 0) + ((to && !to.placed && to.artDy) || 0);
       const feetY = tgt.type === 'zone' ? -Infinity : tgt.type === 'obj' ? b && b.y + b.h : tgt.type === 'mikkel' ? k.y : m.people.get(tgt.id)?.y;
-      if (b) drawables.push({ y: (feetY ?? b.y + b.h) + 0.001, outline: true, draw: () => outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up }, g.t, tgt.type === 'zone') });
+      if (b) drawables.push({ y: (feetY ?? b.y + b.h) + 0.001, outline: true, draw: () => outline(ctx, { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + (to?.outlineUp || 0) }, g.t, tgt.type === 'zone') });
     }
     // what the features draw standing in the world (pegs, plates on the counter, the pan): in the feet order, never over
     // whoever stands in front (playtest 4, 4.2: the pegs over the people); renderWorld is left for what hangs in the air
@@ -872,8 +875,9 @@ export class CampScene extends Scene {
     const b = tgt && !g.dusk.active ? boxOf(g.m, tgt) : null;
     if (!b) return;
     const { x: cx, y: cy } = this._camPx(g);
-    const up = (tgt.type === 'obj' && g.m.objects.get(tgt.id)?.outlineUp) || 0;
-    const r = { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + up };
+    const to = tgt.type === 'obj' ? g.m.objects.get(tgt.id) : null;
+    const up = (to?.outlineUp || 0) + ((to && !to.placed && to.artDy) || 0);
+    const r = { x: b.x - cx, y: b.y - cy - up, w: b.w, h: b.h + (to?.outlineUp || 0) };
     if (r.y + r.h + 1 > y && r.y - 1 < y + h) outline(ctx, r, g.t, tgt.type === 'zone');
   }
 

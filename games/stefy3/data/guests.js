@@ -17,7 +17,7 @@ export const GUESTS = {
   charmie: { day: 4, with: 'liiv', bench: [36.65, 10.5] },
   frenchGuest: { day: 5, spot: 'pitch10', wish: 'nearest the sea', bench: [33.9, 9.7] },
   ju: { day: 5, spot: 'pitch1', wish: 'quiet, for streaming', bench: [33.9, 10.5] },
-  tom: { day: 6, spot: 'tomBasket', wish: 'his basket at reception', bench: [37.4, 8.9] },
+  tom: { day: 6, spot: 'tomBasket', wish: 'his basket by the bins', bench: [37.4, 8.9] },
 };
 
 /**

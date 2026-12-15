@@ -706,11 +706,13 @@ export class CampGame {
       return;
     }
     if (inp.n && this.notebookTaught()) {
+      this.keyHints.use('n');
       this.notebook.open();
       return;
     }
     if (inp.r) this.hints.recall(this);
     if (inp.h) {
+      this.keyHints.use('h');
       this.hints.fire(this, 'key');
       return;
     }
@@ -784,7 +786,7 @@ export class CampGame {
       this._wasMoving = moved > 0;
       // pressing into a barrier that is still up: a short hint, once
       if (!moved && (axes.dx || axes.dy) && !this._bushHint) {
-        const hit = (this.data.map.BARRIERS || []).find(b => !this.m.done.has(b.until)
+        const hit = (this.data.map.BARRIERS || []).find(b => !this.m.done.has(b.until) && !this.m.built.has(b.open)
           && s.x > b.rect[0] * T - 8 && s.x < (b.rect[0] + b.rect[2]) * T + 8
           && s.y > b.rect[1] * T - 8 && s.y < (b.rect[1] + b.rect[3]) * T + 22);
         if (hit && this.lines.get('b_bushes') && this.say('b_bushes', 'hint', 'S')) this._bushHint = true;

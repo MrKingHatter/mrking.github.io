@@ -28,7 +28,7 @@ export const DAY3 = {
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'morning',
   music: { morning: 'cook', noon: 'cook' },
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin'],
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'n', 'h', 'talk', 'checkin'],
 
   // the optional check-ins: Ricky by the bar path, the Dutch couple's camper in the sun (data/guests.js hearts)
   pitches: [
@@ -51,9 +51,9 @@ export const DAY3 = {
       recall: 'r3_j12', talk: ['t3_j12'] },
     // carbonara: his crate to the stove, her recipe one step at a time (core/recipe.js), then a plate each for Ricky and Mikkel
     { id: 'j13', area: 'bar', guest: 'ricky', need: 'Pan', clue: 'pan', owner: 'S', ask: 'b3_cook',
-      steps: [{ who: 'M', kind: 'pair', thing: 'crate', place: 'stove', dur: 1, note: 'The pantry crate: on the sand left of the stove. E on it, then E on the stove.' },
+      steps: [{ who: 'M', kind: 'pair', thing: 'crate', place: 'stove', dur: 1, note: 'The pantry crate: in the bar window. E on it, then E on the stove.' },
         { who: 'S', kind: 'use', place: 'stove', hint: 'h3_j13s', note: 'The stove: her note by it. Space on the stove, one step at a time.' },
-        { who: 'S', kind: 'use', place: 'plates', hint: 'h3_j13p', note: 'The plates: stacked by the bar. Space on them, Space on the stove, then Space on Ricky.' },
+        { who: 'S', kind: 'use', place: 'plates', hint: 'h3_j13p', note: 'The plates: in the bar window. Space on them, Space on the stove, then Space on Ricky.' },
         { who: 'S', kind: 'use', place: 'plates', hint: 'h3_j13p2', note: 'The second plate: from the stack. Space on the plates, Space on the stove, then Space on Mikkel.' }],
       wrong: {}, builds: [], hint: 'h3_j13', recall: 'r3_j13', talk: ['t3_j13'] },
     // the wasp: it lands on the terrace floor; Space beside it and it reels off dizzy (core/wasp.js)
@@ -163,9 +163,9 @@ export const DAY3 = {
     line('h3_j12', 'M', '...the stools, stacked by the bar, boss?', WORK),
     line('h3_j12_held', 'M', '...these stools, to the bar?', WORK),
     line('h3_j12m', 'M', '...the menu board, standing by the bar?', WORK),
-    line('h3_j13', 'M', '...the pantry crate, left of the stove?', WORK),
+    line('h3_j13', 'M', '...the pantry crate, in the bar window?', WORK),
     line('h3_j13s', 'M', '...your note, by the stove? One step at a time.', WORK),
-    line('h3_j13p', 'M', '...the plates, stacked by the bar? Ricky first.', WORK),
+    line('h3_j13p', 'M', '...the plates, in the bar window? Ricky first.', WORK),
     line('h3_j13p2', 'M', '...one more plate, from the stack? I am hungry too.', WORK),
     line('h3_j16', 'M', '...that wasp. It sits still when it lands, boss.', WORK),
     line('h3_j7d', 'M', '...Ricky, at the bar? He wants a pitch.', WORK),

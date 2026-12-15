@@ -24,10 +24,10 @@ export const GUEST_RECALLS = [
   ['dutchWoman', 'Zon! Every day zon.'],
   ['dutchMan', 'The camper never moved. Perfect.'],
   ['liiv', 'The storm night. Our tent held.'],
-  ['brambuska', 'Game night was free. Best price.'],
+  ['brambuska', 'The pier night was free. Best price.'],
   ['charmie', '*A happy little spin. Then another. Then risotto.*'],
   ['frenchGuest', 'The pier at night. Magnifique.'],
-  ['ju', 'Game night again next summer? Same pier.'],
+  ['ju', 'The glowing sea again next summer? Same pier.'],
   ['tom', '*purrs in his basket, Duckie-free*'],
 ];
 
@@ -52,7 +52,7 @@ const MARKS = [
   ['jar', 'My rent jar. The week, in flowers.', 'A flower a day. I\'m a good tenant.'],
   ['fmnPot', 'His little pot. It\'s blue now!', 'Seven days. It listened. Don\'t touch.'],
   ['pier', 'The pier. His hammer, my lanterns.', 'It only wobbles a little. Character.'],
-  ['lanterns', 'The lanterns from game night. Lit tonight.', 'Three lanterns. I lit every one.'],
+  ['lanterns', 'The lanterns from the pier night. Lit tonight.', 'Three lanterns. I lit every one.'],
   ['tomBasket', 'Tom\'s basket. Tom, and no Duckie in it.', 'He hissed at me. Fair.'],
   ['stage', 'Our stage. From the storm\'s wood.', 'Every plank, mine. Every bulb, mine.'],
 ];
@@ -78,19 +78,20 @@ export const DAY7 = {
   music: { noon: 'festa', dusk: 'festa' },
   // the week's last day: its end card leads to the credits (scenes/credits.js), then the title
   ending: true,
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin', 'both'],
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'n', 'h', 'talk', 'checkin', 'both'],
 
   // The three asks, any order (`festaAsk`): the festa starts only once all three are done (core/day7.js, beat `festa`)
   jobs: [
     // the stage from day 5's woodpile, then his festa lights strung on it (unlit until the festa)
-    { id: 'j36', area: 'oleander', need: 'lights', clue: 'up', owner: 'M', festaAsk: true, ask: 'r7_j36',
+    // any order: the festa lights wait in reception from the morning and may go up first (playtest 5, 7.7; class 10)
+    { id: 'j36', area: 'oleander', need: 'lights', clue: 'up', owner: 'M', festaAsk: true, ask: 'r7_j36', anyOrder: true,
       steps: [
         { who: 'M', kind: 'pair', thing: 'plankA', place: 'stage', dur: 1.5,
           note: 'The planks: on the woodpile, below the shed. E on them, then E on the festa stage.' },
         { who: 'M', kind: 'pair', thing: 'plankB', place: 'stage', dur: 1.5,
           note: 'The last planks: on the woodpile, below the shed. E on them, then E on the festa stage.' },
         { who: 'M', kind: 'pair', thing: 'festaLights', place: 'stage', dur: 2,
-          note: 'The festa lights: coiled by the string-lights pole. E on them, then E on the festa stage.' }],
+          note: 'The festa lights: in reception, by the string-lights pole. E on them, then E on the festa stage.' }],
       wrong: { S: true }, builds: ['stageFull'], done: 'j36_done', hint: 'h7_j36', recall: 'r7_j36', talk: ['t7_j36'] },
     // the risotto: the new crate from the van to the pantry, her recipe at the stove (core/recipe.js), his pot to the table
     { id: 'j37', area: 'bar', need: 'pot', clue: 'hand', owner: 'S', festaAsk: true, ask: 'r7_j37',
@@ -132,7 +133,12 @@ export const DAY7 = {
   guestbook: 'gb7_caption',
   guestbookFlowers: 'gb7_flowers',
   duskLine: 'b7_porch',
-  // the ending on the porch: she names the seven in the jar (core/day7.js lifts each as it is named), her tulip, godnat
+  // the week ends on the bench by the festa, not the porch (playtest 5, 7.9; core/daytime.js sits them on porchObj)
+  porchObj: 'bench',
+  porchHint: 'h7_bench',
+  // her festa visitors: a tent on every pitch the week left empty (core/pitches.js; playtest 5, 7.3)
+  visitorTents: true,
+  // the ending on the bench: she names the seven in the jar (core/day7.js lifts each as it is named), her tulip, godnat
   porch: ['po7_jar', 'po7_1', 'po7_2', 'po7_3', 'po7_4', 'po7_5', 'po7_6', 'po7_7', 'po7_tulip', 'po7_m', 'po7_end'],
 
   ambient: [
@@ -151,7 +157,7 @@ export const DAY7 = {
     line('b7_festa_m', 'M', 'Lights on. Everyone to the table.', STORY),
     // the last rent
     line('rent7_ask', 'M', 'Rent. The last one. Forget-me-not.', STORY),
-    line('rent7_give1', 'S', 'As if I could.', STORY),
+    line('rent7_give1', 'S', 'Forget-me-not? As if I could.', STORY),
     line('rent7_jar', 'S', 'Seven. The jar is full.', STORY),
     // the jobs' lines
     line('j36_p', 'M', 'Half a stage. Half a back.', REACT),
@@ -174,7 +180,8 @@ export const DAY7 = {
     line('p7_jar', 'S', 'And my jar. Seven flowers.', { kind: 'story', ...N }),
     line('gb7_caption', 'S', 'Day 7. The festa. Everyone came.', { kind: 'postcard', ...N }),
     line('gb7_flowers', 'S', 'Seven flowers for Stefy', { kind: 'postcard', day: 7 }),
-    line('b7_porch', 'M', 'The porch, boss. One last time.', STORY),
+    line('b7_porch', 'M', 'The bench by the festa, boss. One last time.', STORY),
+    line('h7_bench', 'M', '...the bench by the festa, boss?', WORK),
     // the recital: she takes the jar and names each (outline-d7-ending.md); "firstt" is deliberate, her running gag
     line('po7_jar', 'S', 'Seven. Let me count my rent.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po7_1', 'S', 'Oleander. Emma\'s fault.', { kind: 'porch', ...N, tags: ['us'] }),

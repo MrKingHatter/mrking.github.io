@@ -68,15 +68,15 @@ export const DAY1 = {
     { id: 'reception', on: { job: 'j1' } },
     // on events, not timers (Mikkel, 3 Dec): the phone rings as she walks into reception; he turns up once she said it
     { id: 'phone', on: { after: 'reception', area: 'reception' }, sfx: 'phone', say: ['b_phone'] },
-    // her rules, the rent, and his pot set down on the porch ("Don't touch. Day seven.")
+    // her rules, the rent, and his pot set down on the porch ("Don't touch. Day seven."); his H (a hint) is new: playtest 5, 1.1
     { id: 'mikkel', on: { after: 'phone', read: true }, spawn: ['mikkel'], show: ['fmnPot'],
-      say: ['b_mikkel', 'b_hired', 'b_rules', 'b_boss', 'b_rent', 'b_rent_m', 'b_pot'], exchange: true },
+      say: ['b_mikkel', 'b_hired', 'b_rules', 'b_boss', 'b_rent', 'b_rent_m', 'b_pot'], exchange: true, keyHint: 'h' },
     // Emma walks in through the gate with her tent bag and her chair (core/day1.js sets them down by the pine)
     { id: 'emma', on: { after: 'mikkel', read: true }, spawn: ['emma'], say: ['b_emma'], exchange: true, open: ['j3'] },
     // her ladder line follows Emma's ask once it is said, never before it (blind D9-full-01: it came with Emma off screen)
     { id: 'ladder', on: { after: 'emma', read: true }, say: ['b_ladder'] },
-    // her double ask: two jobs, either order; Mikkel teaches the notebook ("Write it down, boss." N opens it)
-    { id: 'chair', exchange: true, on: { job: 'j3' }, say: ['b_chair', 'b_note'], open: ['jChair', 'j4'], keyHint: 'r' },
+    // her double ask: two jobs, either order; Mikkel teaches the notebook ("Write it down, boss." N opens it), R recalls a job
+    { id: 'chair', exchange: true, on: { job: 'j3' }, say: ['b_chair', 'b_note'], open: ['jChair', 'j4'], keyHint: ['r', 'n'] },
     // the cyclist rides in after the tent (optional); his word on the guest rule
     { id: 'cyclist', on: { job: 'j4' }, spawn: ['cyclist'], say: ['b_cyclist', 'b_cyclist_m'], exchange: true, open: ['j5'] },
     // the day's last job done: the rent comes before the dusk (core/rent.js holds this beat until the flower is in the jar)

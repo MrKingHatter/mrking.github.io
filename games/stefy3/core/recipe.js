@@ -287,7 +287,18 @@ export function recipeFeature(opts) {
       g.modal = {
         kind: 'cooking', ix: 0, slots, recipe,
         input(inp) {
-          if (inp.left) this.ix = Math.max(0, this.ix - 1);
+          // a line up (her stove lines): Space goes on with it and never also turns the knob or adds a thing (playtest 5, 3.2)
+          if (inp.space && g.bub.current && !g.bub.hidden) {
+            if (g.bub.typing) g.bub.reveal();
+            else g.bub.next();
+            return;
+          }
+          // the knob sits above the board, left: Up (or Left from the first) reaches it, Down goes back (playtest 5, 3.4)
+          if (inp.up && this.ix > 0) {
+            this.back = this.ix;
+            this.ix = 0;
+          } else if (inp.down && this.ix === 0) this.ix = this.back || 1;
+          else if (inp.left) this.ix = Math.max(0, this.ix - 1);
           else if (inp.right) this.ix = Math.min(slots.length - 1, this.ix + 1);
           if (inp.esc) {
             g.modal = null;
@@ -327,7 +338,8 @@ export function recipeFeature(opts) {
         keybar() {
           if (recipe.mess) return [{ key: 'Q', text: 'tip it out' }, { key: 'Esc', text: 'step away' }];
           const id = slots[this.ix];
-          return [{ key: 'Space', text: id === 'knob' ? (recipe.heat ? 'heat off' : 'heat on') : `${id} in the pan` }, { key: 'Esc', text: 'step away' }];
+          const move = this.ix === 0 ? { key: 'Down', text: 'the board' } : { key: 'Up', text: 'the heat' };
+          return [{ key: 'Space', text: id === 'knob' ? (recipe.heat ? 'heat off' : 'heat on') : `${id} in the pan` }, move, { key: 'Esc', text: 'step away' }];
         },
       };
     },
@@ -342,11 +354,29 @@ export function recipeFeature(opts) {
       drawKnob(ctx, 24, 72, recipe.heat);
       drawText(ctx, recipe.heat ? 'ON' : 'OFF', 30 - textWidth(recipe.heat ? 'ON' : 'OFF') / 2, 86, '#3a3a40');
       const st = recipe.step;
-      if (st?.do === 'wait' || recipe.mess) drawTimer(ctx, 166, 40, recipe.left ?? st?.s ?? 0, st?.s || 1, false, t);
+      if (st?.do === 'wait' && !recipe.mess) {
+        drawTimer(ctx, 166, 40, recipe.left ?? st.s, st.s || 1, false, t);
+        // the timer says what it is: the pan works, so many seconds (playtest 5, 3.3: the red timer read as nothing)
+        const wt = recipe.heat ? `wait ${Math.max(1, Math.ceil(recipe.left ?? st.s))} s` : 'heat is off';
+        drawText(ctx, wt, 174 - textWidth(wt) / 2, 58, '#3a3a40');
+      }
+      // a mess: how to undo it, on the card where it happened (playtest 5, 3.3: Q was never taught)
+      if (recipe.mess) {
+        const q = 'Q: tip it out';
+        ctx.fillStyle = '#fff4d6';
+        ctx.fillRect(100 - textWidth(q) / 2 - 3, 96, textWidth(q) + 6, 10);
+        drawText(ctx, q, 100 - textWidth(q) / 2, 98, '#c03a3a');
+      }
       md.slots.forEach((id, i) => {
         if (i === 0) return;
         const s = slotAt(i);
-        drawPic(ctx, s.x, s.y, id, recipe.pan.includes(id) && !(recipe.mess?.thing === id));
+        // a thing the note wants more than once (the stock, three times) is done only when all of it went in (playtest 5, 7.4)
+        const need = o.recipe.steps.filter(x => x.do === 'add' && x.thing === id).length;
+        const have = recipe.pan.filter(x => x === id).length;
+        drawPic(ctx, s.x, s.y, id, need > 0 && have >= need);
+        const name = need > 1 && have < need ? `${id} x${need - have}` : id;
+        // each thing's name under it, on two staggered rows so the long ones fit (playtest 5, 3.3: pecorino vs parmesan)
+        drawText(ctx, name, s.x + 10 - textWidth(name) / 2, s.y + 17 + ((i - 1) % 2) * 7, i === md.ix ? '#f8e070' : '#fff4d6');
       });
       const c = slotAt(md.ix);
       drawCursor(ctx, c.x, c.y, c.w, c.h, t);

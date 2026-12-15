@@ -47,7 +47,7 @@ export const ICONS2 = {
   cactus: ['..1..', '1.1..', '111.1', '..111', '..1..'],
   wind: ['.vvv.', '...vv', 'vvvv.', '.....', 'vvv..'],
   peg: ['..a..', '.aAa.', '..a..', '..a..', '..A..'],
-  // day 5: rebuilding, the lanterns, game night
+  // day 5: rebuilding, the lanterns, the pier evening
   broom: ['..7..', '..7..', '..7..', '.YYY.', 'YYYYY'],
   nail: ['aaa..', '.a...', '.a...', '.a...', '.A...'],
   crate: ['77777', '78787', '77777', '78787', '77777'],

@@ -399,7 +399,8 @@ function day4Feature() {
       const k = g.m.mikkel;
       if (!this._storm(g) || !k.present) return null;
       const porch = ['join', 'porch', 'card', 'end'].includes(g.dusk?.phase);
-      if (porch && g.dusk.seat) {
+      // over both once he sits beside her (playtest 5, 4.2: it stood over the bench while he was still walking over)
+      if (porch && g.dusk.seat && k.pose === 'sit') {
         const a = g.dusk.seat(g, 'S');
         const b = g.dusk.seat(g, 'M');
         return { x: (a.x + b.x) / 2 - 2, y: Math.min(a.y, b.y) - 38, foot: Math.max(a.y, b.y) + 0.002, tilt: -1, hx: b.x - 3, hy: b.y - 16 };

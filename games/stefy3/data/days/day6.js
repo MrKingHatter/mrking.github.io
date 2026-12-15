@@ -22,30 +22,32 @@ export const DAY6 = {
   noneRecall: 'r6_none',
   guests: ['tom'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
-  startTime: 'dusk',
+  // the night from the start, his torch lit (playtest 5, 6.6: most of the day was done without it)
+  startTime: 'night',
   // the night shift's own track (data/music.js)
   music: { dusk: 'nightShift', night: 'nightShift' },
   nightShift: true,
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'r', 'talk', 'checkin', 'both'],
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'r', 'n', 'h', 'talk', 'checkin', 'both'],
   // the rent (core/rent.js): the moonflower over the bins corner, open tonight; he picks it in the torchlight
   rent: { flower: 'moonflower', name: 'moonflower', spot: 'moonflower', spotName: 'the moonflower by the bins', ask: 'rent6_ask',
     give: ['rent6_give1', 'rent6_give2', 'rent6_give3'], jar: 'rent6_jar', builds: ['moonflowerPicked'] },
 
   jobs: [
-    // the torch: his (E); from then on it is dark and her light is where he stands (core/torch.js)
+    // the torch: his, lit from the start (core/day6.js marks it done as the night opens); her light is where he stands (core/torch.js)
     { id: 'j30', area: 'reception', need: 'torch', clue: 'weight', owner: 'M', ask: 'b6_took',
       steps: [{ who: 'M', kind: 'use', place: 'torchStand', dur: 1, say: ['w6_torch'], note: 'The torch: on its stand by the desk. E on it.' }],
       wrong: { S: true }, builds: [], done: 'j30_done', hint: 'h6_j30', recall: 'r6_j30', talk: ['t6_j30'] },
-    // Duckie's fluff where Tom ran: three tufts down the main path and the oleander path to the bins corner (hers, in his light)
+    // Duckie's fluff where Tom ran: three tufts down the main path and the oleander path to the bins corner (hers, in his light);
+    // each picked up on the press, walking on at once (`now`; playtest 5, 6.1: she stood frozen and Space did nothing)
     { id: 'j34', area: 'oleander', need: 'Duckie', clue: 'hand', owner: 'S', ask: 'b6_mine',
-      steps: [{ who: 'S', kind: 'use', place: 'fluff1', dur: 0.8, say: ['j34_f1'], note: 'Duckie\'s fluff: on the main path. Space on it.' },
-        { who: 'S', kind: 'use', place: 'fluff2', dur: 0.8, say: ['j34_f2'], note: 'Duckie\'s fluff: on the oleander path. Space on it.' },
-        { who: 'S', kind: 'use', place: 'fluff3', dur: 0.8, say: ['j34_f3'], note: 'Duckie\'s fluff: by the bins, south of the bar. Space on it.' }],
-      wrong: { M: true }, builds: [], done: 'j34_done', hint: 'h6_j34', recall: 'r6_j34', talk: ['t6_j34'] },
+      steps: [{ who: 'S', kind: 'use', place: 'fluff1', now: true, say: ['j34_f1'], note: 'Duckie\'s fluff: on the main path. Space on it.' },
+        { who: 'S', kind: 'use', place: 'fluff2', now: true, say: ['j34_f2'], note: 'Duckie\'s fluff: on the oleander path. Space on it.' },
+        { who: 'S', kind: 'use', place: 'fluff3', now: true, say: ['j34_f3'], note: 'Duckie\'s fluff: by the bins, south of the bar. Space on it.' }],
+      wrong: { M: true }, builds: [], hint: 'h6_j34', recall: 'r6_j34', talk: ['t6_j34'] },
     // Tom's basket: carried to the desk, Tom walks to it, Duckie handed to Mikkel, who puts it back on the desk
     { id: 'jBasket', area: 'reception', guest: 'tom', need: 'basket', clue: 'hand', owner: 'S', ask: 'b6_bed',
-      steps: [{ who: 'S', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', note: 'Tom\'s basket: in front of reception, at its left end. Space on it, then Space by the door, at the desk\'s right end.' },
-        { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], hint: 'h6_basket2', note: 'Tom: asleep at the bins, south of the bar. Space on him: he goes to his basket.' },
+      steps: [{ who: 'S', kind: 'pair', thing: 'tomBasket', place: 'basketSpot', note: 'Tom\'s basket: in front of reception, at its left end. Space on it, then Space by the bins, where Tom sleeps.' },
+        { who: 'S', kind: 'use', place: 'tom', dur: 1.2, say: ['jb_tom'], hint: 'h6_basket2', note: 'Tom: asleep at the bins, south of the bar. Space on him: he climbs into his basket.' },
         { who: 'S', kind: 'pair', thing: 'duckieLoose', place: 'mikkel', hint: 'h6_basket3', note: 'Duckie: free at the bins. Space on Duckie, then Space on Mikkel.' },
         { who: 'M', kind: 'pair', thing: 'duckieLoose', place: 'duckieSpot', dur: 0.8, hint: 'h6_basket4', note: 'Duckie: in Mikkel\'s hands. E on the desk: he puts Duckie back.' }],
       wrong: {}, builds: ['tomBasket'], done: 'jb_done', hint: 'h6_basket', hintHeld: 'h6_basket_held', recall: 'r6_basket',
@@ -53,20 +55,21 @@ export const DAY6 = {
   ],
 
   beats: [
-    // Tom on the desk, Duckie in his mouth, out of the door (core/day6.js); the asks come after it is seen
+    // Tom on the desk, Duckie in his mouth, out of the door, in the torchlight (core/day6.js); the asks come after it is seen
     { id: 'grab', on: { start: true } },
-    { id: 'morning', on: { after: 'grab', wait: 3.5 }, say: ['b6_took', 'b6_mine', 'b6_torch_m'], exchange: true, open: ['j30'] },
-    { id: 'torch', on: { job: 'j30' }, say: ['b6_light'], open: ['j34'] },
-    { id: 'bins', on: { job: 'j34' }, say: ['b6_hiss', 'b6_fair', 'b6_bed'], exchange: true, open: ['jBasket'] },
+    { id: 'morning', on: { after: 'grab', wait: 3.5 }, say: ['b6_took', 'b6_mine', 'b6_torch_m'], exchange: true },
+    { id: 'torch', on: { after: 'morning', read: true }, say: ['b6_light'], open: ['j34'] },
+    // her "Found you" opens the bins exchange (the last tuft is picked on the press: its done line never waits behind it)
+    { id: 'bins', on: { job: 'j34' }, say: ['j34_done', 'b6_hiss', 'b6_fair', 'b6_bed'], exchange: true, open: ['jBasket'] },
     { id: 'dusk', on: { jobs: ['j30', 'j34', 'jBasket'] }, dusk: true },
   ],
 
   instead: {},
 
   moments: {
-    b6_took: { done: 'j30' },
-    b6_mine: { done: 'j30' },
-    b6_torch_m: { underWay: 'j30' },
+    b6_took: { underWay: 'j34' },
+    b6_mine: { underWay: 'j34' },
+    b6_torch_m: { underWay: 'j34' },
     b6_light: { underWay: 'j34' },
     b6_bed: { underWay: 'jBasket' },
   },
@@ -104,19 +107,19 @@ export const DAY6 = {
     line('j34_done', 'S', 'Found you, thief.', REACT),
     line('jb_tom', 'S', 'Tom. Your bed. Come.', REACT),
     line('jb_done', 'M', 'Duckie is home. Crown still crooked.', JOB),
-    line('w6_basket_down', 'S', 'His own bed. Now to fetch him.', WORK),
+    line('w6_basket_down', 'S', 'His own bed. Right next to him.', WORK),
     // the rent: the moonflower, and Duckie, her first order
     line('rent6_ask', 'M', 'Filur. Rent. It opened tonight.', STORY),
     line('rent6_give1', 'M', 'Duckie was your first order.', STORY),
     line('rent6_give2', 'S', 'My first customer. Crooked crown. You paid. Is still weird.', STORY),
     line('rent6_give3', 'M', 'Best money I ever spent.', STORY),
-    line('rent6_jar', 'S', 'Six. Shh. Tom is sleeping.', STORY),
+    line('rent6_jar', 'S', 'Six. Shh. Tom is asleep in his basket.', STORY),
     // the dark
     line('w6_light_m', 'M', 'Here, boss. My light is on you.', WORK),
     line('w6_dark_s', 'S', 'Too dark here. Mikkel, bring the light!', WORK),
     line('w6_closer_s', 'S', 'A bit closer. It\'s right there.', WORK),
     // the dusk, the book, the porch
-    line('p6_basket', 'S', 'Tom\'s basket, by the desk. Duckie back on it.', { kind: 'story', ...N }),
+    line('p6_basket', 'S', 'Tom in his basket. Duckie back on the desk.', { kind: 'story', ...N }),
     line('p6_jar', 'S', 'Six flowers in my jar.', { kind: 'story', ...N }),
     line('gb6_caption', 'S', 'Day 6. Duckie came home.', { kind: 'postcard', ...N }),
     line('gb6_flowers', 'S', 'A moonflower. Rent, day six.', { kind: 'postcard', day: 6 }),
@@ -133,12 +136,12 @@ export const DAY6 = {
     line('h6_basket2', 'M', '...Tom, asleep by the bins?', WORK),
     line('h6_basket3', 'M', '...Duckie, loose by the bins? Hand him to me.', WORK),
     line('h6_basket4', 'M', '...Duckie, in my hands? Back on the desk.', WORK),
-    line('h6_basket_held', 'M', '...that basket, by the door? The desk\'s right end.', WORK),
+    line('h6_basket_held', 'M', '...that basket, to Tom? By the bins.', WORK),
     // R: what was the job again (her words)
     line('r6_j30', 'S', 'Tom took Duckie. Torch first.', WORK),
     line('r6_j34', 'S', 'Follow Duckie\'s fluff. Where Tom ran.', WORK),
     line('r6_basket', 'S', 'Tom needs his own bed. Then Duckie is free.', WORK),
-    line('r6_basket_held', 'S', 'His basket goes by the desk.', WORK),
+    line('r6_basket_held', 'S', 'His basket goes to him. By the bins.', WORK),
     // Space on Mikkel
     line('t6_j30', 'M', 'The torch is mine. Tall man, tall light.', WORK),
     line('t6_j34', 'M', 'The fluff is yours, boss. I just shine.', WORK),
@@ -155,8 +158,8 @@ export const DAY6 = {
     line('o6_duckieLoose_m', 'M', 'Tom guards it. Your hands, not mine.', OBJ('duckieLoose')),
     line('o6_moonflower_s', 'S', 'My moonflower. Only opens at night.', OBJ('moonflower')),
     line('o6_moonflower_m', 'M', 'Pale and shy. It opens in the dark.', OBJ('moonflower')),
-    line('o6_bin_s', 'S', 'The bins corner. Tom\'s secret office.', OBJ('bin')),
-    line('o6_bin_m', 'M', 'Bins. Smells like a cat\'s bedroom.', OBJ('bin')),
+    line('o6_bin_s', 'S', 'The camp bins. Fish bones from the fisherman. Tom\'s dinner.', OBJ('bin')),
+    line('o6_bin_m', 'M', 'Bins. Why Tom lives here. Fish, every night.', OBJ('bin')),
     // the torch walk past the guests: one night line each at their spot
     line('amb6_emma', 'emma', 'Mikkel with a torch. A lighthouse with legs.', { kind: 'ambient', day: 6 }),
     line('amb6_fisher', 'fisherman', 'Night fishing. Shh. They bite now.', { kind: 'ambient', day: 6 }),

@@ -1,4 +1,4 @@
-/** day5.js - day 5 (Game night, outline-d5.md): the storm's branch to the woodpile, the pier from the driftwood, three lanterns; the cyclamen rent */
+/** day5.js - day 5 (The pier, outline-d5.md): the storm's branch to the woodpile, the pier from the driftwood, three lanterns, a quiet evening on the pier; the cyclamen rent */
 import { line } from '../line.js';
 import { OVERHEARD_AMBIENT } from '../overheard.js';
 
@@ -12,7 +12,7 @@ const OBJ = (obj) => ({ kind: 'object', obj, day: 5 });
 
 export const DAY5 = {
   day: 5,
-  title: 'Day 5. Game night',
+  title: 'Day 5. The pier',
   minutes: 7,
   mostOpen: 5,
   flower: 'cyclamen',
@@ -22,8 +22,9 @@ export const DAY5 = {
   guests: ['frenchGuest', 'ju'],
   cast: { emma: 'covePitch', cyclist: 'cyclistPitch' },
   startTime: 'morning',
-  music: { morning: 'seaside', noon: 'seaside', day: 'seaside' },
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'r', 'talk', 'checkin', 'both'],
+  // the pier evening: the porch's slow, soft tune (playtest 5, 5.7: peaceful)
+  music: { morning: 'seaside', noon: 'seaside', day: 'seaside', dusk: 'night' },
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'r', 'n', 'h', 'talk', 'checkin', 'both'],
   // the rent (core/rent.js): the cyclamen he saved under the branch this morning; he goes back for it
   rent: { flower: 'cyclamen', name: 'cyclamen', spot: 'cyclamen', spotName: 'the cyclamen by the tall pine', ask: 'rent5_ask',
     give: ['rent5_give1', 'rent5_give2'], jar: 'rent5_jar', builds: ['cyclamenPicked'] },
@@ -74,13 +75,15 @@ export const DAY5 = {
 
   beats: [
     { id: 'morning', on: { start: true }, say: ['b5_beach', 'b5_open', 'b5_open_m'], exchange: true, open: ['jBranch'] },
-    // Ju walks in with game night; she waits at the desk for a pitch
+    // Ju walks in: the sunset from the sea tonight; she waits at the desk for a pitch
     { id: 'ju', on: { after: 'morning', read: true }, spawn: ['ju'], say: ['b5_ju', 'b5_ju_s', 'b5_ju_m'], exchange: true,
       open: ['j24', 'j28', 'jJu'], keyHint: 'eCarry' },
     { id: 'french', on: { job: 'jBranch', after: 'ju' }, spawn: ['frenchGuest'], say: ['b5_french'], open: ['jFr'] },
-    // the lanterns lit: her call is why everyone comes to the pier; the game night itself fills the screen (core/day5.js)
-    { id: 'gamenight', on: { jobs: ['jBranch', 'j24', 'j28'] }, say: ['b5_game'] },
-    { id: 'dusk', on: { after: 'gamenight', read: true }, dusk: true },
+    // the lanterns lit: the evening falls, everyone walks out to the pier, jellies glow in the sea below (core/day5.js;
+    // playtest 5, 5.7: a peaceful moonlit evening, in place of game night and its card)
+    { id: 'evening', on: { jobs: ['jBranch', 'j24', 'j28'] }, afterRent: true, time: 'dusk', say: ['b5_game'] },
+    // the dusk falls once she is down on the beach with them (her line is about the sea below the pier)
+    { id: 'dusk', on: { after: 'evening', read: true, wait: 8, area: 'beach' }, dusk: true },
   ],
 
   instead: { b5_ju: 'b5_ju_r' },
@@ -97,9 +100,8 @@ export const DAY5 = {
     h5_pier: { held: 'beam' },
   },
 
-  // her real line after game night is past tense: said as the dusk starts (playtest 4 voice pass)
-
-  duskStart: 'b5_fun',
+  // her quiet line on the pier as the dusk starts (playtest 5, 5.7)
+  duskStart: 'b5_jelly',
 
   pan: [
     { add: 'woodpile', obj: 'woodpile', say: 'p5_woodpile' },
@@ -121,10 +123,10 @@ export const DAY5 = {
   lines: [
     // the morning after the storm
     line('b5_beach', 'S', 'The storm emptied the sea onto my beach.', STORY),
-    line('b5_open', 'S', 'And a branch on my path. My paths!', STORY),
+    line('b5_open', 'S', 'And a branch in my camp. My camp!', STORY),
     line('b5_open_m', 'M', 'Tall and heavy. Mine. As usual.', STORY),
-    line('b5_ju', 'ju', 'Game night! Outside, by the sea? We need light.', STORY),
-    line('b5_ju_r', 'ju', 'Game night by the sea! Still need light.', STORY),
+    line('b5_ju', 'ju', 'Sunset from the sea? We need a pier. And light.', STORY),
+    line('b5_ju_r', 'ju', 'Sunset from the pier! Still need light.', STORY),
     line('b5_ju_s', 'S', 'A pier from my driftwood. And lanterns.', STORY),
     line('b5_ju_m', 'M', 'For two. My end, your glory.', STORY),
     line('b5_french', 'frenchGuest', 'Bonjour! Une vue sur la mer?', { ...STORY, tags: ['lang:fr'] }),
@@ -133,8 +135,8 @@ export const DAY5 = {
     line('j5b_done', 'M', 'Branch moved. Cyclamen saved.', JOB),
     line('j5p_done', 'ju', 'Bad wifi. Great vibes.', REACT),
     line('j5l_done', 'S', 'Lit. My beach has a living room.', REACT),
-    line('b5_game', 'S', 'Game night! Everyone, the pier!', STORY),
-    line('b5_fun', 'S', 'IT WAS SO MUCH FUNNNN', { ...STORY, tags: ['sure'] }),
+    line('b5_game', 'S', 'The pier is lit. Come, everyone.', STORY),
+    line('b5_jelly', 'S', 'Look. The sea has lanterns too.', { ...STORY, tags: ['sweet'] }),
     // the rent: the cyclamen he saved this morning
     line('rent5_ask', 'M', 'Pusling. Rent. I saved one this morning.', STORY),
     line('rent5_give1', 'M', 'For R.E.P.O. nights. You scream first.', STORY),
@@ -158,16 +160,16 @@ export const DAY5 = {
     // the dusk, the book, the porch
     line('p5_woodpile', 'S', 'The branch. Firewood now.', { kind: 'story', ...N }),
     line('p5_pier', 'S', 'Our pier. From storm wood.', { kind: 'story', ...N }),
-    line('p5_lanterns', 'S', 'Three lanterns. Game night was here.', { kind: 'story', ...N }),
+    line('p5_lanterns', 'S', 'Three lanterns. Jellies under them.', { kind: 'story', ...N }),
     line('p5_jar', 'S', 'Five flowers in my jar.', { kind: 'story', ...N }),
-    line('gb5_caption', 'S', 'Day 5. Game night on our pier.', { kind: 'postcard', ...N }),
+    line('gb5_caption', 'S', 'Day 5. Jellies under our pier.', { kind: 'postcard', ...N }),
     line('gb5_flowers', 'S', 'A cyclamen. Rent, day five.', { kind: 'postcard', day: 5 }),
-    line('b5_porch', 'M', 'Porch, boss? My voice is gone.', STORY),
+    line('b5_porch', 'M', 'Porch, boss? I could stay here.', STORY),
     line('po5_m', 'M', 'Godnat, pusling.', { kind: 'porch', ...N, tags: ['us'] }),
     line('po5_s', 'S', 'We did good today. Don\'t tell anyone.', { kind: 'porch', ...N, tags: ['us'] }),
     // H and R with nothing open
-    line('h5_none', 'M', 'Nothing open, boss. Game night soon.', WORK),
-    line('r5_none', 'S', 'No jobs right now. Then: game night.', WORK),
+    line('h5_none', 'M', 'Nothing open, boss. The pier tonight.', WORK),
+    line('r5_none', 'S', 'No jobs right now. Then: the pier.', WORK),
     // Hints: Mikkel names the place
     line('h5_branch', 'M', '...the branch, under the tall pine?', WORK),
     line('h5_branch_held', 'M', '...that branch, to the woodpile by the shed?', WORK),
@@ -178,9 +180,9 @@ export const DAY5 = {
     line('h5_fr', 'M', '...the French guest, at reception?', WORK),
     line('h5_ju', 'M', '...Ju, at reception? A pitch.', WORK),
     // R: what was the job again (her words)
-    line('r5_branch', 'S', 'The storm\'s branch is on my path.', WORK),
+    line('r5_branch', 'S', 'The storm\'s branch lies in my camp.', WORK),
     line('r5_branch_held', 'S', 'The branch goes on the woodpile.', WORK),
-    line('r5_pier', 'S', 'Ju wants game night by the sea. A pier.', WORK),
+    line('r5_pier', 'S', 'Ju wants the sunset from the sea. A pier.', WORK),
     line('r5_lanterns', 'S', 'Ju needs light. Three lanterns, by the pier.', WORK),
     line('r5_fr', 'S', 'The French guest wants the sea.', WORK),
     line('r5_ju', 'S', 'Ju wants a quiet pitch.', WORK),
@@ -193,12 +195,12 @@ export const DAY5 = {
     // the guests: Space on them
     line('frenchGuest_chat_wait', 'frenchGuest', 'Une vue sur la mer, s\'il vous plait?', { ...GUEST, obj: 'frenchGuest', until: 'jFr' }),
     line('frenchGuest_chat', 'frenchGuest', 'Your camp is tres charmant. Wet, but charmant.', { ...GUEST, obj: 'frenchGuest', since: 'jFr' }),
-    line('ju_chat_wait', 'ju', 'A quiet pitch, then game night!', { ...GUEST, obj: 'ju', until: 'jJu' }),
-    line('ju_chat', 'ju', 'Wifi password? For game night. Important.', { ...GUEST, obj: 'ju', since: 'jJu' }),
+    line('ju_chat_wait', 'ju', 'A quiet pitch, then the sunset!', { ...GUEST, obj: 'ju', until: 'jJu' }),
+    line('ju_chat', 'ju', 'Wifi password? I stream the sunset. Important.', { ...GUEST, obj: 'ju', since: 'jJu' }),
     line('emma_chat_d5', 'emma', 'The sea is calm again. Sleepy waves.', { ...GUEST, obj: 'emma' }),
     line('cyclist_chat_d5', 'cyclist', 'Dopo la tempesta, il sole!', { ...GUEST, obj: 'cyclist', tags: ['lang:it'] }),
     // the day's things and places (Space and E)
-    line('o5_fallenBranch_s', 'S', 'A whole branch on my path. Rude, storm.', OBJ('fallenBranch')),
+    line('o5_fallenBranch_s', 'S', 'A whole branch in my camp. Rude, storm.', OBJ('fallenBranch')),
     line('o5_fallenBranch_m', 'M', 'Tall and heavy. My department.', OBJ('fallenBranch')),
     line('o5_woodpile_s', 'S', 'The woodpile. Bigger after a storm.', OBJ('woodpile')),
     line('o5_woodpile_m', 'M', 'Good wood. Smells like storm. And me.', OBJ('woodpile')),
@@ -215,8 +217,8 @@ export const DAY5 = {
     line('o5_sledgehammer_s', 'S', 'His hammer. Where he left it. On day two.', OBJ('sledgehammer')),
     line('o5_sledgehammer_m', 'M', 'My hammer. I said I\'d come back for it.', OBJ('sledgehammer')),
     // the camp's small moments
-    line('amb5_ju', 'ju', 'Who wants Mario Kart? Loser sweeps the pier.', { kind: 'ambient', day: 5 }),
-    line('amb5_ju_s', 'S', 'I never lose. Mikkel sweeps.', { kind: 'ambient', day: 5 }),
+    line('amb5_ju', 'ju', 'Chat says the sea glows here at night. Does it?', { kind: 'ambient', day: 5 }),
+    line('amb5_ju_s', 'S', 'Wait and see. No spoilers.', { kind: 'ambient', day: 5 }),
     line('amb5_emma', 'emma', 'No storm tonight. I can hear the waves again.', { kind: 'ambient', day: 5 }),
     line('amb5_sand', 'M', 'I wrote ARE U FREE in the sand. The sea ate it.', { kind: 'ambient', day: 5 }),
   ],

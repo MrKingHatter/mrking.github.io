@@ -30,7 +30,7 @@ export const DAY2 = {
   startTime: 'morning',
   music: { morning: 'rush', noon: 'rush' },
   // teach only what is new today: the keys day 1 taught stay taught
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk'],
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'n', 'h', 'talk'],
 
   // The check-in picture map (core/checkin.js): any pitch is fine; the one each guest's ask names lights their heart (data/guests.js)
   pitches: [
@@ -69,16 +69,17 @@ export const DAY2 = {
   beats: [
     // the good-morning race; Joel and Ollie walk in with their bags and wait at reception
     { id: 'morning', on: { start: true }, say: ['b2_firstt', 'b2_second'], exchange: true, spawn: ['joel', 'ollie'], open: ['j7a'] },
-    // Ollie wants the beach; the boulder from day 1 blocks it: Mikkel's
-    { id: 'boulder', on: { after: 'morning', read: true }, say: ['b2_beach', 'b2_hammer'], exchange: true, open: ['j8'] },
-    // the way down is open: Joel and Ollie cheer (their check-in is open from the morning: playtest 4, 2.3); Andri walks in
-    // once they are off the desk
+    // his order (playtest 5, 2.1): Joel and Ollie checked in first; then Joel says Ollie wants the beach and the boulder
+    // from day 1 blocks it: Mikkel's
+    { id: 'boulder', on: { job: 'j7a' }, say: ['b2_beach', 'b2_hammer'], exchange: true, open: ['j8'] },
+    // the way down is open: Joel and Ollie cheer
     { id: 'beach', on: { job: 'j8' }, say: ['b2_cheer'] },
-    { id: 'andriIn', on: { job: 'j7a' }, spawn: ['andri'], say: ['b2_andri'], open: ['j7b'] },
-    // the fisherman, once the beach is open and Andri has stepped off the desk spot
-    { id: 'fisher', on: { after: 'andriIn', wait: 14 }, spawn: ['fisherman'], say: ['b2_fisher'], open: ['j7c'] },
-    // (Pingu: core/day2.js opens j10 when the gull has swooped, on screen, near her)
-    { id: 'dusk', on: { jobs: ['j8', 'j7a', 'j10'] }, dusk: true },
+    // (Pingu: core/day2.js opens j10 when the gull has swooped, on screen, near her, once the boulder is gone)
+    // Andri walks in once Pingu is home; the fisherman once Andri is checked in and off the desk spot
+    { id: 'andriIn', on: { job: 'j10' }, spawn: ['andri'], say: ['b2_andri'], open: ['j7b'] },
+    { id: 'fisher', on: { job: 'j7b', settled: ['andri'] }, spawn: ['fisherman'], say: ['b2_fisher'], open: ['j7c'] },
+    // the dusk follows them (a guest who came is placed before it: daytime.js)
+    { id: 'dusk', on: { after: 'fisher' }, dusk: true },
   ],
 
   instead: {},
@@ -122,7 +123,7 @@ export const DAY2 = {
     line('rent2_jar', 'S', 'Two. Red, like your face when you lose.', STORY),
     line('b2_firstt', 'S', 'Godmorgen, staff! I\'m the firstt today.', { ...STORY, tags: ['joke:first'] }),
     line('b2_second', 'M', 'Second. Again. I let you win. (I did not let her win.)', STORY),
-    line('b2_beach', 'joel', 'Hi! Ollie wants the beach. There\'s a boulder in the way.', STORY),
+    line('b2_beach', 'joel', 'Stefy? Ollie wants the beach. But a boulder is in the way.', STORY),
     line('b2_hammer', 'S', 'Mikkel. Hammer. Boulder.', STORY),
     line('b2_cheer', 'joel', 'The beach! Ollie, look! A beach!', STORY),
     line('b2_checkin', 'S', 'Now a pitch for you two. Welcome!', STORY),

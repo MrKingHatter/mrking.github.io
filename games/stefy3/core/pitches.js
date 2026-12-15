@@ -15,8 +15,17 @@ const WEEK_CHECKINS = { ...DAY1.checkins, ...DAY2.checkins, ...DAY3.checkins, ..
 export function pitchTent(g, zoneId) {
   const all = { ...(g.prev?.checkins || {}), ...(g.checkins || {}) };
   const guest = Object.keys(all).find((k) => all[k] === zoneId);
+  // the festa's visitors (day 7, `visitorTents`): a tent on every tent pitch the week left empty (playtest 5, 7.3)
+  if (!guest && g.day?.visitorTents) return visitorTent(g, zoneId);
   const tent = guest ? (g.day.checkins?.[guest] || WEEK_CHECKINS[guest])?.tent : undefined;
   return tent === undefined || tent < 0 ? -1 : tent;
+}
+
+/** A festa visitor's tent colour on an empty tent pitch, by the pitch (the same each time), or -1 where none goes. */
+export function visitorTent(g, zoneId) {
+  const z = g.m.zones.get(zoneId);
+  if (!z?.tent || z.kind !== 'pitch' || zoneId === 'covePitch') return -1;
+  return [...zoneId].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
 }
 
 /** The pitch zones with a tent up now, as a key that changes when one goes up or comes down. */

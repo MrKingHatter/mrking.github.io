@@ -56,7 +56,7 @@ export function rebuildMask(m) {
   const mask = new WalkMask(m.w / CELL, m.h / CELL);
   for (const r of map.WALK) mask.fillPx(r.rect[0] * T, r.rect[1] * T, r.rect[2] * T, r.rect[3] * T, 1);
   for (const b of map.BARRIERS || []) {
-    if (!m.done.has(b.until)) mask.fillPx(b.rect[0] * T, b.rect[1] * T, b.rect[2] * T, b.rect[3] * T, 0);
+    if (!m.done.has(b.until) && !m.built.has(b.open)) mask.fillPx(b.rect[0] * T, b.rect[1] * T, b.rect[2] * T, b.rect[3] * T, 0);
   }
   // the buildings that stand in the ground (the reception): their drawn footprint (blind D8 C9: she stood in its wall)
   for (const r of map.SOLID || []) mask.fillPx(r.rect[0] * T, r.rect[1] * T, r.rect[2] * T, r.rect[3] * T, 0);

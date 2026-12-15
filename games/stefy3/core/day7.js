@@ -114,6 +114,12 @@ function invitesFeature() {
       return [{ key: 'Space', text: 'invite to the festa', short: 'invite' }];
     },
 
+    /** A guest still to invite is invited by Space, never led off by it (playtest 5, 7.2: Liiv followed her instead). */
+    leadBlocked(g, id) {
+      this._ensure(g);
+      return this._job(g)?.state === 'open' && !!this.list?.includes(id) && !this.asked.has(id);
+    },
+
     update(g) {
       this._ensure(g);
       const job = this._job(g);
@@ -169,6 +175,8 @@ function festaFeature() {
         if (!seats.length) break;
         const i = seats.reduce((bi, s, k) => (Math.hypot(s.x - p.x, s.y - p.y) < Math.hypot(seats[bi].x - p.x, seats[bi].y - p.y) ? k : bi), 0);
         const [seat] = seats.splice(i, 1);
+        // at the table each takes their own seat (who came with someone no longer stands at their side: an overlap there)
+        p.follows = null;
         p.goal = { x: seat.x, y: seat.y };
         p.next = null;
       }
@@ -278,8 +286,8 @@ function day7Feature() {
       const want = {
         plankA: !this._stepDone(g, 'j36', 0),
         plankB: !this._stepDone(g, 'j36', 1),
-        // the coil is put out by the lights pole once the deck is down: before that there is nothing to string them on (playtest 4, class 10)
-        festaLights: this._stepDone(g, 'j36', 1) && !this._stepDone(g, 'j36', 2),
+        // the coil waits in reception from the morning (playtest 5, 7.7: it appeared from nowhere once the deck was down)
+        festaLights: !this._stepDone(g, 'j36', 2),
         newCrate: !this._stepDone(g, 'j37', 0),
         van: !this.vanGone,
         festaPot: this._stepDone(g, 'j37', 1) && !this._stepDone(g, 'j37', 2),
@@ -368,8 +376,9 @@ function day7Feature() {
 
     update(g, dt) {
       this._drive(g, dt);
-      // Tom sleeps in his basket at reception (day 6), where she invites him
+      // Tom sleeps in his basket by the bins (day 6), where she invites him: Space on it is his invite, never a carry (playtest 5, 7.5)
       const basket = g.m.objects.get('tomBasket');
+      if (basket) basket.carry = false;
       if (basket && !basket.visible && g.guests?.present().includes('tom')) {
         basket.visible = true;
         g.ev('show', 'tomBasket');
@@ -400,7 +409,7 @@ function day7Feature() {
       if (!porch) return;
       const id = ph === 'porch' ? g.day.porch[g.dusk.porchIx] : null;
       const jar = canvasOf('jar', () => makeJar(7));
-      const jx = Math.round(tx(porch.x - 12));
+      const jx = Math.round(tx(porch.x - 20));
       const jy = Math.round(ty(porch.y - 10));
       if (jar) ctx.drawImage(jar, jx, jy);
       const ix = RECITAL.indexOf(id);

@@ -18,7 +18,8 @@ export const ZONES_D2 = [
   // camper: [dx, dy] of the Dutch camper (64 px, wider than the pitch) off the pitch's middle, clear of the cyclist's tent;
   // its guests stand in front of their camper's west end, off the corner where the main path meets the oleander path
   // (playtest 2) and clear of the gap down past it, which day 7's stage narrows (the festa stands on that lawn)
-  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper', tent: TENT, guest: [0, 57], camper: [6, -2] },
+  // stageGuest: where they stand once the festa stage is up (day 7), beside the camper's east end, not under the stage (playtest 5, 7.6)
+  { id: 'pitch3', name: 'pitch 3', rect: [25, 15.2, 3, 2], kind: 'pitch', area: 'upper', tent: TENT, guest: [0, 57], stageGuest: [64, 26], camper: [6, -2] },
   { id: 'pitch4', name: 'pitch 4', rect: [12.4, 23.4, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'pitch5', name: 'pitch 5', rect: [11.6, 26.6, 3, 2], kind: 'pitch', area: 'lower', tent: TENT },
   { id: 'pitch6', name: 'pitch 6', rect: [20.4, 23.2, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [-8, 30] },
@@ -42,7 +43,8 @@ export const ZONES_D4 = [
 // the sea (its card says so; audit d5: it stood farthest from it), and the lawn by the sign; only day 5 on loads them
 // (boot.js). Pitch 10's guests stand above its tent, off pitch 7's
 export const ZONES_D5 = [
-  { id: 'pitch10', name: 'pitch 10', rect: [27.0, 26.9, 3, 2], kind: 'pitch', area: 'lower', tent: TENT, guest: [26, -6] },
+  // (playtest 5, 5.4: its sign stood on pitch 7's tent; now it starts where that tent ends, its own tent at its left)
+  { id: 'pitch10', name: 'pitch 10', rect: [27.4, 26.9, 3, 2], kind: 'pitch', area: 'lower', tent: [2, 3, 38, 25], guest: [22, -6] },
 ];
 
 export const LOCKED = [

@@ -3,6 +3,8 @@ import { recipeFeature } from './recipe.js';
 import { waspFeature } from './wasp.js';
 import { openCheckin, isWaiting, checkinKeys, walkWithGuests, pitchSpot, toPitch } from './checkin.js';
 import { rebuildMask } from './model.js';
+import { nearestWalkable } from './nav.js';
+import { walkMikkel } from './walk.js';
 import { parkWeek } from './pitches.js';
 import { registerArt } from '../gfx/art.js';
 import { drawIngredient } from '../scenes/cooking.js';
@@ -16,8 +18,12 @@ const HELD_UP_S = 0.8;
 const RICKY_EATS_S = 5;
 // he leaves his stool for his pitch at the latest this long after the wasp
 const RICKY_MAX_S = 20;
-// a diner eats with their feet this near their plate on the counter
-const DINER_REACH = 56;
+// a diner eats with their feet this near their plate on the counter: at their place in front of it, never from afar
+const DINER_REACH = 30;
+// a diner is at their place at the counter this near it
+const SEAT_PX = 10;
+// Mikkel stays at his plate this long once he has started eating (then he follows her again)
+const MIKKEL_EATS_S = 5;
 // what the days before left that day 3 never shows (their jobs were cut: playtest 3)
 // what day 2 left that stays all week (outline-week-ledger.md)
 const KEEP = ['cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer'];
@@ -48,6 +54,8 @@ function day3Feature(cook) {
     served: 0,
     // where each served plate's diner stood (its x on the counter)
     plateX: [],
+    // each served plate: 'carry' (in its diner's hands, on the way to the counter) or 'down' (on the counter)
+    walk: [],
     plateFull: false,
     up: null,
     init(g) {
@@ -56,7 +64,7 @@ function day3Feature(cook) {
       registerArt('obj:' + PLATE, { frames: [makePlate(false), makePlate(true)], frame: () => (this.plateFull ? 1 : 0) });
       const m = g.m;
       // today's bar, and what day 2 left (the cairn with his hammer, the gull's nest, the hibiscus, the pines): the ledger
-      for (const id of ['stools', 'menuboard', 'stove', 'plates', 'basil', 'crate', ...KEEP]) {
+      for (const id of ['stools', 'menuboard', 'stove', 'basil', ...KEEP]) {
         const o = m.objects.get(id);
         // the rent's hibiscus, picked on day 2, stays picked (playtest 4, 2.7)
         if (o && !(id === 'hibiscus' && m.built.has('hibiscusPicked'))) o.visible = true;
@@ -74,6 +82,8 @@ function day3Feature(cook) {
       this.served = d.served | 0;
       this.plateX = Array.isArray(d.plateX) ? d.plateX.slice() : [];
       this.plateFull = !!d.plateFull;
+      // a reload puts each served plate on the counter at its place
+      this.walk = this.plateX.map(() => 'down');
       const p = g.m.objects.get(PLATE);
       if (d.carrying && p) {
         p.visible = true;
@@ -107,6 +117,16 @@ function day3Feature(cook) {
           o.visible = false;
           changed = true;
         }
+      }
+      // the crate and the plates wait in the bar window, shown as the bar opens (playtest 5, 3.1: so cooking waits for the
+      // open bar and Ricky); the plates are put away at dusk (update)
+      const open = m.done.has('j12');
+      for (const [id, v] of [['crate', open], ['plates', open && !g.dusk?.phase]]) {
+        const o = m.objects.get(id);
+        if (!o || o.heldBy || o.visible === v) continue;
+        o.visible = v;
+        g.ev(v ? 'show' : 'hide', id);
+        changed = true;
       }
       // the camper parks on the Dutch couple's pitch; Pingu stays on Joel and Ollie's tent
       if (parkWeek(g)) changed = true;
@@ -175,7 +195,16 @@ function day3Feature(cook) {
         s.carrying = null;
         this.plateFull = false;
         const diner = t.type === 'mikkel' ? m.mikkel : m.people.get(t.id);
-        this.plateX[this.served] = diner ? Math.round(diner.x) : null;
+        // the diner takes the plate in their hands and carries it to their place at the counter (playtest 5, 3.5: it
+        // jumped to the bar); they set it down there and eat there (update)
+        const n = this.served;
+        const seat = this._seat(g, n);
+        this.plateX[n] = seat.x;
+        this.walk[n] = 'carry';
+        if (t.type === 'person' && diner) {
+          diner.goal = { x: seat.x, y: seat.y };
+          diner.next = null;
+        }
         g.say(this.served === 0 ? 'w3_served_ricky' : 'w3_served_mikkel', 'reply', this.served === 0 ? 'ricky' : 'M');
         this.served++;
         g.sfx('place');
@@ -238,9 +267,53 @@ function day3Feature(cook) {
       this.eatAt = [];
     },
 
+    /** Diner n's place at the counter (0 Ricky, left; 1 Mikkel, right): on open ground just in front of the bar. */
+    _seat(g, n) {
+      const bar = g.m.objects.get('bar');
+      if (!bar) return { x: g.m.stefy.x, y: g.m.stefy.y };
+      // the counter's left half, clear of the stools where she meets the wasp
+      const x = Math.round(bar.x + 14 + n * 22);
+      const y = Math.round(bar.y + bar.h + 4);
+      return nearestWalkable(g.m.mask, x, y, 16) || { x, y };
+    },
+
+    /** The diner n, or null. */
+    _dinerOf(g, n) {
+      return n === 0 ? g.m.people.get('ricky') : g.m.mikkel;
+    },
+
+    /** Mikkel with his plate: to his place at the counter, then there until he has eaten (the wasp first). */
+    drivesMikkel(g, dt) {
+      if (this.walk[1] === 'carry') {
+        if (walkMikkel(g, this._seat(g, 1), dt) !== 'moving') this._setDown(g, 1);
+        return true;
+      }
+      if (this.walk[1] !== 'down' || g.dusk?.phase || this.mikkelFree) return false;
+      if (this.eatAt?.[1] !== undefined && g.t - this.eatAt[1] > MIKKEL_EATS_S) {
+        this.mikkelFree = true;
+        return false;
+      }
+      // until he has eaten he keeps to his place (she may have stood on it as he came: he steps up once she moves)
+      if (this.eatAt?.[1] === undefined) walkMikkel(g, this._seat(g, 1), dt);
+      return true;
+    },
+
+    /** Diner n is at their place: the plate goes on the counter in front of them; they turn to it. */
+    _setDown(g, n) {
+      this.walk[n] = 'down';
+      const a = this._dinerOf(g, n);
+      if (a) {
+        a.fx = 0;
+        a.fy = -1;
+      }
+      g.sfx('place');
+      g.ev('plate-down', String(n));
+    },
+
     /** Diner n (0 Ricky, 1 Mikkel) stands by their plate on the counter: they eat there, never from afar (playtest 4, 3.5). */
     _atPlate(g, n) {
-      const a = n === 0 ? g.m.people.get('ricky') : g.m.mikkel;
+      if (this.walk[n] !== 'down') return false;
+      const a = this._dinerOf(g, n);
       const p = platePoint(g, n, this.plateX[n]);
       return !!a && a.visible !== false && Math.hypot(a.x - p.x - 5, a.y - p.y) <= DINER_REACH;
     },
@@ -252,6 +325,14 @@ function day3Feature(cook) {
     },
 
     update(g) {
+      // Ricky with his plate: to his place at the counter (a walk blocked on the way is taken up again)
+      if (this.walk[0] === 'carry') {
+        const r = g.m.people.get('ricky');
+        const seat = this._seat(g, 0);
+        if (!r?.goal) this._seatTries = (this._seatTries || 0) + 1;
+        if (!r?.visible || (!r.goal && (Math.hypot(r.x - seat.x, r.y - seat.y) <= SEAT_PX || this._seatTries > 3))) this._setDown(g, 0);
+        else if (!r.goal) r.goal = { x: seat.x, y: seat.y };
+      }
       // the evening: the plate stack is washed and put away, never left on the sand for the rest of the week (playtest 4, 5.2)
       const stack = g.m.objects.get('plates');
       if (g.dusk?.phase && stack?.visible && !stack.heldBy && g.m.stefy.carrying !== PLATE) {
@@ -316,6 +397,22 @@ function day3Feature(cook) {
       const bar = g.m.objects.get('bar');
       const out = [];
       for (let n = 0; n < this.served && bar; n++) {
+        // a plate still in its diner's hands: held in front of them, in their feet order
+        if (this.walk[n] === 'carry') {
+          const a = this._dinerOf(g, n);
+          if (!a) continue;
+          out.push({ y: a.y + 0.002, rect: { x: Math.round(a.x - 5), y: Math.round(a.y - 17), w: 10, h: 8 }, draw: () => {
+            const x = Math.round(tx(a.x - 5));
+            const y = Math.round(ty(a.y - 15));
+            ctx.fillStyle = '#f4f0e8';
+            ctx.fillRect(x, y + 2, 10, 2);
+            ctx.fillStyle = '#e8c030';
+            ctx.fillRect(x + 2, y, 6, 3);
+            ctx.fillStyle = '#d07080';
+            ctx.fillRect(x + 3, y + 1, 1, 1);
+          } });
+          continue;
+        }
         const p = platePoint(g, n, this.plateX[n]);
         out.push({ y: bar.y + bar.h + 0.001, rect: { x: p.x, y: p.y - 3, w: 10, h: 8 }, draw: () => {
           const eaten = this.eatAt?.[n] !== undefined && g.t - this.eatAt[n] > 4;
@@ -366,7 +463,7 @@ export function day3Features() {
     floor: (g) => { const st = g.m.objects.get('stools'); return st ? { x: st.x + st.w / 2, y: st.y + st.h + 10 } : counter(0)(g); },
     exit: [47 * 16, 16 * 16],
     landLine: 'w3_landed',
-    startWhen: (g) => day.served >= 2 && g.jobs.get('j16')?.state === 'open',
+    startWhen: (g) => day.served >= 2 && day.walk[0] === 'down' && g.jobs.get('j16')?.state === 'open',
     onDone: (g) => day.onWaspGone(g),
   });
   return [wasp, cook, day];

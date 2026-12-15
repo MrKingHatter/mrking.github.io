@@ -187,7 +187,7 @@ export function checkinKeys(g, t) {
 export function pitchSpot(g, zoneId) {
   const z = g.m.zones.get(zoneId);
   if (!z) return null;
-  const [gx, gy] = z.guest || [z.w + 8, z.h - 2];
+  const [gx, gy] = (z.stageGuest && g.m.objects.get('stage')?.visible && z.stageGuest) || z.guest || [z.w + 8, z.h - 2];
   // never in a lane (blind P2-full-27: a festa guest stood in the only gap down to the beach), nor on or before a thing
   // (P3-full H5: guests stood in the staked stage), nor on a tent site (pitch 7's spot lay on pitch 10's)
   return parkSpot(g.m, offLane(g.m.mask, nearestWalkable(g.m.mask, z.x + gx, z.y + gy, 40) || { x: z.x + gx, y: z.y + z.h }));
@@ -233,7 +233,8 @@ export function openCheckin(g, guest, ci, job, picked, around = false) {
  */
 export function toPitch(g, guest, around = false) {
   const p = g.m.people.get(guest);
-  const at = p && pitchSpot(g, g.checkins[guest]);
+  // the week's placements when the day keeps none of its own (day 7: Q on a lead there froze the game, playtest 5 7.2)
+  const at = p && pitchSpot(g, ({ ...(g.prev?.checkins || {}), ...(g.checkins || {}) })[guest]);
   if (!at) return;
   // standing at her side after the talk: a step away from her first, so the way to the pitch never cuts through her
   const s = g.m.stefy;

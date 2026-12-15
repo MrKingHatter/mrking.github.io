@@ -283,7 +283,7 @@ export const TRACKS = {
     },
     parts: { lead: { melody: true, lift: 12 }, echo: { echo: 3, lift: 12 }, bass: { bass: 'long' }, harm: { harm: 'slow' } },
   }),
-  // Day 5, game night by the sea: the tune unhurried and swaying, the harmony rolling like the swell, a soft echo up an
+  // Day 5, the pier by the sea: the tune unhurried and swaying, the harmony rolling like the swell, a soft echo up an
   // octave like the light on the water
   seaside: variant({
     bridge: MEL_B5, key: 3,

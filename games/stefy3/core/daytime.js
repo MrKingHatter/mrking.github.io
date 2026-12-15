@@ -106,8 +106,9 @@ export class Beats {
       if (b.dusk && unplacedHere(g).length) continue;
       // ...and for the guest she is leading to another pitch (core/lead.js)
       if (b.dusk && g.leading) continue;
-      // the dusk waits for the rent: the day's flower in the jar (core/rent.js)
-      if (b.dusk && g.rent && !g.rent.letDusk()) continue;
+      // the dusk waits for the rent: the day's flower in the jar (core/rent.js); so does a beat marked `afterRent` (day 5's
+      // pier evening: she pays first, then everyone walks out, and she stays with them)
+      if ((b.dusk || b.afterRent) && g.rent && !g.rent.letDusk()) continue;
       this.fire(g, b);
     }
   }
@@ -132,7 +133,7 @@ export class Beats {
     // `sayFor(g)`: the beat's lines by the state, when they would contradict the screen (null keeps `say`)
     for (const id of b.sayFor?.(g) || b.say || []) g.say(id, 'needed', g.lineWho(id), null, inExchange(id) ? 'beat:' + b.id : null);
     for (const j of b.open || []) g.jobs.openJob(j);
-    if (b.keyHint && (!b.hintIfHeld || g.m.mikkel.held === b.hintIfHeld)) g.keyHints.show(b.keyHint);
+    for (const k of [].concat(b.keyHint || [])) if (!b.hintIfHeld || g.m.mikkel.held === b.hintIfHeld) g.keyHints.show(k);
     if (b.glow) g.glow = { id: b.glow, until: g.t + 6 };
     if (b.dusk) g.dusk.start(g);
     g.ev('beat', b.id);
@@ -163,7 +164,7 @@ export class Dusk {
   }
 
   hintLine() {
-    return this.phase === 'toPorch' ? 'h_porch' : null;
+    return this.phase === 'toPorch' ? (this.day.porchHint || 'h_porch') : null;
   }
 
   get active() {

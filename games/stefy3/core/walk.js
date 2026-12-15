@@ -576,6 +576,18 @@ export function makeRoom(g, dt, dx, dy, moved) {
   // pushing: keys held and her net displacement small over the window (P3-full H2: never a per-frame "did not move")
   const herStill = stillFor(s, '_roomStill', dt, !!(dx || dy));
   const push = (dx || dy) && (!moved || herStill > 0);
+  // a guest who stepped aside for her goes back to where they stood once she is past (playtest 5, 5.5: they stayed in odd spots)
+  for (const p of m.people.values()) {
+    if (!p._home || p.goal || p.next || !p.visible) continue;
+    // sent somewhere else since (a lead, the festa, their pitch): that is their place now
+    if (!p._aside || Math.hypot(p.x - p._aside.x, p.y - p._aside.y) > 6) {
+      p._home = null;
+      continue;
+    }
+    if (ndOf(s, p._home.x, p._home.y) < 3 || (k.present && ndOf(k, p._home.x, p._home.y) < 1.2)) continue;
+    p.goal = { x: p._home.x, y: p._home.y };
+    p._home = null;
+  }
   for (const p of kIdle ? [...still, k] : still) {
     // the guest's feet block her; a guest or idle Mikkel in her body for ROOM_S steps off (a standing guest she walks up to
     // must not leave her pinned: day 2's Joel and Ollie at the penguin way)
@@ -594,7 +606,11 @@ export function makeRoom(g, dt, dx, dy, moved) {
       k.script = spot;
       k.path = null;
       k.following = false;
-    } else p.goal = spot;
+    } else {
+      p._home ||= { x: p.x, y: p.y };
+      p._aside = spot;
+      p.goal = spot;
+    }
   }
 }
 

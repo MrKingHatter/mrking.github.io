@@ -83,12 +83,10 @@ const PICS = {
   stock: [['#c8d0d8', 3, 2, 12, 13], ['#d8a050', 4, 6, 10, 8], ['#c8d0d8', 15, 5, 3, 6]],
   butter: [['#e8e0c8', 1, 10, 18, 5], ['#f8e878', 4, 4, 12, 7], ['#fff4a8', 5, 5, 6, 2]],
 };
-const LABEL = { cream: 'PANNA' };
 
-/** One ingredient on the board at (x, y), 20 x 16; `used`: in the pan already (a faint ghost left). */
+/** One ingredient on the board at (x, y), 20 x 16 (its name is the card's: core/recipe.js); `used`: in the pan already (a faint ghost left). */
 export function drawPic(ctx, x, y, thing, used) {
   for (const [c, rx, ry, w, h] of PICS[thing] || [['#d0d0c0', 2, 2, 16, 12]]) R(ctx, used ? '#d8ccb0' : c, x + rx, y + ry, w, h);
-  if (LABEL[thing] && !used) drawText(ctx, LABEL[thing], x + 10 - textWidth(LABEL[thing]) / 2, y + 17, '#4a7ac0');
 }
 
 /** The cursor: a hand-drawn bracket round a w x h slot at (x, y). */

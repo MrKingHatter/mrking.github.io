@@ -16,9 +16,11 @@ export const KEY_HINTS = {
   eCarry: { text: 'E: carry it with Mikkel', on: 'crate', uses: 1 },
   // day 6's dark: her light is his torch, so he stands where she works
   torch: { text: 'Dark: his torch is your light. E: Mikkel comes to you', on: 'M', uses: 1, ttl: 30 },
-  // taught once, when they first matter: R once the tent job opens (gone with no job open, or after `ttl` s),
-  // talking to him the first time she asks for a hint (H)
-  r: { text: 'R: what was the job?', on: 'S', uses: 1, ttl: 25 },
+  // taught once, when they first matter (playtest 5, 1.1: what each key is and does): R and N as her first two jobs open
+  // (R gone with no job open, or after `ttl` s), H once Mikkel is hired; talking to him the first time she asks for a hint
+  r: { text: 'R: hear the job again', on: 'S', uses: 1, ttl: 25 },
+  n: { text: 'N: your notebook, every job in it', on: 'M', uses: 1, ttl: 25 },
+  h: { text: 'H: stuck? Mikkel gives a hint', on: 'M', uses: 1, ttl: 25 },
   talk: { text: 'Space: talk to Mikkel', on: 'M', uses: 1 },
   // day 2's new things, gone after two uses (plan 8.2c): a check-in on the picture map (the chip moves on to the next
   // waiting guest, core/day2.js), and the two of them at work at once

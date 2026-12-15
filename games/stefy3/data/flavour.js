@@ -52,8 +52,8 @@ const ROWS = [
   ['fmnPot', 'M', D(1, 6), {}, ['Don\'t touch. Day seven. Please. Day seven.', '(She looked at the pot. Act normal. I am normal.)']],
   ['duckieSpot', 'S', [6], {}, ['Duckie\'s spot. Empty. Unacceptable.']],
   ['duckieSpot', 'M', [6], {}, ['No Duckie. The desk looks naked.']],
-  ['basketSpot', 'S', [6, 7], {}, ['The warm end of the desk. Tom would approve.']],
-  ['basketSpot', 'M', [6, 7], {}, ['Warm here. The lamp. Cats know these things.']],
+  ['basketSpot', 'S', [6, 7], {}, ['The bins corner. Tom\'s. Fish bones and moonlight.']],
+  ['basketSpot', 'M', [6, 7], {}, ['Warm here, by the bins. Cats know these things.']],
   // the rent jar: before and after the day's flower is in it
   ['jar', 'S', [1], { until: 'rent' }, ['My rent jar. Empty. Staff, I\'m looking at you.']],
   ['jar', 'S', [1], { since: 'rent' }, ['One flower. Rich already.']],
@@ -298,7 +298,7 @@ const ROWS = [
   ['charmie', 'charmie', [6], {}, ['*Asleep on the pillow. One paw twitches. Chasing Tom, maybe.*']],
   ['charmie', 'charmie', [7], {}, ['*Charmie has heard the word risotto. Charmie is ready.*']],
   ['ju', 'ju', [5], { until: 'jJu' }, ['Hi, Stefy! Train was long. Chat kept me alive.']],
-  ['ju', 'ju', [5], { since: 'jJu' }, ['Peach is my main. Don\'t argue.', 'Game night rule: Mikkel doesn\'t touch the controller. He screams.']],
+  ['ju', 'ju', [5], { since: 'jJu' }, ['Peach is my main. Don\'t argue.', 'Sunset rule: phones down on the pier. Except mine.']],
   ['ju', 'ju', [5], { time: 'eve' }, ['You screamed first. I have the clip.']],
   ['ju', 'ju', [6], {}, ['Night shift? I\'m streaming it. Zero viewers. Perfect.']],
   ['ju', 'ju', [7], {}, ['The playlist is ready. Mikkel asked to add a song. I said no.']],
@@ -336,6 +336,8 @@ export const LEAD_LINES = [
   line('lead_here', 'S', 'Here. Better. Trust me, I\'m the boss.'),
   line('lead_taken', 'S', 'Taken. Somebody beat us to it.'),
   line('lead_back', 'S', 'Never mind. Back you go.'),
+  // a pitch with a guest on it: the two trade (playtest 5, 5.2)
+  line('lead_swap', 'S', 'You two swap. Boss says. Everyone wins.'),
   ...[['emma', 'A new view? Lead the way, Stefy.'], ['cyclist', 'Andiamo, capo. Slowly. My legs.'], ['joel', 'Moving? Ollie, Pingu, we move!'],
     ['andri', 'Vamos. Is there wifi there?'], ['fisherman', 'Va bene. Near the fish, please.'], ['dutchWoman', 'Verhuizen? Okay. Sun, please.'],
     ['ricky', 'Actually, I liked my pitch. Fine. Lead.'], ['liiv', 'Charmie, come. We have a new spot.'], ['frenchGuest', 'Allons-y. With a view, oui?'],

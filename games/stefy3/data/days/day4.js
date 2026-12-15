@@ -25,7 +25,7 @@ export const DAY4 = {
   startTime: 'morning',
   // the storm turns the music to the storm track (data/music.js)
   music: { morning: 'radio', noon: 'radio', storm: 'storm' },
-  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'talk', 'checkin'],
+  taught: ['move', 'space', 'q', 'e', 'eThis', 'eThere', 'eCarry', 'r', 'n', 'h', 'talk', 'checkin'],
 
   // Liiv's check-in: pitch 9, sheltered by the pine, lights their heart (any pitch works)
   pitches: [
@@ -71,7 +71,8 @@ export const DAY4 = {
     // was nine lines and three asks); the pine's branch falls while she can see it (core/day4.js)
     { id: 'storm', on: { after: 'thunderFar', wait: 3, quiet: true }, time: 'storm', say: ['b4_rain', 'b4_plants'], exchange: true, open: ['j20', 'j22'] },
     { id: 'soft', on: { after: 'storm', wait: 6 }, say: ['b4_soft'] },
-    { id: 'dusk', on: { jobs: ['j18', 'j19', 'j22'] }, dusk: true },
+    // the rent and the dusk wait for Charmie's pillow too (playtest 5, 4.1: the rent after the plants ended the day before it)
+    { id: 'dusk', on: { jobs: ['j18', 'j19', 'j22', 'j20'] }, dusk: true },
   ],
 
   instead: {},

@@ -76,17 +76,40 @@ export function makeWoodpilePlanks() {
   return s;
 }
 
-/** The delivery van at the gate: a white box van with a green stripe, a dark windscreen and two wheels. */
+/**
+ * The delivery van at the gate (playtest 5, 7.1: it was small and plain beside the campervan): a long white box van, its
+ * cargo doors and a green stripe with a basil-leaf mark, the cab with its windscreen and side window, a mirror, a
+ * headlight, a bumper and two wheels with hubs.
+ */
 export function makeVan() {
-  const s = spr(36, 20);
-  s.rect(1, 3, 24, 13, P.P0);
-  s.rect(25, 7, 9, 9, P.P0);
-  s.rect(26, 8, 6, 4, P.S2);
-  s.rect(1, 10, 33, 2, P.G2);
-  s.rect(1, 15, 33, 1, P.P2);
-  for (const x of [6, 27]) {
-    s.rect(x, 15, 5, 5, P.OUTLINE);
-    s.rect(x + 2, 17, 1, 1, P.ST1);
+  const s = spr(52, 28);
+  // the cargo box and the cab, a shade along their foot
+  s.rect(1, 2, 35, 20, P.P0);
+  s.rect(1, 2, 35, 1, P.P1);
+  s.rect(36, 8, 14, 14, P.P0);
+  s.rect(36, 6, 9, 2, P.P0);
+  s.rect(1, 19, 49, 3, P.P2);
+  // the cargo doors' seams and a handle
+  for (const x of [12, 24]) s.rect(x, 3, 1, 16, P.P2);
+  s.rect(30, 11, 2, 1, P.ST1);
+  // the green stripe and the basil-leaf mark on the side
+  s.rect(1, 14, 49, 2, P.G2);
+  s.rect(4, 6, 6, 4, P.G2);
+  s.rect(5, 5, 4, 1, P.G2);
+  s.rect(6, 7, 2, 2, P.OL_LIGHT);
+  s.rect(14, 7, 8, 1, P.G2);
+  s.rect(14, 9, 6, 1, P.G2);
+  // the cab: windscreen, side window, mirror, headlight
+  s.rect(44, 9, 5, 5, P.S2);
+  s.rect(37, 9, 5, 4, P.S2);
+  s.rect(38, 9, 1, 1, P.P1);
+  s.rect(50, 10, 1, 3, P.OUTLINE);
+  s.rect(48, 17, 2, 2, P.GOLD);
+  // the bumper and the wheels
+  s.rect(0, 22, 51, 1, P.ST1);
+  for (const x of [5, 37]) {
+    s.rect(x, 21, 8, 7, P.OUTLINE);
+    s.rect(x + 3, 23, 2, 2, P.ST1);
   }
   s.outline();
   return s;
@@ -158,13 +181,16 @@ export function registerDay7(registerArt) {
   registerArt('obj:festaLights', { frames: [makeFestaLights()] });
   registerArt('obj:festaTable', { frames: [makeFestaTable(false), makeFestaTable(true)], bake: true, frame: (g) => (g.m.built.has('festaDinner') ? 1 : 0) });
   registerArt('obj:festaPot', { frames: [makeFestaPot()] });
-  // the stage: staked out, half its deck, all of it; then the festa lights strung on it, unlit until the festa
-  registerArt('obj:stage', { frames: [makeFestaStage(0), makeFestaStage(1), makeFestaStage(2), makeFestaStage(2, 'off'), makeFestaStage(2, 'on')], bake: true,
+  // the stage: staked out, half its deck, all of it; the festa lights strung on it (in any order: playtest 5, 7.7), unlit until the festa
+  registerArt('obj:stage', { frames: [makeFestaStage(0), makeFestaStage(1), makeFestaStage(2), makeFestaStage(2, 'off'), makeFestaStage(2, 'on'),
+    makeFestaStage(0, 'off'), makeFestaStage(1, 'off')], bake: true,
     frame: (g) => {
       if (g.m.built.has('festaOn')) return 4;
       if (g.m.built.has('stageFull')) return 3;
       const st = g.jobs.get('j36')?.steps;
-      return st?.[1]?.done ? 2 : st?.[0]?.done ? 1 : 0;
+      const planks = (st?.[0]?.done ? 1 : 0) + (st?.[1]?.done ? 1 : 0);
+      if (st?.[2]?.done) return [5, 6, 3][planks];
+      return planks;
     } });
   registerArt('obj:plankA', { frames: [makeWoodpilePlanks()] });
   registerArt('obj:plankB', { frames: [makeWoodpilePlanks()] });

@@ -33,7 +33,8 @@ export const LATER = [
   // Tom's empty basket (day 6 carries it from left of the desk to the desk's right end, where Tom sleeps in it from then on)
   thing('tomBasket', 'Tom\'s basket', 'reception', [36.2, 6.8], [24, 14], { icon: 'basket', ...D6 }),
   // where the basket goes, at the desk's right end off the way to the porch, and where Duckie sits on the desk (Mikkel puts it back there)
-  place('basketSpot', 'the desk', 'reception', [44.6, 6.3], [24, 14], { foot: 0, ...D6 }),
+  // where Tom sleeps by the bins: his basket is brought to him there (playtest 5, 6.2)
+  place('basketSpot', 'the bins corner', 'bar', [43.0, 25.8], [24, 14], { foot: 0, ...D6 }),
   place('duckieSpot', 'the desk', 'reception', [39.5, 4.8], [10, 10], { foot: 0, ...D6 }),
   place('step', 'the reception step', 'reception', [38.2, 9.4], [24, 8], { foot: 4, sit: true }),
   // 3 Upper pitches and the oleander path
@@ -84,15 +85,17 @@ export const LATER = [
   thing('hibiscus', 'the red hibiscus', 'beach', [26.9, 30.9], [8, 8], { icon: 'Flower', carry: false, bloom: '#ce3a32', ...D2 }),
   // day 3's new things and places (core/day3.js shows them by the day's state)
   thing('stools', 'the bar stools', 'bar', [37.4, 22.5], [24, 12], { icon: 'Stool', his: true, ...D3 }),
-  thing('plates', 'the plates', 'bar', [36.6, 19.6], [8, 6], { icon: 'Plate', ...D3 }),
+  // in the bar window, on its counter (playtest 5, 3.1: shown as the bar opens, taken from there): the box at the bar's
+  // front, where she stands, the art lifted onto the counter (artDy)
+  thing('plates', 'the plates', 'bar', [39.3, 19.75], [8, 6], { icon: 'Plate', artDy: 20, ...D3 }),
   thing('rope', 'the rope', 'cove', [44, 29.4], [8, 6], { icon: 'Rope', ...D3 }),
   place('fallenPine', 'the fallen pine', 'upper', [14.6, 16.4], [48, 12], { foot: 0, icon: 'Axe', ...D3 }),
   ...[0, 1, 2, 3, 4, 5].map(i => thing('plank' + (i + 1), 'a plank', 'upper', [14.8 + i * 0.62, 17.3], [8, 5], { icon: 'Plank', gather: 'plank', pool: 'plank', ...D3 })),
   place('jam', 'the jam table', 'bar', [40.6, 24.2], [14, 10], { foot: 0, icon: 'Wasp', ...D3 }),
   thing('basil', 'her basil pot', 'bar', [36.2, 24.6], [8, 8], { icon: 'Flower', carry: false, bloom: '#6a963e', ...D3 }),
-  // the pantry crate left of the stove (his to carry to the stove) and the one plate she carries from the stack
-  thing('crate', 'the pantry crate', 'bar', [36.9, 21.0], [12, 10], { icon: 'crate', his: true, ...D3 }),
-  thing('plate', 'a plate', 'bar', [36.6, 19.6], [10, 5], { icon: 'Plate', carry: false, ...D3 }),
+  // the pantry crate in the bar window beside the plates (his to carry to the stove) and the one plate she carries from the stack
+  thing('crate', 'the pantry crate', 'bar', [40.6, 19.75], [12, 10], { icon: 'crate', his: true, artDy: 24, ...D3 }),
+  thing('plate', 'a plate', 'bar', [39.3, 19.75], [10, 5], { icon: 'Plate', carry: false, ...D3 }),
   // day 4's things and places (core/day4.js shows them by the day's state)
   thing('pillow', 'the pillow', 'reception', [41.4, 9.7], [10, 6], { icon: 'pillow', ...D4 }),
   thing('flytrap', 'the flytrap', 'reception', [45.9, 9.4], [8, 10], { icon: 'flytrap', ...D4 }),
@@ -153,7 +156,8 @@ export const LATER = [
   // the new crate for the risotto, carried to the pantry by the bar (day 3's crate there is empty)
   thing('plankA', 'the planks', 'showers', [46.8, 14.5], [16, 8], { icon: 'planks', his: true, ...D7 }),
   thing('plankB', 'the planks', 'showers', [46.8, 15.1], [16, 8], { icon: 'planks', his: true, ...D7 }),
-  place('van', 'the delivery van', 'gate', [30.8, 1.4], [36, 20], { foot: 4, ...D7 }),
+  // (bigger since playtest 5, 7.1; its solid foot stays the old van's width, so the way in from the gate keeps its room)
+  place('van', 'the delivery van', 'gate', [30.4, 1.0], [52, 28], { foot: 4, feet: [[6, 36]], ...D7 }),
   thing('newCrate', 'the new crate', 'gate', [33.4, 3.4], [12, 10], { icon: 'crate', his: true, ...D7 }),
   place('pantry', 'the pantry by the bar', 'bar', [36.7, 17.8], [12, 10], { foot: 0, ...D7 }),
 ];
