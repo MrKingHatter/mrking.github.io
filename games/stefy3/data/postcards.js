@@ -36,8 +36,8 @@ const CARDS = {
       'A card for the tall one. That\'s me! I think.'],
   ],
   5: [
-    ['French card: "La jetée est magnifique! Merci, Stefy."', 'A card from Ju: "Mario Kart rematch. Bring a broom."', 'Card: "Une semaine, c\'est trop court. Revenez!"',
-      'Card from the pier: "Je marche jusqu\'au bout!" Brave soul.', 'Ju: "Loser sweeps. Mikkel, your broom is ready." Rude. True.', 'A French card smells like perfume. Mine smells like fish.',
+    ['French card: "La jetée est magnifique! Merci, Stefy."', 'A card from Ju: "The sea glowed! Same pier next year."', 'Card: "Une semaine, c\'est trop court. Revenez!"',
+      'Card from the pier: "Je marche jusqu\'au bout!" Brave soul.', 'Ju: "Chat loved the jellies. Mikkel was in frame." Rude. True.', 'A French card smells like perfume. Mine smells like fish.',
       'Card: "Bonne nuit, petite plage. À demain!" Sweet.'],
     ['French card. I read it. "Merci" and "plage". Win.', 'Ju\'s card says broom. I\'m doomed.', '"La jetée" means the pier. I said it to the sea. It nodded.',
       'Boss, a card with lavender in it. Real lavender. Smells like sun.', 'Cards are better than emails. They can\'t crash. Mostly.', 'I tried reading "Bonne nuit". I said "bone nuit". Wrong.',

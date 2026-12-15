@@ -82,8 +82,9 @@ function day3Feature(cook) {
       this.served = d.served | 0;
       this.plateX = Array.isArray(d.plateX) ? d.plateX.slice() : [];
       this.plateFull = !!d.plateFull;
-      // a reload puts each served plate on the counter at its place
+      // a reload puts each served plate on the counter at its place; after the wasp he is free again (the eating is not saved)
       this.walk = this.plateX.map(() => 'down');
+      this.mikkelFree = g.m.done.has('j16');
       const p = g.m.objects.get(PLATE);
       if (d.carrying && p) {
         p.visible = true;
@@ -289,6 +290,12 @@ function day3Feature(cook) {
         return true;
       }
       if (this.walk[1] !== 'down' || g.dusk?.phase || this.mikkelFree) return false;
+      // an order she gives him, or a long wait after the wasp, frees him from his plate
+      const k = g.m.mikkel;
+      if (k.order || k.pending || (this.ateAt !== undefined && g.t - this.ateAt > RICKY_MAX_S)) {
+        this.mikkelFree = true;
+        return false;
+      }
       if (this.eatAt?.[1] !== undefined && g.t - this.eatAt[1] > MIKKEL_EATS_S) {
         this.mikkelFree = true;
         return false;

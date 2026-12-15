@@ -54,7 +54,7 @@ export const DAY4 = {
       wrong: { M: true }, builds: ['plantsIn'], done: 'j22_done', hint: 'h4_j22', hintHeld: 'h4_j22_held', recall: 'r4_j22', recallHeld: 'r4_j22_held',
       talk: ['t4_j22'] },
     // optional: Charmie shakes at the thunder; her pillow from reception
-    { id: 'j20', area: 'lower', guest: 'liiv', need: 'pillow', clue: 'hand', owner: 'S', optional: true, ask: 'b4_soft',
+    { id: 'j20', area: 'lower', guest: 'liiv', need: 'pillow', clue: 'hand', owner: 'S', ask: 'b4_soft',
       steps: [{ who: 'S', kind: 'pair', thing: 'pillow', place: 'charmie', note: 'The pillow: in front of reception. Space on it, then Space on Charmie at Liiv\'s tent.' }],
       wrong: { M: true }, builds: [], done: 'j20_done', hint: 'h4_j20', hintHeld: 'h4_j20_held', recall: 'r4_j20', recallHeld: 'r4_j20_held' },
   ],

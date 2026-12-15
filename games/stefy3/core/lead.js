@@ -84,7 +84,7 @@ export function leadFeature() {
         }
         // a pitch with a guest on it: the two swap (playtest 5, 5.2), when the other may stand where the led one was
         const other = t.type === 'zone' && canTake(g, L.guest, t.id) ? whoIsAt(g, L.guest, t.id) : null;
-        if (other && L.from && canTake(g, other, L.from) && !STAYS.has(other)) {
+        if (other && L.from && canTake(g, other, L.from) && !STAYS.has(other) && mayLead(g, other)) {
           this._swap(g, L.guest, t.id, other, L.from);
           return true;
         }
@@ -148,7 +148,7 @@ export function leadFeature() {
       if (L) {
         if (t?.type === 'zone' && freeFor(g, L.guest, t.id)) return [{ key: 'Space', text: 'here', short: 'here' }];
         const other = t?.type === 'zone' && canTake(g, L.guest, t.id) ? whoIsAt(g, L.guest, t.id) : null;
-        if (other && L.from && canTake(g, other, L.from) && !STAYS.has(other)) return [{ key: 'Space', text: 'here (they swap)', short: 'swap' }];
+        if (other && L.from && canTake(g, other, L.from) && !STAYS.has(other) && mayLead(g, other)) return [{ key: 'Space', text: 'here (they swap)', short: 'swap' }];
         return [{ key: 'Q', text: 'never mind', short: 'back' }];
       }
       if (t?.type !== 'person' || !this._quiet(g)) return null;

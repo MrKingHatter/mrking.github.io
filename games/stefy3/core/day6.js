@@ -94,6 +94,9 @@ function day6Feature() {
       const tom = g.m.people.get('tom');
       if (tom && this.tom === 'bins') this._at(tom, TOM_BINS, 'nap');
       if (tom && this.tom === 'basket') this._at(tom, this._basketSeat(g), 'nap');
+      // Tom in it: the basket stays where he sleeps (a reload made it carryable again)
+      const basket = g.m.objects.get('tomBasket');
+      if (basket && this.tom === 'basket') basket.carry = false;
       if (this.tom === 'basket') g.guests?.place('tom', 'tomBasket');
       this._sync(g);
     },

@@ -104,6 +104,8 @@ export class Beats {
       if (!this._ready(g, b)) continue;
       // the dusk waits for every guest the day brought to be placed (playtest 4, 3.7: the day ended on the Dutch couple)
       if (b.dusk && unplacedHere(g).length) continue;
+      // ...for a day's own walk that the evening is about (day 5: the camp walking out to the pier)
+      if (b.dusk && g.features?.some(f => f.holdsDusk?.(g))) continue;
       // ...and for the guest she is leading to another pitch (core/lead.js)
       if (b.dusk && g.leading) continue;
       // the dusk waits for the rent: the day's flower in the jar (core/rent.js); so does a beat marked `afterRent` (day 5's

@@ -24,6 +24,8 @@ const PIER_SPOTS = [[368, 580], [368, 604]];
 const SHORE_SPOTS = [[338, 548], [404, 548], [294, 546], [448, 548], [250, 544], [316, 522], [360, 522], [404, 522], [272, 520], [448, 522]];
 // they set off one after another, so the gap in the hedge down to the beach never jams
 const EVENING_GAP_S = 1.2;
+// the dusk waits for them this long at most
+const EVENING_MAX_S = 40;
 const JELLIES = [[300, 596], [330, 612], [404, 600], [430, 616], [262, 610], [452, 598], [318, 630], [418, 634], [282, 624]];
 
 /** A job that says whose step is next (day 6's torch, day 7): the next step on this place is the other one's; its line, or null. */
@@ -127,6 +129,12 @@ function day5Feature() {
       if (changed) rebuildMask(m);
     },
 
+    /** The dusk waits while the camp is still walking out to the pier (at most EVENING_MAX_S after the evening began). */
+    holdsDusk(g) {
+      if (!this.gathered || g.t - (this.eveAt ?? g.t) > EVENING_MAX_S) return false;
+      return !!this.walkers?.length || !!this.walking?.some(id => g.m.people.get(id)?.goal);
+    },
+
     /** The pier evening has begun (its beat fired). */
     evening(g) {
       return !!g.beats?.fired.has('evening');
@@ -136,11 +144,16 @@ function day5Feature() {
     _gather(g) {
       const m = g.m;
       const pier = m.objects.get('pier');
-      const who = [...m.people.values()].filter(p => p.visible && !p.follows && (GUESTS[p.id] || p.id === 'emma' || p.id === 'cyclist'));
+      // (a guest of today still waiting for a pitch stays at reception: the dusk waits for them there)
+      const placed = { ...(g.prev?.checkins || {}), ...(g.checkins || {}) };
+      const who = [...m.people.values()].filter(p => p.visible && !p.follows && (GUESTS[p.id] || p.id === 'emma' || p.id === 'cyclist') &&
+        !(g.day.checkins?.[p.id] && !placed[p.id]));
       if (pier) who.sort((a, b) => Math.hypot(a.x - pier.x, a.y - pier.y) - Math.hypot(b.x - pier.x, b.y - pier.y));
       const taken = [];
       const party = (p) => [...m.people.values()].some(q => q.follows === p.id && q.visible);
       this.walkers = [];
+      this.walking = [];
+      this.eveAt = g.t;
       for (const p of who) {
         const list = party(p) ? SHORE_SPOTS : [...PIER_SPOTS, ...SHORE_SPOTS];
         const spot = list.map(([x, y]) => nearestWalkable(m.mask, x, y, 10)).find(at => at && !taken.some(q => Math.hypot(q.x - at.x, q.y - at.y) < 20));
@@ -219,6 +232,7 @@ function day5Feature() {
         const w = this.walkers.shift();
         const p = g.m.people.get(w.id);
         if (!p?.visible) continue;
+        this.walking.push(p.id);
         p.goal = { x: w.spot.x, y: w.spot.y };
         p.next = null;
         p.faceAfter = { fx: 0, fy: 1 };
