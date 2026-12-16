@@ -118,7 +118,7 @@ export const DAY3 = {
     // the rent: a sprig of her own basil
     line('rent3_ask', 'M', 'Boss. Rent. You\'ll hate where I got it.', STORY),
     line('rent3_give1', 'S', 'You pay me with MY basil?', STORY),
-    line('rent3_give2', 'S', '...Accepted. No cream, or I chase you.', { ...STORY, tags: ['joke:carbonara'] }),
+    line('rent3_give2', 'S', '...Accepted. It never goes near a carbonara.', { ...STORY, tags: ['joke:carbonara'] }),
     line('rent3_jar', 'S', 'Three. This one smells good.', STORY),
     line('b3_pay', 'M', 'Pay day, boss. I work for carbonara, remember?', STORY),
     line('b3_bar', 'S', 'Bar first. Then you eat.', STORY),
@@ -129,9 +129,9 @@ export const DAY3 = {
     line('b3_dutch', 'dutchWoman', 'Zon! Veel zon! Een plek?', { ...STORY, tags: ['lang:nl'] }),
     line('b3_dutch_man', 'dutchMan', 'Hallo. She wants sun. I want coffee.', STORY),
     line('b3_dutch_m', 'M', 'Dutch! I got "zon". Practically Danish.', STORY),
-    line('b3_ricky_pitch', 'ricky', 'Now a pitch. Near the kitchen. I smell it from there.', { ...STORY, needed: false }),
+    line('b3_ricky_pitch', 'ricky', 'Fed. Now a bed. Near the kitchen, please.', { ...STORY, needed: false }),
     // the jobs' moments
-    line('j12_done', 'S', 'CARBONARA. NO CREAM. Fits. Like it was always there.', { ...REACT, tags: ['joke:carbonara'] }),
+    line('j12_done', 'S', 'CARBONARA. NO CREAM. Now it\'s a real bar.', { ...REACT, tags: ['joke:carbonara'] }),
     line('w3_crate', 'M', 'Crate at the stove. Chef, it\'s yours.', WORK),
     line('w3_plate', 'S', 'A plate. Now the pan.', WORK),
     line('w3_served_ricky', 'ricky', 'Hm. It smells right. I will judge.', WORK),
@@ -147,7 +147,7 @@ export const DAY3 = {
     line('b3_dusk', 'S', 'Lights on. Paid, fed, nobody said cream twice.', STORY),
     line('p3_bar', 'S', 'My bar. Stools and all.', { kind: 'story', ...N }),
     line('p3_menu', 'S', 'The menu. No cream. Ever.', { kind: 'story', ...N }),
-    line('gb3_caption', 'S', 'Day 3. Basil.', { kind: 'postcard', ...N }),
+    line('gb3_caption', 'S', 'Day 3. The bar opens. No cream.', { kind: 'postcard', ...N }),
     line('gb3_flowers', 'S', 'Basil for Stefy', { kind: 'postcard', day: 3 }),
     line('b3_porch', 'M', 'Paid in carbonara. Porch, boss?', STORY),
     line('po3_m', 'M', 'Godnat, fidus.', { kind: 'porch', ...N, tags: ['us', 'joke:fidus'] }),
@@ -190,7 +190,7 @@ export const DAY3 = {
     line('w_carry_crate', 'M', 'Guanciale, pecorino, eggs. I did not taste. Much.', WORK),
     // the guests: Space on them
     line('ricky_chat_wait', 'ricky', 'A bar without a menu. Tragic.', { ...GUEST, obj: 'ricky', until: 'j13' }),
-    line('ricky_chat', 'ricky', 'Carbonara at night. I approve. Barely.', { ...GUEST, obj: 'ricky', since: 'j13' }),
+    line('ricky_chat', 'ricky', 'Real carbonara. I approve. Barely.', { ...GUEST, obj: 'ricky', since: 'j13' }),
     line('dutchWoman_chat', 'dutchWoman', 'Mooi! And the sun is free. In Holland we pay for sun.', { ...GUEST, obj: 'dutchWoman', tags: ['lang:nl'] }),
     line('dutchMan_chat', 'dutchMan', 'Koffie? No? More for me.', { ...GUEST, obj: 'dutchMan', tags: ['lang:nl'] }),
     line('emma_chat_d3', 'emma', 'The bar smells like guanciale. I live here now.', { ...GUEST, obj: 'emma' }),
@@ -206,6 +206,6 @@ export const DAY3 = {
     line('o_basil_m', 'M', 'Smells like your kitchen. Hungry now.', OBJ('basil')),
     line('amb3_cyc', 'cyclist', 'Carbonara! Senza panna? Bravo!', { kind: 'ambient', day: 3, tags: ['lang:it'] }),
   line('amb3_m', 'M', '(Paid in carbonara and paying rent in basil. Who\'s winning here.)', { kind: 'ambient', day: 3 }),
-    line('amb3_emma', 'emma', 'Mmh. A bar. More people. More noise.', { kind: 'ambient', day: 3 }),
+    line('amb3_emma', 'emma', 'A bar by my beach. Fine. If there\'s food.', { kind: 'ambient', day: 3 }),
   ],
 };

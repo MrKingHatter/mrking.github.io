@@ -10,7 +10,7 @@ export const WOOD_LINES = [
     [['Water. Cold. I\'ll jump it. No. Hm.', 'A stream. I\'ll cross. I\'ll get wet.', 'Boss, fish. Look. They\'re staring.'],
       ['Stream is wide. I\'ll find a log.', 'I tried to jump. I\'m wet. Boss, laugh. Go.', 'Stream. I\'ll watch my feet. Easy.',
         'Boss, it\'s a storm stream. Stay back.', 'Mud. I\'m a mud man. Hello.', 'It\'s dark and loud. I\'ll hold the torch.', 'Last look at the stream. It\'s pretty.'],
-      ['I\'ll stay on this side. With you.', 'Fireflies. I\'ll just watch.']]),
+      ['I\'ll stay on this side. Dry.', 'Fireflies. I\'ll just watch.']]),
   ...pools('mushrooms', 'wood',
     [['I know which ones. You don\'t. Don\'t touch.', 'Red with white dots. Cute. Poison. Like me.', 'Mushrooms. Not for pasta. Not these.'],
       ['Little mushrooms in the wood. Cute.', 'Wood mushrooms. Don\'t even think.', 'Mushrooms after rain. Everywhere. A forest of caps.',
@@ -27,6 +27,6 @@ export const WOOD_LINES = [
       ['The moon is out. Come look.', 'Moon and me. A quiet talk.']],
     [['The moon. I can\'t touch it. I tried.', 'Round, white. Boss, look at that.', 'The moon is following me. I swear.'],
       ['Moon: shy today. I\'ll wait.', 'A thin moon. Smile, moon.', 'Boss, the moon hid. Behind a cloud. Rude.',
-        'No moon. No lights. Just me and the torch.', 'The moon is big. Boss, bigger than ever.', 'Torchlight, moonlight, and you. Nice.', 'Last night. The moon is on our side.'],
+        'No moon. No lights. Just me and the torch.', 'The moon is big. Boss, bigger than ever.', 'Torchlight, moonlight. Nice.', 'Last night. The moon is on our side.'],
       ['The moon is out. Boss, look up.', 'Moon. Night. Quiet. Thank you.']]),
 ];

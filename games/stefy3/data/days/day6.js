@@ -93,7 +93,7 @@ export const DAY6 = {
   lines: [
     // Duckie goes; the asks
     line('b6_took', 'M', 'Boss. Tom took Duckie.', STORY),
-    line('b6_mine', 'S', 'Nobody steals from my staff. Only me.', STORY),
+    line('b6_mine', 'S', 'Duckie? That cat is in so much trouble.', STORY),
     line('b6_torch_m', 'M', 'My torch. I light, you look. Like always.', STORY),
     line('b6_light', 'S', 'I only see where it shines. Fluff!', STORY),
     line('b6_hiss', 'S', 'Tom. On Duckie. Under my moonflower.', STORY),
@@ -147,7 +147,7 @@ export const DAY6 = {
     line('t6_j34', 'M', 'The fluff is yours, boss. I just shine.', WORK),
     line('t6_basket', 'M', 'A basket. Cats love a basket. Trust me.', WORK),
     // the day's things and places (Space and E)
-    line('w6_torch', 'M', 'Got it. One torch, one tall lighthouse.', WORK),
+    line('w6_torch', 'M', 'Got it. Lead the way, boss.', WORK),
     line('o6_torchStand_s', 'S', 'His torch. On a stand. Very Mikkel.', OBJ('torchStand')),
     line('o6_torchStand_m', 'M', 'My torch. Danish winters trained me for this.', OBJ('torchStand')),
     ...[1, 2, 3].flatMap(n => [line(`o6_fluff${n}_s`, 'S', FLUFF_S[n - 1], OBJ('fluff' + n)),
@@ -157,13 +157,13 @@ export const DAY6 = {
     line('o6_duckieLoose_s', 'S', 'Duckie! Warm. And a bit chewed.', OBJ('duckieLoose')),
     line('o6_duckieLoose_m', 'M', 'Tom guards it. Your hands, not mine.', OBJ('duckieLoose')),
     line('o6_moonflower_s', 'S', 'My moonflower. Only opens at night.', OBJ('moonflower')),
-    line('o6_moonflower_m', 'M', 'Pale and shy. It opens in the dark.', OBJ('moonflower')),
+    line('o6_moonflower_m', 'M', 'Pale and shy. Like me at parties.', OBJ('moonflower')),
     line('o6_bin_s', 'S', 'The camp bins. Fish bones from the fisherman. Tom\'s dinner.', OBJ('bin')),
-    line('o6_bin_m', 'M', 'Bins. Why Tom lives here. Fish, every night.', OBJ('bin')),
+    line('o6_bin_m', 'M', 'Bins. Tom\'s restaurant. Five stars.', OBJ('bin')),
     // the torch walk past the guests: one night line each at their spot
     line('amb6_emma', 'emma', 'Mikkel with a torch. A lighthouse with legs.', { kind: 'ambient', day: 6 }),
     line('amb6_fisher', 'fisherman', 'Night fishing. Shh. They bite now.', { kind: 'ambient', day: 6 }),
     line('amb6_pingu', 'joel', 'Ollie says Pingu is scared of the dark. Ollie is.', { kind: 'ambient', day: 6 }),
-    line('amb6_arm', 'M', 'My torch arm fell asleep. Worth it. Look at you.', { kind: 'ambient', day: 6 }),
+    line('amb6_arm', 'M', 'My torch arm fell asleep. Worth it, detective.', { kind: 'ambient', day: 6 }),
   ],
 };

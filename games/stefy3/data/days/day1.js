@@ -136,7 +136,7 @@ export const DAY1 = {
     line('w_tent_sea', 'M', 'Emma swims, boss. She doesn\'t sleep in it.', { kind: 'refusal', day: 1 }),
     // the rent: he waits at the oleander, she takes it, the jar on the counter
     line('rent1_ask', 'M', 'Boss. Rent\'s due. Come, come.', STORY),
-    line('rent1_give1', 'M', 'We met on Emma\'s stream. Now Emma\'s on your camp.', STORY),
+    line('rent1_give1', 'M', 'We met on Emma\'s stream. Now Emma\'s at your camp.', STORY),
     line('rent1_give2', 'S', 'Everything is Emma\'s fault.', STORY),
     line('rent1_jar', 'S', 'One. The jar wants more.', STORY),
     line('p_jar', 'S', 'One flower in my jar.', { kind: 'story', ...N }),
@@ -199,7 +199,7 @@ export const DAY1 = {
     // Space on Mikkel: a hint for the job nearest to her, and a little Mikkel
     line('t_j3_1', 'M', 'That tree is taller than me. I didn\'t know that was allowed.', { kind: 'work', day: 1 }),
     line('t_j3_2', 'M', 'I could climb it. I could also not. I choose not.', { kind: 'work', day: 1 }),
-    line('t_j3_3', 'M', 'That tree is too tall even for me. Ladder, boss?', { kind: 'work', day: 1 }),
+    line('t_j3_3', 'M', 'Even I need a ladder for that one, boss.', { kind: 'work', day: 1 }),
     line('t_j4_1', 'M', 'Emma\'s tent, to the pitch by the sea. Not IN the sea.', { kind: 'work', day: 1 }),
     line('t_j4_2', 'M', 'Emma wants waves. I want a crane.', { kind: 'work', day: 1 }),
     line('t_j4_3', 'M', 'Tent to the cove. If it floats away, that\'s on you, boss.', { kind: 'work', day: 1 }),

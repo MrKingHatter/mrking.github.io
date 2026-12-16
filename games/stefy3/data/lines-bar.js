@@ -18,7 +18,7 @@ export const BAR_LINES = [
       ['Umbrella closed. Good night.', 'The umbrella sleeps. Fan folded.']],
     [['I hold the umbrella. You nap. Deal?', 'Umbrella. Wider than my arms. Mostly.', 'I\'m the umbrella. I\'m tall. I\'m shade.'],
       ['I\'m holding the umbrella. Don\'t lean.', 'Umbrella tied. Not today, wind.', 'It flew away. I flew after it. Not far.',
-        'New umbrella, boss. A better pole.', 'I hold the umbrella. You hold my hand.', 'Pink umbrella. Bunting. The festa is close.'],
+        'New umbrella, boss. A better pole.', 'I hold the umbrella. You hold the drinks.', 'Pink umbrella. Bunting. The festa is close.'],
       ['I\'ll close it. Gently.', 'Umbrella folded. Night.']]),
   ...pools('menuboard', 'bar',
     [['NO CREAM. NO CHICKEN. NO EXCEPTIONS.', 'My menu. My words. My rules.', 'Only one pasta here. The right one.'],

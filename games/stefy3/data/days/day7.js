@@ -18,7 +18,7 @@ export const GUEST_RECALLS = [
   ['cyclist', 'One night, I said. A whole week. Your fault.'],
   ['joel', 'Pingu is home. The seagull can look, not touch.'],
   ['ollie', 'Pingu still smells of seagull. Worth it.'],
-  ['fisherman', 'The rock is gone, the fish are here.', { rocks: 'Best spot, by the sea.' }],
+  ['fisherman', 'Not on the rocks, but the fish found me.', { rocks: 'Best spot, by the sea.' }],
   ['andri', 'Good camp. Muy bien, jefa.', { fits: 'Good camp. Good wifi.', bench: 'The bench is comfy.' }],
   ['ricky', 'No cream. I read the board. Every day.'],
   ['dutchWoman', 'Zon! Every day zon.'],
@@ -37,7 +37,7 @@ export const INVITE_YES = [
   ['cyclist', 'Then I stay one more night. Again.'],
   ['joel', 'Festa! Pingu comes too. Ollie, shoes.'],
   ['fisherman', 'I bring fish. Fresh this morning.'],
-  ['andri', 'Festa? Claro. I bring the Spanish. You bring the food.'],
+  ['andri', 'Festa? Claro. I bring the dancing. You bring the food.'],
   ['ricky', 'I come. I\'ll tell you how to stir. Kidding.'],
   ['dutchWoman', 'Festa! Dank je wel. We come, both.'],
   ['liiv', 'We come! Charmie too. She loves people. And risotto.'],
@@ -172,7 +172,7 @@ export const DAY7 = {
     ...INVITE_YES.map(([who, text]) => line('inv7_' + who, who, text, INVITE)),
     // not now, not his, not hers
     line('w7_crate_first', 'S', 'No rice, no risotto. The crate, Mikkel!', WORK),
-    line('w7_stove_m', 'M', 'Me at the stove? Don\'t let me near it. Your words.', WORK),
+    line('w7_stove_m', 'M', 'Me at the stove? I said don\'t let me near it.', WORK),
     // the dusk, the pan, the book, the porch
     line('b7_dusk', 'S', 'Look at my camp. Lights, music, everyone.', STORY),
     line('p7_stage', 'S', 'The stage, lit. From the storm\'s wood.', { kind: 'story', ...N }),
