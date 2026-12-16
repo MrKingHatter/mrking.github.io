@@ -164,6 +164,6 @@ export const DAY6 = {
     line('amb6_emma', 'emma', 'Mikkel with a torch. A lighthouse with legs.', { kind: 'ambient', day: 6 }),
     line('amb6_fisher', 'fisherman', 'Night fishing. Shh. They bite now.', { kind: 'ambient', day: 6 }),
     line('amb6_pingu', 'joel', 'Ollie says Pingu is scared of the dark. Ollie is.', { kind: 'ambient', day: 6 }),
-    line('amb6_arm', 'M', 'My torch arm fell asleep. Lucky arm.', { kind: 'ambient', day: 6 }),
+    line('amb6_arm', 'M', 'My torch arm fell asleep. Worth it. Look at you.', { kind: 'ambient', day: 6 }),
   ],
 };

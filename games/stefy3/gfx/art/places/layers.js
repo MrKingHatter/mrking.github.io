@@ -50,9 +50,14 @@ export function makeWordBoard(full) {
 
 /** Joel's penguins on his pitch (day 2): the found plush and, once she crochets one, a mini penguin beside it. */
 export function makePenguins(both) {
-  const rows = ['.xx......', 'xvvx.....', 'xOvx..xx.', 'xvvx.xvOx', '.OO...OO.'];
-  return grid(both ? rows : rows.map((r) => r.slice(0, 5) + '....'), { name: 'penguins' });
+  // Pingu on the left (PINGU_ROWS), his friend mirrored on the right once both are home (playtest 6: Pingu bigger)
+  const pad = '.'.repeat(PINGU_ROWS[0].length + 1);
+  const rows = PINGU_ROWS.map((r) => r + '.' + (both ? [...r].reverse().join('') : pad.slice(1)));
+  return grid(rows, { name: 'penguins' });
 }
+
+/** Pingu, facing left: black back, white belly, orange beak and feet. */
+export const PINGU_ROWS = ['..xxx..', '.xxxxx.', '.xvxvx.', 'Oxvvvx.', 'xxvvvxx', 'xxvvvxx', 'xxvvvxx', '.xvvvx.', '..xxx..', '.OO.OO.'];
 /** A flower box under the hedge (one per happy guest): empty, then with five flowers. */
 export function makeFlowerBox(full) {
   const s = spr(28, 14);

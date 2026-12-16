@@ -1,5 +1,6 @@
 /** notebook.js - her notebook (N): today's title, each ask with its current step, the rent, the guests and their hearts */
 import { line } from '../data/line.js';
+import { GUESTS } from '../data/guests.js';
 
 // the icon flips this long when a line is added
 export const FLIP_S = 1.2;
@@ -27,9 +28,13 @@ export function notebookModel(g) {
     const st = j.state === 'open' ? g.jobs.nextStep(j) : null;
     asks.push({ job: j.id, ask: askText(g, j), step: st ? noteOf(st) : '', done: j.state === 'done' });
   }
-  const guests = (g.guests?.present() || []).map(id => {
-    const p = g.m.people.get(id);
-    return { id, name: p?.name || id, wish: g.guests.wishOf(id), heart: g.guests.hearts.has(id), bench: g.guests.onBench(id) };
+  // who came with a guest shares that guest's row and heart (playtest 6 round 3: Ollie's own row had no wish to meet)
+  const present = g.guests?.present() || [];
+  const nameOf = (id) => g.m.people.get(id)?.name || id;
+  const guests = present.filter(id => !GUESTS[id]?.with).map(id => {
+    const mates = present.filter(f => GUESTS[f]?.with === id).map(nameOf);
+    const name = [nameOf(id), ...mates].join(' & ');
+    return { id, name, wish: g.guests.wishOf(id), heart: g.guests.hearts.has(id), bench: g.guests.onBench(id) };
   });
   return { title: g.day.title || `Day ${g.day.day}`, asks, rent: g.rent ? g.rent.note() : null, guests };
 }

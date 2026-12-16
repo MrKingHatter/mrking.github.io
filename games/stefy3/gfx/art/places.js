@@ -16,7 +16,7 @@ import {
   makeTents, makeStormTent, TENT_SET, makeCamper, makePines, makeBoulder, makeCairn, makePier, makeBridge, makeLookout, makeCliffSteps, makeBramble, makeRocks, makeReeds, makeWashing,
 } from './places/areas.js';
 import {
-  makePitchPost, makeWordBoard, makePenguins, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
+  makePitchPost, makeWordBoard, makePenguins, PINGU_ROWS, makeLetter, makeStools, makeMenuBoard, makeOven, makeSmoke, makeNameTag,
   makePlanks, makeNest, makeFlytrap, makeRoseVase, makeTulipVase, makeDriftwood, makeStormMess, makeLeafHeap, makeLanternPost, makeCrates, makeStash,
   makeFirstAid, makeBin, makeBasket, makeBunting,
 } from './places/layers.js';
@@ -137,10 +137,9 @@ function registerDay2(registerArt) {
   registerArt('obj:wordboard', { frames: [makeWordBoard(false), makeWordBoard(true)], bake: true,
     frame: (g) => (Object.keys(g.checkins || {}).length >= 3 ? 1 : 0) });
   registerArt('obj:penguins', { frames: [makePenguins(false), makePenguins(true)] });
-  registerArt('obj:penguin', { frames: [grid(['.xx.', 'xvvx', 'xOvx', 'xvvx', '.OO.'], { name: 'penguin' })] });
+  registerArt('obj:penguin', { frames: [grid(PINGU_ROWS, { name: 'penguin' })] });
   registerArt('obj:gullNest', { frames: [makeNest()] });
   registerArt('obj:lowerPine', { frames: [makePines()[0]], bake: true });
-  registerArt('obj:shadePine', { frames: [makePines()[0]], bake: true });
   registerArt('obj:parasol', { frames: [makeUmbrella()] });
   registerArt('obj:sledgehammer', { frames: [makeSledgehammer()] });
   for (let i = 1; i <= 5; i++) registerArt('obj:bloom' + i, { frames: [BLOOM] });

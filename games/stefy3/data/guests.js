@@ -12,7 +12,7 @@ export const GUESTS = {
   ricky: { day: 3, spot: 'pitch6', wish: 'by the bar path', bench: [35.9, 9.7] },
   dutchWoman: { day: 3, spot: 'pitch3', wish: 'the camper pitch, sun all day', bench: [36.65, 9.7] },
   dutchMan: { day: 3, with: 'dutchWoman', bench: [34.4, 10.5] },
-  liiv: { day: 4, spot: 'pitch9', wish: 'sheltered by the pine', bench: [35.15, 10.5] },
+  liiv: { day: 4, spot: 'pitch9', wish: 'sheltered by the trees', bench: [35.15, 10.5] },
   brambuska: { day: 4, with: 'liiv', bench: [35.9, 10.5] },
   charmie: { day: 4, with: 'liiv', bench: [36.65, 10.5] },
   frenchGuest: { day: 5, spot: 'pitch10', wish: 'nearest the sea', bench: [33.9, 9.7] },

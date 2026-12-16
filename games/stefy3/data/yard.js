@@ -32,7 +32,7 @@ export const YARD_OBJECTS = [
   { id: 'wood', name: 'the wood pile', tag: 'place', area: 'gather', at: [2, 6.5], size: [22, 12], foot: 8, icon: 'Wood' },
   { id: 'stack', name: 'the wood stack', tag: 'place', area: 'gather', at: [6.2, 7.2], size: [16, 8], foot: 6 },
   { id: 'nest', name: 'the nest', tag: 'thing', area: 'lift', at: [12, 6], size: [8, 6], icon: 'Nest' },
-  { id: 'tallPine', name: 'the tall pine', tag: 'place', area: 'lift', at: [15, 1.4], size: [24, 44], foot: 10, high: true, icon: 'Pine' },
+  { id: 'tallPine', name: 'the tall tree', tag: 'place', area: 'lift', at: [15, 1.4], size: [24, 44], foot: 10, high: true, icon: 'Pine' },
   { id: 'crate', name: 'the crate', tag: 'thing', area: 'carry', at: [21, 5], size: [22, 14], big: true, icon: 'Crate' },
   { id: 'gullPerch', name: 'the rocks', tag: 'place', area: 'fight', at: [33, 2], size: [16, 10], foot: 4, icon: 'Gull' },
   { id: 'ytent', name: 'the tent', tag: 'thing', area: 'wind', at: [4, 13], size: [16, 12], windy: true, icon: 'Tent' },

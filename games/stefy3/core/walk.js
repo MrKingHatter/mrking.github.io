@@ -538,6 +538,8 @@ const ASIDE_RADII = [20, 26, 32, 40];
 // a body standing on her, or (Mikkel) in her way while she pushes at him stuck, steps aside after this long (playtest 2
 // tried 1 s against "guests avoid her": bodies then stood on each other for a lasting overlap, d7 gate; kept at 0.5 s)
 const ROOM_S = 0.5;
+// a guest steps off only for her pinned this long (playtest 6 round 3: guests walking off as she came up to them read as dodging)
+const GUEST_ROOM_S = 1.5;
 // how far along her line a lane is looked down for where it opens (laneSpot)
 const LANE_LOOK = 96;
 
@@ -596,8 +598,10 @@ export function makeRoom(g, dt, dx, dy, moved) {
     const nd = ndOf(p, s.x, s.y);
     const onHer = nd < 0.8;
     const ahead = p === k && push && (p.x - s.x) * dx + (p.y - s.y) * dy > 0;
-    p._roomT = onHer || (ahead && nd < 1.5) ? (p._roomT || 0) + dt : 0;
-    if (p._roomT < ROOM_S) continue;
+    // a guest stays put when she only walks up close (to talk): only her pushing at them, pinned, moves them
+    const pinned = p === k ? onHer || (ahead && nd < 1.5) : onHer && push;
+    p._roomT = pinned ? (p._roomT || 0) + dt : 0;
+    if (p._roomT < (p === k ? ROOM_S : GUEST_ROOM_S)) continue;
     p._roomT = 0;
     const l = Math.hypot(s.fx, s.fy) || 1;
     const v = { x: s.fx / l, y: s.fy / l };

@@ -75,7 +75,7 @@ export const DAY3 = {
     { id: 'ricky', on: { job: 'j12' }, spawn: ['ricky'], say: ['b3_ricky', 'b3_cream', 'b3_cook'], exchange: true, open: ['j13', 'j7d'] },
     // (the wasp: core/day3.js opens j16 as the second plate lands)
     // the afternoon: the Dutch couple in their camper (optional check-in)
-    { id: 'dutch', on: { after: 'ricky', wait: 40 }, time: 'noon', spawn: ['dutchWoman', 'dutchMan'], say: ['b3_dutch'], open: ['j7e'] },
+    { id: 'dutch', on: { after: 'ricky', wait: 40 }, time: 'noon', spawn: ['dutchWoman', 'dutchMan'], say: ['b3_dutch', 'b3_dutch_man', 'b3_dutch_m'], exchange: true, open: ['j7e'] },
     // after dinner Ricky, still with no pitch, asks for one near the kitchen (his check-in is open from his arrival: playtest 4, 3.8)
     { id: 'rickyPitch', on: { job: 'j16' }, say: ['b3_ricky_pitch'] },
     { id: 'dusk', on: { jobs: ['j12', 'j13', 'j16'] }, dusk: true },
@@ -88,6 +88,8 @@ export const DAY3 = {
     b3_bar: { underWay: 'j12' },
     b3_cook: { underWay: 'j13' },
     b3_dutch: { underWay: 'j7e' },
+    b3_dutch_man: { underWay: 'j7e' },
+    b3_dutch_m: { underWay: 'j7e' },
     b3_ricky_pitch: { underWay: 'j7d' },
     h3_j12: { held: 'stools' },
     // "Landed: Space on it." closes with the wasp (core/wasp.js closes it when it lifts too)
@@ -124,14 +126,16 @@ export const DAY3 = {
     line('b3_cream', 'S', 'Say cream again.', { ...STORY, tags: ['joke:carbonara'] }),
     line('b3_cook', 'S', 'Mikkel, the crate. And nobody reads my note but me.', STORY),
     line('b3_wasp', 'S', 'A wasp. On Ricky\'s dinner. No.', STORY),
-    line('b3_dutch', 'dutchWoman', 'Zon! Veel zon! Een plek?', { ...STORY, needed: false, tags: ['lang:nl'] }),
+    line('b3_dutch', 'dutchWoman', 'Zon! Veel zon! Een plek?', { ...STORY, tags: ['lang:nl'] }),
+    line('b3_dutch_man', 'dutchMan', 'Hallo. She wants sun. I want coffee.', STORY),
+    line('b3_dutch_m', 'M', 'Dutch! I got "zon". Practically Danish.', STORY),
     line('b3_ricky_pitch', 'ricky', 'Now a pitch. Near the kitchen. I smell it from there.', { ...STORY, needed: false }),
     // the jobs' moments
     line('j12_done', 'S', 'CARBONARA. NO CREAM. Fits. Like it was always there.', { ...REACT, tags: ['joke:carbonara'] }),
     line('w3_crate', 'M', 'Crate at the stove. Chef, it\'s yours.', WORK),
     line('w3_plate', 'S', 'A plate. Now the pan.', WORK),
     line('w3_served_ricky', 'ricky', 'Hm. It smells right. I will judge.', WORK),
-    line('w3_served_mikkel', 'M', 'My salary. Finally.', WORK),
+    line('w3_served_mikkel', 'M', 'My salary. Cooked by my favourite boss.', WORK),
     line('w3_plate_first', 'S', 'A plate first. From the stack.', WORK),
     line('w3_plate_full', 'S', 'Full plate. To Ricky first, then Mikkel.', WORK),
     line('w3_plate_full_m', 'S', 'Full plate. This one is Mikkel\'s.', WORK),
@@ -153,7 +157,7 @@ export const DAY3 = {
     line('ci_dutch', 'dutchWoman', 'Zon, alstublieft! Voor de camper.', { ...GUEST, needed: true, tags: ['lang:nl'] }),
     line('ci3_p6', 'S', 'Pitch 6. By the bar path.', REACT),
     line('ci3_p3', 'S', 'Pitch 3. The camper pitch. Sun all day.', REACT),
-    line('ci3_p4', 'S', 'Pitch 4. Under the pines.', REACT),
+    line('ci3_p4', 'S', 'Pitch 4. Under the trees.', REACT),
     line('ci3_p5', 'S', 'Pitch 5. You hear the sea.', REACT),
     line('ci_ricky_best', 'ricky', 'Kitchen smell. Perfect. I mean, fine.', JOB),
     line('ci_ricky_ok', 'ricky', 'Far from the food. Tragic. Thanks.', JOB),

@@ -68,8 +68,11 @@ function day4Feature() {
         charmie.follows = 'brambuska';
         charmie.side = -1;
       }
-      // today's things, and what days 2 and 3 left (the ledger: the cairn and hammer, the bar, the stove, the crate)
-      for (const id of ['radio', 'pillow', 'flytrap', 'rose', 'shelf', 'cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer', 'stools', 'menuboard', 'stove', 'basil', 'crate']) {
+      // the emptied pantry crate goes with day 3 (playtest 6 round 3: a leftover by the stove); day 7 has its own pantry
+      const crate = m.objects.get('crate');
+      if (crate) crate.visible = false;
+      // today's things, and what days 2 and 3 left (the ledger: the cairn and hammer, the bar, the stove)
+      for (const id of ['radio', 'pillow', 'flytrap', 'rose', 'shelf', 'cairn', 'gullNest', 'hibiscus', 'lowerPine', 'sledgehammer', 'stools', 'menuboard', 'stove', 'basil']) {
         const o = m.objects.get(id);
               // the rent's hibiscus, picked on day 2, stays picked (playtest 4, 2.7)
               if (o && !(id === 'hibiscus' && m.built.has('hibiscusPicked'))) o.visible = true;

@@ -53,7 +53,7 @@ const MARKS = [
   ['fmnPot', 'His little pot. It\'s blue now!', 'Seven days. It listened. Don\'t touch.'],
   ['pier', 'The pier. His hammer, my lanterns.', 'It only wobbles a little. Character.'],
   ['lanterns', 'The lanterns from the pier night. Lit tonight.', 'Three lanterns. I lit every one.'],
-  ['tomBasket', 'Tom\'s basket. Tom, and no Duckie in it.', 'He hissed at me. Fair.'],
+  ['tomBasket', 'Tom\'s basket. Tom, and no Duckie in it.', 'I built his bed. He still hisses. Progress.'],
   ['stage', 'Our stage. From the storm\'s wood.', 'Every plank, mine. Every bulb, mine.'],
 ];
 

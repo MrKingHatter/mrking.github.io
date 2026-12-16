@@ -26,7 +26,7 @@ const SEAT_PX = 10;
 const MIKKEL_EATS_S = 5;
 // what the days before left that day 3 never shows (their jobs were cut: playtest 3)
 // what day 2 left that stays all week (outline-week-ledger.md)
-const KEEP = ['cairn', 'gullNest', 'hibiscus', 'lowerPine', 'shadePine', 'sledgehammer'];
+const KEEP = ['cairn', 'gullNest', 'hibiscus', 'lowerPine', 'sledgehammer'];
 const CUT = ['wordboard', 'parasol', 'jam', 'bridge', 'rope', 'fallenPine', 'guanciale', 'radio', 'vase'];
 
 // the bar's counter ledge (gfx/art/places/props.js makeBar: art rows 35-37, columns 10-68; the art sits 2 px left of the box)

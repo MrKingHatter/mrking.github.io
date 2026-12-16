@@ -71,15 +71,14 @@ export const LATER = [
   place('seagull', 'the seagull', 'beach', [32.4, 28.4], [10, 8], { gull: true, sfx: 'quack' }),
   // day 2's new things and places (core/day2.js shows them by the day's state; their spots move with the check-ins)
   thing('parasol', 'the parasol', 'showers', [47.4, 13.6], [14, 24], { icon: 'Parasol', his: true, ...D2 }),
-  thing('penguin', 'Pingu', 'beach', [28.6, 31.2], [8, 8], { icon: 'Penguin', ...D2 }),
+  thing('penguin', 'Pingu', 'beach', [28.6, 31.2], [8, 11], { icon: 'Penguin', ...D2 }),
   place('gullNest', 'the seagull\'s nest', 'beach', [28.4, 31.4], [12, 8], { foot: 0, ...D2 }),
-  place('penguins', 'Joel\'s penguins', 'lower', [0, 0], [10, 6], { foot: 0, ...D2 }),
+  place('penguins', 'Joel\'s penguins', 'lower', [0, 0], [15, 10], { foot: 0, ...D2 }),
   // its mask is the van's drawn rows (P3 M12: the roof and wheels stopped her a cell short of them)
   place('camper', 'the camper van', 'lower', [0, 0], [64, 34], { foot: 10, solid: [0, 2, 64, 30], ...D2 }),
-  place('lowerPine', 'the pines', 'lower', [10.3, 21.6], [22, 30], { foot: 8, feet: [[9, 5]], ...D2 }),
+  place('lowerPine', 'the trees', 'lower', [10.3, 21.6], [22, 30], { foot: 8, feet: [[9, 5]], ...D2 }),
   // the shade at pitch 9 (day 4's check-in card: "Pitch 9, under the pines"; audit d4: no tree stood near it), on the lawn
   // once the lower pitches open (j8); no solid: the lane past pitch 9's tent stays open (its trunk narrowed it: p2b gate d7)
-  place('shadePine', 'the pines', 'lower', [22.7, 25.0], [22, 30], { from: 'j8' }),
   ...[32.4, 33.1, 33.8, 34.5, 35.2].map((x, i) => thing('bloom' + (i + 1), 'an oleander flower', 'oleander', [x, 18.05], [6, 6],
     { icon: 'Flower', gather: 'flower', pool: 'bloom', ...D2 })),
   thing('hibiscus', 'the red hibiscus', 'beach', [26.9, 30.9], [8, 8], { icon: 'Flower', carry: false, bloom: '#ce3a32', ...D2 }),

@@ -21,9 +21,9 @@ export const LEDGER = {
   1: { pot: 'sprout', branch: 'none', moonflower: 'bud', crate: 'full', hammer: 'shed', jar: 1 },
   2: { pot: 'sprout', branch: 'none', moonflower: 'bud', crate: 'full', hammer: 'cairn', jar: 2 },
   3: { pot: 'sprout', branch: 'none', moonflower: 'bud', crate: 'empty', hammer: 'cairn', jar: 3 },
-  4: { pot: 'bud', branch: 'path', moonflower: 'bud', crate: 'empty', hammer: 'cairn', jar: 4 },
-  5: { pot: 'bud', branch: 'woodpile', moonflower: 'bud', crate: 'empty', hammer: 'shed', jar: 5 },
-  6: { pot: 'bud', branch: 'woodpile', moonflower: 'picked', crate: 'empty', hammer: 'shed', jar: 6 },
+  4: { pot: 'bud', branch: 'path', moonflower: 'bud', crate: 'gone', hammer: 'cairn', jar: 4 },
+  5: { pot: 'bud', branch: 'woodpile', moonflower: 'bud', crate: 'gone', hammer: 'shed', jar: 5 },
+  6: { pot: 'bud', branch: 'woodpile', moonflower: 'picked', crate: 'gone', hammer: 'shed', jar: 6 },
   7: { pot: 'picked', branch: 'woodpile', moonflower: 'picked', crate: 'refilled', hammer: 'shed', jar: 7 },
 };
 
