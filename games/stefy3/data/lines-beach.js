@@ -7,7 +7,7 @@ export const BEACH_LINES = [
       ['The boat rocks. I rock. Together.', 'Boat: still here. Good boat.', 'The storm pulled the boat. We pulled back.',
         'The boat bobs. I bob. We agree.', 'The boat is tied. Safe. Dry.', 'A boat ride. At sunset. Not yet. Tomorrow.'],
       ['The boat sleeps on the water.', 'Little boat. Good night.']],
-    [['A boat, boss. We could row away. Kidding.', 'I\'d row. For the boss. For a kiss.', 'Boat. I\'m the captain. Of nothing. Yet.'],
+    [['A boat, boss. We could row away. Kidding.', 'I\'d row. For the boss. For gelato.', 'Boat. I\'m the captain. Of nothing. Yet.'],
       ['The boat leans. So do I. Hm.', 'Boat: fine. Me: seasick, a bit.', 'I held the boat. Rain. Boss, I\'m soaked.',
         'Boat bobs. I bob. Nobody asked.', 'Boat check. Dry. Good.', 'A boat ride. Boss. Sunset. Just saying.'],
       ['Boat. Water. Stars. You. Fine.', 'I\'ll guard the boat. Goodnight.']]),

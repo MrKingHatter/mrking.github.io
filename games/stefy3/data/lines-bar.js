@@ -54,7 +54,7 @@ export const BAR_LINES = [
       ['The radio plays softly. Pretty.', 'Radio: low. Pillow: close.']],
     [['I know this song! Boss, don\'t listen.', 'I\'ll hum along. Quietly.', 'It\'s old. Like me. Still good. Like me.'],
       ['I\'m singing. Boss, I\'ll stop.', 'The radio loves the sea. I do too.', 'Static. I\'ll fix it. I\'ll hit it.',
-        'Slow song. Dance with me, bonita?', 'That pier night song. Humming.', 'The radio and the dark. Just us.', 'Last song. I\'ll sing. Boss, cover your ears.'],
+        'Slow song. Dance with me, boss?', 'That pier night song. Humming.', 'The radio and the dark. Just us.', 'Last song. I\'ll sing. Boss, cover your ears.'],
       ['I\'ll turn it down. Boss sleeps.', 'Radio. Quiet. Night.']]),
   ...pools('sunrise', 'bar',
     [['Tequila sunrise. It\'s pink, so it\'s cute.', 'One sip. Two. Three. Okay.', 'Orange to red. Like the sky. Smart drink.'],

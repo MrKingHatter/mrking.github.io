@@ -154,7 +154,7 @@ export const DAY2 = {
     line('p2_penguins', 'S', 'Pingu, home safe. On the roof.', { kind: 'story', ...N }),
     line('gb2_caption', 'S', 'Day 2. A red hibiscus.', { kind: 'postcard', ...N }),
     line('gb2_flowers', 'S', 'A hibiscus for Stefy', { kind: 'postcard', day: 2 }),
-    line('b2_porch', 'M', 'Beach open, Pingu home. Porch, bonita?', STORY),
+    line('b2_porch', 'M', 'Beach open, Pingu home. Porch, boss?', STORY),
     line('po2_m', 'M', 'Godnat, bølle.', { kind: 'porch', ...N, tags: ['us', 'joke:bolle'] }),
     // her caps, on purpose
     line('po2_s', 'S', 'IM A BØLLE. Correct. ...Godnat.', { kind: 'porch', ...N, tags: ['mean', 'us', 'joke:bolle'] }),

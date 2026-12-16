@@ -82,7 +82,7 @@ export const RECEPTION_LINES = [
       ['Day one: all keys home. One guest soon.', 'Five keys gone. Five guests. Perfect.', 'Keys on hooks. Hooks on a rail. Order.', 'The storm didn\'t take the keys. Good keys.',
         'Two more keys gone. New pitches. Sturdy ones.', 'All keys but one. The shed. Where?', 'All the keys are out. Everyone\'s home.'],
       ['Keys at night. Quiet jingle.', 'Goodnight, keys. Don\'t get lost.']],
-    [['I can sort them. By colour. Easy.', 'Keys. I hold the keys. The power. Ha.', 'So many keys. She already has mine.'],
+    [['I can sort them. By colour. Easy.', 'Keys. I hold the keys. The power. Ha.', 'So many keys. Not one for the gelato.'],
       ['All keys on the rack. I counted. I like counting.', 'Each key matches a pitch. I tested. Mostly.', 'Boss, we\'re out of keys. Good problem.', 'The rack swung in the wind. Keys everywhere. Sorry.',
         'Sorted. By colour. By guest. By mood.', 'One key missing. The shed. I\'ll find it.', 'Everyone has a key. Everyone has a place.'],
       ['Keys are sleepy. I\'m sleepy.', 'I counted them. All here. Goodnight.']]),

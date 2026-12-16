@@ -130,7 +130,7 @@ export const DAY1 = {
   lines: [
     // her rules and the rent (outline-d1: staff pays rent, one flower a day), and his pot for day seven
     line('b_rent', 'S', 'And staff pays rent. One flower a day.', STORY),
-    line('b_rent_m', 'M', 'Flowers as rent. Cheap. I\'d have paid in kisses.', STORY),
+    line('b_rent_m', 'M', 'Flowers as rent. Cheap. I\'d have paid in compliments.', STORY),
     line('b_pot', 'M', 'That pot by the porch is mine. Day seven. Don\'t touch.', STORY),
     line('b_note', 'M', 'Two things. Write it down, boss.', STORY),
     line('w_tent_sea', 'M', 'Emma swims, boss. She doesn\'t sleep in it.', { kind: 'refusal', day: 1 }),
