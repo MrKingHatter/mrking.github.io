@@ -1,4 +1,4 @@
-/** data.js - the 64-day Italian plan from zero (with some Spanish): one lesson and five tasks per day */
+/** data.js - the 64-day Italian plan from zero (with some Spanish): one lesson and five tasks per day; dates come from the start date */
 
 // Week themes; a day's `week` is 1-based into this list.
 export const WEEKS = [
@@ -13,10 +13,10 @@ export const WEEKS = [
   'Putting it together'
 ];
 
-// intro and ex: the lesson shown first; g learn, l listen, s speak, w write, r review; m planned minutes.
+// Every 7th day is a review day. intro and ex: the lesson shown first; g learn, l listen, s speak, w write, r review; m minutes.
 export const DAYS = [
   {
-    date: '2026-12-27', week: 1, m: 150,
+    week: 1, m: 105,
     topic: 'Sounds of Italian and saying hello',
     intro: 'Italian vowels sound like Spanish ones, and words are read the way they are written. The letters that differ: ce/ci sound like Spanish che/chi, che/chi sound like Spanish que/qui, gn is the Spanish ñ, gli is close to Spanish ll, sce/sci is English sh, and double consonants are held longer (sete = thirst, sette = seven). V is a real v.',
     ex: [
@@ -39,7 +39,7 @@ export const DAYS = [
     r: "Install Anki (free on computer and Android, or AnkiWeb in a browser). Make cards for today's phrases, Italian on the front."
   },
   {
-    date: '2026-12-28', week: 1, m: 150,
+    week: 1, m: 105,
     topic: 'Your name: essere and chiamarsi',
     intro: 'Essere (to be) is close to Spanish ser: sono, sei, è, siamo, siete, sono. For your name use chiamarsi, like llamarse: mi chiamo, ti chiami, si chiama. As in Spanish, you can drop io, tu and lui.',
     ex: [
@@ -55,11 +55,11 @@ export const DAYS = [
     g: 'Language Transfer tracks 4–6, answering out loud. Then say the essere forms with a subject: io sono, tu sei, lui è...',
     l: 'Coffee Break Italian lesson 2 (names). Repeat after the speakers.',
     s: 'Introduce yourself in four sentences, then introduce two people you know (lui è..., lei è...). AI chat: meeting someone new.',
-    w: 'Write an introduction dialogue with a new colleague in the polite form (come si chiama?), 8 lines.',
+    w: "Write an 8-line chat meeting a friend's friend at a party (tu). Then four lines meeting their grandmother, polite form (come si chiama?).",
     r: "Review yesterday's cards and add today's. Say all essere forms without looking."
   },
   {
-    date: '2026-12-29', week: 1, m: 150,
+    week: 1, m: 105,
     topic: 'Where are you from?',
     intro: "Sono di + city (sono di Copenaghen), sono + nationality (sono danese). Nationalities end in -o/-a (italiano, italiana) or in -e for both (danese, inglese, francese). Countries take an article: la Danimarca, l'Italia, la Spagna.",
     ex: [
@@ -78,7 +78,7 @@ export const DAYS = [
     r: 'Cards for the nationalities you used. Note any word you said the Spanish way.'
   },
   {
-    date: '2026-12-30', week: 1, m: 150,
+    week: 1, m: 105,
     topic: 'Where you live and work: -are verbs',
     intro: 'Most verbs end in -are and work like Spanish -ar verbs, with their own endings: parlo, parli, parla, parliamo, parlate, parlano. Abito a + city (I live in), abito in + country. Lavorare (to work) and studiare follow the same pattern.',
     ex: [
@@ -97,7 +97,7 @@ export const DAYS = [
     r: 'Review cards; conjugate one new -are verb (mangiare, cantare) from memory.'
   },
   {
-    date: '2026-12-31', week: 1, m: 150,
+    week: 1, m: 105,
     topic: 'Family: avere, articles and plurals',
     intro: "Avere works like Spanish tener for having: ho, hai, ha, abbiamo, avete, hanno (h is silent). Articles: il for most masculine words, la for feminine, l' before a vowel. Plurals never add -s: -o becomes -i, -a becomes -e (il fratello, i fratelli; la sorella, le sorelle).",
     ex: [
@@ -116,7 +116,7 @@ export const DAYS = [
     r: 'Cards for family words with their article (il fratello, la sorella).'
   },
   {
-    date: '2027-01-01', week: 1, m: 150,
+    week: 1, m: 105,
     topic: 'Numbers 0–20 and age',
     intro: 'Age uses avere, as in Spanish: ho 35 anni. Numbers: zero, uno, due, tre, quattro, cinque, sei, sette, otto, nove, dieci, undici, dodici, tredici, quattordici, quindici, sedici, diciassette, diciotto, diciannove, venti.',
     ex: [
@@ -125,7 +125,7 @@ export const DAYS = [
       'quanti fratelli hai? = how many siblings do you have?',
       'il mio numero è... = my number is...',
       'sei (6) vs sette (7): hold the double t',
-      'buon anno! = happy new year!'
+      'auguri! = best wishes, happy birthday!'
     ],
     g: 'Language Transfer tracks 16–18. Then count 0 to 20 and back out loud until it is smooth.',
     l: 'Coffee Break Italian lesson 6 (numbers). Then one short video on Italian numbers, repeating along.',
@@ -134,7 +134,7 @@ export const DAYS = [
     r: "Number cards (digit on the front). Review all of this week's cards."
   },
   {
-    date: '2027-01-02', week: 1, m: 210,
+    week: 1, m: 150,
     topic: 'Week 1 review: introduce yourself',
     intro: "No new grammar. Put the week together into a one-minute introduction. Today's recording is your baseline: keep it and compare later.",
     ex: [
@@ -152,7 +152,7 @@ export const DAYS = [
     r: 'Anki: clear all due cards. Say the 10 cards you miss most in a full sentence each.'
   },
   {
-    date: '2027-01-03', week: 2, m: 150,
+    week: 2, m: 105,
     topic: "Where is it? c'è and ci sono",
     intro: "C'è / ci sono mean hay: c'è un bar (there is a bar), ci sono due farmacie (there are two). Dov'è...? asks where something is. Before s + consonant and z the article is lo (lo studente, lo zaino); 'a/an' is un, uno, una, un'.",
     ex: [
@@ -172,7 +172,7 @@ export const DAYS = [
     r: 'Cards for place words with their article.'
   },
   {
-    date: '2027-01-04', week: 2, m: 150,
+    week: 2, m: 105,
     topic: 'Directions: andare, a and in',
     intro: 'Andare is irregular: vado, vai, va, andiamo, andate, vanno. Use a for cities and home (vado a Roma, vado a casa), in for countries and many places (in Italia, in banca, in centro). Directions use a few fixed polite phrases.',
     ex: [
@@ -190,25 +190,29 @@ export const DAYS = [
     r: 'Cards for the direction phrases. Say andare in all forms.'
   },
   {
-    date: '2027-01-05', week: 2, m: 150,
+    week: 2, m: 105,
     topic: 'Learning Italian: -ere verbs and perché',
-    intro: 'Verbs in -ere: prendo, prendi, prende, prendiamo, prendete, prendono (Spanish -er with Italian endings). Perché is both why and because, one word for por qué and porque.',
+    intro: 'Verbs in -ere: prendo, prendi, prende, prendiamo, prendete, prendono (Spanish -er with Italian endings). Perché is both why and because, one word for por qué and porque. Many words move over from Spanish by pattern: -ción becomes -zione, -dad becomes -tà, -able becomes -abile, and -mente stays.',
     ex: [
       "imparo l'italiano = I'm learning Italian",
       'perché studi italiano? = why do you study Italian?',
       'perché mi piace = because I like it',
       "leggo e scrivo un po' = I read and write a little",
       'prendere, leggere, scrivere, vedere, vivere',
-      "è facile / è difficile = it's easy / hard"
+      "è facile / è difficile = it's easy / hard",
+      '-ción > -zione: nazione, informazione',
+      '-dad > -tà: città, università, libertà',
+      '-able > -abile: possibile, probabile',
+      '-mente stays: normalmente, finalmente'
     ],
-    g: 'Language Transfer tracks 25–26. Then conjugate leggere and scrivere out loud.',
+    g: 'Language Transfer tracks 25–26. Then turn ten Spanish words ending in -ción, -dad and -able into Italian, out loud, and check them in WordReference.',
     l: "Coffee Break Italian lesson 9 (I'm learning Italian).",
     s: 'Give three reasons you are learning Italian (perché...), then AI chat on the topic.',
     w: 'Write 60 words: which languages you speak, how well, and why Italian.',
     r: 'Cards for -ere verbs (infinitive and io form).'
   },
   {
-    date: '2027-01-06', week: 2, m: 150,
+    week: 2, m: 105,
     topic: 'Questions, no, and -ire verbs',
     intro: 'Questions keep normal word order; your voice rises at the end (parli italiano?). Non goes before the verb. Verbs in -ire: dormo, dormi, dorme, dormiamo, dormite, dormono; many add -isc-: capisco, capisci, capisce, capiamo, capite, capiscono.',
     ex: [
@@ -226,7 +230,7 @@ export const DAYS = [
     r: 'Cards for the question words and the rescue phrases (non capisco, puoi ripetere?).'
   },
   {
-    date: '2027-01-07', week: 2, m: 150,
+    week: 2, m: 105,
     topic: 'Ordering drinks: vorrei and posso',
     intro: "Vorrei (I'd like) is the polite way to order, like quisiera. Volere and potere are irregular: voglio, vuoi, vuole, vogliamo, volete, vogliono / posso, puoi, può, possiamo, potete, possono. Posso + infinitive asks permission.",
     ex: [
@@ -244,7 +248,7 @@ export const DAYS = [
     r: 'Cards for drinks and café phrases.'
   },
   {
-    date: '2027-01-08', week: 2, m: 150,
+    week: 2, m: 105,
     topic: 'Food, prices and numbers to 100',
     intro: 'Tens: venti, trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta, cento. Before uno and otto the tens drop their last vowel: ventuno, ventotto. Prices: tre euro e cinquanta.',
     ex: [
@@ -263,7 +267,7 @@ export const DAYS = [
     r: 'Cards for 20–100 and food words. Review the week.'
   },
   {
-    date: '2027-01-09', week: 2, m: 210,
+    week: 2, m: 150,
     topic: 'Week 2 review and Spanish false friends',
     intro: 'Review places, directions, questions, ordering and numbers. Then learn the words that look Spanish but mean something else.',
     ex: [
@@ -280,12 +284,12 @@ export const DAYS = [
     ],
     g: 'Start a false-friends list in your notes and add to it from now on. Redo the hardest Language Transfer tracks so far.',
     l: 'Coffee Break lessons 7–12 again, repeating key lines. Then one Easy Italian street interview with subtitles.',
-    s: 'Record 90 seconds: introduce yourself, describe where you live, order a coffee. Compare with last Saturday. Then 10 minutes of AI chat.',
+    s: "Record 90 seconds: introduce yourself, describe where you live, order a coffee. Compare with last week's recording. Then 10 minutes of AI chat.",
     w: 'Write 100 words about your week in the present tense; check with the AI prompt and rewrite.',
     r: 'Anki: clear all due cards. Which three things still feel slow? Write them in your notes.'
   },
   {
-    date: '2027-01-10', week: 3, m: 150,
+    week: 3, m: 105,
     topic: 'What you like: piacere',
     intro: 'Piacere works like gustar: mi piace il gelato (one thing), mi piacciono le olive (more than one). Ti piace? = do you like? Gli piace = he likes, le piace = she likes.',
     ex: [
@@ -303,25 +307,25 @@ export const DAYS = [
     r: 'Cards for food words with their article.'
   },
   {
-    date: '2027-01-11', week: 3, m: 150,
-    topic: 'Days, months and booking a room',
+    week: 3, m: 105,
+    topic: 'Days, months and making plans',
     intro: 'Days and months are written in lower case. Dal... al... = from... to: dal 3 al 5 marzo. Dates use il + number: il 15 aprile; the first is il primo.',
     ex: [
       'lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica',
       'gennaio, febbraio, marzo... dicembre',
-      'ho una prenotazione = I have a booking',
-      'una camera doppia per due notti = a double room for two nights',
-      'dal 3 al 5 marzo = from 3 to 5 March',
-      'a che ora è la colazione? = what time is breakfast?'
+      'sei libero sabato? = are you free on Saturday?',
+      'ci vediamo domenica = see you on Sunday',
+      'il mio compleanno è il 3 maggio = my birthday is 3 May',
+      'dal 3 al 5 marzo sono via = I am away from 3 to 5 March'
     ],
     g: "Language Transfer tracks 36–37. Then say the days and months in order, and today's date.",
-    l: 'Coffee Break Italian lesson 14 (hotel).',
-    s: 'Role-play checking in at a hotel with dates. AI chat as the receptionist.',
-    w: 'Write a short email booking a room: dates, people, one question.',
-    r: 'Cards for days, months and hotel phrases.'
+    l: 'Coffee Break Italian lesson 14.',
+    s: 'Plan a weekend with a friend: which day, which date, what to do. AI chat as the friend.',
+    w: 'Write a message to a friend suggesting two dates for a visit, and ask when their birthday is.',
+    r: 'Cards for days, months and the plan phrases.'
   },
   {
-    date: '2027-01-12', week: 3, m: 150,
+    week: 3, m: 105,
     topic: 'Telling the time',
     intro: "Che ore sono? Sono le tre (it's three), but è l'una, è mezzogiorno, è mezzanotte. E un quarto, e mezza, meno un quarto work as in Spanish. A che ora...? = at what time? Alle otto = at eight.",
     ex: [
@@ -339,7 +343,7 @@ export const DAYS = [
     r: 'Cards for clock times. Review numbers.'
   },
   {
-    date: '2027-01-13', week: 3, m: 150,
+    week: 3, m: 105,
     topic: 'Shopping: colours and describing things',
     intro: 'Adjectives agree as in Spanish and usually follow the noun: una borsa rossa, due borse rosse. Adjectives in -e have one form per number: verde, verdi. Questo = this, quello = that. Blu and rosa never change.',
     ex: [
@@ -357,7 +361,7 @@ export const DAYS = [
     r: 'Cards for colours and clothes.'
   },
   {
-    date: '2027-01-14', week: 3, m: 150,
+    week: 3, m: 105,
     topic: 'Daily routine: reflexive verbs and fare',
     intro: 'Reflexive verbs work as in Spanish: mi alzo, ti alzi, si alza, ci alziamo, vi alzate, si alzano. Fare (faccio, fai, fa, facciamo, fate, fanno) appears in many daily phrases: fare colazione, fare la doccia, fare la spesa.',
     ex: [
@@ -375,7 +379,7 @@ export const DAYS = [
     r: 'Cards for routine verbs (io form).'
   },
   {
-    date: '2027-01-15', week: 3, m: 150,
+    week: 3, m: 105,
     topic: 'Describing people: possessives',
     intro: 'Possessives take the article, unlike Spanish: il mio libro, la mia casa, i miei amici, le mie amiche. With one family member, drop it: mia madre, tuo fratello (but i miei genitori). Describe people with essere (è alto) and avere (ha i capelli neri).',
     ex: [
@@ -393,7 +397,7 @@ export const DAYS = [
     r: 'Cards for people adjectives. Review the week.'
   },
   {
-    date: '2027-01-16', week: 3, m: 210,
+    week: 3, m: 150,
     topic: 'Week 3 review: a normal day',
     intro: 'Review piacere, dates and times, adjectives, routine and possessives. Language Transfer is done; from here the daily course is Coffee Break plus the lesson in this plan.',
     ex: [
@@ -410,7 +414,7 @@ export const DAYS = [
     r: 'Anki: all due cards. Pick three recurring mistakes and write the right form in five new sentences each.'
   },
   {
-    date: '2027-01-17', week: 4, m: 150,
+    week: 4, m: 105,
     topic: 'Yesterday: the past with avere',
     intro: 'The passato prossimo is the everyday past: ho mangiato, hai parlato. Use it where Spanish uses the preterite: ieri ho mangiato = ayer comí. Participles: -are > -ato, -ere > -uto, -ire > -ito (parlato, venduto, dormito).',
     ex: [
@@ -428,7 +432,7 @@ export const DAYS = [
     r: 'Cards for the participles you used.'
   },
   {
-    date: '2027-01-18', week: 4, m: 150,
+    week: 4, m: 105,
     topic: 'Where did you go? The past with essere',
     intro: 'Verbs of movement and change (andare, venire, arrivare, partire, uscire, tornare, restare, nascere) and reflexive verbs use essere. The participle then agrees: sono andato (man), sono andata (woman), siamo andati.',
     ex: [
@@ -446,7 +450,7 @@ export const DAYS = [
     r: 'Cards for the essere verbs.'
   },
   {
-    date: '2027-01-19', week: 4, m: 150,
+    week: 4, m: 105,
     topic: 'Irregular past forms',
     intro: 'Common verbs have irregular participles: fare > fatto, dire > detto, vedere > visto, prendere > preso, scrivere > scritto, leggere > letto, mettere > messo, aprire > aperto, bere > bevuto, essere > stato, venire > venuto. Learn them as words.',
     ex: [
@@ -464,7 +468,7 @@ export const DAYS = [
     r: 'Cards only for the participles you got wrong.'
   },
   {
-    date: '2027-01-20', week: 4, m: 150,
+    week: 4, m: 105,
     topic: 'Telling it in order',
     intro: 'Join past events with prima (first), poi (then), dopo (after), alla fine (in the end), mentre (while), più tardi (later). A story needs only these and the passato prossimo.',
     ex: [
@@ -481,7 +485,7 @@ export const DAYS = [
     r: 'Read your story aloud twice; card the words you looked up.'
   },
   {
-    date: '2027-01-21', week: 4, m: 150,
+    week: 4, m: 105,
     topic: 'Must, can, want, know',
     intro: 'Dovere (devo, devi, deve, dobbiamo, dovete, devono), potere and volere take an infinitive: devo lavorare. Sapere (so, sai, sa...) is knowing a fact or how to do something; conoscere is knowing a person or place, as with saber and conocer.',
     ex: [
@@ -499,7 +503,7 @@ export const DAYS = [
     r: 'Cards for the modal forms you mix up.'
   },
   {
-    date: '2027-01-22', week: 4, m: 150,
+    week: 4, m: 105,
     topic: 'Weather and seasons',
     intro: "Weather uses fare and essere: fa caldo, fa freddo, fa bel tempo, è nuvoloso, piove, nevica, c'è il sole, c'è vento. Seasons: la primavera, l'estate, l'autunno, l'inverno.",
     ex: [
@@ -516,7 +520,7 @@ export const DAYS = [
     r: "Review the week's cards."
   },
   {
-    date: '2027-01-23', week: 4, m: 260,
+    week: 4, m: 150,
     topic: 'Week 4 review: your week in the past',
     intro: 'Review the past with avere and essere, irregular participles, linking words, modals and weather.',
     ex: [
@@ -527,13 +531,13 @@ export const DAYS = [
       'È stata una bella settimana. = It was a good week.'
     ],
     g: 'Add the passato prossimo to your cheat sheet. AI lesson prompt: a 15-question quiz on avere vs essere.',
-    l: 'Two Easy Italian videos; then a Podcast Italiano Principiante episode with the transcript open.',
+    l: "Two Easy Italian videos; then a Podcast Italiano Principiante episode with the transcript open. Then one Italian song with the lyrics (search 'canzoni italiane con testo') and sing along twice.",
     s: 'Record 3 minutes about your week and your last holiday. Compare with Week 1. Then 15 minutes of AI chat.',
     w: 'Write 150 words about last weekend; check with the AI prompt and rewrite.',
     r: 'Weekly test: list your five most common mistakes from your notes.'
   },
   {
-    date: '2027-01-24', week: 5, m: 150,
+    week: 5, m: 105,
     topic: 'When I was little: the imperfetto',
     intro: 'The imperfetto describes how things were and habits: parlavo, parlavi, parlava, parlavamo, parlavate, parlavano. It matches the Spanish imperfecto (hablaba = parlavo). Essere: ero, eri, era, eravamo, eravate, erano.',
     ex: [
@@ -551,7 +555,7 @@ export const DAYS = [
     r: 'Cards: essere and avere in the imperfetto, plus facevo, bevevo, dicevo.'
   },
   {
-    date: '2027-01-25', week: 5, m: 150,
+    week: 5, m: 105,
     topic: 'Scene and events: two pasts together',
     intro: 'The same split as Spanish: imperfetto for the scene and what was going on, passato prossimo for what happened. Mentre leggevo, è suonato il telefono = while I was reading, the phone rang.',
     ex: [
@@ -568,7 +572,7 @@ export const DAYS = [
     r: 'Correct 15 mixed sentences from an AI quiz.'
   },
   {
-    date: '2027-01-26', week: 5, m: 150,
+    week: 5, m: 105,
     topic: 'Plans: the future',
     intro: 'For plans Italians often use the present: domani vado a Milano. The future: parlerò, parlerai, parlerà, parleremo, parlerete, parleranno. Common stems: sarò, avrò, andrò, farò, verrò, potrò, dovrò, vorrò.',
     ex: [
@@ -586,7 +590,7 @@ export const DAYS = [
     r: 'Cards for the irregular future stems.'
   },
   {
-    date: '2027-01-27', week: 5, m: 150,
+    week: 5, m: 105,
     topic: 'Comparing',
     intro: 'Più / meno + di before a noun or pronoun: Roma è più grande di Firenze. Che when comparing two adjectives, verbs or amounts: è più bello che utile. Migliore = better, peggiore = worse; -issimo = very (buonissimo).',
     ex: [
@@ -603,7 +607,7 @@ export const DAYS = [
     r: 'Cards: migliore, peggiore, and di vs che examples.'
   },
   {
-    date: '2027-01-28', week: 5, m: 150,
+    week: 5, m: 105,
     topic: 'It and them: object pronouns',
     intro: "Lo, la, li, le replace a thing or person: lo compro (I buy it). They go before the verb, or onto an infinitive: lo voglio comprare = voglio comprarlo. In the past, l'ho visto / l'ho vista: the participle agrees with la, li, le. Note: aiutare takes lo/la (lo aiuto), where Spanish says le ayudo.",
     ex: [
@@ -621,7 +625,7 @@ export const DAYS = [
     r: 'Cards for five pronoun sentences you got wrong.'
   },
   {
-    date: '2027-01-29', week: 5, m: 150,
+    week: 5, m: 105,
     topic: 'Right now: stare + gerund',
     intro: 'Stare + gerund is estar + gerundio: sto lavorando. Gerunds: -are > -ando, -ere/-ire > -endo. Stare per + infinitive = to be about to.',
     ex: [
@@ -638,7 +642,7 @@ export const DAYS = [
     r: "Review the week's cards."
   },
   {
-    date: '2027-01-30', week: 5, m: 260,
+    week: 5, m: 150,
     topic: 'Week 5 review: then, now and next',
     intro: 'Review the imperfetto, both pasts together, the future, comparisons, object pronouns and stare + gerund.',
     ex: [
@@ -649,13 +653,13 @@ export const DAYS = [
       "L'ho fatto. / La vedo domani."
     ],
     g: 'AI lesson prompt: a 20-question mixed quiz on this week; redo the ones you miss.',
-    l: '20 minutes of Podcast Italiano Principiante without the transcript, then with it.',
+    l: "20 minutes of Podcast Italiano Principiante without the transcript, then with it. Then one Italian song with the lyrics (search 'canzoni italiane con testo') and sing along twice.",
     s: 'Record 3 minutes: a childhood memory, your week and your plans. Compare with Week 4. Then 15 minutes of AI chat.',
     w: 'Write 150 words: then (childhood), now, next.',
     r: 'Weekly test: rewrite the ten worst sentences of the week correctly from memory.'
   },
   {
-    date: '2027-01-31', week: 6, m: 150,
+    week: 6, m: 105,
     topic: 'To him, to her: indirect pronouns',
     intro: 'Mi, ti, gli (to him, and in speech to them), le (to her), Le (to you, polite), ci, vi. They go with dare, dire, scrivere, telefonare, chiedere, and with piacere: gli piace = he likes.',
     ex: [
@@ -673,7 +677,7 @@ export const DAYS = [
     r: 'Cards contrasting lo/gli and la/le.'
   },
   {
-    date: '2027-02-01', week: 6, m: 150,
+    week: 6, m: 105,
     topic: 'Ci and ne',
     intro: "Ci replaces a place (ci vado = I go there) and appears in ci vuole / ci vogliono (it takes). Ne replaces a quantity or 'of it': ne voglio due = I want two (of them); quanti anni hai? ne ho trenta.",
     ex: [
@@ -690,7 +694,7 @@ export const DAYS = [
     r: 'Cards for the fixed phrases (ci vuole, non ce la faccio, che ne pensi?).'
   },
   {
-    date: '2027-02-02', week: 6, m: 150,
+    week: 6, m: 105,
     topic: 'Making plans politely: the conditional',
     intro: 'The conditional softens requests and talks about wishes: vorrei, potrei, dovrei, mi piacerebbe, sarebbe. Endings: -ei, -esti, -ebbe, -emmo, -este, -ebbero (parlerei, parleresti...).',
     ex: [
@@ -707,7 +711,7 @@ export const DAYS = [
     r: 'Cards for the conditional forms you need most.'
   },
   {
-    date: '2027-02-03', week: 6, m: 150,
+    week: 6, m: 105,
     topic: 'Instructions: the imperative',
     intro: "For tu: -are verbs end in -a (parla!), -ere/-ire in -i (prendi! senti!). Negative tu is non + infinitive: non parlare! For voi use the present (parlate!). Short irregulars: fai, vai, dai, stai, di'.",
     ex: [
@@ -725,25 +729,25 @@ export const DAYS = [
     r: 'Cards for the short irregular commands.'
   },
   {
-    date: '2027-02-04', week: 6, m: 150,
-    topic: 'Polite Italian: Lei, and fixing problems',
-    intro: "Lei (polite you) takes the third person, like usted: Lei come sta? Polite commands: scusi, senta, mi dica, prego. Use it in shops and offices and with people you don't know.",
+    week: 6, m: 105,
+    topic: "Polite Italian: Lei, for people you don't know",
+    intro: "Lei (polite you) takes the third person, like usted: Lei come sta? Use it with older people, in shops, and with people you don't know; a friend's parents may offer tu (diamoci del tu). Polite commands: scusi, senta, mi dica, prego.",
     ex: [
       'scusi, mi può aiutare? = excuse me, can you help me?',
-      "c'è un problema con la mia prenotazione = there's a problem with my booking",
-      "il riscaldamento non funziona = the heating doesn't work",
-      'potrebbe cambiarmi la camera? = could you change my room?',
-      "mi dispiace = I'm sorry",
-      'grazie mille, molto gentile'
+      "Lei di dov'è? = where are you from? (polite)",
+      'piacere di conoscerLa = nice to meet you (polite)',
+      'possiamo darci del tu? = shall we use tu?',
+      'mi dispiace = I am sorry',
+      'grazie mille, molto gentile = thanks a lot, very kind'
     ],
     g: 'Switch ten tu questions into the Lei form, out loud.',
     l: 'Coffee Break Italian lesson 35.',
-    s: 'Role-play a complaint at a hotel and at a shop with the AI, polite form throughout.',
-    w: 'Write a polite email about a problem with an order.',
+    s: "Role-play meeting a friend's parents, then asking for help in a shop, polite form throughout.",
+    w: "Write a polite thank-you message to a friend's parent after a dinner.",
     r: 'Cards for the polite phrases.'
   },
   {
-    date: '2027-02-05', week: 6, m: 150,
+    week: 6, m: 105,
     topic: 'Opinions and connectors',
     intro: "Secondo me / per me = in my opinion; sono d'accordo = I agree. Connectors: però (but), quindi (so), anche se (even though, with the normal verb), invece (instead, on the other hand), comunque (anyway), infatti (in fact).",
     ex: [
@@ -761,7 +765,7 @@ export const DAYS = [
     r: "Review the week's cards."
   },
   {
-    date: '2027-02-06', week: 6, m: 260,
+    week: 6, m: 150,
     topic: 'Week 6 review: dealing with people',
     intro: 'Review gli and le, ci and ne, the conditional, commands, Lei and opinions.',
     ex: [
@@ -772,13 +776,13 @@ export const DAYS = [
       'Non preoccuparti!'
     ],
     g: 'AI lesson prompt: 20 questions on lo, gli, ci and ne.',
-    l: 'Two Easy Italian videos without subtitles first, then with.',
+    l: "Two Easy Italian videos without subtitles first, then with. Then one Italian song with the lyrics (search 'canzoni italiane con testo') and sing along twice.",
     s: 'Record 4 minutes: a problem role-play, then your opinion on something. Compare with Week 5. Then 20 minutes of AI chat.',
     w: 'Write 180 words: a polite request email and a message to a friend about the same plan.',
     r: "Weekly test: your five most common mistakes; check whether last week's are fixed."
   },
   {
-    date: '2027-02-07', week: 7, m: 150,
+    week: 7, m: 105,
     topic: 'I think that...: the congiuntivo',
     intro: 'After penso che, credo che, spero che, voglio che, Italian uses the subjunctive: penso che sia vero. Spanish says creo que es; Italian says credo che sia. Forms: sia, abbia, faccia, vada, possa, stia; -are verbs > -i (parli), -ere/-ire > -a (prenda, dorma).',
     ex: [
@@ -796,7 +800,7 @@ export const DAYS = [
     r: 'Cards for sia, abbia, faccia, vada, possa, stia.'
   },
   {
-    date: '2027-02-08', week: 7, m: 150,
+    week: 7, m: 105,
     topic: 'Who and which: che and cui',
     intro: 'Che joins sentences for who, which and that: il libro che leggo. After a preposition use cui: la persona con cui lavoro, il motivo per cui.',
     ex: [
@@ -813,7 +817,7 @@ export const DAYS = [
     r: 'Cards for the cui phrases.'
   },
   {
-    date: '2027-02-09', week: 7, m: 150,
+    week: 7, m: 105,
     topic: 'In general: si and bisogna',
     intro: 'Si + verb talks about people in general: in Italia si cena tardi. With a plural noun the verb is plural: si vendono biglietti. Bisogna + infinitive = one has to.',
     ex: [
@@ -830,7 +834,7 @@ export const DAYS = [
     r: 'Cards for si sentences.'
   },
   {
-    date: '2027-02-10', week: 7, m: 150,
+    week: 7, m: 105,
     topic: 'If I had time: hypotheticals',
     intro: 'Se + past subjunctive + conditional, as in Spanish si tuviera: se avessi tempo, viaggerei. Learn the few forms as a pattern: avessi, fossi, potessi, facessi, andassi, sapessi.',
     ex: [
@@ -847,7 +851,7 @@ export const DAYS = [
     r: 'Cards for the six subjunctive forms.'
   },
   {
-    date: '2027-02-11', week: 7, m: 150,
+    week: 7, m: 105,
     topic: 'Me lo, glielo: pronoun pairs',
     intro: "Pronouns combine: me lo dai? (will you give it to me?), te lo dico (I'll tell you), glielo do (I'll give it to him/her/you), me ne vado (I'm leaving). Recognising them is the goal for now; using them comes with time.",
     ex: [
@@ -864,7 +868,7 @@ export const DAYS = [
     r: "Cards: ce l'ho, me ne vado, te l'ho detto."
   },
   {
-    date: '2027-02-12', week: 7, m: 150,
+    week: 7, m: 105,
     topic: 'A longer story',
     intro: "Put it together: imperfetto for the scene, passato prossimo for events, linking words, and pronouns so you don't repeat nouns. Aim for flow, not perfection.",
     ex: [
@@ -881,7 +885,7 @@ export const DAYS = [
     r: "Review the week's cards."
   },
   {
-    date: '2027-02-13', week: 7, m: 260,
+    week: 7, m: 150,
     topic: 'Week 7 review: longer sentences',
     intro: 'Review the subjunctive after penso che, che and cui, si, se-sentences, pronoun pairs and storytelling.',
     ex: [
@@ -892,13 +896,13 @@ export const DAYS = [
       "Te l'ho detto!"
     ],
     g: 'AI lesson prompt: 20 mixed questions on this week.',
-    l: '20 minutes of Podcast Italiano or Easy Italian without subtitles; summarise aloud.',
+    l: "20 minutes of Podcast Italiano or Easy Italian without subtitles; summarise aloud. Then one Italian song with the lyrics (search 'canzoni italiane con testo') and sing along twice.",
     s: "Record 5 minutes: a story, an opinion with penso che, and a 'what would you do if' answer. Compare with Week 6. Then 20 minutes of AI chat.",
     w: 'Write 200 words on a topic the AI picks at random.',
     r: "Weekly test: your three biggest weak spots. They are next week's focus."
   },
   {
-    date: '2027-02-14', week: 8, m: 150,
+    week: 8, m: 105,
     topic: 'Weak spot 1: grammar',
     intro: 'This week you fix what your notes say goes wrong most. Start with the grammar mistake that appears most often. For each: the mistake, the right form, three new sentences of your own.',
     ex: [
@@ -914,7 +918,7 @@ export const DAYS = [
     r: 'Test yourself without notes; update the error log.'
   },
   {
-    date: '2027-02-15', week: 8, m: 150,
+    week: 8, m: 105,
     topic: 'Weak spot 2: words',
     intro: 'Pick the topic where you most often lack words (work, feelings, travel...). Learn 20 useful words for it as phrases, not 100 single words.',
     ex: [
@@ -929,7 +933,7 @@ export const DAYS = [
     r: 'Anki cards for the 20 words, as phrases.'
   },
   {
-    date: '2027-02-16', week: 8, m: 150,
+    week: 8, m: 105,
     topic: 'Keeping a conversation going',
     intro: 'When a word is missing, talk around it and keep going. These phrases buy you time and get help without stopping.',
     ex: [
@@ -947,8 +951,8 @@ export const DAYS = [
     r: 'Cards for the repair phrases.'
   },
   {
-    date: '2027-02-17', week: 8, m: 150,
-    topic: 'Italian at real speed',
+    week: 8, m: 105,
+    topic: 'Italian media at real speed',
     intro: 'Move to material made for Italians: radio, podcasts, longer videos. Understanding half is fine; the gist is the goal. Listen once for the gist and once for details.',
     ex: [
       'listen once for the gist, once for details',
@@ -956,13 +960,13 @@ export const DAYS = [
       'summarise in three sentences, out loud'
     ],
     g: 'No new grammar; review your cheat sheet.',
-    l: 'A RaiPlay Sound clip or podcast segment (10–15 minutes), then an Italiano Automatico video.',
-    s: 'Summarise what you heard in 3 minutes, then discuss it with the AI.',
+    l: 'One episode of an Italian series with Italian subtitles (on a streaming service you already have), or 15 minutes of an Italian YouTuber or RaiPlay Sound.',
+    s: 'Retell the episode or video in 3 minutes, then discuss it with the AI.',
     w: 'Write a 150-word summary without the transcript.',
     r: 'Cards for five useful new phrases from the audio.'
   },
   {
-    date: '2027-02-18', week: 8, m: 150,
+    week: 8, m: 105,
     topic: 'Preparing for the mock conversation',
     intro: 'Tomorrow is a long conversation with no script. Today, practise its parts: introducing yourself, a past event, an opinion, plans, and solving a problem.',
     ex: [
@@ -979,7 +983,7 @@ export const DAYS = [
     r: 'Anki: remove trivial cards, keep the useful phrases.'
   },
   {
-    date: '2027-02-19', week: 8, m: 150,
+    week: 8, m: 105,
     topic: 'Mock conversation',
     intro: 'A 30-minute conversation with no script, recorded. You will listen to it tomorrow next to your Week 1 recording.',
     ex: [
@@ -994,7 +998,7 @@ export const DAYS = [
     r: 'Self-assess against Week 1: fluency, accuracy, range, understanding (1–5 each, in Notes).'
   },
   {
-    date: '2027-02-20', week: 8, m: 260,
+    week: 8, m: 150,
     topic: 'Week 8 assessment: compare and re-plan',
     intro: "Listen to your Week 1 recording and yesterday's mock. Name what changed, and pick the three gaps week 9 will target.",
     ex: [
@@ -1010,7 +1014,7 @@ export const DAYS = [
     r: 'Weekly test: rewrite the 15 weakest sentences from the mock correctly, from memory.'
   },
   {
-    date: '2027-02-21', week: 9, m: 150,
+    week: 9, m: 105,
     topic: 'Unscripted conversation',
     intro: 'Week 9 is practice, not new material. Today: three topics in one conversation, and notice where you hesitate.',
     ex: [
@@ -1025,23 +1029,27 @@ export const DAYS = [
     r: 'Reproduce ten corrected sentences from memory.'
   },
   {
-    date: '2027-02-22', week: 9, m: 150,
-    topic: 'Real-life situations',
-    intro: 'Bookings, asking for help, sorting out a problem. Switch between tu and Lei on purpose.',
+    week: 9, m: 105,
+    topic: 'Chatting like a friend: fillers, reactions, texting',
+    intro: 'Friends talk in fillers and reactions as much as in full sentences. Texts shorten words: cmq (comunque), nn (non), xké (perché), tvb (ti voglio bene, for close friends and family).',
     ex: [
-      'vorrei prenotare un tavolo per due',
-      'mi può dire come arrivare a...?',
-      "c'è stato un errore nel conto",
-      'ti dispiace se...? = do you mind if...?'
+      'allora... = so...',
+      'boh = no idea',
+      'dai! = come on!',
+      'magari! = I wish!',
+      "figurati = don't mention it",
+      'che bello! / che peccato! = how nice! / what a pity!',
+      "davvero? / non ci credo! = really? / I don't believe it!",
+      'a dopo! / ci sentiamo = see you later / talk soon'
     ],
-    g: 'Review modal verbs, polite requests and the Lei form.',
-    l: 'A service conversation at normal speed (Easy Italian or a podcast); retell it.',
-    s: 'Role-play a booking, a request for help and a problem with the AI, 20 minutes.',
-    w: 'Write a polite message about a problem and the fix you want.',
-    r: 'Drill repair phrases and polite requests.'
+    g: 'Learn the fillers and reactions; say each one in a sentence.',
+    l: 'An Italian YouTuber vlog or an Easy Italian episode: note the fillers and reactions people use.',
+    s: 'A 20-minute casual chat with the AI as a friend: it tells you news, you react and ask back.',
+    w: 'Write a 15-message WhatsApp exchange with a friend: news, reactions, a plan.',
+    r: 'Cards for fillers and reactions.'
   },
   {
-    date: '2027-02-23', week: 9, m: 150,
+    week: 9, m: 105,
     topic: 'Past and future in one story',
     intro: 'Tell what happened and what comes next: passato prossimo, imperfetto and future in one piece.',
     ex: [
@@ -1056,7 +1064,7 @@ export const DAYS = [
     r: "Check tense choice and Spanish interference in your week's writing."
   },
   {
-    date: '2027-02-24', week: 9, m: 150,
+    week: 9, m: 105,
     topic: 'Opinions with counterarguments',
     intro: 'Hold a view for five minutes and answer objections. Use connectors and the subjunctive after penso che.',
     ex: [
@@ -1072,7 +1080,7 @@ export const DAYS = [
     r: 'Practise agreeing, disagreeing and qualifying out loud.'
   },
   {
-    date: '2027-02-25', week: 9, m: 150,
+    week: 9, m: 105,
     topic: 'Final mock conversation',
     intro: 'A 25-minute conversation covering everything: introductions, past events, opinions, plans and a problem.',
     ex: [
@@ -1087,7 +1095,7 @@ export const DAYS = [
     r: 'Reproduce the most important corrections without looking.'
   },
   {
-    date: '2027-02-26', week: 9, m: 150,
+    week: 9, m: 105,
     topic: 'Paraphrasing and fast listening',
     intro: 'Explain ideas in simpler Italian when the exact word is missing, and follow audio you have never heard.',
     ex: [
@@ -1102,7 +1110,7 @@ export const DAYS = [
     r: 'List comprehension gaps and practise paraphrasing around them.'
   },
   {
-    date: '2027-02-27', week: 9, m: 260,
+    week: 9, m: 150,
     topic: 'Final benchmark',
     intro: 'Record a 30-minute unscripted conversation with at least one unfamiliar topic, and compare it with Week 1.',
     ex: [
@@ -1116,7 +1124,7 @@ export const DAYS = [
     r: 'Final self-assessment against the Week 1 recording.'
   },
   {
-    date: '2027-02-28', week: 9, m: 150,
+    week: 9, m: 105,
     topic: 'Review and next steps',
     intro: 'Listen to your Week 1 and final recordings and name the concrete changes. Then set a routine you can keep.',
     ex: [

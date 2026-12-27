@@ -40,19 +40,42 @@ const RES = {
   tool: link('LanguageTool', 'https://languagetool.org')
 };
 
-let state = {};
-try {
-  state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-} catch {
-  state = {};
+const DAY_MS = 864e5;
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = isoDate(new Date());
+const startMsg = () => (today < state.start ? `Day 1 is ${state.start}.` : `Today is day ${todayIndex() + 1}.`);
+// The first version had fixed dates from 27 Dec 2026 and saved progress by date
+const OLD_START = '2026-12-27';
+
+/** Saved progress in the current shape { start, days: { '1': record } }, from either shape; null if unusable. */
+function normalise(data) {
+  if (!data || typeof data !== 'object') return null;
+  if (typeof data.start === 'string' && data.days && typeof data.days === 'object') return data;
+  const days = {};
+  for (const [key, rec] of Object.entries(data)) {
+    const n = Math.round((parseDate(key) - parseDate(OLD_START)) / DAY_MS) + 1;
+    if (/^\d{4}-\d\d-\d\d$/.test(key) && n >= 1 && n <= DAYS.length && rec && typeof rec.t === 'object') days[n] = rec;
+  }
+  return { start: Object.keys(data).length ? OLD_START : today, days };
 }
 
-const now = new Date();
-const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-let current = today > DAYS[LAST].date ? LAST : Math.max(0, DAYS.findIndex(d => d.date === today));
+let state;
+try {
+  state = normalise(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {});
+} catch {
+  state = null;
+}
+state = state || { start: today, days: {} };
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-/** The saved record for a date, created on first use. */
-const record = date => state[date] || (state[date] = { t: {}, min: '', note: '' });
+/** The calendar date of day index n (0-based) for the current start date. */
+const dateOf = n => isoDate(new Date(parseDate(state.start).getTime() + n * DAY_MS + DAY_MS / 2));
+const todayIndex = () => Math.min(LAST, Math.max(0, Math.round((parseDate(today) - parseDate(state.start)) / DAY_MS)));
+let current = todayIndex();
+
+/** The saved record for a day (0-based index), created on first use. */
+const record = n => state.days[n + 1] || (state.days[n + 1] = { t: {}, min: '', note: '' });
 const isComplete = rec => !!rec && TASKS.every(([k]) => rec.t[k] === 'done');
 
 function save() {
@@ -65,7 +88,7 @@ function save() {
 }
 
 function showStats() {
-  const recs = Object.values(state);
+  const recs = Object.values(state.days);
   const full = recs.filter(isComplete).length;
   const hours = recs.reduce((sum, r) => sum + (+r.min || 0), 0) / 60;
   byId('bar').value = full;
@@ -123,7 +146,8 @@ function aiPrompt(day, key) {
     const style = day.week <= 2
       ? `Use very simple Italian, mostly these phrases: ${words}. Ask one short question at a time. If I answer in English or Spanish, tell me the Italian and let me say it again.`
       : 'Speak only Italian at my level, ask one question at a time and let me do most of the talking.';
-    return `Be my Italian speaking partner. ${me} Topic: ${day.topic}. Task: ${day.s} ${style} ` +
+    const register = /polite|Lei/.test(day.topic + day.s) ? '' : ' Talk like a friend my age and use tu.';
+    return `Be my Italian speaking partner. ${me} Topic: ${day.topic}. Task: ${day.s} ${style}${register} ` +
       'After each of my answers, correct my mistakes briefly in English, then go on.';
   }
   return `Correct my Italian. ${me} Task: ${day.w} List each error with the fix and a one-line reason in English, ` +
@@ -140,9 +164,10 @@ function lessonCard(day) {
 
 function showDay() {
   const day = DAYS[current];
-  const rec = record(day.date);
+  const rec = record(current);
   const mins = minutesFor(day);
-  const options = DAYS.map((d, n) => `<option value="${n}"${n === current ? ' selected' : ''}>Day ${n + 1} · ${d.date}</option>`).join('');
+  const options = DAYS.map((d, n) => `<option value="${n}"${n === current ? ' selected' : ''}>Day ${n + 1} · ${dateOf(n)}</option>`).join('');
+  const notYet = today < state.start ? `<p class="note">Your plan starts on ${state.start}; change it under Method.</p>` : '';
   const cards = TASKS.map(([k, name]) => {
     const status = rec.t[k] || 'pending';
     const states = STATES.map(v => `<option${status === v ? ' selected' : ''}>${v}</option>`).join('');
@@ -153,7 +178,7 @@ function showDay() {
   }).join('');
   app.innerHTML = '<div class="row"><button id="prev" aria-label="Previous day">←</button>' +
     `<select id="pick" aria-label="Day">${options}</select><button id="next" aria-label="Next day">→</button></div>` +
-    `<h2>${esc(day.topic)}</h2><p>Week ${day.week}: ${esc(WEEKS[day.week - 1])} · ${day.m} minutes</p>` +
+    notYet + `<h2>${esc(day.topic)}</h2><p>Week ${day.week}: ${esc(WEEKS[day.week - 1])} · ${day.m} minutes</p>` +
     lessonCard(day) + cards +
     `<label>Actual minutes <input id="min" type="number" min="0" value="${esc(rec.min)}"></label>` +
     `<p><label for="note">Notes and mistakes</label></p><textarea id="note">${esc(rec.note)}</textarea>`;
@@ -190,7 +215,7 @@ function goTo(idx) {
 function showPlan() {
   app.innerHTML = WEEKS.map((title, w) => `<h3>Week ${w + 1}: ${esc(title)}</h3>` +
     DAYS.map((d, n) => [d, n]).filter(([d]) => d.week === w + 1).map(([d, n]) =>
-      `<div class="card${isComplete(state[d.date]) ? ' done' : ''}"><b>Day ${n + 1}</b> · ${d.date} · ` +
+      `<div class="card${isComplete(state.days[n + 1]) ? ' done' : ''}"><b>Day ${n + 1}</b> · ${dateOf(n)} · ` +
       `<a href="#" data-day="${n}">${esc(d.topic)}</a></div>`).join('')).join('');
   app.querySelectorAll('[data-day]').forEach(el => {
     el.onclick = ev => {
@@ -215,7 +240,9 @@ function showResources() {
       RES.owi + ': grammar exercises in Italian.']],
     ['Weeks 7–9: Italian for Italians', [
       RES.auto + ': B1 videos about the language and life in Italy.',
-      RES.rai + ': Italian radio and podcasts.']],
+      RES.rai + ': Italian radio and podcasts.',
+      'Songs: search YouTube for \'canzoni italiane con testo\' and sing along with the lyrics.',
+      'Series: Italian shows with Italian subtitles on a streaming service you already have.']],
     ['Every day', [
       'Speaking practice: the Copy AI prompt buttons, in the voice mode of a free AI chat app. No strangers needed.',
       RES.wrEs + ' and ' + RES.wr + ': dictionaries with forums on usage.',
@@ -228,7 +255,10 @@ function showResources() {
 }
 
 function showMethod() {
-  app.innerHTML = `<div class="card"><h3>How a day works</h3><p>Read the lesson first: it gives you the words and the
+  app.innerHTML = `<div class="card"><h3>Start date</h3><p>Day 1 of your plan. Change it if you start later or take a break;
+your ticks and notes stay with their day number.</p><div class="row"><input type="date" id="start" value="${state.start}"
+aria-label="Start date"><span id="start-msg">${startMsg()}</span></div></div>
+<div class="card"><h3>How a day works</h3><p>Read the lesson first: it gives you the words and the
 pattern for the day. Then learn, listen, and spend most of the time making Italian yourself, out loud and in writing.
 Speaking and writing take the largest share, and it grows each phase.</p></div>
 <div class="card"><h3>Rules</h3><p>Say it before you hear it: answer out loud in Language Transfer and repeat after the
@@ -237,10 +267,17 @@ only for what you could not recall. Write Spanish false friends in your notes. N
 <div class="card"><h3>Checking yourself</h3><p>AI can miss mistakes, especially in pronunciation. Compare your recordings
 with the course audio and check single words on Forvo. If someone you know speaks Italian, a short chat now and then is a
 bonus, not a requirement.</p></div>
-<div class="card"><h3>Saturday score (1–5 each, put it in Notes)</h3><p>Fluency: how long you keep going. Accuracy: repeated
+<div class="card"><h3>Review-day score (every 7th day; 1–5 each, put it in Notes)</h3><p>Fluency: how long you keep going. Accuracy: repeated
 mistakes. Range: tenses and connectors used. Understanding: what you catch without a transcript.</p></div>
 <div class="card"><h3>Backup</h3><p>Progress stays in this browser only. Export it to move it to another device.</p>
 <div class="row"><button id="export">Export</button><label>Import <input type="file" id="import" accept=".json"></label></div></div>`;
+  byId('start').onchange = e => {
+    if (!/^\d{4}-\d\d-\d\d$/.test(e.target.value)) return;
+    state.start = e.target.value;
+    current = todayIndex();
+    save();
+    byId('start-msg').textContent = startMsg();
+  };
   byId('export').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
@@ -250,10 +287,10 @@ mistakes. Range: tenses and connectors used. Understanding: what you catch witho
   byId('import').onchange = async e => {
     try {
       const data = JSON.parse(await e.target.files[0].text());
-      if (!data || typeof data !== 'object' || !Object.values(data).every(x => x && typeof x.t === 'object')) {
-        throw new Error('not a backup');
-      }
-      state = data;
+      const data2 = normalise(data);
+      if (!data2) throw new Error('not a backup');
+      state = data2;
+      current = todayIndex();
       save();
       alert('Imported');
     } catch {

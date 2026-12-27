@@ -71,3 +71,4 @@ textarea {
 .lesson table { width: 100%; border-collapse: collapse; margin-top: 6px; }
 .lesson td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
 .lesson td[lang] { font-weight: 600; width: 50%; }
+.note { font-size: 0.9rem; opacity: 0.8; }
