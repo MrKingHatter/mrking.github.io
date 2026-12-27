@@ -66,3 +66,8 @@ textarea {
   box-sizing: border-box;
   min-height: 80px;
 }
+
+.lesson { border-color: var(--accent); }
+.lesson table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.lesson td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.lesson td[lang] { font-weight: 600; width: 50%; }
