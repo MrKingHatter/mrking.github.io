@@ -4,7 +4,7 @@ Personal website served via [GitHub Pages](https://pages.github.com/) at **[mrki
 
 ## Overview
 
-A lightweight static site used as a web development playground — experimenting with HTML, CSS, and JavaScript.
+A small static site where I try things out in HTML, CSS and JavaScript, and host my games.
 
 ## Structure
 
