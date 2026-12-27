@@ -18,6 +18,7 @@ games/common/   – Small pieces shared by both Stefy games (browser gate, music
 games/stefy1/   – Stefy (game 1) and its level editor (editor/)
 games/stefy2/   – Stefy 2
 rinato/         – Emmarinato birthday card page
+italian/        – Italiano in 64 giorni: a daily Italian study planner (progress in localStorage)
 CNAME           – Custom domain configuration (mrking.dk)
 ```
 

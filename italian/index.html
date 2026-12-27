@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A 64-day Italian study plan with daily tasks and progress tracking.">
+  <title>Italiano in 64 giorni</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <p class="home"><a href="../">&larr; mrking.dk</a></p>
+    <h1>Italiano in 64 giorni</h1>
+    <p id="stats"></p>
+    <progress id="bar" max="64" value="0" aria-label="Days complete"></progress>
+    <nav>
+      <button data-view="day">Day</button>
+      <button data-view="plan">Plan</button>
+      <button data-view="res">Resources</button>
+      <button data-view="about">Method</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+</body>
+</html>

@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light dark;
+  --bg: #faf8f4;
+  --card: #ffffff;
+  --fg: #222222;
+  --line: #dddddd;
+  --accent: #197a4b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141614;
+    --card: #1f221f;
+    --fg: #eeeeee;
+    --line: #3a3f3a;
+    --accent: #5fd39a;
+  }
+}
+
+body {
+  margin: 0 auto;
+  max-width: 720px;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+a { color: var(--accent); }
+progress { width: 100%; accent-color: var(--accent); }
+.home { margin: 0; font-size: 0.9rem; }
+
+button, select, input, textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+button { cursor: pointer; }
+button.active { border-color: var(--accent); border-width: 2px; }
+
+nav, .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 10px 0;
+}
+
+.card h3 { margin: 0 0 4px; font-size: 1rem; }
+.card.done { border-color: var(--accent); border-width: 2px; }
+
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 80px;
+}
